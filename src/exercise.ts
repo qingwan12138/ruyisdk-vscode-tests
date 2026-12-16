@@ -108,7 +108,7 @@ async function install(id: string, a: any) {
   assert.ok(a.tree.rows.includes(version));
   const item = await pane.findItem(version);
   if (!item) throw Error("缺少版本行");
-  if (desc || id === "BUILD-01" || id === "SDK-07") {
+  if (desc || id === "BUILD-01" || id === "SDK-07" || id === "SDK-07-CURL") {
     await browser.driver
       .actions()
       .move({
@@ -155,7 +155,16 @@ async function install(id: string, a: any) {
       assert.ok(a.tip.includes("Download size: 1.99 MiB"));
       if (id === "BUILD-01") return;
       await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
-      fs.writeFileSync(join(dirname(cfg.ruyi), "progress"), "");
+      a.indexBytes = query("list", "--name-contains", name)
+        .find((r) => r.name === name)
+        ?.vers.find((v: any) => v.semver === version)?.download_size_host_bytes;
+      assert.equal(a.indexBytes, 2086666);
+      a.expectedTotal = (a.indexBytes / 1048576).toFixed(2) + " MiB";
+      assert.equal(a.expectedTotal, "1.99 MiB");
+      fs.writeFileSync(
+        join(dirname(cfg.ruyi), "progress"),
+        id === "SDK-07" ? "json" : "curl",
+      );
     }
   }
   const button = await item.getActionButton("Install Package");
@@ -240,18 +249,58 @@ async function install(id: string, a: any) {
     assert.deepEqual(a.totals, [a.expectedTotal]);
     return;
   }
-  if (id === "SDK-07") {
-    await notice(/Downloaded .* of /, a);
-    fs.writeFileSync(
-      join(cfg.out, "SDK-07-progress.png"),
-      await browser.driver.takeScreenshot(),
-      "base64",
-    );
+  if (id === "SDK-07" || id === "SDK-07-CURL") {
+    const legacy = id === "SDK-07-CURL";
+    a.protocol = legacy ? "curl" : "downloadprogress-v1";
+    a.progress = [];
+    for (const [i, current] of (legacy
+      ? ["972 KiB"]
+      : ["512 KiB", "1 MiB"]
+    ).entries()) {
+      await notice(
+        i === 0
+          ? /Downloaded .* of |Failed to install package/
+          : /Downloaded 1 MiB of |Failed to install package/,
+        a,
+      );
+      const msg = a.notices.at(-1);
+      a.progress.push(msg);
+      fs.writeFileSync(
+        join(cfg.out, id + "-progress-" + i + ".png"),
+        await browser.driver.takeScreenshot(),
+        "base64",
+      );
+      assert.ok(
+        msg.includes(
+          "Downloaded " +
+            current +
+            " of " +
+            (legacy ? "1.9 MiB" : a.expectedTotal) +
+            " (",
+        ),
+        msg,
+      );
+    }
     await details(a, /Failed to install package/, "FIXTURE_INSTALL_FAILURE");
-    assert.match(
-      a.notices.find((s: string) => s.includes("Downloaded")),
-      /of 1\.99 MiB/,
-    );
+    if (legacy) a.reproduced = "#270";
+    else {
+      const events = fs.readFileSync(
+        join(dirname(cfg.ruyi), "progress.jsonl"),
+        "utf8",
+      );
+      fs.writeFileSync(join(cfg.out, "progress.jsonl"), events);
+      a.events = events
+        .trim()
+        .split("\n")
+        .map((s) => JSON.parse(s));
+      assert.deepEqual(
+        a.events.map((e: any) => [e.ty, e.progress_bytes, e.total_bytes]),
+        [
+          [a.protocol, 524288, a.indexBytes],
+          [a.protocol, 1048576, a.indexBytes],
+        ],
+      );
+    }
     return;
   }
   if (id === "PKG-03") {
@@ -479,6 +528,7 @@ export async function exercise(id: string, a: any) {
       }
       return;
     }
+    case "SDK-07-CURL":
     case "SDK-07":
       try {
         await install(id, a);

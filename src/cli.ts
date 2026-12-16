@@ -10,7 +10,7 @@ import {
   resolveCliPathFromVSCodeExecutablePath,
 } from "@vscode/test-electron";
 
-import { validate, prepare, hash, id } from "./target";
+import { control, validate, prepare, hash, id } from "./target";
 import { select, catalog } from "./catalog";
 import { backend, verifyCalls, isolate } from "./ruyi";
 import { finish, Blocked } from "./results";
@@ -97,7 +97,24 @@ async function main() {
     process.exitCode = Math.max(...statuses);
     return;
   }
-  const selected = select(mode, o);
+  if (mode === "curl" && (o.commit !== control || o.backend !== "fixture"))
+    throw Error("curl 历史对照仅允许固定提交和 fixture");
+  let selected = select(mode, o);
+  let progressExit = 0;
+  if (selected.some((c) => c.id === "SDK-07")) {
+    if (o.backend !== "fixture")
+      throw Error("SDK-07 仅支持固定样本，真实进度使用 SDK-DOWNLOAD");
+    // Version detection is cached by the extension. Keep the modern CLI in a separate profile.
+    if (selected.length > 1) {
+      progressExit =
+        spawnSync(
+          process.execPath,
+          [__filename, mode, ...args, "--case", "SDK-07"],
+          { stdio: "inherit", windowsHide: true },
+        ).status ?? 2;
+      selected = selected.filter((c) => c.id !== "SDK-07");
+    }
+  }
   const old = o.version === "0.1.8";
   fs.mkdirSync(cache, { recursive: true });
   fs.mkdirSync("reports", { recursive: true });
@@ -273,6 +290,14 @@ async function main() {
     const includes = (key: string) => selected.some((c) => c.id === key);
     const alt = join(dir, "alternate", "ruyi");
     if (o.backend === "fixture") {
+      if (includes("SDK-07")) {
+        report.fixture = "固定索引，模拟 Ruyi 0.56.0 JSON 进度";
+        report.ruyi.version = "0.56.0";
+        fs.writeFileSync(
+          join(dir, "fixtures", "boundary"),
+          report.ruyi.version,
+        );
+      }
       if (includes("SDK-BOUNDARY"))
         fs.writeFileSync(join(dir, "fixtures", "boundary"), "0.50.0");
       if (includes("SDK-16"))
@@ -589,6 +614,11 @@ google-chrome --headless=new --disable-dev-shm-usage --user-data-dir="$TEST_RESO
         report.noRuyiCalls = true;
       } else verifyCalls(ctx, out, o.backend === "real");
     }
+    if (mode === "curl") {
+      report.matched =
+        report.exitCode === 0 && report.cases[0].actual.reproduced === "#270";
+      assert.ok(report.matched, "未复现 #270 的历史特征");
+    }
     if (mode === "baseline") {
       const [q, b] = report.cases;
       for (const c of report.cases)
@@ -634,7 +664,9 @@ google-chrome --headless=new --disable-dev-shm-usage --user-data-dir="$TEST_RESO
     report.durationMs = Date.now() - started;
     finish(report, out);
     process.exitCode =
-      report.matched && !report.cleanupError ? 0 : report.exitCode;
+      report.matched && !report.cleanupError
+        ? 0
+        : Math.max(progressExit, report.exitCode);
   }
 }
 main().catch((e) => {

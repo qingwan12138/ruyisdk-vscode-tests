@@ -44,6 +44,7 @@ const lines = [
 const issues: string[] = [];
 const results: Record<string, string> = {};
 for (const job of [
+  "curl",
   "release",
   "control",
   "fixture-host",
@@ -57,11 +58,13 @@ for (const job of [
   "fixture-setup",
   "upgrade",
 ]) {
-  const baseline = job === "release" || job === "control";
+  const baseline = job === "curl" || job === "release" || job === "control";
   const backend = job.startsWith("real-") ? "real" : "fixture";
-  for (const mode of baseline
-    ? ["host", "baseline"]
-    : [job.split("-").at(-1)!]) {
+  for (const mode of job === "curl"
+    ? ["curl"]
+    : baseline
+      ? ["host", "baseline"]
+      : [job.split("-").at(-1)!]) {
     const group = reports.filter((r) => r.job === job && r.mode === mode);
     for (const c of select(mode, { backend })) {
       const matched = group.filter((r) =>
@@ -76,7 +79,9 @@ for (const job of [
         r?.cleanupError ||
         r?.backend !== backend ||
         r?.failureKind ||
-        (mode === "baseline" ? !r?.matched : status !== "passed")
+        (mode === "baseline" || mode === "curl"
+          ? !r?.matched
+          : status !== "passed")
       )
         issues.push(key);
       if (!baseline) results[key] = status;
@@ -88,7 +93,9 @@ for (const job of [
           base +
           "raw.log)" +
           (item.screenshot ? " [截图](" + base + item.screenshot + ")" : "") +
-          (mode === "baseline" ? " matched=" + !!r.matched : "")
+          (mode === "baseline" || mode === "curl"
+            ? " matched=" + !!r.matched
+            : "")
         : "缺失";
       lines.push("|" + [job, mode, c.id, status, links].join("|") + "|");
     }

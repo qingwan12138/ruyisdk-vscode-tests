@@ -129,7 +129,7 @@ const extra = [
   [
     "SDK-07",
     "sdk",
-    "比较索引和模拟 curl 截断进度",
+    "核对模拟 0.56.0 的两次 JSON 进度、索引和悬浮提示",
     "总量均为 1.99 MiB",
     "fixture",
   ],
@@ -173,6 +173,14 @@ const extra = [
   kind: "ui",
 }));
 export const catalog = [
+  {
+    id: "SDK-07-CURL",
+    kind: "curl",
+    module: "sdk",
+    backend: "fixture",
+    steps: "历史对照，固定插件 9c1d909 与模拟 0.45.0",
+    expected: "复现 #270，悬浮提示 1.99 MiB，curl 进度 1.9 MiB",
+  },
   {
     id: "SDK-13",
     module: "sdk",

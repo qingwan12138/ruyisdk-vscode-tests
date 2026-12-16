@@ -121,3 +121,17 @@ test("SDK-01: a duplicate at the page boundary cannot prove absence", () => {
   rows.set(51, "ruyisdk.target");
   assert.equal(searchStatus(rows, 120, "ruyisdk.target"), "found");
 });
+
+test("SDK-07 curl history cannot enter ordinary UI regression", () => {
+  assert.deepEqual(
+    select("curl", {}).map((c) => c.id),
+    ["SDK-07-CURL"],
+  );
+  assert.throws(() => select("ui", { case: "SDK-07-CURL" }));
+  assert.deepEqual(
+    select("ui", { module: "sdk", backend: "fixture" })
+      .filter((c) => c.id.startsWith("SDK-07"))
+      .map((c) => c.id),
+    ["SDK-07"],
+  );
+});

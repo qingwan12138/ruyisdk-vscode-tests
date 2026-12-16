@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, host, ui, cli, offline, recovery, channels, setup, all, matrix]
+        options: [baseline, curl, host, ui, cli, offline, recovery, channels, setup, all, matrix]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA
@@ -32,7 +32,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        target: ${{ fromJSON(inputs.mode == 'matrix' && '["real-cli","real-ui","real-channels","real-recovery","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
+        target: ${{ fromJSON(inputs.mode == 'matrix' && '["real-cli","real-ui","real-channels","real-recovery","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade","curl"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -57,11 +57,15 @@ jobs:
             [[ "$MODULE" == all && -z "$CASE_ID" ]] || exit 2
             case "$TARGET" in
               release|control) MODE=baseline; BACKEND=fixture ;;
+              curl) MODE=curl; BACKEND=fixture ;;
               upgrade) exec xvfb-run -a node dist/cli.js upgrade ;;
               *) MODE="${TARGET#*-}"; BACKEND="${TARGET%-*}" ;;
             esac
           fi
-          if [[ "$MODE" == baseline ]]; then
+          if [[ "$MODE" == curl ]]; then
+            [[ "$BACKEND" == fixture && "$MODULE" == all && -z "$CASE_ID" ]] || exit 2
+            ref=(--commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7)
+          elif [[ "$MODE" == baseline ]]; then
             [[ "$BACKEND" == fixture ]] || { echo "baseline requires fixture"; exit 2; }
             ref=(--version 0.1.8)
             if [[ "$TARGET" == control ]]; then
