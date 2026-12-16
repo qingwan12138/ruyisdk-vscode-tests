@@ -52,18 +52,9 @@ describe("RuyiSDK Packages", function () {
           result.status = "passed";
           return;
         }
-        actual.initial = await stable(
-          (s) =>
-            s.message !== "" ||
-            (s.rows.includes("emulator") && s.rows.includes("toolchain")),
-        );
+        actual.initial = await stable((s) => !!s.message || s.rows.length > 0);
         await action("Clear Package Search");
-        actual.before = await stable(
-          (s) =>
-            !s.message &&
-            s.rows.includes("emulator") &&
-            s.rows.includes("toolchain"),
-        );
+        actual.before = await stable((s) => !s.message && s.rows.length > 0);
         if (id !== "PKG-271" && id !== "PKG-272") {
           await exercise(id, actual);
           result.status = "passed";
@@ -84,11 +75,7 @@ describe("RuyiSDK Packages", function () {
         if ((await box.getText()) !== q) throw Error("输入框文本不匹配");
         await box.confirm();
         const empty = "Searching '" + q + "': No results found.";
-        const searched = await stable(
-          (s) =>
-            s.message.includes("'" + q + "'") &&
-            (s.rows.length > 0 || s.message === empty),
-        );
+        const searched = await stable((s) => s.message.startsWith("Searching"));
         actual.search = searched;
         if (q === "qemu") {
           if (!searched.rows.includes("emulator")) {

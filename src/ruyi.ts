@@ -42,7 +42,7 @@ export function expectations(text: string) {
 export function backend(t: Tools, report: any, version: string) {
   const { dir, cache, run, fetch } = t,
     real = report.backend === "real";
-  const folder = join(dir, "fixtures");
+  const folder = join(dir, real ? "trace" : "fixtures");
   const win = process.platform === "win32";
   const ruyi = join(folder, win ? "ruyi.exe" : "ruyi");
   const calls = join(folder, "calls.jsonl");

@@ -152,6 +152,7 @@ export async function news(id: string, a: any) {
         () =>
           done({
             busy: card.classList.contains("loading"),
+            animation: getComputedStyle(card, "::after").animationName,
             locked: Array.from(
               document.querySelectorAll<HTMLElement>(".card"),
             ).every((el) => getComputedStyle(el).pointerEvents === "none"),
@@ -186,5 +187,9 @@ export async function news(id: string, a: any) {
   await open();
   a.reopened = (await rendered()).find((c) => c.no === target.ord);
   assert.equal(a.reopened.unread, false);
-  assert.deepEqual(a.loading, { busy: true, locked: true });
+  assert.deepEqual(a.loading, {
+    busy: true,
+    locked: true,
+    animation: "ruyi-spin",
+  });
 }

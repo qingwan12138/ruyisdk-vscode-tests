@@ -56,6 +56,8 @@ export async function stable(accept: (s: State) => boolean) {
   return browser.driver.wait(
     async () => {
       const s = await snapshot();
+      if (s.message === "Failed to load packages.")
+        throw Error("包索引加载失败，检查 calls.jsonl");
       const key = JSON.stringify(s);
       if (key !== last) {
         console.log(key);
@@ -129,7 +131,12 @@ export function visible(selector: string, timeout = 12000) {
   return browser.driver.wait(
     async () => {
       for (const el of await browser.driver.findElements(By.css(selector)))
-        if (await el.isDisplayed()) return el;
+        try {
+          if (await el.isDisplayed()) return el;
+        } catch (e) {
+          if (!(e instanceof Error && e.name === "StaleElementReferenceError"))
+            throw e;
+        }
       return false;
     },
     timeout,

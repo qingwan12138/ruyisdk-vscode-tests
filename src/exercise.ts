@@ -15,6 +15,7 @@ import {
   visible,
 } from "./pages";
 import { Blocked } from "./results";
+import { repository, extract } from "./repositories";
 import { venv } from "./venv";
 import { news, query } from "./news";
 
@@ -135,6 +136,11 @@ export async function exercise(id: string, a: any) {
   const wb = new Workbench();
   if (id.startsWith("NEWS-")) return news(id, a);
   switch (id) {
+    case "PKG-02":
+    case "SDK-03":
+      return repository(id, a);
+    case "BUILD-05":
+      return extract(a);
     case "SDK-10":
     case "PKG-CLEAR": {
       const clear = id === "PKG-CLEAR";
@@ -161,6 +167,24 @@ export async function exercise(id: string, a: any) {
       assert.ok(a.search.message.includes("'" + q + "'"));
       return;
     }
+    case "SDK-08":
+      await wb.executeCommand("RuyiSDK: Show Home Page");
+      await frame(async () => {
+        await (await visible("button[onclick*=openWalkthrough]")).click();
+      });
+      await browser.driver.wait(
+        async () => {
+          a.guide = await (
+            await visible(".gettingStartedContainer,.gettingStartedSlide")
+          ).getText();
+          return a.guide.includes("RuyiSDK");
+        },
+        6500,
+        "引导页面没有切换",
+      );
+      assert.match(a.guide, /Get started with RuyiSDK/i);
+      assert.match(a.guide, /Install Ruyi/i);
+      return;
     case "SDK-04":
       await wb.executeCommand("RuyiSDK: Show Home Page");
       a.body = await frame(async () => (await visible("body")).getText());

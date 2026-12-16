@@ -79,6 +79,10 @@ async function main() {
     source: o.commit ?? o.vsix ?? o.version ?? "latest",
     node: process.version,
     platform: process.platform,
+    arch: process.arch,
+    runner: process.env.ImageOS,
+    run: process.env.GITHUB_RUN_ID,
+    revision: process.env.GITHUB_SHA,
     fixture: o.backend === "fixture" ? "固定索引，模拟 Ruyi 0.45.0" : undefined,
     started: new Date().toISOString(),
     language: "en",
@@ -93,10 +97,18 @@ async function main() {
       if (fs.existsSync(file))
         Object.assign(c, { durationMs: Date.now() - started }, json(file));
     }
-    assert.ok(
-      report.cases.every((c: any) => ["passed", "failed"].includes(c.status)),
-      "未执行或运行异常",
+    const incomplete = report.cases.filter(
+      (c: any) => !["passed", "failed"].includes(c.status),
     );
+    if (incomplete.length)
+      throw Error(
+        incomplete
+          .map(
+            (c: any) =>
+              c.id + " " + c.status + " " + (c.error ?? "检查 raw.log"),
+          )
+          .join("\n"),
+      );
     report.exitCode = report.cases.some((c: any) => c.status === "failed")
       ? 1
       : 0;
@@ -328,7 +340,7 @@ async function main() {
       id,
       version,
       code,
-      profile,
+      profile: ui ? join(dir, "settings") : profile,
       extensions,
       workspace,
       vscode,
@@ -343,7 +355,7 @@ async function main() {
       calls: ctx.calls,
       selected,
     });
-    const testStart = Date.now();
+
     const test = run(
       process.execPath,
       ui
@@ -363,6 +375,20 @@ async function main() {
         join(dir, "chromedriver.log"),
         join(out, "chromedriver.log"),
       );
+    if (ui) {
+      const logs = join(dir, "settings", "logs");
+      if (fs.existsSync(logs)) {
+        for (const rel of fs
+          .readdirSync(logs, { recursive: true })
+          .map(String)) {
+          if (/ruyi.*\.log$/i.test(rel))
+            fs.copyFileSync(
+              join(logs, rel),
+              join(out, rel.replace(/[\\/]/g, "-")),
+            );
+        }
+      }
+    }
     try {
       collect(test.status!);
     } finally {

@@ -30,3 +30,35 @@ test("filters and classifications", () => {
   assert.equal(category(new Blocked("precondition")), "blocked");
   assert.equal(category(new Error("TimeoutError")), "environment");
 });
+
+import { expectations } from "./ruyi";
+test("dynamic oracle and missing targets", () => {
+  const rows = expectations(
+    JSON.stringify({
+      ty: "pkglistoutput-v1",
+      category: "board-util",
+      name: "wlink",
+      vers: [{ semver: "4" }, { semver: "1" }],
+    }),
+  );
+  assert.deepEqual(rows.versions, ["1", "4"]);
+  assert.equal(rows.qemu, undefined);
+  assert.deepEqual(expectations("").versions, []);
+});
+test("individual cases preserve group definitions and backend constraints", () => {
+  for (const backend of ["real", "fixture"]) {
+    const full = select("ui", { backend });
+    assert.equal(
+      full.some((c) => c.id === "PKG-04"),
+      backend === "real",
+    );
+    assert.equal(
+      full.some((c) => c.id === "SDK-07"),
+      backend === "fixture",
+    );
+    for (const c of full) {
+      assert.deepEqual(select("ui", { case: c.id, backend }), [c]);
+      assert.ok(select("ui", { module: c.module, backend }).includes(c));
+    }
+  }
+});
