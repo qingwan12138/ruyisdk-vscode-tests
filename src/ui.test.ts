@@ -30,6 +30,7 @@ describe("RuyiSDK Packages", function () {
       let driver = browser.driver;
       try {
         if (id === "SDK-01") {
+          this.timeout(350000);
           await marketplace(actual);
           result.status = "passed";
           return;

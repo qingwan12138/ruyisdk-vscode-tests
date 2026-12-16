@@ -25,47 +25,64 @@ export async function marketplace(a: any) {
     );
     const result: any = { q, seen: [], found: false };
     a.results.push(result);
-    for (let i = 0; i < 150; i++) {
+    // Monaco recycles DOM rows. Count loaded positions, including duplicate IDs, never placeholders.
+    const positions = new Map<number, string>();
+    const deadline = Date.now() + (q === "package manager" ? 210000 : 25000);
+    let stall = 0;
+    while (Date.now() < deadline) {
       const page = await browser.driver.executeScript<{
-        ids: string[];
+        items: [number, string][];
         total: number;
       }>(function (root: HTMLElement) {
-        const rows = Array.from(
-          root.querySelectorAll<HTMLElement>("[data-extension-id]"),
-        );
-        const last = rows.at(-1);
-        const ids = rows.map((r) => r.dataset.extensionId!.toLowerCase());
-        const total = Number(
-          last?.closest("[aria-setsize]")?.getAttribute("aria-setsize"),
-        );
-        return { ids, total };
+        const items: [number, string][] = [];
+        let total = 0;
+        for (const row of root.querySelectorAll<HTMLElement>(
+          ".monaco-list-row",
+        )) {
+          const id = (
+            row.dataset.extensionId ||
+            row.querySelector<HTMLElement>("[data-extension-id]")?.dataset
+              .extensionId
+          )?.toLowerCase();
+          const pos = Number(row.dataset.index) + 1;
+          if (id && pos > 0) items.push([pos, id]);
+          total = Math.max(
+            total,
+            Number(row.getAttribute("aria-setsize") || 0),
+          );
+        }
+        return { items, total };
       }, market);
-      result.seen = [...new Set([...result.seen, ...page.ids])];
-      result.total = page.total;
-      if (page.ids.includes(cfg.id)) {
+      result.total = page.total || result.total;
+      const size = positions.size;
+      for (const [pos, id] of page.items) positions.set(pos, id);
+      const hit = page.items.find(([, id]) => id === cfg.id);
+      if (hit) {
         result.found = true;
+        result.rank = hit[0];
         break;
       }
-      if (
-        !page.ids.length ||
-        (result.total > 0 && result.seen.length >= result.total)
-      )
-        break;
-      // selenium-webdriver ships wheel input ahead of its DefinitelyTyped declarations.
-      const actions = browser.driver.actions();
-      const wheel = actions as typeof actions & {
-        scroll(
-          x: number,
-          y: number,
-          dx: number,
-          dy: number,
-          origin: typeof market,
-          duration: number,
-        ): typeof actions;
-      };
-      await wheel.scroll(0, 0, 0, 470, market, 0).perform();
-      await browser.driver.sleep(125);
+      if (result.total && positions.size >= result.total) break;
+      if (positions.size === size) stall++;
+      else stall = 0;
+      if (stall > 55) break;
+      if (page.items.length >= 9 || stall > 12) {
+        await browser.driver.executeScript(function (root: HTMLElement) {
+          const row = root.querySelector(".monaco-list-row");
+          row?.dispatchEvent(
+            new WheelEvent("wheel", {
+              deltaY: 540,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+        }, market);
+      }
+      await browser.driver.sleep(145);
     }
+    result.seen = [...new Set(positions.values())];
+    result.loaded = positions.size;
+    result.last = Math.max(0, ...positions.keys());
     writeFileSync(
       join(cfg.out, "market-" + q.replaceAll(" ", "-") + ".png"),
       await browser.driver.takeScreenshot(),
@@ -73,7 +90,7 @@ export async function marketplace(a: any) {
     );
   }
   const unresolved = a.results.filter(
-    (r: any) => !r.found && (!r.total || r.seen.length < r.total),
+    (r: any) => !r.found && (!r.total || r.loaded < r.total),
   );
   if (unresolved.length)
     throw new Blocked(
