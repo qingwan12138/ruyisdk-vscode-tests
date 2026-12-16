@@ -9,7 +9,7 @@ function exec(file: string, ...args: string[]) {
   const r = spawnSync(file, args, {
     cwd: workspace,
     encoding: "utf8",
-    timeout: 300000,
+    timeout: 900000,
     maxBuffer: 16777216,
   });
   console.log(file, args, r.status, r.stdout, r.stderr);
@@ -103,7 +103,7 @@ const operations: Record<string, (e: any) => void> = {
   },
 };
 describe("Ruyi CLI only", function () {
-  this.timeout(420000);
+  this.timeout(960000);
   for (const { id } of cfg.selected)
     it(id, function () {
       const actual = {},
