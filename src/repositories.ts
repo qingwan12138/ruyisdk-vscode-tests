@@ -216,6 +216,16 @@ export async function mirrorInstall(a: any) {
         "base64",
       );
     }
+    // The retry scenario may have installed wlink in the same disposable HOME.
+    const installed = () =>
+      query("list", "--name-contains", "wlink")
+        .find((p) => p.name === "wlink")
+        .vers.filter((v: any) => v.is_installed)
+        .map((v: any) => v.semver);
+    a.prior = installed();
+    if (a.prior.length) cli("uninstall", "-y", "board-util/wlink");
+    a.beforeInstall = installed();
+    assert.deepEqual(a.beforeInstall, []);
     await install("official", "ruyisdk");
     cli("repo", "add", "mirror", url, "--branch", "main", "--priority", "11");
     try {

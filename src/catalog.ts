@@ -179,7 +179,7 @@ export const catalog = [
     kind: "upgrade",
     backend: "fixture",
     steps: "中文界面从 0.1.5 切换到 0.1.6-beta.1，重启复查",
-    expected: "虚拟环境标题、管理仓库命令保持中文",
+    expected: "虚拟环境标题、正文及管理仓库命令在重启前后保持中文",
   },
   {
     id: "SDK-BOUNDARY",
@@ -252,7 +252,8 @@ export const catalog = [
     kind: "setup",
     backend: "fixture",
     steps: "无 Ruyi 启动，模拟 pip 系列安装失败",
-    expected: "显示安装入口、实际尝试 pip/pipx，报错提供指南",
+    expected:
+      "显示安装入口、实际尝试 pip/pipx，报错提供指南，点击后在 Chrome 验证官网地址、标题与正文",
   },
 
   {

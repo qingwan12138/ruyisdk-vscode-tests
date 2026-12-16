@@ -62,3 +62,19 @@ test("individual cases preserve group definitions and backend constraints", () =
     }
   }
 });
+
+test("isolated recovery and channel checks require the real backend", () => {
+  for (const [mode, ids] of [
+    ["recovery", ["PKG-RETRY", "SDK-05"]],
+    ["channels", ["SDK-CHANNELS"]],
+  ] as const) {
+    assert.throws(() => select(mode, { backend: "fixture" }));
+    const group = select(mode, { backend: "real" });
+    assert.deepEqual(
+      group.map((c) => c.id),
+      ids,
+    );
+    for (const c of group)
+      assert.deepEqual(select(mode, { backend: "real", case: c.id }), [c]);
+  }
+});
