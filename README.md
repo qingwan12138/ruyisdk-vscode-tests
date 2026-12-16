@@ -1,77 +1,80 @@
-# RuyiSDK VS Code 插件回归测试
+# RuyiSDK VS Code 扩展自动化测试
 
-[最新 P1 验收报告](docs/P1-acceptance.md) · [逐项结果](docs/P1-49827351496.json) · [完整矩阵](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496)
+[快速开始](#快速开始) · [运行指南](docs/running.md) · [用例清单](docs/cases.md) · [回归报告](docs/P1-acceptance.md) · [Apache-2.0](LICENSE)
 
-[42 项回归与已知问题](docs/regression.md) · [Issue 证据归档与审核](docs/issue-workflow.md) · [P1 收尾矩阵与复验方法](docs/stability.md) · [首轮 P1 报告](docs/P1.md) · [收尾分支](https://github.com/qingwan12138/ruyisdk-vscode-tests/tree/codex/p1-runner)
+本项目为 [RuyiSDK VS Code 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)提供独立的回归测试。可以验证发行版、本地 VSIX 或指定源码提交，检查扩展能否正常激活、界面操作是否符合预期，以及侧栏显示是否与 [Ruyi CLI](https://github.com/ruyisdk/ruyi) 的实际结果一致。
 
-独立验证 [RuyiSDK 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)。[手测清单](docs/cases.md)保留首轮数据，后续结果按测试提交与批次归档。固定回归无需模型服务。
+测试覆盖 SDK 管理、软件包、源码提取与编译、新闻和虚拟环境五个模块。用例源自 [42 份手动测试记录](https://github.com/ruyisdk-test/ruyisdk-vscode-extension-test)。项目使用 TypeScript、Mocha、[微软扩展测试工具](https://code.visualstudio.com/api/working-with-extensions/testing-extension) 和 [Red Hat ExTester](https://redhat-developer.github.io/vscode-extension-tester/)。
 
-## 常用入口
+## 快速开始
 
-- 查看用例并按模块运行，先执行 `npm ci`，再执行 `npm run cases`。
-- [SDK-07 JSON 进度与 curl 历史对照](docs/stability.md#sdk-07-下载进度)。复验真实下载进度，见[版本对照及单条命令](docs/regression.md#下载进度对照)。
-- 导出测试仓库 Issue 预览，使用 `npm run issue:prepare -- 2 4`。参数依次为预览编号、预期图片数。只生成本地文件。
+### 在 GitHub 上运行
 
-## Windows 快速开始
+无需本地 Linux 环境。拥有仓库写入权限的用户可直接运行 [RuyiSDK regression](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml)。其他用户可先 Fork 本仓库，在自己的仓库中启用 Actions。
 
-使用 Node.js 24.22.1、npm、curl、tar 和 .NET Framework 4 自带的 csc.exe。默认自动获取 VS Code 1.149.0，也可以设置环境变量 P0_CODE 指向相同版本的 Code.exe。每条桌面测试请串行运行。
+1. 打开 **Actions → RuyiSDK regression → Run workflow**，选择 `main`。
+2. 按下表选择一种场景。首次使用建议运行第一行，其余参数保留默认值。
+3. 运行结束后，在该次运行的 **Summary** 查看结果，从 **Artifacts** 下载报告和截图。
 
-```powershell
+| 场景 | mode | version | backend | case_id |
+| --- | --- | --- | --- | --- |
+| 检查最新正式版安装与激活 | `host` | `latest` | `fixture` | 留空 |
+| 在 VS Code 侧栏搜索并清除关键词 | `ui` | `latest` | `fixture` | `PKG-CLEAR` |
+| 用真实 Ruyi 安装软件包并核对侧栏 | `ui` | `latest` | `real` | `PKG-04` |
+| 复现历史问题并与修复提交对照 | `baseline` | 固定版本 | `fixture` | 留空 |
+| 运行全部 13 个任务 | `matrix` | `latest` | 由任务指定 | 留空 |
+
+工作流默认模式为 `baseline`。完整矩阵请将 `module` 保持为 `all`。真实后端默认使用 Ruyi `0.55.0`，下载工具链可能需要数百 MiB 流量。工作流仅手动触发。
+
+### 在本地运行
+
+使用 Node.js 24.22.1（见 [版本文件](.nvmrc)）、npm 和 Git。Windows 还需 `curl`、`tar` 和 .NET Framework 4 的 C# 编译器。宿主和 UI 测试需要图形桌面，首次运行会下载 VS Code、扩展及所需工具。
+
+```sh
+git clone https://github.com/qingwan12138/ruyisdk-vscode-tests.git
+cd ruyisdk-vscode-tests
 npm ci
 npm run checks
 npm run cases
 npm run test:host -- --version latest
-npm run test:host -- --version 0.1.8-beta.1
-npm run test:ui -- --version 0.1.8 --case PKG-271
+```
+
+`npm ci` 会自动编译 TypeScript。`checks` 检查测试框架自身，最后一条命令才会启动 VS Code 并验证扩展。修改源码后执行 `npm run build`。
+
+```sh
+# 验证指定发行版的单条 UI 用例
+npm run test:ui -- --version 0.1.8 --case PKG-CLEAR
+
+# 使用本地构建的扩展，运行软件包模块
 npm run test:ui -- --vsix ./extension.vsix --module packages
-npm run test:ui -- --commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7 --case PKG-CLEAR
 ```
 
-修改 TypeScript 后运行 `npm run build`。省略目标等同于 latest，查询 GitHub 最新非预发行版本。版本标签、完整上游提交、VSIX 路径三选一。历史和预发行标签需要上游提供带摘要的对应 VSIX。使用提交时在临时目录按上游锁文件安装和打包。运行前请确认来源可信。遇到 GitHub 匿名 API 限流时可将 RUYI_TEST_GH 指向已登录的 gh.exe。缓存位于 .cache，构建摘要只校验本地复用的一致性。
+桌面测试请串行运行。仅使用可信的 VSIX 和源码提交。真实 CLI、断网测试及部分安装场景需要 Linux，推荐使用上面的 Actions 入口。
 
-| 入口 | 验证对象 |
+## 如何选择测试方式
+
+| 入口 | 验证范围 |
 | --- | --- |
-| test:host | [微软官方工具](https://code.visualstudio.com/api/working-with-extensions/testing-extension)加载已安装的 VSIX，验证 ID、路径、版本、激活、配置和命令 |
-| test:ui | [Red Hat ExTester](https://redhat-developer.github.io/vscode-extension-tester/) 操作真实桌面、通知、侧栏及 Webview。默认英文 |
-| test:setup | fixture 专用，分别验证未预装时的 Marketplace 搜索、中文工作台、双版本 PATH 和无 Ruyi 时的安装器失败 |
-| test:upgrade | 独立 Windows 历史场景 SDK-13，使用中文语言包与 fixture，在同一配置下由 0.1.5 升至 0.1.6-beta.1。运行 npm run test:upgrade，不包含在 all，matrix 另做 Linux 对照 |
-| test:offline | real 专用，预热索引后仅在标准 Actions Linux runner 启动独立断网桌面 |
-| test:cli | real 专用，只运行真实命令行。此入口不安装插件，不计为插件覆盖 |
-| test:channels | Linux 真实 PyPI 0.54.0 与官方二进制并存，检查提示、版本选择和重启持久化 |
-| test:recovery | Linux 真实 CLI 在下载代理拒绝连接后原窗口重试，另测官方仓库与临时 Git 镜像 |
-| test:all | 当前后端适用的全部普通回归。fixture 包含 host、ui、setup，real 包含 host、ui、offline、recovery、channels、cli |
-| baseline | 仅 P0 固定历史对照，分别接受 0.1.8 和固定修复提交 |
+| `test:host` | 在 VS Code 扩展宿主中检查安装路径、版本、激活、配置和命令 |
+| `test:ui` | 操作真实 VS Code 窗口，检查侧栏、通知、命令面板和 Webview |
+| `test:cli` | 直接运行真实 Ruyi，检查软件源、安装、卸载、虚拟环境及编译。此入口不启动 VS Code |
 
-用 `--module packages` 或 `--case PKG-271` 在对应入口筛选。模块还有 host、sdk、build、news、venv。每个入口默认运行该后端全部兼容用例。可用编号及后端见 `npm run cases`。手测编号与自动化执行编号可以多对一。汇总入口 all 与历史对照不接受用例筛选。Windows 适合构建、固定样本和普通宿主验证，真实后端、安装器失败、双版本 PATH 等 Linux 专用项目请使用 Actions。
+**`fixture`** 使用固定索引和模拟命令，便于复现特定数据或错误。宿主与 UI 用例仍使用真实 VS Code。商店搜索、在线指南等场景仍需网络。
 
-## Linux 验证
+**`real`** 在 Linux x86-64 上下载官方 Ruyi，校验 SHA-256 和版本，隔离用户目录、缓存和索引。真实后端失败时不会切换到固定样本。
 
-在本仓库运行 gh。工作流只接受手动触发。默认分支仍保留 P0，分支工作流沿用 p0.yml。版本输入可填 latest、标签或完整提交。指定自己的 VSIX 请使用本地入口。
+## 查看结果
 
-```powershell
-$ref = "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7"
-gh workflow run p0.yml --ref codex/p1 -f mode=matrix -f version=$ref -f ruyi_version=0.55.0
-gh workflow run p0.yml --ref codex/p1 -f mode=baseline
-gh workflow run p0.yml --ref codex/p1 -f mode=ui -f version=latest -f backend=fixture -f case_id=PKG-271
-gh workflow run p0.yml --ref codex/p1 -f mode=ui -f version=$ref -f backend=real -f ruyi_version=0.55.0 -f module=packages
-gh workflow run p0.yml --ref codex/p1 -f mode=offline -f backend=real -f version=$ref
-gh workflow run p0.yml --ref codex/p1 -f mode=all -f backend=real -f version=$ref
-gh run list --branch codex/p1
-```
+本地结果写入 `reports/` 下的独立目录。先看中文 `report.md`，再用 `report.json` 核对测试对象、后端和逐项结果。排查失败时结合 `raw.log`、插件调用记录和界面截图。Actions 产物保留 7 天。
 
-在 Ubuntu 24.04 上使用 Xvfb、ChromeDriver 150.0.7871.124 及 npm 缓存。独立任务最长 30 分钟，失败也上传 reports，保留 7 天。用 `gh run view RUN_ID --log` 和 `gh run download RUN_ID -D reports/cloud-RUN_ID` 复查。大工具链会消耗数百 MiB 下载流量，排查时优先单条执行。
+- `failed` 表示实际结果与断言不符，需结合证据判断原因。
+- `blocked` 表示前置条件不满足，例如 GitHub 限流。脚本错误、环境异常和未执行分别记录。
+- 历史对照中的 `matched` 表示符合指定版本的历史表现。已知限制 `known-limit` 单独统计，不计入普通通过数。
 
-- fixture 使用固定索引和模拟命令。API 和 UI 仍加载真正的插件。错误注入、版本前缀及 curl 进度样本只用于指定场景。
-- real 从 [Ruyi Releases](https://github.com/ruyisdk/ruyi/releases) 下载 amd64 文件并核对 SHA-256、版本。在独立 HOME、XDG 目录初始化、关闭遥测、更新索引。测试完成清理。可传 `--backend real --ruyi-version 0.55.0`。失败直接报告，不切换样本。
-- 插件只拿到临时记录器路径。记录器直传参数、标准流和退出状态。对照查询直接执行二进制，real 要求存在由 Code 发起且成功的指定二进制 list 记录。断网测试用 systemd 临时单元的 PrivateNetwork，桌面仍以普通 runner 用户运行，并检查只有 lo 接口。
+[运行指南](docs/running.md) 提供版本选择、完整命令及退出码说明。[验收报告](docs/P1-acceptance.md) 记录固定版本组合的执行结果、未通过项和对应证据，可用于比较后续版本。
 
-## 历史对照与报告
+## 反馈与贡献
 
-```powershell
-npm run baseline -- --version 0.1.8
-npm run baseline -- --commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7
-```
+测试脚本、环境配置或报告问题请提交到[本仓库 Issues](https://github.com/qingwan12138/ruyisdk-vscode-tests/issues)。请附上复现命令、操作系统、插件与 Ruyi 版本、用例编号及脱敏后的日志。怀疑是扩展问题时，可参考[证据整理指南](docs/issue-workflow.md)核对复现步骤和已有问题。
 
-只有 baseline 核对历史特征及截图。0.1.8 需同时复现 [#271](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/271) 的有包却报空、[#272](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/272) 的分类和搜索均缺失。对照提交要求两项通过。常规回归无预期失败豁免。
-
-每次运行产生独立 reports 子目录，含 report.json、中文 report.md、raw.log 和适用的 preflight.jsonl、calls.jsonl、宿主记录、截图、插件及驱动日志。桌面启动前失败可能没有截图。脚本退出 0 表示通过或历史特征匹配，1 表示业务断言失败，2 表示参数、环境、脚本、前置条件、未执行或清理问题。查看 cases 和 counts 区分原因。断言失败需结合截图和日志归因。报告含本机路径，请勿提交原始产物。
+本项目采用 [Apache License 2.0](LICENSE)。

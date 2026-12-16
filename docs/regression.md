@@ -27,7 +27,7 @@
 
 ```powershell
 $ref = "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7"
-gh workflow run p0.yml --ref codex/p1 -f mode=ui -f backend=real -f version=$ref -f ruyi_version=0.55.0 -f case_id=SDK-DOWNLOAD
+gh workflow run p0.yml --ref main -f mode=ui -f backend=real -f version=$ref -f ruyi_version=0.55.0 -f case_id=SDK-DOWNLOAD
 ```
 
 ## 手测与自动化编号
