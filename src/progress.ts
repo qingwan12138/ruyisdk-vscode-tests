@@ -36,14 +36,16 @@ export async function install(
   pkg: string,
   curl = false,
 ) {
-  notify("install " + pkg);
+  const fetcher = curl ? "curl" : "requests";
+  notify("install " + pkg + " (" + fetcher + ")");
   const child = spawn(binary, ["--porcelain", "install", pkg], {
     cwd: workspace,
-    env: curl ? { ...process.env, RUYI_OVERRIDE_FETCHER: "curl" } : process.env,
+    env: { ...process.env, RUYI_OVERRIDE_FETCHER: fetcher },
     timeout: curl ? 300000 : 900000,
     killSignal: "SIGKILL",
     stdio: ["ignore", "pipe", "pipe"],
   });
+  let previous: { n: number; t: number } | undefined;
   let stderr = "",
     last = 0;
   child.stdout.pipe(process.stdout, { end: false });
@@ -59,7 +61,21 @@ export async function install(
       const value = progress(line, curl);
       if (value && (Date.now() - last >= 10000 || value.startsWith("100%"))) {
         last = Date.now();
-        process.send?.("install " + pkg + " " + value);
+        let speed = "";
+        if (!curl) {
+          const { progress_bytes: n, t } = JSON.parse(line);
+          if (Number.isSafeInteger(t)) {
+            if (previous && t > previous.t && n >= previous.n)
+              speed =
+                " " +
+                (((n - previous.n) * 1e6) / (t - previous.t) / 1048576).toFixed(
+                  2,
+                ) +
+                " MiB/s (区间均速)";
+            previous = { n, t };
+          }
+        }
+        process.send?.("install " + pkg + " " + value + speed);
       }
     });
   }

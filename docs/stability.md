@@ -74,3 +74,10 @@ gh workflow run p0.yml --ref $branch -f mode=ui -f backend=real -f version=$ref 
 - [真实 0.56.0-alpha.20261123](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49805880822) 安装 QEMU 11.0.0-ruyi.20260421 成功。101 条 CLI 进度的总量均为 95,720,659 字节，88 条 UI 采样的总量均为 91.29 MiB。该结果不代表 0.55.0 或未来正式版。
 - **暂缓跟进，未提交上游。** 88 条采样中仅首条出现剩余时间异常，持续时间和复现率未知。真实下载首条 UI 采样显示“Downloaded 0 B of 91.29 MiB (0 B/s, Infinityh NaNm NaNs remaining)”。可在该批次 report.json 的 actual.progress 中查阅。总量检查未覆盖剩余时间格式。
 - [fixture UI 整组](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49806123069) 14/14 通过。旧版配置 13 项和独立 JSON 配置 1 项均执行一次，无阻塞或跳过。
+
+## 版本查询限流和 CLI 进度
+
+- GitHub Actions 单独使用只读令牌查询未固定摘要的发行版元数据。测试进程没有该令牌。固定版本仍校验摘要，插件仍直接请求 GitHub，可能受 runner 出口限流影响。完整矩阵最多同时运行三个任务。
+- SDK-06、SDK-16、SDK-BOUNDARY、SDK-CHANNELS 只有在等待版本通知或检查发行版请求时阻塞，且插件日志明确出现 rate limit exceeded，才允许重跑。若同轮存在其他失败、清理错误或退出码异常则不重跑。等待 60 秒后使用相同参数在新配置下再执行一次。启动场景按单例处理，UI 整组按原组执行。
+- 报告目录保留首轮 attempt-1.json、report.md、截图和日志。重跑使用新目录的 report.json，摘要显示轮次，矩阵仅读取最终报告。第二次限流仍阻塞。单次重跑不能保证额度恢复。
+- 查看 Actions 的 Run isolated extension tests 步骤，或下载 CLI 产物中的 progress.log 和 raw.log。CLI 用例开始、命令切换、结束均报告耗时。Mocha 运行期间每 30 秒打印当前状态。普通安装使用与插件一致的 requests 后端，CLI-CURL 单独指定 curl。安装时读取真实 JSON 字节数或 curl 百分比。JSON 事件有时间戳时根据相邻采样计算区间均速，通常每 10 秒更新，缺少总量时只报已知字节数。心跳里的进度是最后一次观测值，不代表下载仍在推进。下载前的环境初始化另计。
