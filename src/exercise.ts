@@ -1,5 +1,6 @@
 import { networkInterfaces } from "node:os";
 import {
+  EditorView,
   TextEditor,
   Key,
   By,
@@ -337,8 +338,20 @@ export async function exercise(id: string, a: any) {
       return;
     }
     case "SDK-08": {
+      // The news editor retains another iframe. ExTester may otherwise bind to it while Home is opening.
+      const editors = new EditorView();
+      a.tabs = await editors.getOpenEditorTitles();
+      if (a.tabs.includes("Ruyi News Cards"))
+        await editors.closeEditor("Ruyi News Cards");
       const openGuide = async () => {
         await wb.executeCommand("RuyiSDK: Show Home Page");
+        await browser.driver.wait(
+          async () =>
+            (await (await visible(".tab.active")).getText()).trim() ===
+            "RuyiSDK",
+          12000,
+          "等待首页成为活动编辑器",
+        );
         await frame(async () => {
           await (await visible("button[onclick*=openWalkthrough]")).click();
         });
@@ -498,6 +511,25 @@ export async function exercise(id: string, a: any) {
         fs.readFileSync(join(cfg.profile, "User/settings.json"), "utf8"),
       )["ruyi.ruyiPath"];
       assert.equal(a.path, cfg.alt);
+      if (!a.choices.includes("Outdated")) {
+        const logs = join(cfg.profile, "logs");
+        const reason = fs
+          .readdirSync(logs, { recursive: true })
+          .map(String)
+          .filter((f) => f.endsWith("RuyiSDK.log"))
+          .sort()
+          .at(-1);
+        if (reason) {
+          const last = fs
+            .readFileSync(join(logs, reason), "utf8")
+            .split("\n")
+            .filter((l) =>
+              /Failed to fetch GitHub releases|Fetched [0-9]+ releases/.test(l),
+            )
+            .at(-1);
+          if (last?.includes("rate limit exceeded")) throw new Blocked(last);
+        }
+      }
       assert.match(a.choices, /Outdated/);
       return;
     }

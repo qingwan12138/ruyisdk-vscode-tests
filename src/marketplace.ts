@@ -105,6 +105,8 @@ export async function marketplace(a: any) {
     result.order = Object.fromEntries(positions);
     result.seen = [...new Set(positions.values())];
     result.loaded = positions.size;
+    result.duplicates = result.loaded - result.seen.length;
+    result.positions = Object.fromEntries(positions);
     result.last = Math.max(0, ...positions.keys());
     writeFileSync(
       join(cfg.out, "market-" + q.replaceAll(" ", "-") + ".png"),

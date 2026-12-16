@@ -2,7 +2,7 @@ import { upgrade } from "./upgrade";
 import { marketplace } from "./marketplace";
 import { restartProfile, notice, visible } from "./pages";
 import { symlinkSync, existsSync, readdirSync, readFileSync } from "node:fs";
-import { By, Workbench, InputBox } from "vscode-extension-tester";
+import { By, Key, Workbench, InputBox } from "vscode-extension-tester";
 import assert from "node:assert/strict";
 import { browser, cfg, action, expand, stable, openPackages } from "./pages";
 import { exercise } from "./exercise";
@@ -274,23 +274,34 @@ describe("RuyiSDK Packages", function () {
             await driver.takeScreenshot(),
             "base64",
           );
-          await failure.takeAction("Open Installation Guide");
+          // The notification center can reorder rows while the initial index request fails.
+          // Wait for the target to settle and use keyboard activation on that exact button.
+          const guide = await failure.findElement(
+            By.xpath(
+              ".//*[@role='button' and normalize-space(.)='Open Installation Guide']",
+            ),
+          );
+          await guide.sendKeys(Key.ENTER);
           const root = process.env.TEST_RESOURCES!;
-          await driver.wait(async () => {
-            if (existsSync(join(root, "opened"))) return true;
-            for (const btn of await driver.findElements(
-              By.css(".monaco-dialog-box .monaco-button"),
-            )) {
-              if (
-                (await btn.isDisplayed()) &&
-                (await btn.getText()) === "Open"
-              ) {
-                await btn.click();
-                break;
+          await driver.wait(
+            async () => {
+              if (existsSync(join(root, "opened"))) return true;
+              for (const btn of await driver.findElements(
+                By.css(".monaco-dialog-box .monaco-button"),
+              )) {
+                if (
+                  (await btn.isDisplayed()) &&
+                  (await btn.getText()) === "Open"
+                ) {
+                  await btn.click();
+                  break;
+                }
               }
-            }
-            return false;
-          }, 12000);
+              return false;
+            },
+            25000,
+            "等待系统 URL 处理器收到指南地址",
+          );
           actual.url = readFileSync(join(root, "opened"), "utf8").trim();
           assert.equal(
             actual.url,
