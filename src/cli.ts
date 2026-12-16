@@ -63,6 +63,7 @@ async function main() {
       return;
     }
   }
+  const market = mode === "setup" && o.case === "SDK-01";
   const chinese = mode === "setup" && o.case === "SDK-02";
   const missing = mode === "setup" && o.case === "SDK-14";
   const locale = chinese ? "zh-cn" : "en";
@@ -316,14 +317,24 @@ async function main() {
       .stdout.trim()
       .split(/\s/)[0];
     assert.equal(report.vscode, vscode);
-    run(cli, [...flags, "--install-extension", vsix, "--force"]);
-    assert.ok(
-      run(cli, [...flags, "--list-extensions", "--show-versions"])
-        .stdout.toLowerCase()
-        .split(/\r?\n/)
-        .includes(id + "@" + version),
-    );
-    report.installed = id + "@" + version;
+    if (market) {
+      assert.ok(
+        !run(cli, [...flags, "--list-extensions"])
+          .stdout.toLowerCase()
+          .includes(id),
+      );
+      report.fixture = "Marketplace 外部查询，目标未安装，无 CLI 调用";
+      report.installed = false;
+    } else {
+      run(cli, [...flags, "--install-extension", vsix, "--force"]);
+      assert.ok(
+        run(cli, [...flags, "--list-extensions", "--show-versions"])
+          .stdout.toLowerCase()
+          .split(/\r?\n/)
+          .includes(id + "@" + version),
+      );
+      report.installed = id + "@" + version;
+    }
     if (chinese) {
       const langpack = "MS-CEINTL.vscode-language-pack-zh-hans";
       run(cli, [...flags, "--install-extension", langpack, "--force"]);
@@ -496,7 +507,7 @@ exit 1
     try {
       collect(test.status!);
     } finally {
-      if (missing) {
+      if (missing || market) {
         assert.equal(read(ctx.calls), "");
         report.noRuyiCalls = true;
       } else verifyCalls(ctx, out, o.backend === "real");

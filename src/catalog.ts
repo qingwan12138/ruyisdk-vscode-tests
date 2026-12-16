@@ -153,6 +153,14 @@ const extra = [
 }));
 export const catalog = [
   {
+    id: "SDK-01",
+    module: "sdk",
+    kind: "setup",
+    backend: "fixture",
+    steps: "未安装目标扩展时搜索五个关键词",
+    expected: "各搜索结果包含目标扩展 ID",
+  },
+  {
     id: "SDK-06",
     module: "sdk",
     kind: "setup",

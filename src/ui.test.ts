@@ -1,3 +1,4 @@
+import { marketplace } from "./marketplace";
 import { notice, visible } from "./pages";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { Workbench, InputBox } from "vscode-extension-tester";
@@ -27,6 +28,11 @@ describe("RuyiSDK Packages", function () {
       };
       let driver = browser.driver;
       try {
+        if (id === "SDK-01") {
+          await marketplace(actual);
+          result.status = "passed";
+          return;
+        }
         if (id === "SDK-06") {
           if (process.platform !== "linux")
             throw new Blocked("需要 Linux PATH");
