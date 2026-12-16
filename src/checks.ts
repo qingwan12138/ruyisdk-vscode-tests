@@ -103,3 +103,21 @@ test("issue export removes only the preview note and preserves attachment order"
   assert.throws(() => prepareIssue("下载", "extra\n" + body, 1));
   assert.equal(prepareIssue("下载", "## 问题描述\n文字", 0).links.length, 0);
 });
+import { searchStatus } from "./searchStatus";
+test("SDK-01: a duplicate at the page boundary cannot prove absence", () => {
+  const rows = new Map(
+    Array.from({ length: 120 }, (_, i) => [i + 1, "publisher." + i] as const),
+  );
+  rows.set(51, rows.get(49)!);
+  assert.equal(searchStatus(rows, 120, "ruyisdk.target"), "incomplete");
+  rows.set(51, "publisher.50");
+  assert.equal(searchStatus(rows, 120, "ruyisdk.target"), "absent");
+  rows.delete(50);
+  rows.set(121, "publisher.49");
+  assert.equal(searchStatus(rows, 120, "ruyisdk.target"), "incomplete");
+  assert.equal(searchStatus(new Map(), 0, "ruyisdk.target"), "incomplete");
+  rows.set(51, "ruyisdk.target-other");
+  assert.equal(searchStatus(rows, 120, "ruyisdk.target"), "incomplete");
+  rows.set(51, "ruyisdk.target");
+  assert.equal(searchStatus(rows, 120, "ruyisdk.target"), "found");
+});
