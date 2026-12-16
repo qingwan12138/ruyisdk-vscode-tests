@@ -18,7 +18,8 @@
     "test:all": "node dist/cli.js all",
     "test:cli": "node dist/cli.js cli",
     "test:offline": "node dist/cli.js offline",
-    "test:setup": "node dist/cli.js setup"
+    "test:setup": "node dist/cli.js setup",
+    "test:upgrade": "node dist/cli.js upgrade"
   },
   "devDependencies": {
     "@types/mocha": "10.0.10",

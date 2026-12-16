@@ -1,3 +1,4 @@
+import { upgrade } from "./upgrade";
 import { marketplace } from "./marketplace";
 import { notice, visible } from "./pages";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -91,7 +92,7 @@ describe("RuyiSDK Packages", function () {
           result.status = "passed";
           return;
         }
-        if (id === "SDK-02") {
+        if (id === "SDK-02" || id === "SDK-13") {
           const packFile = join(cfg.profile, "languagepacks.json");
           actual.initialMenu = await (await visible(".menubar")).getText();
           if (!actual.initialMenu.includes("文件")) {
@@ -113,9 +114,7 @@ describe("RuyiSDK Packages", function () {
           }
 
           // ExTester ActivityBar assumes the English aria-label "Active View Switcher".
-          await (
-            await visible(".activitybar [aria-label*='RuyiSDK' i]")
-          ).click();
+          await (await visible(".activitybar [aria-label*='Ruyi' i]")).click();
           await driver.wait(async () => {
             actual.sidebar = await (await visible(".part.sidebar")).getText();
             return (
@@ -128,6 +127,14 @@ describe("RuyiSDK Packages", function () {
             throw new Blocked("中文语言包未生效");
           assert.match(actual.sidebar, /RuyiSDK 软件包/i);
           assert.match(actual.sidebar, /RuyiSDK 虚拟环境/i);
+          if (id === "SDK-13") {
+            this.timeout(200000);
+            try {
+              await upgrade(actual);
+            } finally {
+              driver = browser.driver;
+            }
+          }
           await driver.wait(
             () => readFileSync(cfg.calls, "utf8").includes('"list"'),
             12000,

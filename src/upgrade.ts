@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { Key } from "vscode-extension-tester";
+import { cfg, browser, visible } from "./pages";
+
+function code(...args: string[]) {
+  const argv = [
+    cfg.cli,
+    "--user-data-dir=" + cfg.profile,
+    "--extensions-dir=" + cfg.extensions,
+    ...args,
+  ];
+  if (argv.some((x) => /["%\r\n]/.test(x))) throw Error("非法路径");
+  const options = {
+    encoding: "utf8",
+    timeout: 55000,
+    windowsHide: true,
+  } as const;
+  return process.platform === "win32"
+    ? execFileSync(argv.map((x) => '"' + x + '"').join(" "), [], {
+        ...options,
+        shell: true,
+      })
+    : execFileSync(cfg.cli, argv.slice(1), options);
+}
+
+async function capture(key: string) {
+  const driver = browser.driver;
+  const sidebar = await (await visible(".part.sidebar")).getText();
+  await driver
+    .actions()
+    .keyDown(Key.CONTROL)
+    .keyDown(Key.SHIFT)
+    .sendKeys("p")
+    .keyUp(Key.SHIFT)
+    .keyUp(Key.CONTROL)
+    .perform();
+  await visible(".quick-input-widget input");
+  await driver.actions().sendKeys("管理仓库").perform();
+  await driver.sleep(850);
+  const command = await (await visible(".quick-input-widget")).getText();
+  writeFileSync(
+    join(cfg.out, key + ".png"),
+    await driver.takeScreenshot(),
+    "base64",
+  );
+  await driver.actions().sendKeys(Key.ESCAPE).perform();
+  return { sidebar, command };
+}
+export async function upgrade(a: any) {
+  a.before = await capture("before");
+  a.install = code("--install-extension", cfg.next.vsix, "--force");
+  a.installed = code("--list-extensions", "--show-versions");
+  assert.ok(
+    a.installed.toLowerCase().includes(cfg.id + "@" + cfg.next.info.version),
+  );
+  await browser.driver.sleep(2400);
+  a.live = await capture("live");
+  await browser.quit();
+  await browser.start(cfg.code, [cfg.workspace]);
+  await browser.waitForWorkbench(45000);
+  await browser.driver.manage().setTimeouts({ implicit: 0 });
+  await (await visible(".activitybar [aria-label*='Ruyi' i]")).click();
+  a.restarted = await capture("restarted");
+  for (const stage of [a.before, a.live, a.restarted]) {
+    assert.match(stage.sidebar, /RuyiSDK 虚拟环境/i);
+    assert.match(stage.command, /Ruyi(SDK)?.*管理仓库/i);
+  }
+}

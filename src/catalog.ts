@@ -153,6 +153,14 @@ const extra = [
 }));
 export const catalog = [
   {
+    id: "SDK-13",
+    module: "sdk",
+    kind: "upgrade",
+    backend: "fixture",
+    steps: "中文界面从 0.1.5 切换到 0.1.6-beta.1，重启复查",
+    expected: "虚拟环境标题、管理仓库命令保持中文",
+  },
+  {
     id: "SDK-01",
     module: "sdk",
     kind: "setup",

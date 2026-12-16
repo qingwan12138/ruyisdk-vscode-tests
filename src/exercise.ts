@@ -32,14 +32,31 @@ async function details(a: any, pattern: RegExp, token: string) {
     a,
     token === "Build system detection rules" ? "View Example" : "View Details",
   );
-  await browser.driver.wait(async () => {
-    a.text = (
-      await (
-        await visible(".editor-instance .monaco-editor .view-lines")
-      ).getText()
-    ).replaceAll("\u00a0", " ");
-    return !!a.text;
-  }, 8000);
+  let previous = "";
+  await browser.driver.wait(
+    async () => {
+      a.text = await browser.driver.executeScript<string>(() =>
+        Array.from(
+          document.querySelectorAll<HTMLElement>(
+            ".editor-instance .monaco-editor .view-lines",
+          ),
+        )
+          .filter(
+            (el) =>
+              el.checkVisibility() && el.getBoundingClientRect().height > 0,
+          )
+          .map((el) => el.innerText)
+          .join("\n")
+          .replaceAll("\u00a0", " "),
+      );
+      if (a.text && a.text === previous) return true;
+      previous = a.text;
+      return false;
+    },
+    8000,
+    "未获得稳定的详情正文",
+    500,
+  );
   assert.ok(a.text.includes(token));
 }
 

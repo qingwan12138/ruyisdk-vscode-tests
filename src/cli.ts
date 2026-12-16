@@ -64,7 +64,16 @@ async function main() {
     }
   }
   const market = mode === "setup" && o.case === "SDK-01";
-  const chinese = mode === "setup" && o.case === "SDK-02";
+  const upgrade = mode === "upgrade";
+  if (
+    upgrade &&
+    (o.backend !== "fixture" ||
+      o.commit ||
+      o.vsix ||
+      (o.version && o.version !== "0.1.5"))
+  )
+    throw Error("升级场景仅支持固定历史版本");
+  const chinese = upgrade || (mode === "setup" && o.case === "SDK-02");
   const missing = mode === "setup" && o.case === "SDK-14";
   const locale = chinese ? "zh-cn" : "en";
 
@@ -226,7 +235,14 @@ async function main() {
       collect(suite.status!);
       return;
     }
-    const { vsix, info } = await prepare(o, tools);
+    const { vsix, info } = await prepare(
+      upgrade ? { version: "0.1.5" } : o,
+      tools,
+    );
+    const next = upgrade
+      ? await prepare({ version: "0.1.6-beta.1" }, tools)
+      : undefined;
+    report.upgrade = next?.info;
     Object.assign(report, info);
     const { version } = info;
     const code = process.env.P0_CODE || (await downloadAndUnzipVSCode(vscode));
@@ -423,6 +439,8 @@ exit 1
       expected,
       backend: o.backend,
       alt,
+      cli,
+      next,
       binary: ctx.binary,
       compiler,
       setupError,
