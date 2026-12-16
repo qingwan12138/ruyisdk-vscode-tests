@@ -71,6 +71,13 @@ const extra = [
   ["NEWS-01", "news", "CLI 阅读后重新打开卡片", "已读标记同步", "real"],
   ["NEWS-07", "news", "切换仅未读后恢复", "过滤结果与真实 CLI 一致", "real"],
   [
+    "VENV-01",
+    "venv",
+    "选择加入模拟器，采集可见顺序",
+    "名称按字母顺序排列（实现观察）",
+    "real",
+  ],
+  [
     "VENV-07",
     "venv",
     "打开预置真实环境的工作区",
@@ -143,8 +150,8 @@ export const catalog = [
     module: "sdk",
     kind: "setup",
     backend: "fixture",
-    steps: "安装官方中文语言包，用中文启动扩展宿主",
-    expected: "VS Code 语言与 RuyiSDK 命令及视图标题一致",
+    steps: "安装官方简中语言包并打开 RuyiSDK 侧栏",
+    expected: "VS Code 菜单与软件包、虚拟环境视图均为中文",
   },
   {
     id: "SDK-14",

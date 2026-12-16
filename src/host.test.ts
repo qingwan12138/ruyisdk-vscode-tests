@@ -39,20 +39,6 @@ suite("Installed VSIX", () => {
       assert.equal(evidence.ruyi, config.ruyi);
       status = "failed";
       assert.ok(ext.isActive);
-      if (key === "SDK-02") {
-        const manifest = ext.packageJSON.contributes;
-        const title = manifest.commands.find(
-          (c: any) => c.command === "ruyi.home.show",
-        ).title;
-        const view: any = Object.values(manifest.views)
-          .flat()
-          .find((v: any) => v.id === "ruyiVenvsView");
-        const labels = { title: title.value ?? title, view: view?.name };
-        Object.assign(evidence, labels);
-        console.log(labels);
-        assert.equal(labels.title, "显示首页");
-        assert.equal(labels.view, "RuyiSDK 虚拟环境");
-      }
       for (const name of ["search", "clearSearch"])
         assert.ok(commands.includes("ruyi.packages." + name));
       await vscode.commands.executeCommand("ruyi.packages.clearSearch");

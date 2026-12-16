@@ -121,7 +121,7 @@ async function install(id: string, a: any) {
     ).getText();
     assert.match(
       a.details,
-      /resolve|connect|network|curl:|unreachable|download/i,
+      /resolve|connect|network|curl:|unreachable|failed to fetch|all source URLs have failed/i,
     );
     a.versions = query("list", "--name-contains", "wlink")
       .find((r) => r.name === "wlink")
@@ -285,6 +285,7 @@ export async function exercise(id: string, a: any) {
     case "PKG-03":
     case "PKG-04":
       return install(id, a);
+    case "VENV-01":
     case "VENV-03":
     case "VENV-04":
     case "VENV-06":

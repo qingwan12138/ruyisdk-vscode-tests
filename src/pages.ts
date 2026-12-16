@@ -12,7 +12,7 @@ export const browser = new VSBrowser(
   cfg.settings,
   undefined,
   undefined,
-  "en",
+  cfg.locale,
 );
 export let pane: CustomTreeSection;
 type State = {

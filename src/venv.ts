@@ -24,7 +24,7 @@ async function pick(prompt: string, value: string) {
   await box.setText(value);
   await box.confirm();
 }
-async function wizard(a: any) {
+async function wizard(a: any, emulators = false) {
   await new Workbench().executeCommand("RuyiSDK: Create a New Venv");
   await pick("Select a profile", "generic");
   const tools = await input("one or more toolchains");
@@ -38,6 +38,29 @@ async function wizard(a: any) {
   assert.ok(a.choice.includes(cfg.compiler) && a.choice.includes("Installed"));
   await (await row.findElement(By.css(".monaco-checkbox"))).click();
   await tools.confirm();
+  if (emulators) {
+    await pick("Include an emulator", "Yes");
+    const box = await input("Select an emulator");
+    try {
+      a.items = await Promise.all(
+        (
+          await browser.driver.findElements(
+            By.css(".quick-input-widget .monaco-list-row .label-name"),
+          )
+        ).map((el) => el.getText()),
+      );
+      a.names = a.items.map((s: string) => s.trim()).filter(Boolean);
+      if (new Set(a.names).size < 2)
+        throw new Blocked("可见模拟器不足两个名称，无法比较");
+      assert.deepEqual(
+        a.names,
+        [...a.names].sort((x, y) => x.localeCompare(y)),
+      );
+    } finally {
+      await box.cancel();
+    }
+    return;
+  }
   await pick("Include an emulator", "No");
   await pick("Path to create", "./created");
   await pick("Include a sysroot", "Disabled");
@@ -58,6 +81,7 @@ export async function venv(id: string, a: any) {
     .getContent()
     .getSection("RuyiSDK Virtual Environment", CustomTreeSection);
   await tree.expand();
+  if (id === "VENV-01") return wizard(a, true);
   if (id === "VENV-03") {
     await wizard(a);
     a.created = await (await tree.findItem("created"))?.getText();

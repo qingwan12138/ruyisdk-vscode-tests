@@ -230,7 +230,7 @@ async function main() {
     const { version } = info;
     const code = process.env.P0_CODE || (await downloadAndUnzipVSCode(vscode));
     const cli = resolveCliPathFromVSCodeExecutablePath(code);
-    const profile = join(dir, "profile"),
+    const profile = join(dir, chinese ? "settings" : "profile"),
       workspace = join(dir, "workspace"),
       extensions = join(dir, "extensions");
 
@@ -285,7 +285,7 @@ async function main() {
     if (
       o.backend === "real" &&
       selected.some((c) =>
-        ["VENV-03", "VENV-04", "VENV-06", "VENV-07"].includes(c.id),
+        ["VENV-01", "VENV-03", "VENV-04", "VENV-06", "VENV-07"].includes(c.id),
       )
     ) {
       try {
@@ -338,7 +338,7 @@ async function main() {
         );
       if (!report.langpack) throw new Blocked("缺少简体中文语言包");
     }
-    const ui = mode !== "host" && !chinese;
+    const ui = mode !== "host";
     if (missing) {
       if (process.platform !== "linux")
         throw new Blocked("安装向导仅测试 Linux");

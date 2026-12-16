@@ -1,6 +1,6 @@
 import { notice, visible } from "./pages";
 import { readFileSync } from "node:fs";
-import { InputBox } from "vscode-extension-tester";
+import { ActivityBar, InputBox } from "vscode-extension-tester";
 import assert from "node:assert/strict";
 import { browser, cfg, action, expand, stable, openPackages } from "./pages";
 import { exercise } from "./exercise";
@@ -27,6 +27,31 @@ describe("RuyiSDK Packages", function () {
       };
       const driver = browser.driver;
       try {
+        if (id === "SDK-02") {
+          const control = await driver.wait(
+            async () => await new ActivityBar().getViewControl("RuyiSDK"),
+            18000,
+          );
+          await control!.openView();
+          await driver.wait(async () => {
+            actual.sidebar = await (await visible(".part.sidebar")).getText();
+            return (
+              actual.sidebar.includes("RuyiSDK") ||
+              actual.sidebar.includes("RUYISDK")
+            );
+          }, 8500);
+          actual.menu = await (await visible(".menubar")).getText();
+          if (!actual.menu.includes("文件"))
+            throw new Blocked("中文语言包未生效");
+          assert.match(actual.sidebar, /RuyiSDK 软件包/i);
+          assert.match(actual.sidebar, /RuyiSDK 虚拟环境/i);
+          await driver.wait(
+            () => readFileSync(cfg.calls, "utf8").includes('"list"'),
+            12000,
+          );
+          result.status = "passed";
+          return;
+        }
         if (id === "SDK-14") {
           await notice(/Ruyi not found/, actual, "Install Ruyi");
           await notice(/Automatic installation failed/, actual);
@@ -107,6 +132,17 @@ describe("RuyiSDK Packages", function () {
             result.status = "failed";
             throw Error("缺少目标 qemu 包");
           }
+          const children = final.rows.slice(final.rows.indexOf("emulator") + 1);
+          const end = final.levels
+            .slice(final.rows.indexOf("emulator") + 1)
+            .indexOf(1);
+          actual.emulators = children
+            .slice(0, end < 0 ? undefined : end)
+            .sort();
+          assert.deepEqual(
+            actual.emulators,
+            [...cfg.expected.qemuNames].sort(),
+          );
           if (final.message === empty) result.signature = "#271";
           result.status =
             final.message === "Searching 'qemu'" ? "passed" : "failed";
