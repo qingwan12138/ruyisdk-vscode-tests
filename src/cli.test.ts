@@ -1,0 +1,124 @@
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import { join } from "node:path";
+import assert from "node:assert/strict";
+import { Blocked, category } from "./results";
+const cfg = JSON.parse(process.env.P0!);
+const { workspace, binary, out } = cfg;
+function exec(file: string, ...args: string[]) {
+  const r = spawnSync(file, args, {
+    cwd: workspace,
+    encoding: "utf8",
+    timeout: 300000,
+    maxBuffer: 16777216,
+  });
+  console.log(file, args, r.status, r.stdout, r.stderr);
+  if (r.error) throw r.error;
+  if (r.status !== 0) {
+    if (
+      /HTTP|fetch|network|connect|download|mirror|timed out|curl:|certificate/i.test(
+        r.stderr,
+      )
+    )
+      throw new Blocked("下载或网络前置失败 " + r.stderr.slice(-500));
+    throw Error(
+      args.join(" ") + " exit " + r.status + " " + r.stderr.slice(-400),
+    );
+  }
+  return r.stdout.trim();
+}
+const cli = (...args: string[]) => exec(binary, ...args);
+const rows = (...args: string[]) =>
+  cli("--porcelain", ...args)
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((x) => JSON.parse(x));
+const installed = () =>
+  rows("list", "--name-contains", "wlink")
+    .find((x) => x.name === "wlink")
+    ?.vers.filter((v: any) => v.is_installed)
+    .map((v: any) => v.semver);
+const operations: Record<string, (e: any) => void> = {
+  "CLI-REPO"(e) {
+    const priority = () =>
+      rows("repo", "list").find((x) => x.id === "ruyisdk").priority;
+    e.before = priority();
+    try {
+      cli("repo", "set-priority", "ruyisdk", "17");
+      e.changed = priority();
+      assert.equal(e.changed, 17);
+    } finally {
+      cli("repo", "set-priority", "ruyisdk", String(e.before));
+      e.restored = priority();
+      assert.equal(e.restored, e.before);
+    }
+  },
+  "CLI-PKG"(e) {
+    e.before = installed();
+    if (!e.before || e.before.length)
+      throw new Blocked("需要可用且未安装的 wlink");
+    cli("install", "board-util/wlink");
+    e.installed = installed();
+    assert.ok(
+      e.installed.length &&
+        e.installed.every((v: string) => cfg.expected.versions.includes(v)),
+    );
+    cli("uninstall", "-y", "board-util/wlink");
+    e.after = installed();
+    assert.deepEqual(e.after, []);
+  },
+  "CLI-SOURCE"(e) {
+    const dest = join(workspace, "demo");
+    fs.mkdirSync(dest);
+    cli("extract", "-d", dest, "source/ruyisdk-demo");
+    e.files = fs
+      .readdirSync(dest, { recursive: true })
+      .filter((f) => fs.statSync(join(dest, String(f))).isFile());
+    assert.ok(e.files.length);
+  },
+  "CLI-VENV"(e) {
+    const profiles = rows("entity", "list", "-t", "profile-v1").map(
+      (v) => v.data?.["profile-v1"]?.id ?? v.entity_id,
+    );
+    if (!profiles.includes("generic"))
+      throw new Blocked("缺少 generic profile");
+    cli("install", "gnu-plct");
+    const dir = join(workspace, "env");
+    cli("venv", "-t", "gnu-plct", "generic", dir);
+    e.bin = fs.readdirSync(join(dir, "bin"));
+    assert.ok(e.bin.includes("ruyi-activate"));
+    const gcc = e.bin.find((f: string) => f.endsWith("-gcc"));
+    assert.ok(gcc);
+    fs.writeFileSync(join(workspace, "main.c"), "int main(void){return 0;}");
+    e.machine = exec(
+      "bash",
+      "-ec",
+      'source ./env/bin/ruyi-activate; "$1" -c main.c -o main.o; readelf -h main.o',
+      "test",
+      gcc,
+    );
+    assert.match(e.machine, /RISC-V/);
+  },
+};
+describe("Ruyi CLI only", function () {
+  this.timeout(420000);
+  for (const { id } of cfg.selected)
+    it(id, function () {
+      const actual = {},
+        start = Date.now();
+      const r: any = { actual, status: "passed" };
+      try {
+        operations[id](actual);
+      } catch (err) {
+        r.status =
+          err instanceof assert.AssertionError ? "failed" : category(err);
+        r.error = String(err);
+        throw err;
+      } finally {
+        fs.writeFileSync(
+          join(out, id + ".json.result"),
+          JSON.stringify({ ...r, durationMs: Date.now() - start }),
+        );
+      }
+    });
+});

@@ -44,11 +44,15 @@ async function main() {
     (o.backend === "fixture" && o["ruyi-version"] !== undefined)
   )
     throw Error("后端参数无效");
+  if (mode === "cli" && o.backend !== "real")
+    throw Error("cli 模式必须使用 real");
   validate(o, mode === "baseline");
   if (mode === "all") {
     if (o.case || (o.module && o.module !== "all"))
       throw Error("all 不接受筛选，请用指定入口");
-    const statuses = ["host", "ui"].map(
+    const statuses = (
+      o.backend === "real" ? ["host", "ui", "cli"] : ["host", "ui"]
+    ).map(
       (kind) =>
         spawnSync(process.execPath, [__filename, kind, ...args], {
           stdio: "inherit",
@@ -82,6 +86,26 @@ async function main() {
     log: "raw.log",
     cases: selected.map((c) => ({ ...c, status: "not-run" })),
   };
+  function collect(status: number) {
+    report.runnerExit = status;
+    for (const c of report.cases) {
+      const file = join(out, c.id + ".json.result");
+      if (fs.existsSync(file))
+        Object.assign(c, { durationMs: Date.now() - started }, json(file));
+    }
+    assert.ok(
+      report.cases.every((c: any) => ["passed", "failed"].includes(c.status)),
+      "未执行或运行异常",
+    );
+    report.exitCode = report.cases.some((c: any) => c.status === "failed")
+      ? 1
+      : 0;
+    assert.equal(
+      status,
+      report.cases.filter((c: any) => c.status === "failed").length,
+      "Mocha 退出码与实际失败数不同",
+    );
+  }
   function run(
     file: string,
     args: string[],
@@ -142,6 +166,25 @@ async function main() {
     )
       throw new Blocked("真实模式需要 Linux amd64");
     const tools = { dir, cache, fetch, run };
+    if (mode === "cli") {
+      isolate(dir);
+      const ctx = backend(tools, report, o["ruyi-version"] ?? "0.55.0");
+      const workspace = join(dir, "workspace");
+      fs.mkdirSync(workspace);
+      Object.assign(report, {
+        version: report.ruyi.version,
+        source: report.ruyi.url,
+      });
+      process.env.P0 = JSON.stringify({ ...ctx, workspace, out, selected });
+      const suite = run(
+        process.execPath,
+        ["node_modules/mocha/bin/mocha.js", "--fail-zero", "dist/cli.test.js"],
+        process.cwd(),
+        false,
+      );
+      collect(suite.status!);
+      return;
+    }
     const { vsix, info } = await prepare(o, tools);
     Object.assign(report, info);
     const { version } = info;
@@ -264,32 +307,16 @@ async function main() {
       process.cwd(),
       false,
     );
-    report.runnerExit = test.status;
-    for (const c of report.cases) {
-      const file = join(out, c.id + ".json.result");
-      if (fs.existsSync(file))
-        Object.assign(c, { durationMs: Date.now() - testStart }, json(file));
+    if (ui && fs.existsSync(join(dir, "chromedriver.log")))
+      fs.copyFileSync(
+        join(dir, "chromedriver.log"),
+        join(out, "chromedriver.log"),
+      );
+    try {
+      collect(test.status!);
+    } finally {
+      verifyCalls(ctx, out, o.backend === "real");
     }
-    verifyCalls(ctx, out, o.backend === "real");
-    if (ui) {
-      if (fs.existsSync(join(dir, "chromedriver.log")))
-        fs.copyFileSync(
-          join(dir, "chromedriver.log"),
-          join(out, "chromedriver.log"),
-        );
-    }
-    assert.ok(
-      report.cases.every((c: any) => ["passed", "failed"].includes(c.status)),
-      "未执行或运行异常",
-    );
-    report.exitCode = report.cases.some((c: any) => c.status === "failed")
-      ? 1
-      : 0;
-    assert.equal(
-      test.status,
-      report.cases.filter((c: any) => c.status === "failed").length,
-      "Mocha 退出码与实际失败数不同",
-    );
     if (mode === "baseline") {
       const [q, b] = report.cases;
       for (const c of report.cases)

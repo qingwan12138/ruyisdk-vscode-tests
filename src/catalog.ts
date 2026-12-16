@@ -17,6 +17,28 @@ const host = {
 };
 
 export const catalog = [
+  ...[
+    [
+      "CLI-REPO",
+      "packages",
+      "修改默认仓库优先级并恢复",
+      "优先级 17 并恢复原值",
+    ],
+    ["CLI-PKG", "packages", "安装和卸载 wlink", "CLI 状态随安装和卸载变化"],
+    ["CLI-SOURCE", "build", "提取 ruyisdk-demo", "目标目录出现文件"],
+    [
+      "CLI-VENV",
+      "venv",
+      "安装 gnu-plct，创建激活环境并交叉编译",
+      "产物为 RISC-V",
+    ],
+  ].map(([id, module, steps, expected]) => ({
+    id,
+    module,
+    steps,
+    expected,
+    kind: "cli",
+  })),
   { ...host, module: "host", kind: "host" },
   ...packages.map((c) => ({ ...c, module: "packages", kind: "ui" })),
 ];

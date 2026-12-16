@@ -15,7 +15,8 @@
     "baseline": "node dist/cli.js baseline",
     "prepare": "npm run build",
     "checks": "node --test dist/checks.js",
-    "test:all": "node dist/cli.js all"
+    "test:all": "node dist/cli.js all",
+    "test:cli": "node dist/cli.js cli"
   },
   "devDependencies": {
     "@types/mocha": "10.0.10",
