@@ -7,7 +7,7 @@
 ## 常用入口
 
 - 查看用例并按模块运行，先执行 `npm ci`，再执行 `npm run cases`。
-- 复验下载进度，见[版本对照及单条命令](docs/regression.md#下载进度对照)。
+- [SDK-07 JSON 进度与 curl 历史对照](docs/stability.md#sdk-07-下载进度)。复验真实下载进度，见[版本对照及单条命令](docs/regression.md#下载进度对照)。
 - 导出测试仓库 Issue 预览，使用 `npm run issue:prepare -- 2 4`。参数依次为预览编号、预期图片数。只生成本地文件。
 
 ## Windows 快速开始

@@ -2,12 +2,13 @@
 
 ## 单次矩阵
 
-在 codex/p1 分支手动派发，使用上游固定对照提交。普通回归不会使用历史预期失败。旧版和对照、两种宿主、两种 UI、启动场景、断网、独立 CLI、升级、双渠道与恢复场景分成 12 个任务。各任务使用隔离的 Ubuntu 24.04，失败后继续其他任务。升级任务另需在 Windows 执行 npm run test:upgrade 复核原平台。
+从包含本次改动的分支手动派发，使用上游固定对照提交。普通回归不会使用历史预期失败。旧版和对照、两种宿主、两种 UI、启动场景、断网、独立 CLI、升级、双渠道与恢复场景加上独立 curl 历史对照，共 13 个任务。各任务使用隔离的 Ubuntu 24.04，失败后继续其他任务。升级任务另需在 Windows 执行 npm run test:upgrade 复核原平台。
 
 ```powershell
 $ref = "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7"
-gh workflow run p0.yml --ref codex/p1 -f mode=matrix -f version=$ref -f ruyi_version=0.55.0
-gh run list --branch codex/p1
+$branch = git branch --show-current
+gh workflow run p0.yml --ref $branch -f mode=matrix -f version=$ref -f ruyi_version=0.55.0
+gh run list --branch $branch
 $run = Read-Host "矩阵运行编号"
 gh run watch $run
 gh run download $run -D "reports/cloud-$run"
@@ -46,3 +47,30 @@ Remove-Item Env:P1_UPGRADE_ROUTE
 - NEWS-01 通过真实 ruyi self clean --news-read-status 清空独立环境的已读状态。VENV-SYSROOT 由向导选择目录，修改头文件后分别对照副本与链接。BUILD-04 另核对通知类型，BUILD-05 从资源管理器右键菜单开始。
 
 所有真实传输和初始化仅写入临时目录。下载日志和截图可能含路径，留在本地或 Actions 的短期产物中。
+
+## SDK-07 下载进度
+
+三种测试均在真实 VS Code 中操作插件。固定样本使用模拟 CLI，安装最后会故意失败以检查错误详情。仅真实后端验证软件包落盘和安装状态。
+
+|场景|后端与判定|
+|---|---|
+|SDK-07 普通 UI 回归|独立配置模拟 Ruyi 0.56.0。索引为 2,086,666 字节，悬浮提示和两条进度的总量必须都是 1.99 MiB。先显示已下载 512 KiB，再显示 1 MiB。保存 progress.jsonl、调用日志和两张进度截图。|
+|SDK-07-CURL 历史对照|仅使用插件 9c1d909 与模拟 0.45.0。必须复现 [#270](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/270) 的悬浮提示 1.99 MiB 和进度 1.9 MiB。matched 只表示历史特征吻合，不计入普通回归。|
+|SDK-DOWNLOAD 真实 UI|真实 Ruyi 安装 QEMU，核对界面进度、悬浮提示、CLI 和包树。0.55.0 仍按原标准检查，这与 0.56.0-alpha 的结果分开统计。|
+
+同组运行 fixture UI 时，SDK-07 在独立进程内执行，产生单独的 report.json。汇总时读取同一产物下的所有报告。原有 baseline 仍只验证 #271、#272。
+
+~~~powershell
+$branch = git branch --show-current
+$ref = "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7"
+gh workflow run p0.yml --ref $branch -f mode=ui -f backend=fixture -f version=$ref -f case_id=SDK-07
+gh workflow run p0.yml --ref $branch -f mode=curl -f backend=fixture
+gh workflow run p0.yml --ref $branch -f mode=ui -f backend=real -f version=$ref -f case_id=SDK-DOWNLOAD -f ruyi_version=0.56.0-alpha.20261123
+~~~
+
+### 1428afd 验证记录
+
+- [JSON 固定样本](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49805794315) 两个进度点都显示 1.99 MiB。[curl 对照](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49805801860) 复现 1.9 MiB 截断，matched 为 true。
+- [真实 0.56.0-alpha.20261123](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49805880822) 安装 QEMU 11.0.0-ruyi.20260421 成功。101 条 CLI 进度的总量均为 95,720,659 字节，88 条 UI 采样的总量均为 91.29 MiB。该结果不代表 0.55.0 或未来正式版。
+- 另有一条异常。真实下载首条 UI 采样显示“Downloaded 0 B of 91.29 MiB (0 B/s, Infinityh NaNm NaNs remaining)”。可在该批次 report.json 的 actual.progress 中查阅。总量检查未覆盖剩余时间格式。
+- [fixture UI 整组](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49806123069) 14/14 通过。旧版配置 13 项和独立 JSON 配置 1 项均执行一次，无阻塞或跳过。
