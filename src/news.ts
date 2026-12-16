@@ -82,6 +82,16 @@ export async function news(id: string, a: any) {
     await open();
     a.after = (await rendered()).find((c) => c.no === a.ord);
     assert.equal(a.after.unread, false);
+    execFileSync(cfg.binary, ["self", "clean", "--news-read-status"], {
+      timeout: 20000,
+    });
+    const reset = cli();
+    assert.equal(reset.length, rows.length);
+    assert.ok(reset.every((r) => !r.is_read));
+    await open();
+    a.afterClean = await rendered();
+    assert.deepEqual(numbers(a.afterClean), numbers(initial));
+    assert.ok(a.afterClean.every((c: Card) => c.unread));
     return;
   }
   if (id === "NEWS-03") {

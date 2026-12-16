@@ -161,6 +161,14 @@ export const catalog = [
     expected: "虚拟环境标题、管理仓库命令保持中文",
   },
   {
+    id: "SDK-WELCOME",
+    module: "sdk",
+    kind: "setup",
+    backend: "fixture",
+    steps: "新配置欢迎页检查引导，点击 More 后选择 RuyiSDK",
+    expected: "首次显示扩展引导，更多列表可打开并有安装步骤",
+  },
+  {
     id: "SDK-01",
     module: "sdk",
     kind: "setup",

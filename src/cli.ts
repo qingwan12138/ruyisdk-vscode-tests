@@ -291,7 +291,9 @@ async function main() {
       "extensions.autoUpdate": false,
       "extensions.autoCheckUpdates": false,
       "update.mode": "none",
-      "workbench.startupEditor": "none",
+      "workbench.startupEditor": includes("SDK-WELCOME")
+        ? "welcomePage"
+        : "none",
       "window.zoomLevel": -1,
       ...(includes("VENV-06") ? { "window.dialogStyle": "custom" } : {}),
       "chat.disableAIFeatures": true,

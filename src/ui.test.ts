@@ -11,6 +11,14 @@ import { join } from "node:path";
 import { Blocked, category } from "./results";
 describe("RuyiSDK Packages", function () {
   before(async () => {
+    if (cfg.selected.some((c: any) => c.id === "SDK-WELCOME")) {
+      // ExTester 8.32.0 skips Welcome unconditionally. Remove only this switch for this isolated process.
+      const {
+        SKIP_FIRST_RUN_ARGS: flags,
+      } = require("vscode-extension-tester/out/launch/launchConfiguration");
+      assert.ok(flags.includes("--skip-welcome"));
+      flags.splice(flags.indexOf("--skip-welcome"), 1);
+    }
     await browser.start(cfg.code, [cfg.workspace]);
     await browser.waitForWorkbench(45000);
     await browser.driver.manage().setTimeouts({ implicit: 0 });
@@ -28,7 +36,24 @@ describe("RuyiSDK Packages", function () {
         screenshot: cfg.version + "-" + id + ".png",
       };
       let driver = browser.driver;
+      const restart = async () => {
+        await browser.quit();
+        // start() erases settings. Reuse the pinned ExTester profile-preserving launch routine.
+        await Reflect.get(browser, "launch").call(browser, cfg.code, [
+          cfg.workspace,
+        ]);
+        driver = browser.driver;
+        await browser.waitForWorkbench(45000);
+        await driver.manage().setTimeouts({ implicit: 0 });
+        await openPackages();
+      };
       try {
+        if (id === "SDK-WELCOME") {
+          const { welcome } = await import("./welcome.js");
+          await welcome(actual);
+          result.status = "passed";
+          return;
+        }
         if (id === "SDK-01") {
           this.timeout(350000);
           await marketplace(actual);
@@ -178,6 +203,19 @@ describe("RuyiSDK Packages", function () {
                 )["ruyi.quietRuyiPath"]),
               6000,
             );
+            await stable((s) => s.rows.length > 0);
+            await restart();
+            actual.reloaded = await stable((s) => s.rows.length > 0);
+            actual.reminders = [];
+            const end = Date.now() + 3800;
+            do {
+              for (const n of await new Workbench().getNotifications()) {
+                const msg = await n.getMessage();
+                if (/Ruyi detected/.test(msg)) actual.reminders.push(msg);
+              }
+              await driver.sleep(300);
+            } while (Date.now() < end);
+            assert.deepEqual(actual.reminders, []);
           } else {
             if (cfg.backend !== "fixture") throw new Blocked("需要模拟低版本");
             await notice(/below the minimum supported version/, actual);
@@ -192,6 +230,14 @@ describe("RuyiSDK Packages", function () {
         actual.before = await stable((s) => !s.message && s.rows.length > 0);
         if (id !== "PKG-271" && id !== "PKG-272") {
           await exercise(id, actual);
+          if (id === "SDK-11") {
+            await restart();
+            actual.reloaded = await driver.wait(async () => {
+              const t = await (await visible(".part.statusbar")).getText();
+              return /Ruyi 0\.\d+/.test(t) ? t : false;
+            }, 18000);
+            assert.match(actual.reloaded, /Ruyi 0\.44\.0/);
+          }
           result.status = "passed";
           return;
         }

@@ -1,4 +1,8 @@
-import { ActivityBar, ExtensionsViewSection } from "vscode-extension-tester";
+import {
+  Key,
+  ActivityBar,
+  ExtensionsViewSection,
+} from "vscode-extension-tester";
 import { browser, cfg } from "./pages";
 import { Blocked } from "./results";
 import assert from "node:assert/strict";
@@ -66,17 +70,11 @@ export async function marketplace(a: any) {
       if (positions.size === size) stall++;
       else stall = 0;
       if (stall > 55) break;
-      if (page.items.length >= 9 || stall > 12) {
+      if (page.items.length >= 12 || stall > 10) {
         await browser.driver.executeScript(function (root: HTMLElement) {
-          const row = root.querySelector(".monaco-list-row");
-          row?.dispatchEvent(
-            new WheelEvent("wheel", {
-              deltaY: 540,
-              bubbles: true,
-              cancelable: true,
-            }),
-          );
+          root.querySelector<HTMLElement>(".monaco-list")?.focus();
         }, market);
+        await browser.driver.actions().sendKeys(Key.PAGE_DOWN).perform();
       }
       await browser.driver.sleep(145);
     }
