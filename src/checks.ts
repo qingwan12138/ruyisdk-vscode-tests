@@ -1,3 +1,4 @@
+import { prepareIssue } from "./issue";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { validate, control } from "./target";
@@ -77,4 +78,28 @@ test("isolated recovery and channel checks require the real backend", () => {
     for (const c of group)
       assert.deepEqual(select(mode, { backend: "real", case: c.id }), [c]);
   }
+});
+
+test("issue export removes only the preview note and preserves attachment order", () => {
+  const url =
+    "https://github.com/user-attachments/assets/12345678-abcd-1234-abcd-123456789abc";
+  const body = "## 问题描述\n\n下载失败。\n\n![图](" + url + ")";
+  const note =
+    "> 此处仅在测试仓库预览 Issue 正文及图片。四张原图来自[测试证据归档](https://github.com/qingwan12138/ruyisdk-vscode-tests/issues/1)。\r\n\r\n";
+  assert.deepEqual(prepareIssue("下载", note + body, 1), {
+    title: "下载",
+    body,
+    links: [url],
+  });
+  assert.throws(() => prepareIssue("下载", body, 2));
+  for (const path of [
+    "C:/Users/test.png",
+    "../local.png",
+    "https://example.org/a.png",
+    url + "?token=secret",
+  ])
+    assert.throws(() => prepareIssue("下载", body.replace(url, path), 1));
+  assert.throws(() => prepareIssue("下载", body + "\n证据归档", 1));
+  assert.throws(() => prepareIssue("下载", "extra\n" + body, 1));
+  assert.equal(prepareIssue("下载", "## 问题描述\n文字", 0).links.length, 0);
 });

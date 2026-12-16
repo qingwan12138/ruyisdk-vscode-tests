@@ -1,8 +1,14 @@
 # RuyiSDK VS Code 插件回归测试
 
-[P1 收尾矩阵与复验方法](docs/stability.md) · [首轮 P1 报告](docs/P1.md) · [测试分支](https://github.com/qingwan12138/ruyisdk-vscode-tests/tree/codex/p1)
+[42 项回归与已知问题](docs/regression.md) · [Issue 证据归档与审核](docs/issue-workflow.md) · [P1 收尾矩阵与复验方法](docs/stability.md) · [首轮 P1 报告](docs/P1.md) · [测试分支](https://github.com/qingwan12138/ruyisdk-vscode-tests/tree/codex/p1)
 
-独立验证 [RuyiSDK 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)。[42 份手测映射](docs/cases.md)记录原文、验收范围和最近结果。固定回归无需模型服务。
+独立验证 [RuyiSDK 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)。[手测清单](docs/cases.md)保留首轮数据，后续结果按测试提交与批次归档。固定回归无需模型服务。
+
+## 常用入口
+
+- 查看用例并按模块运行，先执行 `npm ci`，再执行 `npm run cases`。
+- 复验下载进度，见[版本对照及单条命令](docs/regression.md#下载进度对照)。
+- 导出测试仓库 Issue 预览，使用 `npm run issue:prepare -- 2 4`。参数依次为预览编号、预期图片数。只生成本地文件。
 
 ## Windows 快速开始
 
