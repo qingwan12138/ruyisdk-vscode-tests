@@ -137,10 +137,13 @@ describe("RuyiSDK Packages", function () {
         }
         if (id === "SDK-14") {
           await notice(/Ruyi not found/, actual, "Install Ruyi");
-          await notice(/Automatic installation failed/, actual);
-          actual.actions = await (
-            await visible(".notifications-toasts")
-          ).getText();
+          const center = await new Workbench().openNotificationsCenter();
+          const failure = await center.waitForNotification(
+            /Automatic installation failed/,
+            20000,
+          );
+          actual.actions = await failure.getText();
+          actual.notices.push(await failure.getMessage());
           actual.attempts = readFileSync(
             join(process.env.TEST_RESOURCES!, "attempts"),
             "utf8",

@@ -25,7 +25,7 @@ export async function marketplace(a: any) {
     );
     const result: any = { q, seen: [], found: false };
     a.results.push(result);
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 38; i++) {
       const page = await browser.driver.executeScript<{
         ids: string[];
         total: number;
@@ -51,16 +51,19 @@ export async function marketplace(a: any) {
         (result.total > 0 && result.seen.length >= result.total)
       )
         break;
-      await browser.driver.executeScript(function (root: HTMLElement) {
-        const list = root.querySelector<HTMLElement>(".monaco-list");
-        list?.dispatchEvent(
-          new WheelEvent("wheel", {
-            deltaY: 420,
-            bubbles: true,
-            cancelable: true,
-          }),
-        );
-      }, market);
+      // selenium-webdriver ships wheel input ahead of its DefinitelyTyped declarations.
+      const actions = browser.driver.actions();
+      const wheel = actions as typeof actions & {
+        scroll(
+          x: number,
+          y: number,
+          dx: number,
+          dy: number,
+          origin: typeof market,
+          duration: number,
+        ): typeof actions;
+      };
+      await wheel.scroll(0, 0, 0, 620, market, 80).perform();
       await browser.driver.sleep(250);
     }
     writeFileSync(

@@ -45,9 +45,11 @@ async function wizard(a: any, emulators = false) {
       a.items = await Promise.all(
         (
           await browser.driver.findElements(
-            By.css(".quick-input-widget .monaco-list-row .label-name"),
+            By.css(".quick-input-widget .monaco-list-row"),
           )
-        ).map((el) => el.getText()),
+        ).map(async (el) =>
+          (await el.findElement(By.css(".label-name"))).getText(),
+        ),
       );
       a.names = a.items.map((s: string) => s.trim()).filter(Boolean);
       if (new Set(a.names).size < 2)
