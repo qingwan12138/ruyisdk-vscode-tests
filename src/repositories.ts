@@ -76,12 +76,12 @@ export async function repository(id: string, a: any) {
 }
 export async function extract(a: any) {
   const root = cfg.workspace;
-  const files = () =>
-    fs
-      .readdirSync(root, { recursive: true })
-      .map(String)
-      .filter((f) => f.startsWith("ruyisdk-demo-") && f.endsWith("/test.c"));
-  assert.deepEqual(files(), []);
+  const file = "rvv-autovec/test.c";
+  assert.ok(!fs.existsSync(join(root, file)));
+  const versions = query("list", "--name-contains", "ruyisdk-demo").find(
+    (r) => r.name === "ruyisdk-demo",
+  )?.vers;
+  if (!versions?.length) throw new Blocked("需要 ruyisdk-demo");
   for (const option of ["current folder", "new subfolder"]) {
     await new Workbench().executeCommand("RuyiSDK: Extract RuyiSDK Package");
     await visible(
@@ -101,13 +101,24 @@ export async function extract(a: any) {
       60000,
     );
     assert.match(a.notices.at(-1), /Successfully extracted ruyisdk-demo/);
-    a[option] = files();
-    assert.equal(a[option].length, 1);
-    const dest = a[option][0].split("/")[0];
-    const dir = join(root, dest);
-    assert.ok(fs.statSync(join(root, a[option][0])).size > 0);
-    if (option === "current folder")
-      fs.renameSync(dir, join(root, "first-extraction"));
-    else assert.ok(a.notices.at(-1).endsWith(dir));
+
+    const match = a.notices.at(-1).match(/ruyisdk-demo \(([^)]+)\) to (.+)$/);
+    assert.ok(match && versions.some((v: any) => v.semver === match[1]));
+    const dest =
+      option === "current folder"
+        ? root
+        : join(root, "ruyisdk-demo-" + match[1]);
+    assert.equal(match[2], dest);
+    const source = join(dest, file);
+    a[option] = {
+      source,
+      bytes: fs.existsSync(source) ? fs.statSync(source).size : 0,
+    };
+    assert.ok(a[option].bytes > 0);
+    if (option === "new subfolder")
+      assert.deepEqual(
+        fs.readFileSync(source),
+        fs.readFileSync(join(root, file)),
+      );
   }
 }

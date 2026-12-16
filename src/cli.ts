@@ -254,6 +254,7 @@ async function main() {
       "update.mode": "none",
       "workbench.startupEditor": "none",
       "window.zoomLevel": -1,
+      ...(includes("VENV-06") ? { "window.dialogStyle": "custom" } : {}),
       "chat.disableAIFeatures": true,
     };
     fs.mkdirSync(workspace);

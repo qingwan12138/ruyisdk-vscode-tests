@@ -204,11 +204,16 @@ export async function exercise(id: string, a: any) {
           a.guide = await (
             await visible(".gettingStartedContainer,.gettingStartedSlide")
           ).getText();
-          return a.guide.includes("RuyiSDK");
+          return a.guide.length > 0 && /Get started with/i.test(a.guide);
         },
         6500,
-        "引导页面没有切换",
+        "未渲染引导页",
       );
+      // The editor can initially show the default walkthrough while switching.
+      await browser.driver.sleep(1800);
+      a.guide = await (
+        await visible(".gettingStartedContainer,.gettingStartedSlide")
+      ).getText();
       assert.match(a.guide, /Get started with RuyiSDK/i);
       assert.match(a.guide, /Install Ruyi/i);
       return;

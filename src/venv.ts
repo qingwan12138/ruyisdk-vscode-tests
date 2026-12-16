@@ -127,4 +127,29 @@ export async function venv(id: string, a: any) {
   } finally {
     await action(name, "Deactivate Venv", false);
   }
+  if (id === "VENV-06") {
+    const target = join(cfg.workspace, "sub", "nested-env");
+    assert.ok(fs.existsSync(join(target, "bin", "ruyi-activate")));
+    const remove = await (
+      await tree.findItem("nested-env")
+    )?.getActionButton("Remove a Venv");
+    if (!remove) throw Error("未找到删除按钮");
+    await remove.click();
+    const dialog = await visible(".monaco-dialog-box");
+    a.dialog = await dialog.getText();
+    assert.ok(a.dialog.includes(target));
+    await (
+      await dialog.findElement(
+        By.xpath(".//*[@role='button' and normalize-space(.)='Delete']"),
+      )
+    ).click();
+    await browser.driver.wait(
+      async () =>
+        !fs.existsSync(target) &&
+        !(await tree.getText()).includes("nested-env"),
+      8000,
+    );
+    a.after = await tree.getText();
+    assert.ok(a.after.includes("seed"));
+  }
 }
