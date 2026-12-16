@@ -10,7 +10,7 @@ export const id = "ruyisdk.ruyisdk-vscode-extension";
 const stableDigest =
   "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223";
 // Official asset digests of the two immutable Windows upgrade endpoints.
-const pinned = new Map([
+export const pinned = new Map([
   ["0.1.8", stableDigest],
   ["0.1.5", "9ba4de2157854720b43a870e9864213fa2fc5068c62d26d9b810298ab063ea8a"],
   [
@@ -52,17 +52,25 @@ export function metadata(repo: string, version: string, { run }: Tools) {
     "/releases/" +
     (version === "latest" ? "latest" : "tags/" + version);
   const gh = process.env.RUYI_TEST_GH;
+  const cached = join(
+    ".cache",
+    "releases",
+    repo.split("/")[1],
+    version + ".json",
+  );
   const item = JSON.parse(
-    gh
-      ? run(gh, ["api", route]).stdout
-      : run("curl", [
-          "-fsSL",
-          "--retry",
-          "3",
-          "--max-time",
-          "60",
-          "https://api.github.com/" + route,
-        ]).stdout,
+    process.env.P1_RELEASE_CACHE === "1"
+      ? fs.readFileSync(cached, "utf8")
+      : gh
+        ? run(gh, ["api", route]).stdout
+        : run("curl", [
+            "-fsSL",
+            "--retry",
+            "3",
+            "--max-time",
+            "60",
+            "https://api.github.com/" + route,
+          ]).stdout,
   );
   assert.ok(
     !item.draft &&

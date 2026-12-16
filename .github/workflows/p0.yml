@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 3
       matrix:
         target: ${{ fromJSON(inputs.mode == 'matrix' && '["real-cli","real-ui","real-channels","real-recovery","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade","curl"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
     steps:
@@ -42,8 +42,21 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund && npm run checks
+      - name: Read public release metadata
+        env:
+          BACKEND: ${{ inputs.backend }}
+          RUYI: ${{ inputs.ruyi_version }}
+          MODE: ${{ inputs.mode }}
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ inputs.version }}
+          MODULE: ${{ inputs.module }}
+          CASE_ID: ${{ inputs.case_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: node dist/prefetch.js
       - name: Run isolated extension tests
         env:
+          P1_RELEASE_CACHE: "1"
+          P1_RELEASE_RETRY: "1"
           BACKEND: ${{ inputs.backend }}
           RUYI: ${{ inputs.ruyi_version }}
           MODE: ${{ inputs.mode }}

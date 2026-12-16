@@ -32,7 +32,13 @@ export function finish(report: any, out: string) {
   const dump = JSON.stringify(report, null, 2);
   fs.writeFileSync(join(out, "report.json"), dump);
   const lines = [
-    "# RuyiSDK " + (report.version ?? "未解析") + " · " + report.mode,
+    "# RuyiSDK " +
+      (report.version ?? "未解析") +
+      " · " +
+      report.mode +
+      " · 第 " +
+      (report.attempt ?? 1) +
+      " 次",
     "",
     report.platform + " · " + report.backend + " · " + report.source,
     "",

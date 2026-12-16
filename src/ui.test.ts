@@ -1,3 +1,4 @@
+import { releaseChecks } from "./limits";
 import { checkGuide } from "./guide";
 import { upgrade } from "./upgrade";
 import { marketplace } from "./marketplace";
@@ -453,8 +454,11 @@ describe("RuyiSDK Packages", function () {
           result.status =
             e instanceof assert.AssertionError ? "failed" : category(e);
         if (
-          ["SDK-06", "SDK-16", "SDK-BOUNDARY"].includes(id) &&
-          result.status === "environment"
+          releaseChecks.includes(id) &&
+          ((result.status === "environment" &&
+            /未定位到通知/.test(String(e))) ||
+            (result.status === "blocked" &&
+              /插件无法获取 GitHub Releases/.test(String(e))))
         ) {
           const logs = join(cfg.profile, "logs");
           if (existsSync(logs)) {

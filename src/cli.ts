@@ -1,3 +1,4 @@
+import { releaseChecks, runWithRetry } from "./limits";
 import { runSuite } from "./progress";
 import fs from "node:fs";
 import { resolve, join } from "node:path";
@@ -101,6 +102,13 @@ async function main() {
   if (mode === "curl" && (o.commit !== control || o.backend !== "fixture"))
     throw Error("curl 历史对照仅允许固定提交和 fixture");
   let selected = select(mode, o);
+  if (
+    process.env.P1_RELEASE_RETRY === "1" &&
+    selected.some((c) => releaseChecks.includes(c.id))
+  ) {
+    process.exitCode = await runWithRetry(__filename, [mode, ...args]);
+    return;
+  }
   let progressExit = 0;
   if (selected.some((c) => c.id === "SDK-07")) {
     if (o.backend !== "fixture")
@@ -129,6 +137,7 @@ async function main() {
     backend: o.backend,
     out,
     requested: o,
+    attempt: Number(process.env.P1_ATTEMPT ?? 1),
     source: o.commit ?? o.vsix ?? o.version ?? "latest",
     node: process.version,
     platform: process.platform,

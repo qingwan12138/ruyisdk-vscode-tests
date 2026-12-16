@@ -200,3 +200,67 @@ test("SDK-14 waits for both title and article without accepting a generic page",
   const redirected = { ...page, url: page.url + "/other" };
   assert.ok(!guideStable(redirected, redirected, page.url));
 });
+
+import { progress } from "./progress";
+import { canRetry, runWithRetry, releaseChecks } from "./limits";
+import { mkdtempSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+test("download output requires an actual curl or JSON measurement", () => {
+  const row = {
+    ty: "downloadprogress-v1",
+    progress_bytes: 46,
+    total_bytes: 100,
+  };
+  assert.equal(progress(JSON.stringify(row), false), "46% 46/100 B");
+  assert.equal(
+    progress(JSON.stringify({ ...row, total_bytes: null }), false),
+    "46 B",
+  );
+  assert.equal(progress("46 1.9M 46 972k 0 0", true), "46% (curl)");
+  assert.equal(progress("46 1.9M 46 972k 0 0", false), undefined);
+  assert.equal(progress("downloading", false), undefined);
+});
+test("one retry only for proven release rate limits; keep both attempts", async () => {
+  const c = {
+    id: "SDK-06",
+    status: "blocked",
+    error: "TimeoutError: 未定位到通知 /A new version of Ruyi is available/",
+    actual: {
+      upstream: "Failed to fetch GitHub releases: rate limit exceeded",
+    },
+  };
+  const report = {
+    cases: [c],
+    runnerExit: 1,
+    exitCode: 2,
+    failureKind: "blocked",
+  };
+  for (const id of releaseChecks)
+    assert.ok(canRetry([{ ...report, cases: [{ ...c, id }] }]));
+  for (const change of [
+    { error: "unrelated timeout" },
+    { status: "failed" },
+    { id: "SDK-08" },
+    { actual: { upstream: "Failed to fetch GitHub releases: Forbidden" } },
+  ])
+    assert.ok(!canRetry([{ ...report, cases: [{ ...c, ...change }] }]));
+  assert.ok(!canRetry([{ ...report, cleanupError: "failed" }]));
+  assert.ok(!canRetry([{ ...report, cases: [c, { status: "failed" }] }]));
+  const root = mkdtempSync(join(tmpdir(), "sdk-retry-"));
+  try {
+    const file = join(root, "simulate.cjs");
+    writeFileSync(
+      file,
+      "const fs=require('fs');const dir=__dirname+'/p1-'+process.env.P1_ATTEMPT;fs.mkdirSync(dir);fs.writeFileSync(dir+'/report.json'," +
+        JSON.stringify(JSON.stringify(report)) +
+        ");process.exitCode=2;",
+    );
+    assert.equal(await runWithRetry(file, ["setup"], root, 1), 2);
+    assert.ok(existsSync(join(root, "p1-1", "attempt-1.json")));
+    assert.ok(existsSync(join(root, "p1-2", "report.json")));
+    assert.ok(!existsSync(join(root, "p1-3")));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
