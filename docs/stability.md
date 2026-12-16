@@ -77,7 +77,16 @@ gh workflow run p0.yml --ref $branch -f mode=ui -f backend=real -f version=$ref 
 
 ## 版本查询限流和 CLI 进度
 
-- GitHub Actions 单独使用只读令牌查询未固定摘要的发行版元数据。测试进程没有该令牌。固定版本仍校验摘要，插件仍直接请求 GitHub，可能受 runner 出口限流影响。完整矩阵最多同时运行三个任务。
-- SDK-06、SDK-16、SDK-BOUNDARY、SDK-CHANNELS 只有在等待版本通知或检查发行版请求时阻塞，且插件日志明确出现 rate limit exceeded，才允许重跑。若同轮存在其他失败、清理错误或退出码异常则不重跑。等待 60 秒后使用相同参数在新配置下再执行一次。启动场景按单例处理，UI 整组按原组执行。
+- GitHub Actions 单独使用只读令牌查询未固定摘要的发行版元数据。测试进程没有该令牌。固定版本仍校验摘要，插件仍直接请求 GitHub，可能受 runner 出口限流影响。矩阵中普通任务最多并行三个，联网检查另有两个并行槽。
+- 完整矩阵将 SDK-06、SDK-11、SDK-16、SDK-BOUNDARY、SDK-CHANNELS 拆成独立的 Releases 联网检查。SDK-11 验证安装列表中的 Outdated 标签，同样依赖 GitHub。前四项使用模拟 Ruyi 和真实 VS Code，最后一项使用真实 PyPI 及官方二进制。五项都访问真实 GitHub。
+- 每台 runner 在启动插件前匿名读取 /rate_limit 的 resources.core，保存到 results-network-编号-轮次 下的 quota.json。首轮 UI 用例剩余不足一次，或启动及多安装切换用例不足两次时，移交另一台 runner。预检失败时照常执行，额度不是通过凭证。新 runner 可能共用出口，第二台始终实测。
+- 若已运行，仅当插件日志明确出现 rate limit exceeded 且对应版本通知、版本标签或发行版请求阻塞，才允许换 runner。断言失败、清理失败和普通超时不触发重试。每条最多换一次。未触发时 retry 任务显示 skipped，检查结果见 first。若首轮移交，请查看 retry 的真实执行结果。缺失最终报告时汇总按未执行处理。
+- 非 matrix 入口保留原来的同机重试策略，遇到有证据的限流等待 60 秒后用新配置重跑一次。启动场景按单例处理，UI 整组按原组执行。同轮有其他失败、清理错误或异常退出码时不重跑。
 - 报告目录保留首轮 attempt-1.json、report.md、截图和日志。重跑使用新目录的 report.json，摘要显示轮次，矩阵仅读取最终报告。第二次限流仍阻塞。单次重跑不能保证额度恢复。
 - 查看 Actions 的 Run isolated extension tests 步骤，或下载 CLI 产物中的 progress.log 和 raw.log。CLI 用例开始、命令切换、结束均报告耗时。Mocha 运行期间每 30 秒打印当前状态。普通安装使用与插件一致的 requests 后端，CLI-CURL 单独指定 curl。安装时读取真实 JSON 字节数或 curl 百分比。JSON 事件有时间戳时根据相邻采样计算区间均速，通常每 10 秒更新，缺少总量时只报已知字节数。心跳里的进度是最后一次观测值，不代表下载仍在推进。下载前的环境初始化另计。
+
+### 2026-12-17 联网隔离验证
+
+[完整矩阵 4176eb7](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49840317924)使用插件 9c1d909 和 Ruyi 0.55.0。五项联网检查首轮均通过，按 SDK-06、SDK-11、SDK-16、SDK-BOUNDARY、SDK-CHANNELS 顺序，匿名额度分别剩 57、53、60、58、60。与 v0.1.0 发布前 61 个普通检查的任务、模式和编号逐项一致，60 通过、0 阻塞、1 失败。唯一失败为 SDK-DOWNLOAD 无可见下载进度，见[上游 #304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304)。8 项 Linux 历史检查符合预期。本次未重做 Windows 升级。
+
+[独立调度演练](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49840861001)仅对 SDK-CHANNELS 临时把首轮需求提高到 61。首台 runner 1000000625 剩余 60 次，移交到 1000000626 后剩余 54 次。第二台真实执行，通过 0.54.0 到 0.55.0 的提示与切换断言。演练不计入矩阵，通过调高门槛验证换机，未人为耗尽 GitHub 额度。另用历史批次 49827351496 和 49834651902 的原始阻塞报告验证限流识别。正常矩阵本轮没有自然触发限流，仍可能出现两台 runner 同时限流。
