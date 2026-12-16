@@ -152,7 +152,15 @@ export async function notice(
   await browser.driver.wait(
     async () => {
       for (const n of await new Workbench().getNotifications()) {
-        const msg = await n.getMessage();
+        let msg: string;
+        try {
+          msg = await n.getMessage();
+        } catch (e) {
+          // Progress notifications are replaced by their completion toast.
+          if (e instanceof Error && e.name === "StaleElementReferenceError")
+            continue;
+          throw e;
+        }
         if (pattern.test(msg)) {
           (a.notices ??= []).push(msg);
           if (button) await n.takeAction(button);

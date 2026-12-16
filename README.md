@@ -1,42 +1,63 @@
-# RuyiSDK VS Code 插件回归测试 · P0
+# RuyiSDK VS Code 插件回归测试
 
-测试 [RuyiSDK 插件](https://github.com/ruyisdk/ruyisdk-vscode-extension) 的两个固定构建。宿主和 UI 各自在新建的配置、工作区及扩展目录中安装同一份 VSIX。界面使用英文。测试只覆盖软件包树和搜索提示。
+独立验证 [RuyiSDK 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)。[42 份手测映射](docs/cases.md)记录原文、验收范围和最近结果。固定回归无需模型服务。
 
-| 输入 | [PKG-271](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/271) · SDK-12 | [PKG-272](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/272) · PKG-01 |
-| --- | --- | --- |
-| 官方 0.1.8 的历史预期 | 可见 qemu 包同时提示无结果 | 初始分类缺 board-util，搜 wlink 明确报空 |
-| 9c1d909 的历史预期 | 展开 emulator 后可见 qemu-user-riscv-upstream，提示 Searching 'qemu' | 展开 board-util → wlink，版本集合与样本一致 |
+## Windows 快速开始
 
-## 本地运行
+使用 Node.js 24.22.1、npm、curl、tar 和 .NET Framework 4 自带的 csc.exe。默认自动获取 VS Code 1.149.0，也可以设置环境变量 P0_CODE 指向相同版本的 Code.exe。每条桌面测试请串行运行。
 
-使用 Node.js 24.22.1、npm、curl、tar。Ubuntu x64 需要 VS Code 桌面依赖、unzip、Xvfb 和 xauth。有桌面时可省去 xvfb-run。Windows x64 还需 .NET Framework 4 的 csc.exe，用于编译启动 Node 样本的薄封装。可设置 P0_CODE 指向已有的 1.149.0 程序本体。默认由微软测试工具下载。
-
-```bash
+```powershell
 npm ci
+npm run checks
 npm run cases
-ref=9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7
-xvfb-run -a npm run test:host -- --version 0.1.8
-xvfb-run -a npm run test:host -- --commit "$ref"
-xvfb-run -a npm run test:ui -- --version 0.1.8 --case PKG-271
-xvfb-run -a npm run test:ui -- --commit "$ref" --case PKG-272
-xvfb-run -a npm run test:ui -- --version 0.1.8
-xvfb-run -a npm run test:ui -- --commit "$ref"
-xvfb-run -a npm run baseline -- --version 0.1.8
-xvfb-run -a npm run baseline -- --commit "$ref"
+npm run test:host -- --version latest
+npm run test:host -- --version 0.1.8-beta.1
+npm run test:ui -- --version 0.1.8 --case PKG-271
+npm run test:ui -- --vsix ./extension.vsix --module packages
+npm run test:ui -- --commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7 --case PKG-CLEAR
 ```
 
-同一台桌面上请串行运行各条命令。多实例抢占资源时出现过初始视图等待超时，已单列为执行异常。Windows 如有临时目录清理失败，检查 cleanupError 和 raw.log，进程退出 2。
+修改 TypeScript 后运行 `npm run build`。省略目标等同于 latest，查询 GitHub 最新非预发行版本。版本标签、完整上游提交、VSIX 路径三选一。历史和预发行标签需要上游提供带摘要的对应 VSIX。使用提交时在临时目录按上游锁文件安装和打包。运行前请确认来源可信。遇到 GitHub 匿名 API 限流时可将 RUYI_TEST_GH 指向已登录的 gh.exe。缓存位于 .cache，构建摘要只校验本地复用的一致性。
 
-改动 TypeScript 后执行 `npm run build`。每次只选一个目标。普通回归命令全部通过退出 0，断言失败退出 1，参数错误、环境异常、定位失败或无测试退出 2。旧版两项失败时 Mocha 原始退出码为 2，由 CLI 按实际失败数量核对后归为断言失败。baseline 重新执行整组 UI 并另行核对历史特征、截图与退出码。匹配时命令返回 0，报告保留旧版 failed 和 exitCode 1。
+| 入口 | 验证对象 |
+| --- | --- |
+| test:host | [微软官方工具](https://code.visualstudio.com/api/working-with-extensions/testing-extension)加载已安装的 VSIX，验证 ID、路径、版本、激活、配置和命令 |
+| test:ui | [Red Hat ExTester](https://redhat-developer.github.io/vscode-extension-tester/) 操作真实桌面、通知、侧栏及 Webview。默认英文 |
+| test:setup | fixture 专用，单独启动中文工作台或无 Ruyi 的工作台。后者通过临时 PATH 模拟安装器失败 |
+| test:offline | real 专用，预热索引后仅在标准 Actions Linux runner 启动独立断网桌面 |
+| test:cli | real 专用，只运行真实命令行。此入口不安装插件，不计为插件覆盖 |
+| test:all | 当前后端适用的全部普通回归。fixture 包含 host、ui、setup，real 包含 host、ui、offline、cli |
+| baseline | 仅 P0 固定历史对照，分别接受 0.1.8 和固定修复提交 |
 
-## 证据边界
+用 `--module packages` 或 `--case PKG-271` 在对应入口筛选。模块还有 host、sdk、build、news、venv。每个入口默认运行该后端全部兼容用例。可用编号及后端见 `npm run cases`。手测编号与自动化执行编号可以多对一。汇总入口 all 与历史对照不接受用例筛选。Windows 适合构建、固定样本和普通宿主验证，真实后端、安装器失败、双版本 PATH 等 Linux 专用项目请使用 Actions。
 
-- [微软测试工具](https://code.visualstudio.com/api/working-with-extensions/testing-extension) 加载独立的 local-tests 测试入口。HOST 在运行实例中检查安装路径、ID、版本、激活、命令及配置，执行清除搜索。
-- [Red Hat ExTester](https://redhat-developer.github.io/vscode-extension-tester/) 8.32.0 使用 VSBrowser、活动栏、工具栏、输入框和树节点对象，ChromeDriver 150.0.7871.124 驱动独立桌面。直接点击搜索按钮。由同一帧可见文字读取提示、节点与层级，等待视图展开、加载结束及内容稳定。超时、空白窗口、控件失效不能证明历史缺陷。
-- 样本来自交接原型 desktop。预检执行 `fixtures/ruyi --porcelain list --name-contains wlink`，要求 0.1.0 和 0.2.0。随后清空调用记录，再核实插件调用。固定 CLI 返回 0.45.0，update 和 telemetry optout 在离线样本中不改变数据。没有覆盖真实包管理器、网络、安装包或编译。历史源码模拟不计入 UI。
-- 首次获取上游发行包和指定源码快照时核对 SHA-256。对照构建在临时目录用上游锁文件执行 npm ci、npm run package，标称 0.1.8-beta.1。保留 .cache 中的包和本地构建摘要供两入口复用。需要重新构建时使用干净检出。跨平台构建的 VSIX 哈希可能不同。
-- 每次输出到独立的 reports 子目录，含 report.json、中文 report.md、raw.log、calls.jsonl 及可用的宿主记录、截图和驱动日志。早期失败可能没有截图。路径和日志可能包含本机信息，请勿提交。
+## Linux 验证
 
-## 手动云端验收
+在本仓库运行 gh。工作流只接受手动触发。默认分支仍保留 P0，分支工作流沿用 p0.yml。版本输入可填 latest、标签或完整提交。指定自己的 VSIX 请使用本地入口。
 
-在 Actions 选择 P0 RuyiSDK → Run workflow，或执行 `gh workflow run p0.yml --ref main`。两个 Ubuntu 24.04 作业独立执行宿主和历史对照。证据保留 7 天。仅手动触发，无模型调用。
+```powershell
+$ref = "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7"
+gh workflow run p0.yml --ref codex/p1 -f mode=baseline
+gh workflow run p0.yml --ref codex/p1 -f mode=ui -f version=latest -f backend=fixture -f case_id=PKG-271
+gh workflow run p0.yml --ref codex/p1 -f mode=ui -f version=$ref -f backend=real -f ruyi_version=0.55.0 -f module=packages
+gh workflow run p0.yml --ref codex/p1 -f mode=offline -f backend=real -f version=$ref
+gh workflow run p0.yml --ref codex/p1 -f mode=all -f backend=real -f version=$ref
+gh run list --branch codex/p1
+```
+
+在 Ubuntu 24.04 上使用 Xvfb、ChromeDriver 150.0.7871.124 及 npm 缓存。独立任务最长 30 分钟，失败也上传 reports，保留 7 天。用 `gh run view RUN_ID --log` 和 `gh run download RUN_ID -D reports/cloud-RUN_ID` 复查。大工具链会消耗数百 MiB 下载流量，排查时优先单条执行。
+
+- fixture 使用固定索引和模拟命令。API 和 UI 仍加载真正的插件。错误注入、版本前缀及 curl 进度样本只用于指定场景。
+- real 从 [Ruyi Releases](https://github.com/ruyisdk/ruyi/releases) 下载 amd64 文件并核对 SHA-256、版本。在独立 HOME、XDG 目录初始化、关闭遥测、更新索引。测试完成清理。可传 `--backend real --ruyi-version 0.55.0`。失败直接报告，不切换样本。
+- 插件只拿到临时记录器路径。记录器直传参数、标准流和退出状态。对照查询直接执行二进制，real 要求存在由 Code 发起且成功的指定二进制 list 记录。断网测试用 systemd 临时单元的 PrivateNetwork，桌面仍以普通 runner 用户运行，并检查只有 lo 接口。
+
+## 历史对照与报告
+
+```powershell
+npm run baseline -- --version 0.1.8
+npm run baseline -- --commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7
+```
+
+只有 baseline 核对历史特征及截图。0.1.8 需同时复现 [#271](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/271) 的有包却报空、[#272](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/272) 的分类和搜索均缺失。对照提交要求两项通过。常规回归无预期失败豁免。
+
+每次运行产生独立 reports 子目录，含 report.json、中文 report.md、raw.log 和适用的 preflight.jsonl、calls.jsonl、宿主记录、截图、插件及驱动日志。桌面启动前失败可能没有截图。脚本退出 0 表示通过或历史特征匹配，1 表示业务断言失败，2 表示参数、环境、脚本、前置条件、未执行或清理问题。查看 cases 和 counts 区分原因。断言失败需结合截图和日志归因。报告含本机路径，请勿提交原始产物。

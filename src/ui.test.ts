@@ -1,5 +1,5 @@
 import { notice, visible } from "./pages";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { ActivityBar, InputBox } from "vscode-extension-tester";
 import assert from "node:assert/strict";
 import { browser, cfg, action, expand, stable, openPackages } from "./pages";
@@ -25,9 +25,29 @@ describe("RuyiSDK Packages", function () {
         actual,
         screenshot: cfg.version + "-" + id + ".png",
       };
-      const driver = browser.driver;
+      let driver = browser.driver;
       try {
         if (id === "SDK-02") {
+          const packFile = join(cfg.profile, "languagepacks.json");
+          actual.initialMenu = await (await visible(".menubar")).getText();
+          if (!actual.initialMenu.includes("文件")) {
+            await driver
+              .wait(
+                () => existsSync(packFile),
+                12000,
+                "未生成 languagepacks.json",
+              )
+              .catch(() => console.log(readdirSync(cfg.profile)));
+            actual.languageCache = existsSync(packFile)
+              ? Object.keys(JSON.parse(readFileSync(packFile, "utf8")))
+              : [];
+            await browser.quit();
+            await browser.start(cfg.code, [cfg.workspace]);
+            driver = browser.driver;
+            await browser.waitForWorkbench(45000);
+            await browser.driver.manage().setTimeouts({ implicit: 0 });
+          }
+
           const control = await driver.wait(
             async () => await new ActivityBar().getViewControl("RuyiSDK"),
             18000,
