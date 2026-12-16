@@ -3,7 +3,7 @@ import {
   ActivityBar,
   ExtensionsViewSection,
 } from "vscode-extension-tester";
-import { browser, cfg } from "./pages";
+import { browser, cfg, visible } from "./pages";
 import { Blocked } from "./results";
 import assert from "node:assert/strict";
 import { join } from "node:path";
@@ -22,6 +22,9 @@ export async function marketplace(a: any) {
     "virtual environment",
   ]) {
     const section = await content.getSection(() => true, ExtensionsViewSection);
+    // Page Down moves keyboard focus to the result list. Restore the Monaco search editor before ExTester clears it.
+    if (a.results.length)
+      await (await visible(".part.sidebar .monaco-editor .view-lines")).click();
     await section.findItem(q);
     const market = await content.getSection(
       "Marketplace",

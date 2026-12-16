@@ -17,7 +17,8 @@ export async function welcome(a: any) {
         .join("\n"),
     );
   a.initial = await snapshot();
-  if (!a.initial) await new Workbench().executeCommand("Help: Welcome");
+  await driver.sleep(6000); // Wait for startup activation and category registration, then return from the auto-opened Home Webview.
+  await new Workbench().executeCommand("Help: Welcome");
   await visible(".gettingStartedContainer");
   await driver.sleep(2000);
   a.welcome = await snapshot();
@@ -51,6 +52,7 @@ export async function welcome(a: any) {
   assert.match(a.more, /Get started with RuyiSDK/i);
   await box.confirm();
   await driver.sleep(2000);
+  a.active = await (await visible(".tab.active")).getText();
   a.guide = await snapshot();
   assert.match(a.guide, /Get started with RuyiSDK/i);
   assert.match(a.guide, /Install Ruyi/i);
