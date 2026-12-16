@@ -37,18 +37,23 @@ export function validate(o: Source, baseline = false) {
 }
 export function metadata(repo: string, version: string, { run }: Tools) {
   assert.ok(version === "latest" || tag.test(version));
+  const route =
+    "repos/" +
+    repo +
+    "/releases/" +
+    (version === "latest" ? "latest" : "tags/" + version);
+  const gh = process.env.RUYI_TEST_GH;
   const item = JSON.parse(
-    run("curl", [
-      "-fsSL",
-      "--retry",
-      "3",
-      "--max-time",
-      "60",
-      "https://api.github.com/repos/" +
-        repo +
-        "/releases/" +
-        (version === "latest" ? "latest" : "tags/" + version),
-    ]).stdout,
+    gh
+      ? run(gh, ["api", route]).stdout
+      : run("curl", [
+          "-fsSL",
+          "--retry",
+          "3",
+          "--max-time",
+          "60",
+          "https://api.github.com/" + route,
+        ]).stdout,
   );
   assert.ok(
     !item.draft &&

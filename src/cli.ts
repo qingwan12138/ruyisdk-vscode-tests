@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
+
 import { parseArgs } from "node:util";
 import assert from "node:assert/strict";
 import {
@@ -36,6 +36,19 @@ async function main() {
     },
   });
   validate(o, mode === "baseline");
+  if (mode === "all") {
+    if (o.case || (o.module && o.module !== "all"))
+      throw Error("all 不接受筛选，请用指定入口");
+    const statuses = ["host", "ui"].map(
+      (kind) =>
+        spawnSync(process.execPath, [__filename, kind, ...args], {
+          stdio: "inherit",
+          windowsHide: true,
+        }).status ?? 2,
+    );
+    process.exitCode = Math.max(...statuses);
+    return;
+  }
   const selected = select(mode, o);
   const old = o.version === "0.1.8";
   fs.mkdirSync(cache, { recursive: true });

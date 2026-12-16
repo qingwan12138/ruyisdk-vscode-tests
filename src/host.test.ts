@@ -5,40 +5,52 @@ import { join, dirname } from "node:path";
 const config = JSON.parse(process.env.P0!);
 suite("Installed VSIX", () => {
   test("HOST", async () => {
-    const ext = vscode.extensions.getExtension(config.id);
-    assert.ok(ext);
-    await ext.activate();
-    const commands = await vscode.commands.getCommands(true);
-    const evidence = {
-      id: ext.id,
-      path: ext.extensionPath,
-      version: ext.packageJSON.version,
-      active: ext.isActive,
-      vscode: vscode.version,
-      language: vscode.env.language,
-      commands: commands.filter((c) => c.startsWith("ruyi.packages.")),
-      ruyi: vscode.workspace.getConfiguration("ruyi").get("ruyiPath"),
-    };
-    writeFileSync(
-      join(config.out, "host.json"),
-      JSON.stringify(evidence, null, 2),
-    );
-    assert.equal(ext.id.toLowerCase(), config.id);
-    assert.equal(
-      realpathSync(dirname(ext.extensionPath)),
-      realpathSync(config.extensions),
-    );
-    assert.equal(evidence.version, config.version);
-    assert.equal(evidence.vscode, config.vscode);
-    assert.equal(evidence.language, "en");
-    assert.equal(evidence.ruyi, config.ruyi);
-    assert.ok(ext.isActive);
-    for (const name of ["search", "clearSearch"])
-      assert.ok(commands.includes("ruyi.packages." + name));
-    await vscode.commands.executeCommand("ruyi.packages.clearSearch");
-    writeFileSync(
-      join(config.out, "HOST.json.result"),
-      JSON.stringify({ status: "passed", actual: evidence }),
-    );
+    let status = "environment";
+    try {
+      const ext = vscode.extensions.getExtension(config.id);
+      assert.ok(ext);
+      status = "failed";
+      await ext.activate();
+      status = "environment";
+      const commands = await vscode.commands.getCommands(true);
+      const evidence = {
+        id: ext.id,
+        path: ext.extensionPath,
+        version: ext.packageJSON.version,
+        active: ext.isActive,
+        vscode: vscode.version,
+        language: vscode.env.language,
+        commands: commands.filter((c) => c.startsWith("ruyi.packages.")),
+        ruyi: vscode.workspace.getConfiguration("ruyi").get("ruyiPath"),
+      };
+      writeFileSync(
+        join(config.out, "host.json"),
+        JSON.stringify(evidence, null, 2),
+      );
+      assert.equal(ext.id.toLowerCase(), config.id);
+      assert.equal(
+        realpathSync(dirname(ext.extensionPath)),
+        realpathSync(config.extensions),
+      );
+      assert.equal(evidence.version, config.version);
+      assert.equal(evidence.vscode, config.vscode);
+      assert.equal(evidence.language, "en");
+      assert.equal(evidence.ruyi, config.ruyi);
+      status = "failed";
+      assert.ok(ext.isActive);
+      for (const name of ["search", "clearSearch"])
+        assert.ok(commands.includes("ruyi.packages." + name));
+      await vscode.commands.executeCommand("ruyi.packages.clearSearch");
+      writeFileSync(
+        join(config.out, "HOST.json.result"),
+        JSON.stringify({ status: "passed", actual: evidence }),
+      );
+    } catch (error) {
+      writeFileSync(
+        join(config.out, "HOST.json.result"),
+        JSON.stringify({ status, error: String(error) }),
+      );
+      throw error;
+    }
   });
 });
