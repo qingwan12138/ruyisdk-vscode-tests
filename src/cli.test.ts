@@ -76,6 +76,31 @@ const operations: Record<string, (e: any) => void> = {
       .filter((f) => fs.statSync(join(dest, String(f))).isFile());
     assert.ok(e.files.length);
   },
+  "CLI-MIRROR"(e) {
+    const mirror = join(workspace, "mirror");
+    const index = join(process.env.XDG_CACHE_HOME!, "ruyi/repos/ruyisdk");
+    if (!fs.existsSync(index)) throw new Blocked("缺少官方索引工作副本");
+    fs.cpSync(index, mirror, { recursive: true, verbatimSymlinks: true });
+    cli("install", "board-util/wlink");
+    e.first = installed();
+    assert.ok(e.first?.length);
+    cli("repo", "add", "localcopy", "--local", mirror, "--priority", "11");
+    try {
+      cli("repo", "disable", "ruyisdk");
+      e.sources = rows("repo", "list");
+      assert.deepEqual(
+        e.sources.filter((r: any) => r.active).map((r: any) => r.id),
+        ["localcopy"],
+      );
+      cli("install", "board-util/wlink");
+      e.second = installed();
+      assert.deepEqual(e.second, e.first);
+    } finally {
+      cli("repo", "enable", "ruyisdk");
+      cli("repo", "remove", "localcopy");
+      cli("uninstall", "-y", "board-util/wlink");
+    }
+  },
   "CLI-SYSROOT"(e) {
     const tool = "gnu-plct-rv64ilp32-elf";
     cli("install", tool);

@@ -196,6 +196,12 @@ export const catalog = [
     ["CLI-PKG", "packages", "安装和卸载 wlink", "CLI 状态随安装和卸载变化"],
     ["CLI-SOURCE", "build", "提取 ruyisdk-demo", "目标目录出现文件"],
     [
+      "CLI-MIRROR",
+      "sdk",
+      "安装 wlink，切到真实索引本地副本后再安装",
+      "两个来源均可安装且版本标记一致",
+    ],
+    [
       "CLI-SYSROOT",
       "venv",
       "验证非法路径、复制和链接",
