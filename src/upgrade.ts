@@ -37,7 +37,15 @@ async function capture(key: string) {
     20000,
     "等待软件包树激活",
   );
-  await driver.actions().sendKeys(Key.F1).perform();
+  await driver.sleep(1400);
+  await driver
+    .actions()
+    .keyDown(Key.CONTROL)
+    .keyDown(Key.SHIFT)
+    .sendKeys("p")
+    .keyUp(Key.SHIFT)
+    .keyUp(Key.CONTROL)
+    .perform();
   const field = await visible(".quick-input-widget input");
   await field.sendKeys("管理仓库");
   await driver.sleep(800);
