@@ -1,4 +1,4 @@
-import { InputBox, Workbench } from "vscode-extension-tester";
+import { InputBox, Workbench, ActivityBar, By } from "vscode-extension-tester";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { join } from "node:path";
@@ -83,7 +83,28 @@ export async function extract(a: any) {
   )?.vers;
   if (!versions?.length) throw new Blocked("需要 ruyisdk-demo");
   for (const option of ["current folder", "new subfolder"]) {
-    await new Workbench().executeCommand("RuyiSDK: Extract RuyiSDK Package");
+    if (option === "current folder") {
+      const explorer = await new ActivityBar().getViewControl("Explorer");
+      await explorer!.openView();
+      const tree = await visible(
+        ".part.sidebar .explorer-folders-view .monaco-list",
+      );
+      const rect = await tree.getRect();
+      await browser.driver
+        .actions()
+        .move({ origin: tree, y: Math.floor(rect.height / 2) - 25 })
+        .contextClick()
+        .perform();
+      const menu = await visible(".context-view .monaco-menu");
+      a.menu = await menu.getText();
+      assert.match(a.menu, /Extract RuyiSDK Package/);
+      await (
+        await menu.findElement(
+          By.xpath(".//*[normalize-space(text())='Extract RuyiSDK Package']"),
+        )
+      ).click();
+    } else
+      await new Workbench().executeCommand("RuyiSDK: Extract RuyiSDK Package");
     await visible(
       ".quick-input-widget input[placeholder*='package version to extract']",
     );

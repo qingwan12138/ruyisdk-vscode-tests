@@ -343,14 +343,30 @@ export async function exercise(id: string, a: any) {
           await (await visible("button[onclick*=openWalkthrough]")).click();
         });
         await visible(".gettingStartedContainer");
-        await browser.driver.sleep(6200);
+        const history: string[] = [];
+        for (let i = 0; i < 24; i++) {
+          const title = await browser.driver.executeScript<string>(
+            () =>
+              document.querySelector<HTMLElement>(
+                ".showDetails h2[x-category-title-for]",
+              )?.innerText || "",
+          );
+          if (title !== history.at(-1)) history.push(title);
+          if (title === "Get started with RuyiSDK" && i >= 4) break;
+          await browser.driver.sleep(500);
+        }
+        (a.transitions ??= []).push(history);
         return browser.driver.executeScript(() => ({
           titles: Array.from(
-            document.querySelectorAll<HTMLElement>("h2[x-category-title-for]"),
+            document.querySelectorAll<HTMLElement>(
+              ".showDetails h2[x-category-title-for]",
+            ),
             (el) => [el.getAttribute("x-category-title-for"), el.innerText],
           ),
           steps: Array.from(
-            document.querySelectorAll<HTMLElement>("h3[x-step-title-for]"),
+            document.querySelectorAll<HTMLElement>(
+              ".showDetails h3[x-step-title-for]",
+            ),
             (el) => el.innerText,
           ),
           tab: document.querySelector<HTMLElement>(".tab.active")?.innerText,
