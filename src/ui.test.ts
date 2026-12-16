@@ -1,3 +1,4 @@
+import { checkGuide } from "./guide";
 import { upgrade } from "./upgrade";
 import { marketplace } from "./marketplace";
 import { restartProfile, notice, visible } from "./pages";
@@ -307,26 +308,7 @@ describe("RuyiSDK Packages", function () {
             actual.url,
             "https://ruyisdk.org/en/docs/Package-Manager/installation",
           );
-          try {
-            await driver.wait(
-              () => existsSync(join(root, "guide.html")),
-              30000,
-            );
-          } catch {
-            actual.chrome = existsSync(join(root, "chrome.log"))
-              ? readFileSync(join(root, "chrome.log"), "utf8").slice(-800)
-              : "";
-            throw new Blocked("Chrome 未完成指南加载");
-          }
-          const dom = readFileSync(join(root, "guide.html"), "utf8");
-          actual.title = dom.match(/<title[^>]*>(.*?)<\/title>/)?.[1];
-          actual.article = dom
-            .match(/<article[^>]*>([\s\S]*?)<\/article>/)?.[1]
-            ?.replace(/<[^>]*>/g, " ")
-            .slice(0, 1200);
-          if (!actual.title?.includes("Installation | RuyiSDK"))
-            throw new Blocked("官方指南页面未加载");
-          assert.match(actual.article ?? "", /Installation/);
+          await checkGuide(actual, cfg.out);
           result.status = "passed";
           return;
         }

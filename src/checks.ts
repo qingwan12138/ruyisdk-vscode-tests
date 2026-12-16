@@ -172,3 +172,27 @@ test("SDK-13: only the exact transient Windows #231 signature is historical", ()
   );
   assert.throws(() => check({}, "win32", "0.1.4"), assert.AssertionError);
 });
+
+import { guideStable } from "./guide";
+test("SDK-14 waits for both title and article without accepting a generic page", () => {
+  const page = {
+    url: "https://ruyisdk.org/en/docs/Package-Manager/installation",
+    title: "Installation | RuyiSDK",
+    article: "Installation instructions",
+    ready: "complete",
+  };
+  assert.ok(!guideStable(undefined, page, page.url));
+  for (const patch of [
+    { title: "RuyiSDK" },
+    { article: "" },
+    { article: "Installation loading" },
+    { url: "https://ruyisdk.org/" },
+    { ready: "loading" },
+  ]) {
+    const other = { ...page, ...patch };
+    assert.ok(!guideStable(other, page, page.url));
+    if (patch.article !== "Installation loading")
+      assert.ok(!guideStable(other, other, page.url));
+  }
+  assert.ok(guideStable(page, page, page.url));
+});

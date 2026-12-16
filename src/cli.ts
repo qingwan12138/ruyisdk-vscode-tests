@@ -466,7 +466,7 @@ exit 1
         `#!/bin/sh
 echo "$1" >> "$TEST_RESOURCES/opened"
 [ "$1" = https://ruyisdk.org/en/docs/Package-Manager/installation ] || exit 1
-google-chrome --headless=new --disable-dev-shm-usage --user-data-dir="$TEST_RESOURCES/chrome" --dump-dom "$1" > "$TEST_RESOURCES/guide.tmp" 2>"$TEST_RESOURCES/chrome.log" && mv "$TEST_RESOURCES/guide.tmp" "$TEST_RESOURCES/guide.html"
+# Selenium opens the captured URL after the UI assertion.
 `,
         { mode: 0o755 },
       );
