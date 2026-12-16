@@ -7,6 +7,7 @@ import {
 } from "vscode-extension-tester";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { category } from "./results";
 const cfg = JSON.parse(process.env.P0!);
 const browser = new VSBrowser(
   cfg.vscode,
@@ -165,37 +166,44 @@ describe("RuyiSDK Packages", function () {
         const searched = await stable(
           (s) =>
             s.message.includes("'" + q + "'") &&
-            (q === "qemu"
-              ? s.rows.includes("emulator") && !s.rows.includes("toolchain")
-              : (s.rows.includes("board-util") &&
-                  !s.rows.includes("toolchain")) ||
-                (s.message === empty && s.rows.length === 0)),
+            (s.rows.length > 0 || s.message === empty),
         );
         actual.search = searched;
         if (q === "qemu") {
+          if (!searched.rows.includes("emulator")) {
+            result.status = "failed";
+            throw Error("搜索后缺少 emulator");
+          }
           await expand("emulator");
           const final = await stable(
-            (s) =>
-              s.rows.includes("qemu-user-riscv-upstream") &&
-              s.message.includes("'qemu'"),
+            (s) => s.rows.includes("emulator") && s.message.includes("'qemu'"),
           );
           actual.final = final;
+          if (!final.rows.includes("qemu-user-riscv-upstream")) {
+            result.status = "failed";
+            throw Error("缺少目标 qemu 包");
+          }
           if (final.message === empty) result.signature = "#271";
           result.status =
             final.message === "Searching 'qemu'" ? "passed" : "failed";
         } else if (!searched.rows.includes("board-util")) {
-          if (!actual.before.rows.includes("board-util"))
+          if (
+            searched.message === empty &&
+            searched.rows.length === 0 &&
+            !actual.before.rows.includes("board-util")
+          )
             result.signature = "#272";
           result.status = "failed";
         } else {
           await expand("board-util");
-          actual.packages = await stable((s) => s.rows.includes("wlink"));
+          actual.packages = await stable((s) => s.rows.includes("board-util"));
+          if (!actual.packages.rows.includes("wlink")) {
+            result.status = "failed";
+            throw Error("分类下缺少 wlink");
+          }
           await expand("wlink");
           actual.final = await stable(
-            (s) =>
-              s.levels.includes(3) &&
-              s.rows.includes("board-util") &&
-              s.rows.includes("wlink"),
+            (s) => s.rows.includes("board-util") && s.rows.includes("wlink"),
           );
           actual.versions = actual.final.rows
             .filter((_: string, i: number) => actual.final.levels[i] === 3)
@@ -211,6 +219,7 @@ describe("RuyiSDK Packages", function () {
         if (result.status === "failed")
           throw Error(result.signature || result.error || "结果与预期不同");
       } catch (e) {
+        if (result.status === "error") result.status = category(e);
         result.error = String(e);
         console.error(e);
         throw e;

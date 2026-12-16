@@ -10,74 +10,46 @@ import {
   resolveCliPathFromVSCodeExecutablePath,
 } from "@vscode/test-electron";
 
-const commit = "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7";
-const upstream = "ruyisdk/ruyisdk-vscode-extension";
-const release = "ruyisdk-vscode-extension-0.1.8.vsix";
+import { validate, prepare, hash, id } from "./target";
+import { select, catalog } from "./catalog";
+import { finish, Blocked } from "./results";
 const win = process.platform === "win32",
   vscode = "1.149.0",
   driver = "150.0.7871.124";
 const read = (file: string) => fs.readFileSync(file, "utf8");
 const json = (file: string) => JSON.parse(read(file));
-const hash = (file: string) =>
-  createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 const cache = resolve(".cache");
-const cases = [
-  {
-    id: "PKG-271",
-    steps: "点击 Search Packages，输入 qemu，展开 emulator",
-    expected: "显示 qemu-user-riscv-upstream，提示为 Searching 'qemu'",
-  },
-  {
-    id: "PKG-272",
-    steps: "核对 CLI，清空搜索，确认分类，搜索 wlink，展开分类和包",
-    expected: "board-util/wlink 可见，版本集合为 0.1.0、0.2.0",
-  },
-];
-const host = {
-  id: "HOST",
-  steps: "隔离安装、列出、激活、检查命令并执行清除搜索",
-  expected: "ID、路径、版本、语言、配置正确，搜索和清除命令已注册",
-};
-
 async function main() {
   const [mode, ...args] = process.argv.slice(2);
   if (mode === "cases") {
-    console.table(cases);
+    console.table(catalog);
     return;
   }
   const { values: o } = parseArgs({
     args,
     options: {
+      vsix: { type: "string" },
+      module: { type: "string" },
       version: { type: "string" },
       commit: { type: "string" },
       case: { type: "string" },
     },
   });
-  const old = o.version === "0.1.8" && o.commit === undefined;
-  if (!old && !(o.commit === commit && o.version === undefined))
-    throw Error("指定 --version 0.1.8 或 --commit " + commit);
-  const selected =
-    mode === "host"
-      ? [host]
-      : cases.filter((c) => o.case === undefined || o.case === c.id);
-  if (
-    !["host", "ui", "baseline"].includes(mode) ||
-    !selected.length ||
-    (o.case !== undefined && mode !== "ui")
-  )
-    throw Error("模式或用例错误");
-  const version = old ? "0.1.8" : "0.1.8-beta.1";
+  validate(o, mode === "baseline");
+  const selected = select(mode, o);
+  const old = o.version === "0.1.8";
   fs.mkdirSync(cache, { recursive: true });
   fs.mkdirSync("reports", { recursive: true });
-  const out = fs.mkdtempSync(resolve("reports", version + "-" + mode + "-"));
+  const out = fs.mkdtempSync(resolve("reports", "p1-" + mode + "-"));
   const dir = fs.mkdtempSync(join(tmpdir(), "p0-"));
   const log = join(out, "raw.log");
   fs.writeFileSync(log, "");
   const started = Date.now();
   const report: any = {
     mode,
-    version,
-    source: old ? release : commit,
+    backend: "fixture",
+    requested: o,
+    source: o.commit ?? o.vsix ?? o.version ?? "latest",
     node: process.version,
     platform: process.platform,
     fixture: "固定索引，模拟 Ruyi 0.45.0",
@@ -141,42 +113,16 @@ async function main() {
   }
   try {
     assert.equal(process.version, "v24.22.1");
-    const vsix = join(cache, old ? release : commit + ".vsix");
-    if (old)
-      fetch(
-        "https://github.com/" +
-          upstream +
-          "/releases/download/0.1.8/" +
-          release,
-        vsix,
-        "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
-      );
-    else {
-      const archive = join(cache, commit + ".tar.gz");
-      fetch(
-        "https://codeload.github.com/" + upstream + "/tar.gz/" + commit,
-        archive,
-        "576d6c28c54f478819c79bfb58006260d8eaf98900385bdd11f2781cf4d61d4f",
-      );
-      if (!fs.existsSync(vsix + ".sha256")) {
-        const src = join(dir, "src");
-        fs.mkdirSync(src);
-        run("tar", ["-xzf", archive, "--strip-components=1", "-C", src]);
-        assert.equal(json(join(src, "package.json")).version, version);
-        const npm = win ? "npm.cmd" : "npm";
-        run(npm, ["ci", "--no-audit", "--no-fund"], src);
-        run(npm, ["run", "package", "--", "--out", vsix], src);
-        fs.writeFileSync(vsix + ".sha256", hash(vsix));
-      }
-      assert.equal(hash(vsix), read(vsix + ".sha256"));
-    }
-    report.sha256 = hash(vsix);
+    const tools = { dir, cache, fetch, run };
+    const { vsix, info } = await prepare(o, tools);
+    Object.assign(report, info);
+    const { version } = info;
     const code = process.env.P0_CODE || (await downloadAndUnzipVSCode(vscode));
     const cli = resolveCliPathFromVSCodeExecutablePath(code);
     const profile = join(dir, "profile"),
       workspace = join(dir, "workspace"),
       extensions = join(dir, "extensions");
-    const id = "ruyisdk.ruyisdk-vscode-extension";
+
     const fixture = join(dir, "fixtures");
     fs.cpSync("fixtures", fixture, { recursive: true });
     const ruyi = join(fixture, win ? "ruyi.exe" : "ruyi");
@@ -352,6 +298,16 @@ async function main() {
   } catch (e) {
     fs.appendFileSync(log, String(e) + "\n");
     report.error = String(e);
+    report.failureKind =
+      e instanceof Blocked
+        ? "blocked"
+        : (report.cases.find((c: any) =>
+            ["script", "environment", "blocked"].includes(c.status),
+          )?.status ?? "environment");
+    if (e instanceof Blocked)
+      for (const c of report.cases)
+        if (c.status === "not-run")
+          Object.assign(c, { status: "blocked", error: String(e) });
     report.exitCode = 2;
     console.error(e);
   } finally {
@@ -370,40 +326,7 @@ async function main() {
       console.error(error);
     }
     report.durationMs = Date.now() - started;
-    fs.writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
-    fs.writeFileSync(
-      join(out, "report.md"),
-      "# RuyiSDK " +
-        version +
-        " · " +
-        mode +
-        "\n\n" +
-        report.cases
-          .map(
-            (c: any) =>
-              "## " +
-              c.id +
-              " · " +
-              c.status +
-              "\n\n操作　" +
-              c.steps +
-              "\n\n预期　" +
-              c.expected +
-              "\n\n实际　" +
-              JSON.stringify(c.actual ?? c.error ?? report.error) +
-              "\n\n" +
-              (c.screenshot ? "[截图](" + c.screenshot + ")" : ""),
-          )
-          .join("\n\n") +
-        "\n\n[原始日志](raw.log)\n\n完整记录\n\n~~~json\n" +
-        JSON.stringify(report, null, 2) +
-        "\n~~~\n",
-    );
-    console.log(
-      "REPORT",
-      out,
-      report.cases.map((c: any) => [c.id, c.status]),
-    );
+    finish(report, out);
     process.exitCode =
       report.matched && !report.cleanupError ? 0 : report.exitCode;
   }
