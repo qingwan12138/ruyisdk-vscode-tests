@@ -44,8 +44,11 @@ async function main() {
     (o.backend === "fixture" && o["ruyi-version"] !== undefined)
   )
     throw Error("后端参数无效");
-  if (["cli", "offline", "channels"].includes(mode) && o.backend !== "real")
-    throw Error("cli、channels 和 offline 模式必须使用 real");
+  if (
+    ["cli", "offline", "recovery", "channels"].includes(mode) &&
+    o.backend !== "real"
+  )
+    throw Error("cli、recovery、channels 和 offline 模式必须使用 real");
   validate(o, mode === "baseline");
   if (mode === "setup") {
     if (o.backend !== "fixture") throw Error("启动场景需要 fixture");
@@ -82,7 +85,7 @@ async function main() {
       throw Error("all 不接受筛选，请用指定入口");
     const statuses = (
       o.backend === "real"
-        ? ["host", "ui", "offline", "channels", "cli"]
+        ? ["host", "ui", "offline", "recovery", "channels", "cli"]
         : ["host", "ui", "setup"]
     ).map(
       (kind) =>

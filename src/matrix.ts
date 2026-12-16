@@ -52,6 +52,7 @@ for (const job of [
   "real-ui",
   "real-cli",
   "real-channels",
+  "real-recovery",
   "real-offline",
   "fixture-setup",
   "upgrade",

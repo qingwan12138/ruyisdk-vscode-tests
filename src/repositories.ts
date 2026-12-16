@@ -1,9 +1,19 @@
 import { InputBox, Workbench, ActivityBar, Key } from "vscode-extension-tester";
-import { execFileSync } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
-import { cfg, browser, stable, notice, visible } from "./pages";
+import {
+  action,
+  search,
+  pane,
+  expand,
+  cfg,
+  browser,
+  stable,
+  notice,
+  visible,
+} from "./pages";
 import { query } from "./news";
 import { Blocked } from "./results";
 async function fill(text: string) {
@@ -143,5 +153,91 @@ export async function extract(a: any) {
         fs.readFileSync(source),
         fs.readFileSync(join(root, file)),
       );
+  }
+}
+
+export async function mirrorInstall(a: any) {
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { encoding: "utf8", timeout: 30000 }).trim();
+  const cli = (...args: string[]) =>
+    execFileSync(cfg.binary, args, { timeout: 60000, encoding: "utf8" });
+  const active = () => query("repo", "list").filter((r) => r.active);
+  const base = join(process.env.XDG_CACHE_HOME!, "ruyi/repos");
+  const source = join(base, "ruyisdk");
+  const root = fs.mkdtempSync(join(cfg.workspace, "git-"));
+  const bare = join(root, "index.git");
+  git("clone", "--bare", source, bare);
+  a.commit = git("-C", bare, "rev-parse", "main");
+  const port = 19000 + (process.pid % 20000);
+  const url = "git://127.0.0.1:" + port + "/index.git";
+  const daemon = spawn(
+    "git",
+    [
+      "daemon",
+      "--listen=127.0.0.1",
+      "--port=" + port,
+      "--base-path=" + root,
+      "--export-all",
+      bare,
+    ],
+    { stdio: "ignore" },
+  );
+  try {
+    await browser.driver.wait(() => {
+      try {
+        return git("ls-remote", url, "refs/heads/main").startsWith(a.commit);
+      } catch {
+        return false;
+      }
+    }, 5000);
+    const spec = "board-util/wlink(==" + cfg.expected.versions.at(-1) + ")";
+    async function install(key: string, repo: string) {
+      const stage = (a[key] = { sources: active() } as any);
+      assert.deepEqual(
+        stage.sources.map((s: any) => s.id),
+        [repo],
+      );
+      stage.output = cli("install", spec);
+      stage.installed = query("list", "--name-contains", "wlink")
+        .find((p) => p.name === "wlink")
+        .vers.filter((v: any) => v.is_installed)
+        .map((v: any) => v.semver);
+      assert.deepEqual(stage.installed, [cfg.expected.versions.at(-1)]);
+      await action("Clear Package Search");
+      await stable((s) => !s.message && s.rows.length > 0);
+      await search("wlink");
+      await expand("board-util");
+      await stable((s) => s.rows.includes("wlink"));
+      stage.label = await (await pane.findItem("wlink"))!.getText();
+      assert.match(stage.label, /1\/\d+ installed/);
+      fs.writeFileSync(
+        join(cfg.out, key + ".png"),
+        await browser.driver.takeScreenshot(),
+        "base64",
+      );
+    }
+    await install("official", "ruyisdk");
+    cli("repo", "add", "mirror", url, "--branch", "main", "--priority", "11");
+    try {
+      cli("repo", "disable", "ruyisdk");
+      await action("Update Package Manager Index");
+      await notice(
+        /Package index updated successfully|Failed to update package index/,
+        a,
+        undefined,
+        45000,
+      );
+      assert.match(a.notices.at(-1), /updated successfully/);
+      a.mirrorCommit = git("-C", join(base, "mirror"), "rev-parse", "HEAD");
+      assert.equal(a.mirrorCommit, a.commit);
+      await install("mirror", "mirror");
+      assert.equal(a.mirror.sources[0].remote, url);
+      assert.equal(a.official.label, a.mirror.label);
+    } finally {
+      cli("repo", "enable", "ruyisdk");
+      cli("repo", "remove", "mirror");
+    }
+  } finally {
+    daemon.kill();
   }
 }

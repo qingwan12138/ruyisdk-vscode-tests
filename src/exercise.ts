@@ -22,7 +22,7 @@ import {
   visible,
 } from "./pages";
 import { Blocked } from "./results";
-import { repository, extract } from "./repositories";
+import { repository, extract, mirrorInstall } from "./repositories";
 import { venv } from "./venv";
 import { news, query } from "./news";
 
@@ -407,6 +407,44 @@ export async function exercise(id: string, a: any) {
       );
       assert.equal(a.severity, "warning");
       return;
+    case "SDK-05":
+      return mirrorInstall(a);
+    case "PKG-RETRY": {
+      const marker = join(cfg.out, "deny-download");
+      fs.writeFileSync(marker, "");
+      a.offline = {};
+      try {
+        await install("PKG-03", a.offline);
+        assert.match(a.offline.details, /proxy|127\.0\.0\.1/i);
+        fs.copyFileSync(
+          join(cfg.out, "install.stderr"),
+          join(cfg.out, "retry.stderr"),
+        );
+        fs.writeFileSync(
+          join(cfg.out, "retry.png"),
+          await browser.driver.takeScreenshot(),
+          "base64",
+        );
+      } finally {
+        fs.rmSync(marker, { force: true });
+      }
+      await action("Clear Package Search");
+      await stable((s) => !s.message && s.rows.length > 0);
+      await install("PKG-04", a);
+      a.attempts = fs
+        .readFileSync(cfg.calls, "utf8")
+        .trim()
+        .split("\n")
+        .map((s) => JSON.parse(s))
+        .filter((c) => c.args.includes("install"));
+      assert.equal(a.attempts.length, 2);
+      const [first, second] = a.attempts;
+      assert.deepEqual(first.args, second.args);
+      assert.ok(
+        first.outage && first.exit !== 0 && !second.outage && second.exit === 0,
+      );
+      return;
+    }
     case "OFFLINE-UPDATE":
       await action("Update Package Manager Index");
       await notice(/Failed to update package index/, a, "View Details", 30000);

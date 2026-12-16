@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, host, ui, cli, offline, channels, setup, all, matrix]
+        options: [baseline, host, ui, cli, offline, recovery, channels, setup, all, matrix]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA
@@ -32,7 +32,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        target: ${{ fromJSON(inputs.mode == 'matrix' && '["real-cli","real-ui","real-channels","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
+        target: ${{ fromJSON(inputs.mode == 'matrix' && '["real-cli","real-ui","real-channels","real-recovery","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
     steps:
       - uses: actions/checkout@v6
         with:

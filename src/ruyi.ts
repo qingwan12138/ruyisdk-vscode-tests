@@ -89,8 +89,14 @@ trace = ${JSON.stringify(calls)}
 args = sys.argv[1:]
 parent = os.readlink('/proc/%d/exe' % os.getppid())
 start = time.time()
-capture = ${["ui", "offline"].includes(report.mode) ? JSON.stringify(report.out) : "None"}
+capture = ${["ui", "offline", "recovery"].includes(report.mode) ? JSON.stringify(report.out) : "None"}
 op = next((x for x in args if x in ('install', 'update')), None)
+# Only the first recovery attempt uses a closed proxy. Never synthesize CLI output.
+outage = bool(capture and op == 'install' and os.path.isfile(os.path.join(capture, 'deny-download')))
+if outage:
+    for key in ('HTTP_PROXY','HTTPS_PROXY','http_proxy','https_proxy'):
+        os.environ[key]='http://127.0.0.1:1'
+    os.environ['no_proxy']=os.environ['NO_PROXY']=''
 if capture and op:
     p = subprocess.Popen([exe, *args], stderr=subprocess.PIPE)
     with open(os.path.join(capture, op + '.stderr'), 'wb') as evidence:
@@ -102,7 +108,7 @@ if capture and op:
 else:
     p = subprocess.run([exe, *args])
 with open(trace, 'a') as f:
-    print(json.dumps(dict(binary=exe, fetcher=os.environ.get("RUYI_OVERRIDE_FETCHER"), parent=parent, args=args, exit=p.returncode, started=start, elapsed=time.time()-start)), file=f)
+    print(json.dumps(dict(binary=exe, outage=outage, fetcher=os.environ.get("RUYI_OVERRIDE_FETCHER"), parent=parent, args=args, exit=p.returncode, started=start, elapsed=time.time()-start)), file=f)
 sys.exit(p.returncode)
 `,
       { mode: 0o755 },

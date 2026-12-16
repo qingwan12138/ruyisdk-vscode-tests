@@ -206,6 +206,22 @@ export const catalog = [
     expected: "各搜索结果包含目标扩展 ID",
   },
   {
+    id: "PKG-RETRY",
+    kind: "recovery",
+    backend: "real",
+    module: "packages",
+    steps: "拒绝下载代理连接后在原会话恢复并重试 wlink",
+    expected: "真实错误详情一致且未安装，重试成功并更新树",
+  },
+  {
+    id: "SDK-05",
+    kind: "recovery",
+    backend: "real",
+    module: "sdk",
+    steps: "从官方源与 Git 镜像依次安装同一版本 wlink",
+    expected: "CLI 安装状态及刷新后的插件标记一致",
+  },
+  {
     id: "SDK-CHANNELS",
     module: "sdk",
     kind: "channels",
