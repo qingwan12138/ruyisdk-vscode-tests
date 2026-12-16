@@ -3,7 +3,10 @@
 const rows = require('./index.json');
 const args = process.argv.slice(2);
 require('node:fs').appendFileSync(__dirname + '/calls.jsonl', JSON.stringify({script:__filename,args})+'\n')
-if (args[0] === '--version' || args[0] === 'version') {
+if (args.includes('install') || (args.includes('update') && require('node:fs').existsSync(__dirname+'/fail-update'))) {
+  console.error(args.includes('install') ? 'FIXTURE_INSTALL_FAILURE' : 'FIXTURE_UPDATE_FAILURE');
+  process.exitCode=1;
+} else if (args[0] === '--version' || args[0] === 'version') {
   console.log('0.45.0');
 } else if (args.includes('list') && !args.includes('news') && !args.includes('entity') && !args.includes('repo')) {
   const index = args.indexOf('--name-contains');
@@ -13,7 +16,7 @@ if (args[0] === '--version' || args[0] === 'version') {
       console.log(JSON.stringify({
         ty: 'pkglistoutput-v1', category: row.category, name: row.name,
         vers: row.versions.map((version, i) => ({
-          semver: version, is_installed: false, remarks: i === row.versions.length - 1 ? ['latest'] : []
+          semver: version, ...(row.name === 'gcc-upstream' ? {pm:{metadata:{desc:'Fixture GNU compiler'}},download_size_host_bytes:2086666} : {}), is_installed: false, remarks: i === row.versions.length - 1 ? ['latest'] : []
         }))
       }));
     } else {

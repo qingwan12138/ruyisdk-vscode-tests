@@ -16,6 +16,68 @@ const host = {
   expected: "ID、路径、版本、语言、配置正确，搜索和清除命令已注册",
 };
 
+const extra = [
+  ["SDK-10", "sdk", "输入 ABC 再次搜索", "提示和预填保留大小写"],
+  [
+    "PKG-CLEAR",
+    "packages",
+    "搜索不存在的包后清空",
+    "无结果提示、树和预填均恢复",
+  ],
+  ["BUILD-04", "build", "空工作区构建，打开示例", "提示缺少构建规则并展示配置"],
+  ["SDK-09", "sdk", "注入 update 错误并查看详情", "显示原始错误", "fixture"],
+  [
+    "BUILD-01",
+    "build",
+    "悬停 gcc-upstream 固定版本",
+    "展示索引中的版本描述和大小",
+    "fixture",
+  ],
+  [
+    "BUILD-02",
+    "build",
+    "注入安装错误并查看详情",
+    "显示原始安装错误",
+    "fixture",
+  ],
+  [
+    "PKG-04",
+    "packages",
+    "从搜索结果安装 wlink",
+    "通知、CLI 与包树均已安装",
+    "real",
+  ],
+  [
+    "VENV-05",
+    "venv",
+    "新建环境，选择 generic 筛选 gnu-plct",
+    "首个版本是 CLI 标记的 latest",
+    "real",
+  ],
+  [
+    "NEWS-03",
+    "news",
+    "依次搜索标题、日期、ID、无命中并清空",
+    "卡片集合与过滤结果一致",
+    "real",
+  ],
+  [
+    "NEWS-02",
+    "news",
+    "状态栏打开新闻，阅读双语文章",
+    "卡片与 CLI 一致，加载期间禁止重复点击，正文切换语言，CLI 已读",
+    "real",
+  ],
+  ["NEWS-07", "news", "切换仅未读后恢复", "过滤结果与真实 CLI 一致", "real"],
+  ["SDK-04", "sdk", "从命令面板打开首页", "显示欢迎语与包管理入口"],
+].map(([id, module, steps, expected, backend]) => ({
+  id,
+  module,
+  steps,
+  expected,
+  backend,
+  kind: "ui",
+}));
 export const catalog = [
   ...[
     [
@@ -41,13 +103,21 @@ export const catalog = [
   })),
   { ...host, module: "host", kind: "host" },
   ...packages.map((c) => ({ ...c, module: "packages", kind: "ui" })),
+  ...extra,
 ];
-export function select(mode: string, o: { module?: string; case?: string }) {
+export function select(
+  mode: string,
+  o: { module?: string; case?: string; backend?: string },
+) {
   const filtered = catalog.filter(
     (c) =>
       (mode === "baseline"
         ? ["PKG-271", "PKG-272"].includes(c.id)
         : mode === c.kind) &&
+      (!("backend" in c) ||
+        !c.backend ||
+        c.backend === (o.backend ?? "fixture") ||
+        !!o.case) &&
       (!o.module || o.module === "all" || o.module === c.module) &&
       (!o.case || o.case === c.id),
   );
