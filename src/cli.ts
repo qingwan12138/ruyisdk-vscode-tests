@@ -219,6 +219,24 @@ async function main() {
       "chat.disableAIFeatures": true,
     };
     fs.mkdirSync(workspace);
+    const compiler = "gnu-plct-rv64ilp32-elf";
+    let setupError: string | undefined;
+    if (
+      o.backend === "real" &&
+      selected.some((c) =>
+        ["VENV-03", "VENV-04", "VENV-06", "VENV-07"].includes(c.id),
+      )
+    ) {
+      try {
+        run(ctx.binary, ["install", compiler], workspace);
+        for (const name of ["seed", "sub/nested-env", "sub/deeper/too-deep"]) {
+          fs.mkdirSync(join(workspace, name, ".."), { recursive: true });
+          run(ctx.binary, ["venv", "-t", compiler, "generic", name], workspace);
+        }
+      } catch (e) {
+        setupError = String(e);
+      }
+    }
     fs.mkdirSync(join(profile, "User"), { recursive: true });
     fs.writeFileSync(
       join(profile, "User/settings.json"),
@@ -289,6 +307,8 @@ async function main() {
       expected,
       backend: o.backend,
       binary: ctx.binary,
+      compiler,
+      setupError,
       calls: ctx.calls,
       selected,
     });

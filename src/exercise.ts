@@ -15,10 +15,15 @@ import {
   visible,
 } from "./pages";
 import { Blocked } from "./results";
+import { venv } from "./venv";
 import { news, query } from "./news";
 
 async function details(a: any, pattern: RegExp, token: string) {
-  await notice(pattern, a, "View Details");
+  await notice(
+    pattern,
+    a,
+    token === "Build system detection rules" ? "View Example" : "View Details",
+  );
   await browser.driver.wait(async () => {
     a.text = (
       await (
@@ -48,9 +53,28 @@ async function install(id: string, a: any) {
   if (id === "BUILD-01") {
     await browser.driver
       .actions()
-      .move({ origin: await item.findElement(By.css(".label-name")) })
+      .move({
+        origin: await item.findElement(By.css(".label-name")),
+        duration: 450,
+      })
       .perform();
-    a.tip = await (await visible(".monaco-hover")).getText();
+    a.tip = await browser.driver.wait(
+      async () => {
+        const text = await browser.driver.executeScript<string>(() =>
+          Array.from(
+            document.querySelectorAll<HTMLElement>(
+              ".monaco-hover,.monaco-hover-content,.workbench-hover",
+            ),
+          )
+            .map((el) => el.innerText)
+            .join(" ")
+            .trim(),
+        );
+        return text || false;
+      },
+      5000,
+      "未检测到悬浮层",
+    );
     assert.ok(a.tip.includes("Description: Fixture GNU compiler"));
     assert.ok(a.tip.includes("Download size: 1.99 MiB"));
     return;
@@ -145,6 +169,11 @@ export async function exercise(id: string, a: any) {
     case "BUILD-02":
     case "PKG-04":
       return install(id, a);
+    case "VENV-03":
+    case "VENV-04":
+    case "VENV-06":
+    case "VENV-07":
+      return venv(id, a);
     case "VENV-05": {
       const versions = query("list", "--name-contains", "gnu-plct").find(
         (x) => x.name === "gnu-plct",
@@ -174,12 +203,12 @@ export async function exercise(id: string, a: any) {
             ).map((el) => el.getText()),
           );
           return (
-            a.rows.filter((r: string) => r.startsWith("gnu-plct\n")).length >= 2
+            a.rows.filter((r: string) => /^gnu-plct\s*v/.test(r)).length >= 2
           );
         }, 6000);
         assert.ok(
           a.rows
-            .find((r: string) => r.startsWith("gnu-plct\n"))
+            .find((r: string) => /^gnu-plct\s*v/.test(r))
             .includes("v" + a.latest),
         );
       } finally {

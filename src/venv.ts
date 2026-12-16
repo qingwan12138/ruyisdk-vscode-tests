@@ -1,0 +1,126 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import {
+  ActivityBar,
+  CustomTreeSection,
+  InputBox,
+  Workbench,
+  By,
+} from "vscode-extension-tester";
+import { cfg, browser, visible, notice } from "./pages";
+import { Blocked } from "./results";
+
+async function input(prompt: string) {
+  await visible(
+    ".quick-input-widget input[placeholder*='" + prompt + "']",
+    22000,
+  );
+  return InputBox.create(5000);
+}
+async function pick(prompt: string, value: string) {
+  const box = await input(prompt);
+  await box.setText(value);
+  await box.confirm();
+}
+async function wizard(a: any) {
+  await new Workbench().executeCommand("RuyiSDK: Create a New Venv");
+  await pick("Select a profile", "generic");
+  const tools = await input("one or more toolchains");
+  await tools.setText(cfg.compiler);
+  const row = await visible(".quick-input-widget .monaco-list-row");
+  a.choice = await row.getText();
+  assert.ok(a.choice.includes(cfg.compiler) && a.choice.includes("Installed"));
+  await (await row.findElement(By.css(".monaco-checkbox"))).click();
+  await tools.confirm();
+  await pick("Include an emulator", "No");
+  await pick("Path to create", "./created");
+  await pick("Include a sysroot", "Disabled");
+  await (await input("Specifier of extra")).cancel();
+  await notice(/Venv created successfully|Failed to create venv/, a);
+  assert.match(a.notices.at(-1), /created successfully/);
+  a.files = fs.readdirSync(join(cfg.workspace, "created", "bin"));
+  assert.ok(a.files.includes("ruyi-activate"));
+  assert.ok(a.files.some((f: string) => f.endsWith("-gcc")));
+}
+
+export async function venv(id: string, a: any) {
+  if (cfg.setupError) throw new Blocked(cfg.setupError);
+  const view = await (await new ActivityBar().getViewControl(
+    "RuyiSDK",
+  ))!.openView();
+  const tree = await view
+    .getContent()
+    .getSection("RuyiSDK Virtual Environment", CustomTreeSection);
+  await tree.expand();
+  if (id === "VENV-03") {
+    await wizard(a);
+    a.created = await (await tree.findItem("created"))?.getText();
+    assert.ok(a.created);
+    return;
+  }
+  a.list = await tree.getText();
+  for (const name of ["seed", "nested-env"]) assert.ok(a.list.includes(name));
+  assert.ok(!a.list.includes("too-deep"));
+  if (id === "VENV-07") return;
+  const action = async (name: string, label: string, active: boolean) => {
+    const item = await tree.findItem(name);
+    const button = await item?.getActionButton(label);
+    if (!button) throw Error("缺少 " + name + " " + label);
+    await button.click();
+    await browser.driver.wait(async () => {
+      const bar = await (await visible(".part.statusbar")).getText();
+      a.status = bar;
+      return bar.includes(active ? name : "No Active Venv");
+    }, 10000);
+    (a.transitions ??= []).push(a.status);
+  };
+  await action("seed", "Activate Venv", true);
+  let name = "seed";
+  try {
+    if (id === "VENV-06") {
+      await action("nested-env", "Activate Venv", true);
+      name = "nested-env";
+    } else {
+      const gcc = fs
+        .readdirSync(join(cfg.workspace, "seed/bin"))
+        .find((f) => f.endsWith("-gcc"));
+      assert.ok(gcc);
+      const rule = {
+        id: "probe",
+        name: "RISC-V probe",
+        priority: 20,
+        indicators: ["main.c"],
+        steps: [
+          {
+            name: "Compile",
+            command: gcc,
+            args: ["-c", "main.c", "-o", "probe.o"],
+            workdir: ".",
+            useShell: false,
+          },
+        ],
+      };
+      fs.writeFileSync(
+        join(cfg.workspace, "main.c"),
+        "int main(void){return 0;}",
+      );
+      fs.writeFileSync(
+        join(cfg.workspace, ".ruyi-build-rules.json"),
+        JSON.stringify({ version: "1", rules: [rule] }),
+      );
+      await new Workbench().executeCommand("RuyiSDK: Build Project");
+      await notice(/Build succeeded|Build failed/, a);
+      assert.match(a.notices.at(-1), /Build succeeded/);
+      a.header = execFileSync(
+        "readelf",
+        ["-h", join(cfg.workspace, "probe.o")],
+        { encoding: "utf8" },
+      );
+      assert.match(a.header, /RISC-V/);
+    }
+  } finally {
+    await action(name, "Deactivate Venv", false);
+  }
+}

@@ -69,6 +69,28 @@ const extra = [
     "real",
   ],
   ["NEWS-07", "news", "切换仅未读后恢复", "过滤结果与真实 CLI 一致", "real"],
+  [
+    "VENV-07",
+    "venv",
+    "打开预置真实环境的工作区",
+    "发现一层和二层，排除三层",
+    "real",
+  ],
+  [
+    "VENV-03",
+    "venv",
+    "向导选择 generic、已安装工具链、禁用 sysroot",
+    "出现环境、激活脚本及编译器",
+    "real",
+  ],
+  ["VENV-06", "venv", "激活、切换和退出", "状态栏切换正确", "real"],
+  [
+    "VENV-04",
+    "venv",
+    "激活后从插件构建 main.c",
+    "成功通知与 RISC-V 目标文件",
+    "real",
+  ],
   ["SDK-04", "sdk", "从命令面板打开首页", "显示欢迎语与包管理入口"],
 ].map(([id, module, steps, expected, backend]) => ({
   id,
