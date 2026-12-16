@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, curl, host, ui, cli, offline, recovery, channels, setup, all, matrix]
+        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA
@@ -62,7 +62,11 @@ jobs:
               *) MODE="${TARGET#*-}"; BACKEND="${TARGET%-*}" ;;
             esac
           fi
-          if [[ "$MODE" == curl ]]; then
+          if [[ "$MODE" == upgrade ]]; then
+            [[ "$BACKEND" == fixture && ( "$VERSION" == latest || "$VERSION" == 0.1.5 ) ]] || exit 2
+            ref=(--version 0.1.5 --module "$MODULE" --backend fixture)
+            if [[ -n "$CASE_ID" ]]; then ref+=(--case "$CASE_ID"); fi
+          elif [[ "$MODE" == curl ]]; then
             [[ "$BACKEND" == fixture && "$MODULE" == all && -z "$CASE_ID" ]] || exit 2
             ref=(--commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7)
           elif [[ "$MODE" == baseline ]]; then
