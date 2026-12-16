@@ -76,6 +76,43 @@ const operations: Record<string, (e: any) => void> = {
       .filter((f) => fs.statSync(join(dest, String(f))).isFile());
     assert.ok(e.files.length);
   },
+  "CLI-SYSROOT"(e) {
+    const tool = "gnu-plct-rv64ilp32-elf";
+    cli("install", tool);
+    const args = ["venv", "--with-sysroot", "-t", tool];
+    const invalid = spawnSync(
+      binary,
+      [
+        ...args,
+        "--copy-sysroot-from-dir",
+        "invalid*?",
+        "generic",
+        "invalid-env",
+      ],
+      { cwd: workspace, encoding: "utf8", timeout: 30000 },
+    );
+    if (invalid.error) throw invalid.error;
+    e.invalid = { code: invalid.status, stderr: invalid.stderr };
+    console.log(e.invalid);
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /sysroot.*does not exist/is);
+    assert.equal(fs.existsSync(join(workspace, "invalid-env")), false);
+    const source = join(workspace, "source-dir");
+    fs.mkdirSync(join(source, "usr/include"), { recursive: true });
+    const header = "usr/include/probe.h";
+    fs.writeFileSync(join(source, header), "original");
+    for (const mode of ["copy", "symlink"])
+      cli(...args, "--" + mode + "-sysroot-from-dir", source, "generic", mode);
+    fs.writeFileSync(join(source, header), "changed");
+    for (const mode of ["copy", "symlink"]) {
+      const file = join(workspace, mode, "sysroot", header);
+      e[mode] = {
+        path: fs.realpathSync(file),
+        value: fs.readFileSync(file, "utf8"),
+      };
+      assert.equal(e[mode].value, mode === "copy" ? "original" : "changed");
+    }
+  },
   "CLI-VENV"(e) {
     // Match the extension’s opt-in for the experimental entity command.
     process.env.RUYI_EXPERIMENTAL = "1";

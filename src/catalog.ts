@@ -179,6 +179,12 @@ export const catalog = [
     ["CLI-PKG", "packages", "安装和卸载 wlink", "CLI 状态随安装和卸载变化"],
     ["CLI-SOURCE", "build", "提取 ruyisdk-demo", "目标目录出现文件"],
     [
+      "CLI-SYSROOT",
+      "venv",
+      "验证非法路径、复制和链接",
+      "拒绝不存在路径，修改源文件后复制内容独立、链接同步",
+    ],
+    [
       "CLI-VENV",
       "venv",
       "安装 gnu-plct，创建激活环境并交叉编译",
