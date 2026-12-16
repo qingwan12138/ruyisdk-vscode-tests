@@ -16,7 +16,8 @@
     "prepare": "npm run build",
     "checks": "node --test dist/checks.js",
     "test:all": "node dist/cli.js all",
-    "test:cli": "node dist/cli.js cli"
+    "test:cli": "node dist/cli.js cli",
+    "test:offline": "node dist/cli.js offline"
   },
   "devDependencies": {
     "@types/mocha": "10.0.10",

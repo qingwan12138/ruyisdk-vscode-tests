@@ -133,6 +133,22 @@ const extra = [
 }));
 export const catalog = [
   {
+    id: "NEWS-06",
+    module: "news",
+    kind: "offline",
+    backend: "real",
+    steps: "索引预热后在仅有回环的网络中打开新闻",
+    expected: "真实双语正文与阅读标记可用",
+  },
+  {
+    id: "PKG-03",
+    module: "packages",
+    kind: "offline",
+    backend: "real",
+    steps: "断网安装未缓存的 wlink",
+    expected: "安装失败可查看原始网络错误，包未安装",
+  },
+  {
     id: "SDK-15",
     module: "sdk",
     kind: "ui",

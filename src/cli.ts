@@ -44,14 +44,14 @@ async function main() {
     (o.backend === "fixture" && o["ruyi-version"] !== undefined)
   )
     throw Error("后端参数无效");
-  if (mode === "cli" && o.backend !== "real")
-    throw Error("cli 模式必须使用 real");
+  if (["cli", "offline"].includes(mode) && o.backend !== "real")
+    throw Error("cli 和 offline 模式必须使用 real");
   validate(o, mode === "baseline");
   if (mode === "all") {
     if (o.case || (o.module && o.module !== "all"))
       throw Error("all 不接受筛选，请用指定入口");
     const statuses = (
-      o.backend === "real" ? ["host", "ui", "cli"] : ["host", "ui"]
+      o.backend === "real" ? ["host", "ui", "offline", "cli"] : ["host", "ui"]
     ).map(
       (kind) =>
         spawnSync(process.execPath, [__filename, kind, ...args], {
@@ -337,6 +337,7 @@ async function main() {
     }
     process.env.P0 = JSON.stringify({
       out,
+      mode,
       id,
       version,
       code,
@@ -356,17 +357,58 @@ async function main() {
       selected,
     });
 
+    const testArgs = ui
+      ? [
+          "node_modules/mocha/bin/mocha.js",
+          "--fail-zero",
+          "--timeout",
+          "120000",
+          "dist/ui.test.js",
+        ]
+      : ["node_modules/@vscode/test-cli/out/bin.mjs", "--fail-zero"];
+    let launcher = [process.execPath];
+    if (mode === "offline") {
+      if (process.env.GITHUB_ACTIONS !== "true" || !process.getuid?.())
+        throw new Blocked(
+          "离线 E2E 需要标准 Ubuntu Actions runner 的 systemd 网络隔离",
+        );
+      // Only create the ephemeral unit with elevated rights. Mocha, Code,
+      // the VSIX and CLI run as the original unprivileged runner account.
+      const keys = [
+        "PATH",
+        "HOME",
+        "TMPDIR",
+        "XDG_CACHE_HOME",
+        "XDG_STATE_HOME",
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME",
+        "XAUTHORITY",
+        "DISPLAY",
+        "TEST_RESOURCES",
+        "EXTENSIONS_FOLDER",
+        "P0",
+        "LANG",
+      ];
+      launcher = [
+        "sudo",
+        "-n",
+        "/usr/bin/systemd-run",
+        "--wait",
+        "--pipe",
+        "--collect",
+        "--property=PrivateNetwork=yes",
+        "--property=RuntimeMaxSec=350",
+        "--uid=" + process.getuid(),
+        "--working-directory=" + process.cwd(),
+        ...keys
+          .filter((k) => process.env[k])
+          .map((k) => "--setenv=" + k + "=" + process.env[k]),
+        process.execPath,
+      ];
+    }
     const test = run(
-      process.execPath,
-      ui
-        ? [
-            "node_modules/mocha/bin/mocha.js",
-            "--fail-zero",
-            "--timeout",
-            "120000",
-            "dist/ui.test.js",
-          ]
-        : ["node_modules/@vscode/test-cli/out/bin.mjs", "--fail-zero"],
+      launcher[0],
+      [...launcher.slice(1), ...testArgs],
       process.cwd(),
       false,
     );

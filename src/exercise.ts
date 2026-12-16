@@ -1,3 +1,4 @@
+import { networkInterfaces } from "node:os";
 import { Key, By, InputBox, Workbench } from "vscode-extension-tester";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -108,6 +109,26 @@ async function install(id: string, a: any) {
     );
     return;
   }
+  if (id === "PKG-03") {
+    await notice(
+      /Failed to install package|Successfully installed/,
+      a,
+      "View Details",
+      65000,
+    );
+    a.details = await (
+      await visible(".editor-instance .monaco-editor .view-lines")
+    ).getText();
+    assert.match(
+      a.details,
+      /resolve|connect|network|curl:|unreachable|download/i,
+    );
+    a.versions = query("list", "--name-contains", "wlink")
+      .find((r) => r.name === "wlink")
+      .vers.map((v: any) => v.is_installed);
+    assert.ok(a.versions.length && a.versions.every((v: boolean) => !v));
+    return;
+  }
   if (!real)
     return details(a, /Failed to install package/, "FIXTURE_INSTALL_FAILURE");
   await notice(
@@ -133,6 +154,12 @@ export async function exercise(id: string, a: any) {
   const target = cfg.selected.find((c: any) => c.id === id);
   if (target.backend && target.backend !== cfg.backend)
     throw new Blocked("需要后端 " + target.backend);
+  if (cfg.mode === "offline") {
+    a.interfaces = Object.keys(networkInterfaces());
+    a.uid = process.getuid!();
+    assert.ok(a.uid > 0);
+    assert.deepEqual(a.interfaces, ["lo"]);
+  }
   const wb = new Workbench();
   if (id.startsWith("NEWS-")) return news(id, a);
   switch (id) {
@@ -250,6 +277,7 @@ export async function exercise(id: string, a: any) {
     }
     case "BUILD-01":
     case "BUILD-02":
+    case "PKG-03":
     case "PKG-04":
       return install(id, a);
     case "VENV-03":
