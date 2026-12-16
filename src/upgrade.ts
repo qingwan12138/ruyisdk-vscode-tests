@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Key } from "vscode-extension-tester";
-import { cfg, browser, visible } from "./pages";
+import { cfg, browser, visible, restartProfile } from "./pages";
 
 function code(...args: string[]) {
   const argv = [
@@ -78,11 +78,15 @@ export async function upgrade(a: any) {
   );
   await browser.driver.sleep(2400);
   a.live = await capture("live");
-  await browser.quit();
-  await browser.start(cfg.code, [cfg.workspace]);
-  await browser.waitForWorkbench(45000);
-  await browser.driver.manage().setTimeouts({ implicit: 0 });
-  await (await visible(".activitybar [aria-label*='Ruyi' i]")).click();
+  await restartProfile();
+  if (
+    !(await browser.driver.executeScript(() =>
+      document
+        .querySelector<HTMLElement>(".part.sidebar")
+        ?.innerText.includes("RUYISDK"),
+    ))
+  )
+    await (await visible(".activitybar [aria-label*='Ruyi' i]")).click();
   a.restarted = await capture("restarted");
   for (const stage of [a.before, a.live, a.restarted]) {
     assert.match(stage.sidebar, /RuyiSDK 虚拟环境/i);

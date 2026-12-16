@@ -1,6 +1,6 @@
 import { upgrade } from "./upgrade";
 import { marketplace } from "./marketplace";
-import { notice, visible } from "./pages";
+import { restartProfile, notice, visible } from "./pages";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { Workbench, InputBox } from "vscode-extension-tester";
 import assert from "node:assert/strict";
@@ -37,14 +37,8 @@ describe("RuyiSDK Packages", function () {
       };
       let driver = browser.driver;
       const restart = async () => {
-        await browser.quit();
-        // start() erases settings. Reuse the pinned ExTester profile-preserving launch routine.
-        await Reflect.get(browser, "launch").call(browser, cfg.code, [
-          cfg.workspace,
-        ]);
+        await restartProfile();
         driver = browser.driver;
-        await browser.waitForWorkbench(45000);
-        await driver.manage().setTimeouts({ implicit: 0 });
         await openPackages();
       };
       try {

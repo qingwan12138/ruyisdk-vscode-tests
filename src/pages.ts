@@ -14,6 +14,13 @@ export const browser = new VSBrowser(
   undefined,
   cfg.locale,
 );
+// VSBrowser.start erases the profile. Use the pinned 8.32 launch routine for a true restart.
+export async function restartProfile() {
+  await browser.quit();
+  await Reflect.get(browser, "launch").call(browser, cfg.code, [cfg.workspace]);
+  await browser.waitForWorkbench(45000);
+  await browser.driver.manage().setTimeouts({ implicit: 0 });
+}
 export let pane: CustomTreeSection;
 type State = {
   message: string;

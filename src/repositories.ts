@@ -1,4 +1,4 @@
-import { InputBox, Workbench, ActivityBar, By } from "vscode-extension-tester";
+import { InputBox, Workbench, ActivityBar, Key } from "vscode-extension-tester";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { join } from "node:path";
@@ -98,11 +98,13 @@ export async function extract(a: any) {
       const menu = await visible(".context-view .monaco-menu");
       a.menu = await menu.getText();
       assert.match(a.menu, /Extract RuyiSDK Package/);
-      await (
-        await menu.findElement(
-          By.xpath(".//*[normalize-space(text())='Extract RuyiSDK Package']"),
-        )
-      ).click();
+      assert.equal(a.menu.split("\n")[0], "Extract RuyiSDK Package");
+      await browser.driver.sleep(650);
+      await browser.driver
+        .actions()
+        .sendKeys(Key.HOME)
+        .sendKeys(Key.ENTER)
+        .perform();
     } else
       await new Workbench().executeCommand("RuyiSDK: Extract RuyiSDK Package");
     await visible(
