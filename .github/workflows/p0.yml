@@ -1,0 +1,43 @@
+name: P0 RuyiSDK
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [release, control]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Check installed VSIX and compare visible results
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          ref=(--version 0.1.8)
+          if [[ "$TARGET" == control ]]; then
+            ref=(--commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7)
+          fi
+          xvfb-run -a npm run test:host -- "${ref[@]}"
+          xvfb-run -a -s "-screen 0 1600x1000x24" npm run baseline -- "${ref[@]}"
+          cat reports/*/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0-${{ matrix.target }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 7

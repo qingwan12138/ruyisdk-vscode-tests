@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+// Deterministic, read-only CLI fixture for Ruyi package queries on POSIX.
+const rows = require('./index.json');
+const args = process.argv.slice(2);
+require('node:fs').appendFileSync(__dirname + '/calls.jsonl', JSON.stringify({script:__filename,args})+'\n')
+if (args[0] === '--version' || args[0] === 'version') {
+  console.log('0.45.0');
+} else if (args.includes('list') && !args.includes('news') && !args.includes('entity') && !args.includes('repo')) {
+  const index = args.indexOf('--name-contains');
+  const term = index < 0 ? '' : args[index + 1];
+  for (const row of rows.filter(row => row.name.includes(term))) {
+    if (args.includes('--porcelain')) {
+      console.log(JSON.stringify({
+        ty: 'pkglistoutput-v1', category: row.category, name: row.name,
+        vers: row.versions.map((version, i) => ({
+          semver: version, is_installed: false, remarks: i === row.versions.length - 1 ? ['latest'] : []
+        }))
+      }));
+    } else {
+      console.log(row.category + '/' + row.name, ...row.versions);
+    }
+  }
+} else if (args.join(' ') === 'update' || args.join(' ') === 'telemetry optout') {
+  // Offline fixture: the bundled index is immutable and telemetry stays off.
+} else if (args.includes('news') && args.includes('list')) {
+  // The fixture index has no news.
+} else if (args.includes('telemetry') && args.includes('status')) {
+  console.log('off');
+} else {
+  console.error('Unsupported fixture command', JSON.stringify(args));
+  process.exitCode = 2;
+}

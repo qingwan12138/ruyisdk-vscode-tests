@@ -1,0 +1,29 @@
+{
+  "name": "ruyisdk-vscode-tests",
+  "private": true,
+  "version": "0.1.0",
+  "publisher": "local-tests",
+  "engines": {
+    "vscode": "^1.88.0",
+    "node": "24.22.1"
+  },
+  "scripts": {
+    "build": "tsc",
+    "cases": "node dist/cli.js cases",
+    "test:host": "node dist/cli.js host",
+    "test:ui": "node dist/cli.js ui",
+    "baseline": "node dist/cli.js baseline",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/mocha": "10.0.10",
+    "@types/node": "24.19.5",
+    "@types/vscode": "1.100.0",
+    "@vscode/test-cli": "0.0.11",
+    "@vscode/test-electron": "3.1.0",
+    "mocha": "11.7.4",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "vscode-extension-tester": "8.32.0"
+  }
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "category": "emulator",
+    "name": "qemu-user-riscv-upstream",
+    "versions": [
+      "8.2.0"
+    ]
+  },
+  {
+    "category": "toolchain",
+    "name": "gcc-upstream",
+    "versions": [
+      "13.2.0"
+    ]
+  },
+  {
+    "category": "board-util",
+    "name": "wlink",
+    "versions": [
+      "0.1.0",
+      "0.2.0"
+    ]
+  }
+]
