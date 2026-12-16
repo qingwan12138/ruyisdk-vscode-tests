@@ -106,6 +106,13 @@ const extra = [
     "real",
   ],
   [
+    "SDK-DOWNLOAD",
+    "packages",
+    "悬停真实 QEMU 版本，安装并记录下载进度、通知、CLI 和树状态",
+    "进度总量与悬浮提示相同，CLI 与树均显示已安装",
+    "real",
+  ],
+  [
     "SDK-07",
     "sdk",
     "比较索引和模拟 curl 截断进度",

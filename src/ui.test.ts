@@ -229,6 +229,7 @@ describe("RuyiSDK Packages", function () {
         await action("Clear Package Search");
         actual.before = await stable((s) => !s.message && s.rows.length > 0);
         if (id !== "PKG-271" && id !== "PKG-272") {
+          if (id === "SDK-DOWNLOAD") this.timeout(320000);
           await exercise(id, actual);
           if (id === "SDK-11") {
             await restart();

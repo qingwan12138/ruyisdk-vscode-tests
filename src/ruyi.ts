@@ -89,7 +89,7 @@ trace = ${JSON.stringify(calls)}
 args = sys.argv[1:]
 parent = os.readlink('/proc/%d/exe' % os.getppid())
 start = time.time()
-capture = ${report.mode === "offline" ? JSON.stringify(report.out) : "None"}
+capture = ${["ui", "offline"].includes(report.mode) ? JSON.stringify(report.out) : "None"}
 op = next((x for x in args if x in ('install', 'update')), None)
 if capture and op:
     p = subprocess.Popen([exe, *args], stderr=subprocess.PIPE)

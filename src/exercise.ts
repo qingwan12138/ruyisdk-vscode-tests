@@ -73,9 +73,20 @@ async function compareError(a: any, op: string) {
 
 async function install(id: string, a: any) {
   const real = cfg.backend === "real",
-    desc = id === "BUILD-DESC";
-  const name = desc ? "gnu-plct" : real ? "wlink" : "gcc-upstream";
-  const group = name === "wlink" ? "board-util" : "toolchain";
+    transfer = id === "SDK-DOWNLOAD",
+    desc = id === "BUILD-DESC" || transfer;
+  const name = transfer
+    ? "qemu-system-riscv-upstream"
+    : desc
+      ? "gnu-plct"
+      : real
+        ? "wlink"
+        : "gcc-upstream";
+  const group = transfer
+    ? "emulator"
+    : name === "wlink"
+      ? "board-util"
+      : "toolchain";
   const latest = desc
     ? query("list", "--name-contains", name)
         .find((r) => r.name === name)
@@ -133,18 +144,85 @@ async function install(id: string, a: any) {
       a.description = latest.pm?.metadata?.desc;
       if (!a.description) throw new Blocked("真实索引缺少描述");
       assert.ok(a.tip.includes("Description: " + a.description));
-      return;
+      if (!transfer) return;
+      a.indexBytes = latest.download_size_host_bytes;
+      a.expectedTotal = a.tip.match(/Download size: ([0-9.]+ [KMGT]iB)/)?.[1];
+      assert.ok(a.expectedTotal && a.indexBytes > 0);
+      await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
+    } else {
+      assert.ok(a.tip.includes("Description: Fixture GNU compiler"));
+      assert.ok(a.tip.includes("Download size: 1.99 MiB"));
+      if (id === "BUILD-01") return;
+      await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
+      fs.writeFileSync(join(dirname(cfg.ruyi), "progress"), "");
     }
-    assert.ok(a.tip.includes("Description: Fixture GNU compiler"));
-    assert.ok(a.tip.includes("Download size: 1.99 MiB"));
-    if (id === "BUILD-01") return;
-    await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
-    fs.writeFileSync(join(dirname(cfg.ruyi), "progress"), "");
   }
   const button = await item.getActionButton("Install Package");
   if (!button) throw Error("未定位到安装按钮");
   await button.click();
   await notice(/Install .*\?/, a, "Install");
+  if (transfer) {
+    a.progress = [];
+    const finish = await browser.driver.wait(
+      async () => {
+        for (const n of await new Workbench().getNotifications()) {
+          let text: string;
+          try {
+            text = await n.getMessage();
+          } catch (e) {
+            if (e instanceof Error && e.name === "StaleElementReferenceError")
+              continue;
+            throw e;
+          }
+          if (
+            /Successfully installed|Failed to install package/.test(text) &&
+            text.includes(name)
+          )
+            return text;
+          if (
+            /Downloaded .* of /.test(text) &&
+            text.includes(name) &&
+            text !== a.progress.at(-1)
+          ) {
+            a.progress.push(text);
+            if (a.progress.length === 1)
+              fs.writeFileSync(
+                join(cfg.out, "real-progress.png"),
+                await browser.driver.takeScreenshot(),
+                "base64",
+              );
+          }
+        }
+        return false;
+      },
+      265000,
+      "等待真实下载完成",
+    );
+    a.notices.push(finish);
+    fs.copyFileSync(
+      join(cfg.out, "install.stderr"),
+      join(cfg.out, "qemu.stderr"),
+    );
+    if (!String(finish).includes("Successfully installed"))
+      throw new Blocked("下载失败，检查 qemu.stderr");
+    assert.ok(String(finish).includes(version));
+    a.installed = query("list", "--name-contains", name)
+      .find((r) => r.name === name)
+      .vers.filter((v: any) => v.is_installed)
+      .map((v: any) => v.semver);
+    assert.deepEqual(a.installed, [version]);
+    await stable((s) => s.rows.includes(name));
+    a.label = await (await pane.findItem(name))!.getText();
+    assert.match(a.label, /1\/\d+ installed/);
+    assert.ok(a.progress.length, "无可见下载进度");
+    a.totals = [
+      ...new Set(
+        a.progress.map((s: string) => s.match(/ of ([0-9.]+ [KMGT]iB)/)?.[1]),
+      ),
+    ];
+    assert.deepEqual(a.totals, [a.expectedTotal]);
+    return;
+  }
   if (id === "SDK-07") {
     await notice(/Downloaded .* of /, a);
     fs.writeFileSync(
@@ -337,6 +415,7 @@ export async function exercise(id: string, a: any) {
     case "BUILD-01":
     case "BUILD-02":
     case "PKG-03":
+    case "SDK-DOWNLOAD":
     case "PKG-04":
       return install(id, a);
     case "VENV-01":
