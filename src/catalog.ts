@@ -199,6 +199,14 @@ export const catalog = [
     expected: "各搜索结果包含目标扩展 ID",
   },
   {
+    id: "SDK-CHANNELS",
+    module: "sdk",
+    kind: "channels",
+    backend: "real",
+    steps: "PyPI 0.54.0 启动，加入官方二进制，重启并切换",
+    expected: "仅旧版提示升级，共存时不提示，可切换并持久化",
+  },
+  {
     id: "SDK-06",
     module: "sdk",
     kind: "setup",

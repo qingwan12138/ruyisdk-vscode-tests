@@ -44,8 +44,8 @@ async function main() {
     (o.backend === "fixture" && o["ruyi-version"] !== undefined)
   )
     throw Error("后端参数无效");
-  if (["cli", "offline"].includes(mode) && o.backend !== "real")
-    throw Error("cli 和 offline 模式必须使用 real");
+  if (["cli", "offline", "channels"].includes(mode) && o.backend !== "real")
+    throw Error("cli、channels 和 offline 模式必须使用 real");
   validate(o, mode === "baseline");
   if (mode === "setup") {
     if (o.backend !== "fixture") throw Error("启动场景需要 fixture");
@@ -82,7 +82,7 @@ async function main() {
       throw Error("all 不接受筛选，请用指定入口");
     const statuses = (
       o.backend === "real"
-        ? ["host", "ui", "offline", "cli"]
+        ? ["host", "ui", "offline", "channels", "cli"]
         : ["host", "ui", "setup"]
     ).map(
       (kind) =>
@@ -289,11 +289,34 @@ async function main() {
           process.env.PATH;
       }
     }
+    const channels = mode === "channels";
+    const pip = join(dir, "python-env", "bin");
+    if (channels) {
+      fs.mkdirSync(join(dir, "alternate"));
+      try {
+        run("/usr/bin/python3", ["-m", "venv", join(dir, "python-env")]);
+        run(join(pip, "python"), [
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "https://files.pythonhosted.org/packages/8e/87/c7602782a492a03400886bb4f5892cbe6d922e088b98ddf2c4d23bbcbb39/ruyi-0.54.0-py3-none-any.whl#sha256=55a4bd9cf7a765022ca53a758af623a8ad87093ee9ec21ff8e3a92643dd73bec",
+        ]);
+        run(join(pip, "ruyi"), ["--version"]);
+      } catch {
+        throw new Blocked("PyPI 0.54.0 初始化失败，见 raw.log");
+      }
+      process.env.PATH =
+        pip + ":" + join(dir, "alternate") + ":" + process.env.PATH;
+    }
     const settings = {
-      "ruyi.ruyiPath": missing ? "" : ruyi,
+      "ruyi.ruyiPath": missing ? "" : channels ? join(pip, "ruyi") : ruyi,
       "ruyi.quietRuyiPath": !includes("SDK-15"),
       "ruyi.checkForUpdates":
-        includes("SDK-BOUNDARY") || includes("SDK-16") || includes("SDK-06"),
+        channels ||
+        includes("SDK-BOUNDARY") ||
+        includes("SDK-16") ||
+        includes("SDK-06"),
       "ruyi.telemetry": false,
       "telemetry.telemetryLevel": "off",
       "extensions.autoUpdate": false,
@@ -303,7 +326,7 @@ async function main() {
         ? "welcomePage"
         : "none",
       "window.zoomLevel": -1,
-      ...(includes("VENV-SYSROOT")
+      ...(includes("VENV-SYSROOT") || upgrade
         ? { "files.simpleDialog.enable": true }
         : {}),
       ...(includes("VENV-06") ? { "window.dialogStyle": "custom" } : {}),
@@ -406,6 +429,17 @@ exit 1
           { mode: 0o755 },
         );
       }
+      const opener = join(bin, "xdg-open");
+      fs.writeFileSync(
+        opener,
+        `#!/bin/sh
+echo "$1" >> "$TEST_RESOURCES/opened"
+[ "$1" = https://ruyisdk.org/en/docs/Package-Manager/installation ] || exit 1
+google-chrome --headless=new --disable-dev-shm-usage --user-data-dir="$TEST_RESOURCES/chrome" --dump-dom "$1" > "$TEST_RESOURCES/guide.tmp" 2>"$TEST_RESOURCES/chrome.log" && mv "$TEST_RESOURCES/guide.tmp" "$TEST_RESOURCES/guide.html"
+`,
+        { mode: 0o755 },
+      );
+      process.env.BROWSER = opener;
       report.fixture = "无 Ruyi，隔离 PATH 模拟 pip/pipx 拒绝安装";
       process.env.PIP_NO_INDEX = "1";
       process.env.PATH = bin + ":" + process.env.PATH;
@@ -461,6 +495,7 @@ exit 1
       alt,
       cli,
       next,
+      ruyiVersion: report.ruyi?.version,
       binary: ctx.binary,
       compiler,
       setupError,

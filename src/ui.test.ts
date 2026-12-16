@@ -1,8 +1,8 @@
 import { upgrade } from "./upgrade";
 import { marketplace } from "./marketplace";
 import { restartProfile, notice, visible } from "./pages";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { Workbench, InputBox } from "vscode-extension-tester";
+import { symlinkSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { By, Workbench, InputBox } from "vscode-extension-tester";
 import assert from "node:assert/strict";
 import { browser, cfg, action, expand, stable, openPackages } from "./pages";
 import { exercise } from "./exercise";
@@ -92,21 +92,30 @@ describe("RuyiSDK Packages", function () {
           result.status = "passed";
           return;
         }
-        if (id === "SDK-06") {
+        if (id === "SDK-06" || id === "SDK-CHANNELS") {
+          this.timeout(200000);
+          const channels = id === "SDK-CHANNELS";
           if (process.platform !== "linux")
             throw new Blocked("需要 Linux PATH");
           await notice(/A new version of Ruyi is available/, actual, "Later");
           const latest = actual.notices[0].match(
-            /available: (\d+\.\d+\.\d+) \(current: 0\.45\.0\)/,
+            channels
+              ? /available: (\d+\.\d+\.\d+) \(current: 0\.54\.0\)/
+              : /available: (\d+\.\d+\.\d+) \(current: 0\.45\.0\)/,
           )?.[1];
           assert.ok(latest);
           await browser.quit();
-          writeFileSync(
-            cfg.alt,
-            '#!/bin/sh\nif [ "$1" = --version ]; then echo \'Ruyi ' +
-              latest +
-              "'; else exit 2; fi\n",
-          );
+          if (channels) {
+            if (cfg.ruyiVersion !== latest)
+              throw new Blocked("指定二进制与当前最新发行版不符 " + latest);
+            symlinkSync(cfg.ruyi, cfg.alt);
+          } else
+            writeFileSync(
+              cfg.alt,
+              '#!/bin/sh\nif [ "$1" = --version ]; then echo \'Ruyi ' +
+                latest +
+                "'; else exit 2; fi\n",
+            );
           actual.secondary = latest;
           await browser.start(cfg.code, [cfg.workspace]);
           driver = browser.driver;
@@ -147,6 +156,39 @@ describe("RuyiSDK Packages", function () {
             /A new version of Ruyi is available|below the minimum/,
           );
           await stable((s) => s.rows.length > 0);
+          if (channels) {
+            await (
+              await driver.findElement(
+                By.xpath(
+                  "//*[contains(@class,'statusbar-item')]//*[contains(.,'Ruyi 0.54.0')]",
+                ),
+              )
+            ).click();
+            await visible(
+              ".quick-input-widget input[placeholder*='Select Ruyi installation']",
+              25000,
+            );
+            actual.choices = await (
+              await visible(".quick-input-widget .monaco-list")
+            ).getText();
+            assert.ok(
+              actual.choices.includes(latest) &&
+                actual.choices.includes("0.54.0"),
+            );
+            const box = await InputBox.create(5000);
+            await box.setText(latest);
+            await box.confirm();
+            await notice(/Ruyi path set to/, actual, "Later");
+            actual.path = JSON.parse(
+              readFileSync(join(cfg.profile, "User/settings.json"), "utf8"),
+            )["ruyi.ruyiPath"];
+            assert.equal(actual.path, cfg.alt);
+            await restart();
+            await openPackages();
+            await stable((s) => s.rows.length > 0);
+            actual.bar = await (await visible(".part.statusbar")).getText();
+            assert.ok(actual.bar.includes("Ruyi " + latest));
+          }
           result.status = "passed";
           return;
         }
@@ -227,6 +269,53 @@ describe("RuyiSDK Packages", function () {
           assert.match(actual.attempts, /pip install/);
           assert.match(actual.attempts, /pipx install/);
           assert.match(actual.actions, /Open Installation Guide/);
+          writeFileSync(
+            join(cfg.out, "offer.png"),
+            await driver.takeScreenshot(),
+            "base64",
+          );
+          await failure.takeAction("Open Installation Guide");
+          const root = process.env.TEST_RESOURCES!;
+          await driver.wait(async () => {
+            if (existsSync(join(root, "opened"))) return true;
+            for (const btn of await driver.findElements(
+              By.css(".monaco-dialog-box .monaco-button"),
+            )) {
+              if (
+                (await btn.isDisplayed()) &&
+                (await btn.getText()) === "Open"
+              ) {
+                await btn.click();
+                break;
+              }
+            }
+            return false;
+          }, 12000);
+          actual.url = readFileSync(join(root, "opened"), "utf8").trim();
+          assert.equal(
+            actual.url,
+            "https://ruyisdk.org/en/docs/Package-Manager/installation",
+          );
+          try {
+            await driver.wait(
+              () => existsSync(join(root, "guide.html")),
+              30000,
+            );
+          } catch {
+            actual.chrome = existsSync(join(root, "chrome.log"))
+              ? readFileSync(join(root, "chrome.log"), "utf8").slice(-800)
+              : "";
+            throw new Blocked("Chrome 未完成指南加载");
+          }
+          const dom = readFileSync(join(root, "guide.html"), "utf8");
+          actual.title = dom.match(/<title[^>]*>(.*?)<\/title>/)?.[1];
+          actual.article = dom
+            .match(/<article[^>]*>([\s\S]*?)<\/article>/)?.[1]
+            ?.replace(/<[^>]*>/g, " ")
+            .slice(0, 1200);
+          if (!actual.title?.includes("Installation | RuyiSDK"))
+            throw new Blocked("官方指南页面未加载");
+          assert.match(actual.article ?? "", /Installation/);
           result.status = "passed";
           return;
         }

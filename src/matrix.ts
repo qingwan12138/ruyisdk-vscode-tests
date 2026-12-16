@@ -51,6 +51,7 @@ for (const job of [
   "fixture-ui",
   "real-ui",
   "real-cli",
+  "real-channels",
   "real-offline",
   "fixture-setup",
   "upgrade",

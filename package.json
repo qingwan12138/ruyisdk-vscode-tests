@@ -19,6 +19,7 @@
     "test:cli": "node dist/cli.js cli",
     "test:offline": "node dist/cli.js offline",
     "test:setup": "node dist/cli.js setup",
+    "test:channels":"node dist/cli.js channels --backend real",
     "test:upgrade": "node dist/cli.js upgrade"
   },
   "devDependencies": {

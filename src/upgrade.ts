@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { Key } from "vscode-extension-tester";
+import { Key, By, InputBox } from "vscode-extension-tester";
 import { cfg, browser, visible, restartProfile } from "./pages";
 
 function code(...args: string[]) {
@@ -71,7 +71,65 @@ async function capture(key: string) {
 }
 export async function upgrade(a: any) {
   a.before = await capture("before");
-  a.install = code("--install-extension", cfg.next.vsix, "--force");
+  const route = process.env.P1_UPGRADE_ROUTE;
+  if (route) {
+    assert.ok(["toast", "banner"].includes(route));
+    a.route = route;
+    const d = browser.driver;
+    const shortcut = (key: string) =>
+      d
+        .actions()
+        .keyDown(Key.CONTROL)
+        .keyDown(Key.SHIFT)
+        .sendKeys(key)
+        .keyUp(Key.SHIFT)
+        .keyUp(Key.CONTROL)
+        .perform();
+    await shortcut("x");
+    await d.sleep(950);
+    await shortcut("p");
+    await (await visible(".quick-input-widget input")).sendKeys("VSIX");
+    await d.sleep(600);
+    a.menu = await (await visible(".quick-input-widget")).getText();
+    await (
+      await d.findElement(
+        By.xpath(
+          "//div[contains(@class,'quick-input-widget')]//*[@role='option' and contains(.,'VSIX') and contains(.,'安装')]",
+        ),
+      )
+    ).click();
+    await visible(".quick-input-widget .monaco-button");
+    const picker = await InputBox.create(8000);
+    await picker.setText(cfg.next.vsix);
+    await d.sleep(1000);
+    a.path = await picker.getText();
+    assert.equal(a.path, cfg.next.vsix);
+    await picker.confirm();
+    const selector =
+      route === "toast"
+        ? ".notifications-toasts .monaco-button"
+        : ".part.sidebar .monaco-button, .part.sidebar a, .part.sidebar button";
+    const button = await d.wait(async () => {
+      for (const el of await d.findElements(By.css(selector))) {
+        if (!(await el.isDisplayed())) continue;
+        const label = await el.getText();
+        if (/重启扩展|重新启动扩展/.test(label)) {
+          a.button = label;
+          return el;
+        }
+      }
+      return false;
+    }, 18000);
+    writeFileSync(
+      join(cfg.out, route + ".png"),
+      await d.takeScreenshot(),
+      "base64",
+    );
+    assert.ok(button);
+    await button.click();
+    await d.sleep(3400);
+    await (await visible(".activitybar [aria-label*='Ruyi' i]")).click();
+  } else a.install = code("--install-extension", cfg.next.vsix, "--force");
   a.installed = code("--list-extensions", "--show-versions");
   assert.ok(
     a.installed.toLowerCase().includes(cfg.id + "@" + cfg.next.info.version),
