@@ -9,6 +9,15 @@ const upstream = "ruyisdk/ruyisdk-vscode-extension";
 export const id = "ruyisdk.ruyisdk-vscode-extension";
 const stableDigest =
   "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223";
+// Official asset digests of the two immutable Windows upgrade endpoints.
+const pinned = new Map([
+  ["0.1.8", stableDigest],
+  ["0.1.5", "9ba4de2157854720b43a870e9864213fa2fc5068c62d26d9b810298ab063ea8a"],
+  [
+    "0.1.6-beta.1",
+    "aa6362805689e3e12ba5971a8230e8c8cd8633c778f1aefe85a6ead4b56de5e9",
+  ],
+]);
 export const hash = (f: string) =>
   createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 export const tag = /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?$/;
@@ -100,16 +109,18 @@ export async function prepare(o: Source, t: Tools) {
     assert.equal(hash(vsix), fs.readFileSync(vsix + ".sha256", "utf8"));
   } else {
     const request = o.version ?? "latest";
-    const meta =
-      request === "0.1.8" ? undefined : metadata(upstream, request, t);
+    const meta = pinned.has(request)
+      ? undefined
+      : metadata(upstream, request, t);
     const version = meta?.tag_name ?? request;
-    prerelease = meta?.prerelease ?? false;
+    prerelease = meta?.prerelease ?? version.includes("-");
     expected = version;
     const name = "ruyisdk-vscode-extension-" + version + ".vsix";
     const asset = meta?.assets.find((a: any) => a.name === name);
-    const digest = meta ? asset?.digest : "sha256:" + stableDigest;
+    const digest = meta ? asset?.digest : "sha256:" + pinned.get(version);
     assert.match(digest, /^sha256:[a-f0-9]{64}$/);
-    if (version === "0.1.8") assert.equal(digest, "sha256:" + stableDigest);
+    if (pinned.has(version))
+      assert.equal(digest, "sha256:" + pinned.get(version));
     source =
       "https://github.com/" +
       upstream +

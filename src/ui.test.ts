@@ -156,8 +156,19 @@ describe("RuyiSDK Packages", function () {
           if (!actual.initialMenu.includes("文件")) {
             await driver
               .wait(
-                () => existsSync(packFile),
-                12000,
+                () => {
+                  try {
+                    return (
+                      existsSync(packFile) &&
+                      Boolean(
+                        JSON.parse(readFileSync(packFile, "utf8"))["zh-cn"],
+                      )
+                    );
+                  } catch {
+                    return false;
+                  }
+                },
+                32000,
                 "未生成 languagepacks.json",
               )
               .catch(() => console.log(readdirSync(cfg.profile)));

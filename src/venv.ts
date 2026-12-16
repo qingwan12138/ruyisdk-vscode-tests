@@ -25,6 +25,16 @@ async function pick(prompt: string, value: string) {
   await box.confirm();
 }
 async function wizard(a: any, emulators = false, kind = "Disabled") {
+  // Success notifications carry no destination. Discard earlier completions and
+  // require the matching child exit before using this notification as evidence.
+  for (const n of await new Workbench().getNotifications()) {
+    if (
+      /Venv created successfully|Failed to create venv/.test(
+        await n.getMessage(),
+      )
+    )
+      await n.dismiss();
+  }
   await new Workbench().executeCommand("RuyiSDK: Create a New Venv");
   await pick("Select a profile", "generic");
   const tools = await input("one or more toolchains");
@@ -93,7 +103,22 @@ async function wizard(a: any, emulators = false, kind = "Disabled") {
       await browser.driver.sleep(1100);
     }
   }
-  await (await input("Specifier of extra")).cancel();
+  const extra = await input("Specifier of extra");
+  await extra.cancel();
+  a.exit = await browser.driver.wait(
+    () => {
+      const line = fs
+        .readFileSync(cfg.calls, "utf8")
+        .split("\n")
+        .slice(0, -1)
+        .map((s) => JSON.parse(s))
+        .find((c) => c.args.includes("venv") && c.args.includes("./" + dest));
+      return line || false;
+    },
+    30000,
+    "等待目标虚拟环境的 CLI 进程结束",
+  );
+  assert.equal(a.exit.exit, 0);
   await notice(/Venv created successfully|Failed to create venv/, a);
   assert.match(a.notices.at(-1), /created successfully/);
   a.files = fs.readdirSync(join(cfg.workspace, dest, "bin"));
