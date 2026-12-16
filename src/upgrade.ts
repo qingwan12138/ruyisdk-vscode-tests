@@ -37,16 +37,27 @@ async function capture(key: string) {
     20000,
     "等待软件包树激活",
   );
-  await driver.sleep(1400);
-  await driver
-    .actions()
-    .keyDown(Key.CONTROL)
-    .keyDown(Key.SHIFT)
-    .sendKeys("p")
-    .keyUp(Key.SHIFT)
-    .keyUp(Key.CONTROL)
-    .perform();
-  const field = await visible(".quick-input-widget input");
+  // Home Webview can take focus during activation. Focus a workbench tree before the shortcut.
+  let field;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await driver.sleep(1400);
+    await (await visible(".part.sidebar .monaco-list-row")).click();
+    await driver
+      .actions()
+      .keyDown(Key.CONTROL)
+      .keyDown(Key.SHIFT)
+      .sendKeys("p")
+      .keyUp(Key.SHIFT)
+      .keyUp(Key.CONTROL)
+      .perform();
+    try {
+      field = await visible(".quick-input-widget input", 3200);
+      break;
+    } catch (e) {
+      if (!(e instanceof Error && e.name === "TimeoutError")) throw e;
+    }
+  }
+  if (!field) throw new Error("未打开命令面板");
   await field.sendKeys("管理仓库");
   await driver.sleep(800);
   const command = await (await visible(".quick-input-widget")).getText();

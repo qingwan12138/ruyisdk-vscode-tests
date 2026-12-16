@@ -1,5 +1,7 @@
 # RuyiSDK VS Code 插件回归测试
 
+[P1 验收报告](docs/P1.md) · [测试分支](https://github.com/qingwan12138/ruyisdk-vscode-tests/tree/codex/p1)
+
 独立验证 [RuyiSDK 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)。[42 份手测映射](docs/cases.md)记录原文、验收范围和最近结果。固定回归无需模型服务。
 
 ## Windows 快速开始
@@ -23,7 +25,8 @@ npm run test:ui -- --commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7 --case PKG-
 | --- | --- |
 | test:host | [微软官方工具](https://code.visualstudio.com/api/working-with-extensions/testing-extension)加载已安装的 VSIX，验证 ID、路径、版本、激活、配置和命令 |
 | test:ui | [Red Hat ExTester](https://redhat-developer.github.io/vscode-extension-tester/) 操作真实桌面、通知、侧栏及 Webview。默认英文 |
-| test:setup | fixture 专用，单独启动中文工作台或无 Ruyi 的工作台。后者通过临时 PATH 模拟安装器失败 |
+| test:setup | fixture 专用，分别验证未预装时的 Marketplace 搜索、中文工作台、双版本 PATH 和无 Ruyi 时的安装器失败 |
+| test:upgrade | 独立 Windows 历史场景 SDK-13，使用中文语言包与 fixture，在同一配置下由 0.1.5 升至 0.1.6-beta.1。运行 npm run test:upgrade，不包含在 all 或云端菜单 |
 | test:offline | real 专用，预热索引后仅在标准 Actions Linux runner 启动独立断网桌面 |
 | test:cli | real 专用，只运行真实命令行。此入口不安装插件，不计为插件覆盖 |
 | test:all | 当前后端适用的全部普通回归。fixture 包含 host、ui、setup，real 包含 host、ui、offline、cli |
