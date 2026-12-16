@@ -2,7 +2,7 @@
 
 ## 单次矩阵
 
-在 codex/p1 分支手动派发，使用上游固定对照提交。普通回归不会使用历史预期失败。旧版和对照、两种宿主、两种 UI、启动场景、断网、独立 CLI、升级分成 10 个任务。各任务使用隔离的 Ubuntu 24.04，失败后继续其他任务。升级任务另需在 Windows 执行 npm run test:upgrade 复核原平台。
+在 codex/p1 分支手动派发，使用上游固定对照提交。普通回归不会使用历史预期失败。旧版和对照、两种宿主、两种 UI、启动场景、断网、独立 CLI、升级、双渠道与恢复场景分成 12 个任务。各任务使用隔离的 Ubuntu 24.04，失败后继续其他任务。升级任务另需在 Windows 执行 npm run test:upgrade 复核原平台。
 
 ```powershell
 $ref = "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7"
@@ -17,6 +17,24 @@ node dist/matrix.js "reports/cloud-$run"
 ```
 
 下载应保留 results-* 子目录。用同一提交的 dist/matrix.js 检查批次、提交、后端、重复、缺失、未通过和历史特征，生成 matrix.json 及带证据链接的 matrix.md。程序退出非零时查看 issues。历史测试只按特征核对，普通回归按后端分别计数。手测覆盖率需另按[原始 42 项](cases.md)核对，每项所有必要步骤均通过方可计入完整通过。单个测试可对应多份手测，禁止将不同批次的通过项拼成一次绿色运行。
+
+## 补充验证
+
+Windows 在同一提交先执行 npm run build。以下两种交互各使用独立配置，检查安装前、点击重启扩展后、彻底重启后的虚拟环境正文、标题和仓库命令。查看每个输出目录里的按钮截图、live.png 和 restarted.png。即使完整重启后恢复中文，中间阶段的混合语言仍会导致失败。保留原命令行安装对照。
+
+```powershell
+npm run test:upgrade
+$env:P1_UPGRADE_ROUTE = "toast"
+npm run test:upgrade
+$env:P1_UPGRADE_ROUTE = "banner"
+npm run test:upgrade
+Remove-Item Env:P1_UPGRADE_ROUTE
+```
+
+- channels 要求真实 PyPI 安装和发行版下载。旧版启动后才把新版加入 PATH，核对扫描与 GitHub 响应，再选择新版并重启。指定版本与最新正式版不符时阻塞。
+- recovery 在独立配置中对第一次 install 设置不可用的回环代理，检查详情与 stderr、未安装状态、解除限制后的同参数重试和树标记。offline 仍单独使用 PrivateNetwork 断开整个桌面。SDK-05 用官方索引创建只读回环 Git 镜像，核对提交、唯一启用的来源和两次安装后的状态。未验证公网第三方镜像同步。
+- VENV-01 遍历虚拟列表，按真实 CLI 全量核验名称和版本。VENV-02 点击加号后用 VS Code 简化选择器输入含 *? 和超长组件的无效路径。Linux 允许 *?，不据此推断 Windows 文件选择器行为。
+- SDK-14 注入安装器失败，点击指南并让独立 Chrome 加载插件请求的 URL，核对标题与正文。
 
 ## 排查证据
 

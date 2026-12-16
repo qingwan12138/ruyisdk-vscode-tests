@@ -86,12 +86,12 @@ async function wizard(a: any, emulators = false, kind = "Disabled") {
             ],
           ),
         );
-        const before = seen.size;
+        (a.pages ??= []).push(page.map(([i]) => i));
         for (const [index, name, version] of page)
           seen.set(index, [name, version.replace(/^v/, "")]);
-        if (before === seen.size) break;
-        await browser.driver.actions().sendKeys(Key.PAGE_DOWN).perform();
-        await browser.driver.sleep(350);
+        if (i === expected.length) break;
+        await browser.driver.actions().sendKeys(Key.ARROW_DOWN).perform();
+        await browser.driver.sleep(180);
       }
       a.items = [...seen.entries()].sort(([i], [j]) => i - j).map(([, x]) => x);
       assert.deepEqual(a.items, a.expected);

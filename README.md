@@ -29,7 +29,9 @@ npm run test:ui -- --commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7 --case PKG-
 | test:upgrade | 独立 Windows 历史场景 SDK-13，使用中文语言包与 fixture，在同一配置下由 0.1.5 升至 0.1.6-beta.1。运行 npm run test:upgrade，不包含在 all，matrix 另做 Linux 对照 |
 | test:offline | real 专用，预热索引后仅在标准 Actions Linux runner 启动独立断网桌面 |
 | test:cli | real 专用，只运行真实命令行。此入口不安装插件，不计为插件覆盖 |
-| test:all | 当前后端适用的全部普通回归。fixture 包含 host、ui、setup，real 包含 host、ui、offline、cli |
+| test:channels | Linux 真实 PyPI 0.54.0 与官方二进制并存，检查提示、版本选择和重启持久化 |
+| test:recovery | Linux 真实 CLI 在下载代理拒绝连接后原窗口重试，另测官方仓库与临时 Git 镜像 |
+| test:all | 当前后端适用的全部普通回归。fixture 包含 host、ui、setup，real 包含 host、ui、offline、recovery、channels、cli |
 | baseline | 仅 P0 固定历史对照，分别接受 0.1.8 和固定修复提交 |
 
 用 `--module packages` 或 `--case PKG-271` 在对应入口筛选。模块还有 host、sdk、build、news、venv。每个入口默认运行该后端全部兼容用例。可用编号及后端见 `npm run cases`。手测编号与自动化执行编号可以多对一。汇总入口 all 与历史对照不接受用例筛选。Windows 适合构建、固定样本和普通宿主验证，真实后端、安装器失败、双版本 PATH 等 Linux 专用项目请使用 Actions。
