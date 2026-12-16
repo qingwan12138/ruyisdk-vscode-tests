@@ -72,5 +72,5 @@ gh workflow run p0.yml --ref $branch -f mode=ui -f backend=real -f version=$ref 
 
 - [JSON 固定样本](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49805794315) 两个进度点都显示 1.99 MiB。[curl 对照](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49805801860) 复现 1.9 MiB 截断，matched 为 true。
 - [真实 0.56.0-alpha.20261123](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49805880822) 安装 QEMU 11.0.0-ruyi.20260421 成功。101 条 CLI 进度的总量均为 95,720,659 字节，88 条 UI 采样的总量均为 91.29 MiB。该结果不代表 0.55.0 或未来正式版。
-- 另有一条异常。真实下载首条 UI 采样显示“Downloaded 0 B of 91.29 MiB (0 B/s, Infinityh NaNm NaNs remaining)”。可在该批次 report.json 的 actual.progress 中查阅。总量检查未覆盖剩余时间格式。
+- **暂缓跟进，未提交上游。** 88 条采样中仅首条出现剩余时间异常，持续时间和复现率未知。真实下载首条 UI 采样显示“Downloaded 0 B of 91.29 MiB (0 B/s, Infinityh NaNm NaNs remaining)”。可在该批次 report.json 的 actual.progress 中查阅。总量检查未覆盖剩余时间格式。
 - [fixture UI 整组](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49806123069) 14/14 通过。旧版配置 13 项和独立 JSON 配置 1 项均执行一次，无阻塞或跳过。
