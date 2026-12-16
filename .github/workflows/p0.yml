@@ -11,6 +11,12 @@ on:
         default: latest
       module:
         default: all
+      backend:
+        type: choice
+        options: [fixture, real]
+        default: fixture
+      ruyi_version:
+        default: 0.55.0
       case_id:
         required: false
 permissions:
@@ -34,6 +40,8 @@ jobs:
       - run: npm ci --no-audit --no-fund && npm run checks
       - name: Run isolated extension tests
         env:
+          BACKEND: ${{ inputs.backend }}
+          RUYI: ${{ inputs.ruyi_version }}
           MODE: ${{ inputs.mode }}
           TARGET: ${{ matrix.target }}
           VERSION: ${{ inputs.version }}
@@ -42,6 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$MODE" == baseline ]]; then
+            [[ "$BACKEND" == fixture ]] || { echo "baseline requires fixture"; exit 2; }
             ref=(--version 0.1.8)
             if [[ "$TARGET" == control ]]; then
               ref=(--commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7)
@@ -50,7 +59,8 @@ jobs:
           else
             ref=(--version "$VERSION")
             if [[ "$VERSION" =~ ^[0-9a-f]{40}$ ]]; then ref=(--commit "$VERSION"); fi
-            ref+=(--module "$MODULE")
+            ref+=(--module "$MODULE" --backend "$BACKEND")
+            if [[ "$BACKEND" == real ]]; then ref+=(--ruyi-version "$RUYI"); fi
             if [[ -n "$CASE_ID" ]]; then ref+=(--case "$CASE_ID"); fi
           fi
           xvfb-run -a -s "-screen 0 1600x1000x24" node dist/cli.js "$MODE" "${ref[@]}"

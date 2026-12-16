@@ -7,7 +7,7 @@ import {
 } from "vscode-extension-tester";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { category } from "./results";
+import { Blocked, category } from "./results";
 const cfg = JSON.parse(process.env.P0!);
 const browser = new VSBrowser(
   cfg.vscode,
@@ -127,6 +127,10 @@ describe("RuyiSDK Packages", function () {
       };
       const driver = browser.driver;
       try {
+        if (id === "PKG-271" && !cfg.expected.qemu)
+          throw new Blocked("真实 CLI 未列出 qemu");
+        if (id === "PKG-272" && !cfg.expected.versions.length)
+          throw new Blocked("真实 CLI 未列出 board-util/wlink");
         const control = await driver.wait(
           async () => await new ActivityBar().getViewControl("RuyiSDK"),
           20000,
@@ -179,7 +183,7 @@ describe("RuyiSDK Packages", function () {
             (s) => s.rows.includes("emulator") && s.message.includes("'qemu'"),
           );
           actual.final = final;
-          if (!final.rows.includes("qemu-user-riscv-upstream")) {
+          if (!final.rows.includes(cfg.expected.qemu)) {
             result.status = "failed";
             throw Error("缺少目标 qemu 包");
           }
@@ -211,7 +215,8 @@ describe("RuyiSDK Packages", function () {
           result.status =
             actual.before.rows.includes("board-util") &&
             actual.final.message === "Searching 'wlink'" &&
-            JSON.stringify(actual.versions) === '["0.1.0","0.2.0"]'
+            JSON.stringify(actual.versions) ===
+              JSON.stringify(cfg.expected.versions)
               ? "passed"
               : "failed";
           if (result.status === "failed") result.error = "分类或版本集合不一致";

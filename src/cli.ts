@@ -12,6 +12,7 @@ import {
 
 import { validate, prepare, hash, id } from "./target";
 import { select, catalog } from "./catalog";
+import { backend, verifyCalls, isolate } from "./ruyi";
 import { finish, Blocked } from "./results";
 const win = process.platform === "win32",
   vscode = "1.149.0",
@@ -28,6 +29,8 @@ async function main() {
   const { values: o } = parseArgs({
     args,
     options: {
+      backend: { type: "string", default: "fixture" },
+      "ruyi-version": { type: "string" },
       vsix: { type: "string" },
       module: { type: "string" },
       version: { type: "string" },
@@ -35,6 +38,12 @@ async function main() {
       case: { type: "string" },
     },
   });
+  if (
+    !["real", "fixture"].includes(o.backend) ||
+    (mode === "baseline" && o.backend !== "fixture") ||
+    (o.backend === "fixture" && o["ruyi-version"] !== undefined)
+  )
+    throw Error("后端参数无效");
   validate(o, mode === "baseline");
   if (mode === "all") {
     if (o.case || (o.module && o.module !== "all"))
@@ -60,12 +69,13 @@ async function main() {
   const started = Date.now();
   const report: any = {
     mode,
-    backend: "fixture",
+    backend: o.backend,
+    out,
     requested: o,
     source: o.commit ?? o.vsix ?? o.version ?? "latest",
     node: process.version,
     platform: process.platform,
-    fixture: "固定索引，模拟 Ruyi 0.45.0",
+    fixture: o.backend === "fixture" ? "固定索引，模拟 Ruyi 0.45.0" : undefined,
     started: new Date().toISOString(),
     language: "en",
     expectedCode: vscode,
@@ -126,6 +136,11 @@ async function main() {
   }
   try {
     assert.equal(process.version, "v24.22.1");
+    if (
+      o.backend === "real" &&
+      (process.platform !== "linux" || process.arch !== "x64")
+    )
+      throw new Blocked("真实模式需要 Linux amd64");
     const tools = { dir, cache, fetch, run };
     const { vsix, info } = await prepare(o, tools);
     Object.assign(report, info);
@@ -136,34 +151,17 @@ async function main() {
       workspace = join(dir, "workspace"),
       extensions = join(dir, "extensions");
 
-    const fixture = join(dir, "fixtures");
-    fs.cpSync("fixtures", fixture, { recursive: true });
-    const ruyi = join(fixture, win ? "ruyi.exe" : "ruyi");
-    if (win)
-      run(
-        join(
-          process.env.SystemRoot!,
-          "Microsoft.NET/Framework64/v4.0.30319/csc.exe",
-        ),
-        ["/out:" + ruyi, join(fixture, "launcher.cs")],
-      );
-    else fs.chmodSync(ruyi, 0o755);
-    const pre = run(ruyi, [
-      "--porcelain",
-      "list",
-      "--name-contains",
-      "wlink",
-    ]).stdout.trim();
-    report.preflight = pre;
-    const pkg = JSON.parse(pre);
-    assert.equal(pkg.ty, "pkglistoutput-v1");
-    assert.equal(pkg.category + "/" + pkg.name, "board-util/wlink", "数据错误");
-    assert.deepEqual(
-      pkg.vers.map((v: any) => v.semver).sort(),
-      ["0.1.0", "0.2.0"],
-      "数据错误",
-    );
-    fs.truncateSync(join(fixture, "calls.jsonl"));
+    if (process.platform === "linux") isolate(dir);
+    const ctx = backend(tools, report, o["ruyi-version"] ?? "0.55.0");
+    const { ruyi, expected } = ctx;
+    for (const c of report.cases) {
+      if (c.id === "PKG-271")
+        c.expected =
+          "显示 " + (expected.qemu ?? "CLI 缺少 qemu") + "，提示匹配 qemu";
+      if (c.id === "PKG-272")
+        c.expected =
+          "board-util/wlink 版本 " + JSON.stringify(expected.versions);
+    }
     const settings = {
       "ruyi.ruyiPath": ruyi,
       "ruyi.quietRuyiPath": true,
@@ -245,6 +243,10 @@ async function main() {
       vscode,
       ruyi,
       settings,
+      expected,
+      backend: o.backend,
+      binary: ctx.binary,
+      calls: ctx.calls,
       selected,
     });
     const testStart = Date.now();
@@ -268,15 +270,7 @@ async function main() {
       if (fs.existsSync(file))
         Object.assign(c, { durationMs: Date.now() - testStart }, json(file));
     }
-    const calls = read(join(fixture, "calls.jsonl"));
-    fs.writeFileSync(join(out, "calls.jsonl"), calls);
-    assert.ok(
-      calls
-        .split(/\r?\n/)
-        .filter(Boolean)
-        .some((l) => jsonCall(l, fixture)),
-      "插件未调用样本 list",
-    );
+    verifyCalls(ctx, out, o.backend === "real");
     if (ui) {
       if (fs.existsSync(join(dir, "chromedriver.log")))
         fs.copyFileSync(
@@ -343,14 +337,6 @@ async function main() {
     process.exitCode =
       report.matched && !report.cleanupError ? 0 : report.exitCode;
   }
-}
-function jsonCall(line: string, dir: string) {
-  const { script, args } = JSON.parse(line);
-  return (
-    script === join(dir, "ruyi") &&
-    args[0] === "--porcelain" &&
-    args[1] === "list"
-  );
 }
 main().catch((e) => {
   console.error(e);

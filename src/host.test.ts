@@ -41,6 +41,15 @@ suite("Installed VSIX", () => {
       for (const name of ["search", "clearSearch"])
         assert.ok(commands.includes("ruyi.packages." + name));
       await vscode.commands.executeCommand("ruyi.packages.clearSearch");
+      if (config.backend === "real") {
+        const { readFileSync } = await import("node:fs");
+        const deadline = Date.now() + 30000;
+        while (
+          !readFileSync(config.calls, "utf8").includes('"list"') &&
+          Date.now() < deadline
+        )
+          await new Promise((r) => setTimeout(r, 250));
+      }
       writeFileSync(
         join(config.out, "HOST.json.result"),
         JSON.stringify({ status: "passed", actual: evidence }),
