@@ -17,6 +17,13 @@ const host = {
 };
 
 const extra = [
+  [
+    "BUILD-DESC",
+    "build",
+    "悬停真实 gnu-plct 最新版本",
+    "说明等于实际 CLI metadata.desc",
+    "real",
+  ],
   ["SDK-10", "sdk", "输入 ABC 再次搜索", "提示和预填保留大小写"],
   [
     "PKG-CLEAR",
@@ -171,6 +178,14 @@ export const catalog = [
     expected: "显示安装入口、实际尝试 pip/pipx，报错提供指南",
   },
 
+  {
+    id: "OFFLINE-UPDATE",
+    module: "sdk",
+    kind: "offline",
+    backend: "real",
+    steps: "离线更新索引并查看详情",
+    expected: "错误通知中的详情与 Ruyi 原始错误流一致",
+  },
   {
     id: "NEWS-06",
     module: "news",

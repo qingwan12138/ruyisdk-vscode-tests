@@ -1,5 +1,11 @@
 import { networkInterfaces } from "node:os";
-import { Key, By, InputBox, Workbench } from "vscode-extension-tester";
+import {
+  TextEditor,
+  Key,
+  By,
+  InputBox,
+  Workbench,
+} from "vscode-extension-tester";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { dirname, join } from "node:path";
@@ -37,12 +43,33 @@ async function details(a: any, pattern: RegExp, token: string) {
   assert.ok(a.text.includes(token));
 }
 
+async function compareError(a: any, op: string) {
+  await visible(".editor-instance .monaco-editor .view-lines");
+  const stderr = fs.readFileSync(join(cfg.out, op + ".stderr"), "utf8").trim();
+  a.details = (await new TextEditor().getText()).trim();
+  assert.ok(stderr.length > 0);
+  assert.equal(
+    a.details.replaceAll("\r\n", "\n"),
+    stderr.replaceAll("\r\n", "\n"),
+  );
+}
+
 async function install(id: string, a: any) {
   const real = cfg.backend === "real",
-    name = real ? "wlink" : "gcc-upstream",
-    group = real ? "board-util" : "toolchain";
-  const version = real ? cfg.expected.versions.at(-1) : "13.2.0";
-  if (!version) throw new Blocked("未找到 wlink");
+    desc = id === "BUILD-DESC";
+  const name = desc ? "gnu-plct" : real ? "wlink" : "gcc-upstream";
+  const group = name === "wlink" ? "board-util" : "toolchain";
+  const latest = desc
+    ? query("list", "--name-contains", name)
+        .find((r) => r.name === name)
+        ?.vers.find((v: any) => v.remarks.includes("latest"))
+    : undefined;
+  const version = desc
+    ? latest?.semver
+    : real
+      ? cfg.expected.versions.at(-1)
+      : "13.2.0";
+  if (!version) throw new Blocked("未找到版本 " + name);
   a.search = await search(name);
   assert.ok(a.search.rows.includes(group));
   await expand(group);
@@ -52,7 +79,7 @@ async function install(id: string, a: any) {
   assert.ok(a.tree.rows.includes(version));
   const item = await pane.findItem(version);
   if (!item) throw Error("缺少版本行");
-  if (id === "BUILD-01" || id === "SDK-07") {
+  if (desc || id === "BUILD-01" || id === "SDK-07") {
     await browser.driver
       .actions()
       .move({
@@ -85,6 +112,12 @@ async function install(id: string, a: any) {
       5000,
       "未检测到悬浮层",
     );
+    if (desc) {
+      a.description = latest.pm?.metadata?.desc;
+      if (!a.description) throw new Blocked("真实索引缺少描述");
+      assert.ok(a.tip.includes("Description: " + a.description));
+      return;
+    }
     assert.ok(a.tip.includes("Description: Fixture GNU compiler"));
     assert.ok(a.tip.includes("Download size: 1.99 MiB"));
     if (id === "BUILD-01") return;
@@ -116,9 +149,7 @@ async function install(id: string, a: any) {
       "View Details",
       65000,
     );
-    a.details = await (
-      await visible(".editor-instance .monaco-editor .view-lines")
-    ).getText();
+    await compareError(a, "install");
     assert.match(
       a.details,
       /resolve|connect|network|curl:|unreachable|failed to fetch|all source URLs have failed/i,
@@ -230,6 +261,12 @@ export async function exercise(id: string, a: any) {
         /No supported build system/,
         "Build system detection rules",
       );
+    case "OFFLINE-UPDATE":
+      await action("Update Package Manager Index");
+      await notice(/Failed to update package index/, a, "View Details", 30000);
+      return compareError(a, "update");
+    case "BUILD-DESC":
+      return install(id, a);
     case "SDK-09": {
       const marker = join(dirname(cfg.ruyi), "fail-update");
       fs.writeFileSync(marker, "");

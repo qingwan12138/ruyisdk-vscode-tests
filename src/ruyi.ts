@@ -89,7 +89,18 @@ trace = ${JSON.stringify(calls)}
 args = sys.argv[1:]
 parent = os.readlink('/proc/%d/exe' % os.getppid())
 start = time.time()
-p = subprocess.run([exe, *args])
+capture = ${report.mode === "offline" ? JSON.stringify(report.out) : "None"}
+op = next((x for x in args if x in ('install', 'update')), None)
+if capture and op:
+    p = subprocess.Popen([exe, *args], stderr=subprocess.PIPE)
+    with open(os.path.join(capture, op + '.stderr'), 'wb') as evidence:
+        while chunk := os.read(p.stderr.fileno(), 16384):
+            evidence.write(chunk)
+            sys.stderr.buffer.write(chunk)
+            sys.stderr.buffer.flush()
+    p.wait()
+else:
+    p = subprocess.run([exe, *args])
 with open(trace, 'a') as f:
     print(json.dumps(dict(binary=exe, parent=parent, args=args, exit=p.returncode, started=start, elapsed=time.time()-start)), file=f)
 sys.exit(p.returncode)
