@@ -52,11 +52,21 @@ async function main() {
   )
     throw Error("cli、recovery、channels 和 offline 模式必须使用 real");
   validate(o, mode === "baseline");
+  const selectedCases = () =>
+    select(mode, o).filter(
+      (c) =>
+        !(
+          process.env.P1_CORE === "1" &&
+          !o.case &&
+          o.backend === "fixture" &&
+          releaseChecks.includes(c.id)
+        ),
+    );
   if (mode === "setup") {
     if (o.backend !== "fixture") throw Error("启动场景需要 fixture");
     if (!o.case) {
       process.exitCode = Math.max(
-        ...select(mode, o).map(
+        ...selectedCases().map(
           (c) =>
             spawnSync(
               process.execPath,
@@ -101,7 +111,7 @@ async function main() {
   }
   if (mode === "curl" && (o.commit !== control || o.backend !== "fixture"))
     throw Error("curl 历史对照仅允许固定提交和 fixture");
-  let selected = select(mode, o);
+  let selected = selectedCases();
   if (
     process.env.P1_RELEASE_RETRY === "1" &&
     selected.some((c) => releaseChecks.includes(c.id))

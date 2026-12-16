@@ -25,6 +25,18 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  releases:
+    if: inputs.mode == 'matrix' && inputs.module == 'all' && !inputs.case_id
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        id: [SDK-06, SDK-11, SDK-16, SDK-BOUNDARY, SDK-CHANNELS]
+    uses: ./.github/workflows/releases.yml
+    with:
+      case_id: ${{ matrix.id }}
+      version: ${{ inputs.version }}
+      ruyi_version: ${{ inputs.ruyi_version }}
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -32,7 +44,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        target: ${{ fromJSON(inputs.mode == 'matrix' && '["real-cli","real-ui","real-channels","real-recovery","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade","curl"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
+        target: ${{ fromJSON(inputs.mode == 'matrix' && '["real-cli","real-ui","real-recovery","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade","curl"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -55,6 +67,7 @@ jobs:
         run: node dist/prefetch.js
       - name: Run isolated extension tests
         env:
+          P1_CORE: ${{ inputs.mode == 'matrix' && '1' || '0' }}
           P1_RELEASE_CACHE: "1"
           P1_RELEASE_RETRY: "1"
           BACKEND: ${{ inputs.backend }}

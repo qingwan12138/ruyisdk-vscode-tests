@@ -237,7 +237,23 @@ test("one retry only for proven release rate limits; keep both attempts", async 
     failureKind: "blocked",
   };
   for (const id of releaseChecks)
-    assert.ok(canRetry([{ ...report, cases: [{ ...c, id }] }]));
+    assert.ok(
+      canRetry([
+        {
+          ...report,
+          cases: [
+            {
+              ...c,
+              id,
+              error:
+                id === "SDK-11"
+                  ? "Error: Failed to fetch GitHub releases: rate limit exceeded"
+                  : c.error,
+            },
+          ],
+        },
+      ]),
+    );
   for (const change of [
     { error: "unrelated timeout" },
     { status: "failed" },
@@ -326,5 +342,36 @@ test("draft only for failed assertions with a safe ID", () => {
     assert.deepEqual(readdirSync(dir), ["draft-SDK-03.md"]);
   } finally {
     rmSync(dir, { recursive: true });
+  }
+});
+
+import { shouldMove } from "./network";
+test("anonymous quota cannot suppress final execution or turn failures into retries", () => {
+  assert.equal(shouldMove(1, 0, 1), true);
+  assert.equal(shouldMove(1, 1, 2), true);
+  for (const value of [2, null, undefined, -1, NaN, "0"])
+    assert.equal(shouldMove(1, value, 2), false);
+  assert.equal(shouldMove(2, 0, 2), false);
+  for (const status of ["failed", "blocked"]) {
+    assert.equal(
+      canRetry([
+        {
+          runnerExit: 1,
+          exitCode: 2,
+          failureKind: "blocked",
+          cases: [
+            {
+              id: "SDK-11",
+              status,
+              error:
+                status === "failed"
+                  ? "Failed to fetch GitHub releases: rate limit exceeded"
+                  : "missing Outdated",
+            },
+          ],
+        },
+      ]),
+      false,
+    );
   }
 });

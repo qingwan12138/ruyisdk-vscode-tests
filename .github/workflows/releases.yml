@@ -1,0 +1,49 @@
+name: GitHub Releases integration
+on:
+  workflow_call:
+    inputs:
+      case_id:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+      ruyi_version:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  first:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      retry: ${{ steps.run.outputs.retry }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: run
+        uses: ./.github/actions/releases
+        with:
+          attempt: '1'
+          case_id: ${{ inputs.case_id }}
+          version: ${{ inputs.version }}
+          ruyi_version: ${{ inputs.ruyi_version }}
+          token: ${{ github.token }}
+  retry:
+    needs: first
+    if: needs.first.outputs.retry == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/releases
+        with:
+          attempt: '2'
+          case_id: ${{ inputs.case_id }}
+          version: ${{ inputs.version }}
+          ruyi_version: ${{ inputs.ruyi_version }}
+          token: ${{ github.token }}

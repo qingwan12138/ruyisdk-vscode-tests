@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 
 export const releaseChecks = [
+  "SDK-11",
   "SDK-06",
   "SDK-16",
   "SDK-BOUNDARY",
@@ -15,6 +16,11 @@ export function limited(
   reason: string,
   log: string,
 ) {
+  if (id === "SDK-11")
+    return (
+      status === "blocked" &&
+      /Failed to fetch GitHub releases: .*rate limit exceeded/i.test(reason)
+    );
   return (
     releaseChecks.includes(id) &&
     status === "blocked" &&

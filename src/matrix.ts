@@ -16,6 +16,14 @@ const reports = readdirSync(dir, { recursive: true })
     file: f.replaceAll("\\", "/"),
     job: basename(dirname(dirname(f))).replace(/^results-/, ""),
   }));
+for (const r of reports) {
+  if (!r.job.startsWith("network-")) continue;
+  assert.ok(
+    r.cases.length === 1 &&
+      r.job === "network-" + r.cases[0].id + "-" + r.attempt,
+  );
+  r.job = r.backend + "-" + r.mode;
+}
 assert.ok(reports.length, "未找到报告");
 const { revision, run } = reports[0];
 assert.ok(revision && run);

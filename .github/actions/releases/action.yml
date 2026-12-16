@@ -1,0 +1,55 @@
+name: Run isolated release check
+description: Measure anonymous quota and run a single VS Code test
+inputs:
+  attempt:
+    description: attempt
+    required: true
+  case_id:
+    description: case_id
+    required: true
+  version:
+    description: version
+    required: true
+  ruyi_version:
+    description: ruyi_version
+    required: true
+  token:
+    description: token
+    required: true
+outputs:
+  retry:
+    description: Retry once on another runner
+    value: ${{ steps.test.outputs.retry }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - shell: bash
+      run: npm ci --no-audit --no-fund && npm run checks
+    - shell: bash
+      env:
+        MODE: external
+        BACKEND: ${{ inputs.case_id == 'SDK-CHANNELS' && 'real' || 'fixture' }}
+        VERSION: ${{ inputs.version }}
+        RUYI: ${{ inputs.ruyi_version }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: node dist/prefetch.js
+    - id: test
+      shell: bash
+      env:
+        P1_ATTEMPT: ${{ inputs.attempt }}
+        P1_RELEASE_CACHE: '1'
+        VERSION: ${{ inputs.version }}
+        RUYI: ${{ inputs.ruyi_version }}
+        CASE_ID: ${{ inputs.case_id }}
+      run: xvfb-run -a -s "-screen 0 1600x1000x24" node dist/network.js
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: results-network-${{ inputs.case_id }}-${{ inputs.attempt }}
+        path: reports/
+        if-no-files-found: error
+        retention-days: 7
