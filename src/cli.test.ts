@@ -53,6 +53,51 @@ const operations: Record<string, (e: any) => void> = {
       assert.equal(e.restored, e.before);
     }
   },
+  "CLI-CURL"(e) {
+    const name = "qemu-system-riscv-upstream";
+    const pkg = rows("list", "--name-contains", name)
+      .find((r) => r.name === name)
+      ?.vers.find((v: any) => v.remarks.includes("latest"));
+    if (!pkg?.download_size_host_bytes)
+      throw new Blocked("缺少 QEMU 索引字节数");
+    e.bytes = pkg.download_size_host_bytes;
+    e.version = pkg.semver;
+    const p = spawnSync(
+      binary,
+      ["--porcelain", "install", "emulator/" + name + "(==" + pkg.semver + ")"],
+      {
+        env: { ...process.env, RUYI_OVERRIDE_FETCHER: "curl" },
+        encoding: "utf8",
+        cwd: workspace,
+        timeout: 300000,
+        maxBuffer: 16777216,
+      },
+    );
+    fs.writeFileSync(join(out, "curl.stderr"), p.stderr || "");
+    if (p.error) throw p.error;
+    if (p.status !== 0)
+      throw new Blocked("curl 安装失败 " + p.stderr.slice(-300));
+    const cache = join(process.env.XDG_CACHE_HOME!, "ruyi/distfiles");
+    const file = fs
+      .readdirSync(cache)
+      .find(
+        (f) =>
+          f.startsWith(name) && fs.statSync(join(cache, f)).size === e.bytes,
+      );
+    assert.ok(file);
+    e.file = file;
+    e.actualBytes = fs.statSync(join(cache, file)).size;
+    e.totals = [
+      ...new Set(
+        p.stderr
+          .split(/[\r\n]/)
+          .map((l) => l.trim().match(/^\d+\s+(\d+(?:\.\d+)?[MGk])\s+/)?.[1])
+          .filter(Boolean),
+      ),
+    ];
+    assert.equal(e.actualBytes, e.bytes);
+    assert.ok(e.totals.length, "缺少 curl 进度");
+  },
   "CLI-PKG"(e) {
     e.before = installed();
     if (!e.before || e.before.length)

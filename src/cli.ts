@@ -265,6 +265,8 @@ async function main() {
     const includes = (key: string) => selected.some((c) => c.id === key);
     const alt = join(dir, "alternate", "ruyi");
     if (o.backend === "fixture") {
+      if (includes("SDK-BOUNDARY"))
+        fs.writeFileSync(join(dir, "fixtures", "boundary"), "0.50.0");
       if (includes("SDK-16"))
         fs.writeFileSync(join(dir, "fixtures", "prefixed"), "");
       if ((includes("SDK-11") || includes("SDK-06")) && !win) {
@@ -285,7 +287,8 @@ async function main() {
     const settings = {
       "ruyi.ruyiPath": missing ? "" : ruyi,
       "ruyi.quietRuyiPath": !includes("SDK-15"),
-      "ruyi.checkForUpdates": includes("SDK-16") || includes("SDK-06"),
+      "ruyi.checkForUpdates":
+        includes("SDK-BOUNDARY") || includes("SDK-16") || includes("SDK-06"),
       "ruyi.telemetry": false,
       "telemetry.telemetryLevel": "off",
       "extensions.autoUpdate": false,

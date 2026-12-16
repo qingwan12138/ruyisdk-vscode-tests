@@ -168,6 +168,14 @@ export const catalog = [
     expected: "虚拟环境标题、管理仓库命令保持中文",
   },
   {
+    id: "SDK-BOUNDARY",
+    module: "sdk",
+    kind: "setup",
+    backend: "fixture",
+    steps: "0.50.0 与最低支持版本分别启动",
+    expected: "过低时警告一次，最低支持版本无低版本警告且更新检查完成",
+  },
+  {
     id: "SDK-WELCOME",
     module: "sdk",
     kind: "setup",
@@ -254,6 +262,12 @@ export const catalog = [
       "packages",
       "修改默认仓库优先级并恢复",
       "优先级 17 并恢复原值",
+    ],
+    [
+      "CLI-CURL",
+      "packages",
+      "指定真实 curl 下载 QEMU，对照传输显示、索引及缓存字节数",
+      "实际大小等于索引，保留原始 curl 总量用于诊断",
     ],
     ["CLI-PKG", "packages", "安装和卸载 wlink", "CLI 状态随安装和卸载变化"],
     ["CLI-SOURCE", "build", "提取 ruyisdk-demo", "目标目录出现文件"],

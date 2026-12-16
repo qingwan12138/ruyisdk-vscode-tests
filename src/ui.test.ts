@@ -48,6 +48,44 @@ describe("RuyiSDK Packages", function () {
         await openPackages();
       };
       try {
+        if (id === "SDK-BOUNDARY") {
+          await openPackages();
+          await notice(
+            /below the minimum supported version/,
+            actual,
+            undefined,
+            24000,
+          );
+          actual.minimum = actual.notices[0].match(
+            /^Ruyi version 0\.50\.0 is below the minimum supported version (\d+\.\d+\.\d+)/,
+          )?.[1];
+          assert.ok(actual.minimum);
+          await stable((s) => s.rows.length > 0);
+          writeFileSync(
+            join(process.env.TEST_RESOURCES!, "fixtures", "boundary"),
+            actual.minimum,
+          );
+          await restart();
+          await notice(
+            /A new version of Ruyi is available/,
+            actual,
+            undefined,
+            25000,
+          );
+          assert.ok(
+            actual.notices.at(-1).includes("current: " + actual.minimum),
+          );
+          actual.alerts = await Promise.all(
+            (await new Workbench().getNotifications()).map((n) =>
+              n.getMessage(),
+            ),
+          );
+          assert.ok(
+            !actual.alerts.some((s: string) => s.includes("below the minimum")),
+          );
+          result.status = "passed";
+          return;
+        }
         if (id === "SDK-WELCOME") {
           const { welcome } = await import("./welcome.js");
           await welcome(actual);
