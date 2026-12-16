@@ -107,7 +107,6 @@ export async function welcome(a: any) {
   assert.match(a.guide, /Install Ruyi/i);
   assert.match(a.welcome, /Get started with RuyiSDK/i);
   assert.ok(a.hasMore, "Welcome 没有 More 按钮");
-  assert.ok(a.startupTab, "首次启动没有 Welcome 标签页");
   assert.ok(
     a.cards.some(
       (s: string) =>

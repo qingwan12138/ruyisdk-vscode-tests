@@ -339,6 +339,11 @@ async function main() {
       process.env.PATH =
         pip + ":" + join(dir, "alternate") + ":" + process.env.PATH;
     }
+    const welcomeStartup =
+      includes("SDK-WELCOME") ||
+      (includes("SDK-08") && process.env.SDK08_SKIP_WELCOME !== "1");
+    if (includes("SDK-08") || includes("SDK-WELCOME"))
+      report.welcomeStartup = welcomeStartup;
     const settings = {
       "ruyi.ruyiPath": missing ? "" : channels ? join(pip, "ruyi") : ruyi,
       "ruyi.quietRuyiPath": !includes("SDK-15"),
@@ -352,9 +357,7 @@ async function main() {
       "extensions.autoUpdate": false,
       "extensions.autoCheckUpdates": false,
       "update.mode": "none",
-      "workbench.startupEditor": includes("SDK-WELCOME")
-        ? "welcomePage"
-        : "none",
+      "workbench.startupEditor": welcomeStartup ? "welcomePage" : "none",
       "window.zoomLevel": -1,
       ...(includes("VENV-SYSROOT") || includes("VENV-02") || upgrade
         ? { "files.simpleDialog.enable": true }
@@ -526,6 +529,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
       alt,
       cli,
       next,
+      welcomeStartup,
       ruyiVersion: report.ruyi?.version,
       binary: ctx.binary,
       compiler,

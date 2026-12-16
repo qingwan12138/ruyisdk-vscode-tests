@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { Blocked, category } from "./results";
 describe("RuyiSDK Packages", function () {
   before(async () => {
-    if (cfg.selected.some((c: any) => c.id === "SDK-WELCOME")) {
+    if (cfg.welcomeStartup) {
       // ExTester 8.32.0 skips Welcome unconditionally. Remove only this switch for this isolated process.
       const {
         SKIP_FIRST_RUN_ARGS: flags,
