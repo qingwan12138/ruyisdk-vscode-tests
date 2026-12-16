@@ -28,18 +28,19 @@ function code(...args: string[]) {
 
 async function capture(key: string) {
   const driver = browser.driver;
-  const sidebar = await (await visible(".part.sidebar")).getText();
-  await driver
-    .actions()
-    .keyDown(Key.CONTROL)
-    .keyDown(Key.SHIFT)
-    .sendKeys("p")
-    .keyUp(Key.SHIFT)
-    .keyUp(Key.CONTROL)
-    .perform();
-  await visible(".quick-input-widget input");
-  await driver.actions().sendKeys("管理仓库").perform();
-  await driver.sleep(850);
+  let sidebar = "";
+  await driver.wait(
+    async () => {
+      sidebar = await (await visible(".part.sidebar")).getText();
+      return sidebar.includes("emulator") && sidebar.includes("toolchain");
+    },
+    20000,
+    "等待软件包树激活",
+  );
+  await driver.actions().sendKeys(Key.F1).perform();
+  const field = await visible(".quick-input-widget input");
+  await field.sendKeys("管理仓库");
+  await driver.sleep(800);
   const command = await (await visible(".quick-input-widget")).getText();
   writeFileSync(
     join(cfg.out, key + ".png"),

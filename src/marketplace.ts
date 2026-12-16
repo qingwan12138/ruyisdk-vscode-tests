@@ -1,4 +1,9 @@
-import { ActivityBar, ExtensionsViewSection } from "vscode-extension-tester";
+import {
+  By,
+  Key,
+  ActivityBar,
+  ExtensionsViewSection,
+} from "vscode-extension-tester";
 import { browser, cfg } from "./pages";
 import { Blocked } from "./results";
 import assert from "node:assert/strict";
@@ -25,7 +30,8 @@ export async function marketplace(a: any) {
     );
     const result: any = { q, seen: [], found: false };
     a.results.push(result);
-    for (let i = 0; i < 38; i++) {
+    const deadline = Date.now() + 19500;
+    for (let i = 0; i < 85 && Date.now() < deadline; i++) {
       const page = await browser.driver.executeScript<{
         ids: string[];
         total: number;
@@ -51,20 +57,9 @@ export async function marketplace(a: any) {
         (result.total > 0 && result.seen.length >= result.total)
       )
         break;
-      // selenium-webdriver ships wheel input ahead of its DefinitelyTyped declarations.
-      const actions = browser.driver.actions();
-      const wheel = actions as typeof actions & {
-        scroll(
-          x: number,
-          y: number,
-          dx: number,
-          dy: number,
-          origin: typeof market,
-          duration: number,
-        ): typeof actions;
-      };
-      await wheel.scroll(0, 0, 0, 620, market, 80).perform();
-      await browser.driver.sleep(250);
+      const list = await market.findElement(By.css(".monaco-list"));
+      await list.sendKeys(Key.PAGE_DOWN);
+      await browser.driver.sleep(200);
     }
     writeFileSync(
       join(cfg.out, "market-" + q.replaceAll(" ", "-") + ".png"),
