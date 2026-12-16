@@ -1,3 +1,4 @@
+import { runSuite } from "./progress";
 import fs from "node:fs";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
@@ -244,6 +245,7 @@ async function main() {
       throw new Blocked("真实模式需要 Linux amd64");
     const tools = { dir, cache, fetch, run };
     if (mode === "cli") {
+      console.log("准备真实 Ruyi CLI，更新索引");
       isolate(dir);
       const ctx = backend(tools, report, o["ruyi-version"] ?? "0.55.0");
       const workspace = join(dir, "workspace");
@@ -253,13 +255,7 @@ async function main() {
         source: report.ruyi.url,
       });
       process.env.P0 = JSON.stringify({ ...ctx, workspace, out, selected });
-      const suite = run(
-        process.execPath,
-        ["node_modules/mocha/bin/mocha.js", "--fail-zero", "dist/cli.test.js"],
-        process.cwd(),
-        false,
-      );
-      collect(suite.status!);
+      collect(await runSuite(out));
       return;
     }
     const { vsix, info } = await prepare(

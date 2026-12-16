@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { install, notify } from "./progress";
 import fs from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
@@ -6,6 +7,7 @@ import { Blocked, category } from "./results";
 const cfg = JSON.parse(process.env.P0!);
 const { workspace, binary, out } = cfg;
 function exec(file: string, ...args: string[]) {
+  notify(file === binary ? args.join(" ") : "编译并检查 RISC-V 目标文件");
   const r = spawnSync(file, args, {
     cwd: workspace,
     encoding: "utf8",
@@ -38,8 +40,20 @@ const installed = () =>
     .find((x) => x.name === "wlink")
     ?.vers.filter((v: any) => v.is_installed)
     .map((v: any) => v.semver);
-const operations: Record<string, (e: any) => void> = {
-  "CLI-REPO"(e) {
+async function installPackage(pkg: string) {
+  const r = await install(binary, workspace, pkg);
+  if (r.status !== 0) {
+    if (
+      /HTTP|fetch|network|connect|download|mirror|timed out|curl:|certificate/i.test(
+        r.stderr,
+      )
+    )
+      throw new Blocked("下载或网络前置失败 " + r.stderr.slice(-500));
+    throw Error("安装失败 " + r.status + " " + r.stderr.slice(-400));
+  }
+}
+const operations: Record<string, (e: any) => Promise<void>> = {
+  async "CLI-REPO"(e) {
     const priority = () =>
       rows("repo", "list").find((x) => x.id === "ruyisdk").priority;
     e.before = priority();
@@ -53,7 +67,7 @@ const operations: Record<string, (e: any) => void> = {
       assert.equal(e.restored, e.before);
     }
   },
-  "CLI-CURL"(e) {
+  async "CLI-CURL"(e) {
     const name = "qemu-system-riscv-upstream";
     const pkg = rows("list", "--name-contains", name)
       .find((r) => r.name === name)
@@ -62,19 +76,14 @@ const operations: Record<string, (e: any) => void> = {
       throw new Blocked("缺少 QEMU 索引字节数");
     e.bytes = pkg.download_size_host_bytes;
     e.version = pkg.semver;
-    const p = spawnSync(
+    const p = await install(
       binary,
-      ["--porcelain", "install", "emulator/" + name + "(==" + pkg.semver + ")"],
-      {
-        env: { ...process.env, RUYI_OVERRIDE_FETCHER: "curl" },
-        encoding: "utf8",
-        cwd: workspace,
-        timeout: 300000,
-        maxBuffer: 16777216,
-      },
+      workspace,
+      "emulator/" + name + "(==" + pkg.semver + ")",
+      true,
     );
     fs.writeFileSync(join(out, "curl.stderr"), p.stderr || "");
-    if (p.error) throw p.error;
+
     if (p.status !== 0)
       throw new Blocked("curl 安装失败 " + p.stderr.slice(-300));
     const cache = join(process.env.XDG_CACHE_HOME!, "ruyi/distfiles");
@@ -98,11 +107,11 @@ const operations: Record<string, (e: any) => void> = {
     assert.equal(e.actualBytes, e.bytes);
     assert.ok(e.totals.length, "缺少 curl 进度");
   },
-  "CLI-PKG"(e) {
+  async "CLI-PKG"(e) {
     e.before = installed();
     if (!e.before || e.before.length)
       throw new Blocked("需要可用且未安装的 wlink");
-    cli("install", "board-util/wlink");
+    await installPackage("board-util/wlink");
     e.installed = installed();
     assert.ok(
       e.installed.length &&
@@ -112,7 +121,7 @@ const operations: Record<string, (e: any) => void> = {
     e.after = installed();
     assert.deepEqual(e.after, []);
   },
-  "CLI-SOURCE"(e) {
+  async "CLI-SOURCE"(e) {
     const dest = join(workspace, "demo");
     fs.mkdirSync(dest);
     cli("extract", "-d", dest, "source/ruyisdk-demo");
@@ -121,12 +130,12 @@ const operations: Record<string, (e: any) => void> = {
       .filter((f) => fs.statSync(join(dest, String(f))).isFile());
     assert.ok(e.files.length);
   },
-  "CLI-MIRROR"(e) {
+  async "CLI-MIRROR"(e) {
     const mirror = join(workspace, "mirror");
     const index = join(process.env.XDG_CACHE_HOME!, "ruyi/repos/ruyisdk");
     if (!fs.existsSync(index)) throw new Blocked("缺少官方索引工作副本");
     fs.cpSync(index, mirror, { recursive: true, verbatimSymlinks: true });
-    cli("install", "board-util/wlink");
+    await installPackage("board-util/wlink");
     e.first = installed();
     assert.ok(e.first?.length);
     cli("repo", "add", "localcopy", "--local", mirror, "--priority", "11");
@@ -137,7 +146,7 @@ const operations: Record<string, (e: any) => void> = {
         e.sources.filter((r: any) => r.active).map((r: any) => r.id),
         ["localcopy"],
       );
-      cli("install", "board-util/wlink");
+      await installPackage("board-util/wlink");
       e.second = installed();
       assert.deepEqual(e.second, e.first);
     } finally {
@@ -146,9 +155,9 @@ const operations: Record<string, (e: any) => void> = {
       cli("uninstall", "-y", "board-util/wlink");
     }
   },
-  "CLI-SYSROOT"(e) {
+  async "CLI-SYSROOT"(e) {
     const tool = "gnu-plct-rv64ilp32-elf";
-    cli("install", tool);
+    await installPackage(tool);
     const args = ["venv", "--with-sysroot", "-t", tool];
     const invalid = spawnSync(
       binary,
@@ -183,7 +192,7 @@ const operations: Record<string, (e: any) => void> = {
       assert.equal(e[mode].value, mode === "copy" ? "original" : "changed");
     }
   },
-  "CLI-VENV"(e) {
+  async "CLI-VENV"(e) {
     // Match the extension’s opt-in for the experimental entity command.
     process.env.RUYI_EXPERIMENTAL = "1";
     const profiles = rows("entity", "list", "-t", "profile-v1").map(
@@ -191,7 +200,7 @@ const operations: Record<string, (e: any) => void> = {
     );
     if (!profiles.includes("generic"))
       throw new Blocked("缺少 generic profile");
-    cli("install", "gnu-plct");
+    await installPackage("gnu-plct");
     const dir = join(workspace, "env");
     cli("venv", "-t", "gnu-plct", "generic", dir);
     e.bin = fs.readdirSync(join(dir, "bin"));
@@ -211,19 +220,21 @@ const operations: Record<string, (e: any) => void> = {
 };
 describe("Ruyi CLI only", function () {
   this.timeout(960000);
-  for (const { id } of cfg.selected)
-    it(id, function () {
+  for (const [i, { id }] of cfg.selected.entries())
+    it(id, async function () {
+      notify("[" + (i + 1) + "/" + cfg.selected.length + "] " + id);
       const actual = {},
         start = Date.now();
       const r: any = { actual, status: "passed" };
       try {
-        operations[id](actual);
+        await operations[id](actual);
       } catch (err) {
         r.status =
           err instanceof assert.AssertionError ? "failed" : category(err);
         r.error = String(err);
         throw err;
       } finally {
+        notify(r.status);
         fs.writeFileSync(
           join(out, id + ".json.result"),
           JSON.stringify({ ...r, durationMs: Date.now() - start }),
