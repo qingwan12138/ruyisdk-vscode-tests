@@ -110,24 +110,34 @@ export async function upgrade(a: any) {
       route === "toast"
         ? ".notifications-toasts .monaco-button"
         : ".part.sidebar .monaco-button, .part.sidebar a, .part.sidebar button";
-    const button = await d.wait(async () => {
-      for (const el of await d.findElements(By.css(selector))) {
-        if (!(await el.isDisplayed())) continue;
-        const label = await el.getText();
-        if (/重启扩展|重新启动扩展/.test(label)) {
-          a.button = label;
-          return el;
+    // Extension installation replaces the sidebar rows while Selenium inspects them.
+    // Re-query only detached elements. Never retry after a successful click.
+    await d.wait(
+      async () => {
+        try {
+          for (const el of await d.findElements(By.css(selector))) {
+            if (!(await el.isDisplayed())) continue;
+            const label = await el.getText();
+            if (!/重启扩展|重新启动扩展/.test(label)) continue;
+            writeFileSync(
+              join(cfg.out, route + ".png"),
+              await d.takeScreenshot(),
+              "base64",
+            );
+            await el.click();
+            a.button = label;
+            return true;
+          }
+        } catch (e) {
+          if (!(e instanceof Error && e.name === "StaleElementReferenceError"))
+            throw e;
+          a.detachedRows = (a.detachedRows ?? 0) + 1;
         }
-      }
-      return false;
-    }, 18000);
-    writeFileSync(
-      join(cfg.out, route + ".png"),
-      await d.takeScreenshot(),
-      "base64",
+        return false;
+      },
+      18000,
+      "未能点击重启扩展按钮",
     );
-    assert.ok(button);
-    await button.click();
     await d.sleep(3400);
     await (await visible(".activitybar [aria-label*='Ruyi' i]")).click();
   } else a.install = code("--install-extension", cfg.next.vsix, "--force");
