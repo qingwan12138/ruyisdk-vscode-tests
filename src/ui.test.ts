@@ -20,7 +20,9 @@ describe("RuyiSDK Packages", function () {
       assert.ok(flags.includes("--skip-welcome"));
       flags.splice(flags.indexOf("--skip-welcome"), 1);
     }
-    await browser.start(cfg.code, [cfg.workspace]);
+    // The Welcome manual case starts VS Code without opening a project.
+    const emptyWindow = cfg.selected.some((c: any) => c.id === "SDK-WELCOME");
+    await browser.start(cfg.code, emptyWindow ? [] : [cfg.workspace]);
     await browser.waitForWorkbench(45000);
     await browser.driver.manage().setTimeouts({ implicit: 0 });
   });
