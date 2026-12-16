@@ -1,3 +1,4 @@
+import { upgradeStatus } from "./upgradeHistory";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -146,9 +147,10 @@ export async function upgrade(a: any) {
   )
     await (await visible(".activitybar [aria-label*='Ruyi' i]")).click();
   a.restarted = await capture("restarted");
-  for (const stage of [a.before, a.live, a.restarted]) {
-    assert.match(stage.sidebar, /RuyiSDK 虚拟环境/i);
-    assert.match(stage.sidebar, /未检测到虚拟环境|找不到虚拟环境/);
-    assert.match(stage.command, /Ruyi(SDK)?.*管理仓库/i);
-  }
+  a.historyStatus = upgradeStatus(
+    a,
+    process.platform,
+    cfg.version,
+    cfg.next.info.version,
+  );
 }

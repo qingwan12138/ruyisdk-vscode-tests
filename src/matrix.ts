@@ -58,10 +58,14 @@ for (const job of [
   "fixture-setup",
   "upgrade",
 ]) {
-  const baseline = job === "curl" || job === "release" || job === "control";
+  const baseline =
+    job === "upgrade" ||
+    job === "curl" ||
+    job === "release" ||
+    job === "control";
   const backend = job.startsWith("real-") ? "real" : "fixture";
-  for (const mode of job === "curl"
-    ? ["curl"]
+  for (const mode of job === "curl" || job === "upgrade"
+    ? [job]
     : baseline
       ? ["host", "baseline"]
       : [job.split("-").at(-1)!]) {
@@ -79,9 +83,11 @@ for (const job of [
         r?.cleanupError ||
         r?.backend !== backend ||
         r?.failureKind ||
-        (mode === "baseline" || mode === "curl"
-          ? !r?.matched
-          : status !== "passed")
+        (mode === "upgrade"
+          ? !r?.matched || !["passed", "known-limit"].includes(status)
+          : mode === "baseline" || mode === "curl"
+            ? !r?.matched
+            : status !== "passed")
       )
         issues.push(key);
       if (!baseline) results[key] = status;
@@ -93,7 +99,7 @@ for (const job of [
           base +
           "raw.log)" +
           (item.screenshot ? " [截图](" + base + item.screenshot + ")" : "") +
-          (mode === "baseline" || mode === "curl"
+          (mode === "baseline" || mode === "curl" || mode === "upgrade"
             ? " matched=" + !!r.matched
             : "")
         : "缺失";

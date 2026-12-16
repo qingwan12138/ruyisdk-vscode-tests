@@ -250,7 +250,7 @@ describe("RuyiSDK Packages", function () {
             () => readFileSync(cfg.calls, "utf8").includes('"list"'),
             12000,
           );
-          result.status = "passed";
+          result.status = id === "SDK-13" ? actual.historyStatus : "passed";
           return;
         }
         if (id === "SDK-14") {

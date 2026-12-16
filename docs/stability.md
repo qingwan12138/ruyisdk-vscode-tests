@@ -21,7 +21,7 @@ node dist/matrix.js "reports/cloud-$run"
 
 ## 补充验证
 
-Windows 在同一提交先执行 npm run build。以下两种交互各使用独立配置，检查安装前、点击重启扩展后、彻底重启后的虚拟环境正文、标题和仓库命令。查看每个输出目录里的按钮截图、live.png 和 restarted.png。即使完整重启后恢复中文，中间阶段的混合语言仍会导致失败。保留原命令行安装对照。
+Windows 在同一提交先执行 npm run build。以下两种交互各使用独立配置，检查安装前、点击重启扩展后、彻底重启后的虚拟环境正文、标题和仓库命令。查看每个输出目录里的按钮截图、live.png 和 restarted.png。SDK-13 单独计入历史对照。仅在 Windows 0.1.5 → 0.1.6-beta.1 的 toast 或 banner 路径中，若升级前和完整重启后均通过中文断言，且中间阶段虚拟环境标题为中文、正文及创建按钮为英文、搜索管理仓库显示“没有匹配的命令”，才记为 known-limit（[上游 #231](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/231)）。报告单列已知限制，不计入通过。全程中文为 passed，其他断言异常为 failed。命令行升级和 Linux 保持严格检查。matched 表示历史检查符合预期，仍需查看用例状态区分复现与未复现。
 
 ```powershell
 npm run test:upgrade

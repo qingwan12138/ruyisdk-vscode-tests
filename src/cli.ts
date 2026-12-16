@@ -150,7 +150,9 @@ async function main() {
         Object.assign(c, { durationMs: Date.now() - started }, json(file));
     }
     const incomplete = report.cases.filter(
-      (c: any) => !["passed", "failed"].includes(c.status),
+      (c: any) =>
+        !["passed", "failed"].includes(c.status) &&
+        !(upgrade && c.id === "SDK-13" && c.status === "known-limit"),
     );
     if (incomplete.length)
       throw Error(
@@ -614,6 +616,10 @@ google-chrome --headless=new --disable-dev-shm-usage --user-data-dir="$TEST_RESO
         report.noRuyiCalls = true;
       } else verifyCalls(ctx, out, o.backend === "real");
     }
+    if (upgrade)
+      report.matched =
+        report.exitCode === 0 &&
+        ["passed", "known-limit"].includes(report.cases[0].status);
     if (mode === "curl") {
       report.matched =
         report.exitCode === 0 && report.cases[0].actual.reproduced === "#270";

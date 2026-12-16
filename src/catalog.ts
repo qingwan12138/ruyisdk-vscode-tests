@@ -183,6 +183,7 @@ export const catalog = [
   },
   {
     id: "SDK-13",
+    issue: "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/231",
     module: "sdk",
     kind: "upgrade",
     backend: "fixture",

@@ -135,3 +135,40 @@ test("SDK-07 curl history cannot enter ordinary UI regression", () => {
     ["SDK-07"],
   );
 });
+
+import { upgradeStatus } from "./upgradeHistory";
+test("SDK-13: only the exact transient Windows #231 signature is historical", () => {
+  const zh = {
+    sidebar: "RUYISDK 虚拟环境\n找不到虚拟环境。",
+    command: "Ruyi: 管理仓库",
+  };
+  const mixed = {
+    sidebar:
+      "RUYISDK 虚拟环境\nNo virtual environments found.\nCreate Virtual Environment",
+    command: "没有匹配的命令",
+  };
+  const sample = { before: zh, live: mixed, restarted: zh, route: "toast" };
+  const check = (
+    overrides: Partial<typeof sample> = {},
+    platform = "win32",
+    from = "0.1.5",
+    to = "0.1.6-beta.1",
+  ) => upgradeStatus({ ...sample, ...overrides }, platform, from, to);
+  assert.equal(check(), "known-limit");
+  assert.equal(check({ route: "banner" }), "known-limit");
+  assert.equal(check({ live: zh }), "passed");
+  for (const change of [
+    { route: undefined },
+    { before: mixed },
+    { restarted: mixed },
+    { live: { ...mixed, command: "" } },
+    { live: { ...mixed, sidebar: "RUYISDK 虚拟环境" } },
+  ])
+    assert.throws(() => check(change), assert.AssertionError);
+  assert.throws(() => check({}, "linux"), assert.AssertionError);
+  assert.throws(
+    () => check({}, "win32", "0.1.5", "0.1.8"),
+    assert.AssertionError,
+  );
+  assert.throws(() => check({}, "win32", "0.1.4"), assert.AssertionError);
+});

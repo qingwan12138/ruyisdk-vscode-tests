@@ -9,7 +9,7 @@
 ## 待跟踪
 
 - SDK-07 和 PKG-05 共享 SDK-DOWNLOAD 的进度断言。[上游 #304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304) 只跟踪实时进度缺失。curl 总量精度差异另见[已关闭的 #270](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/270)。
-- SDK-13 在 Windows 上从 0.1.5 升至 0.1.6-beta.1，点击扩展重启按钮后虚拟环境正文变为英文，完整重启恢复中文。
+- SDK-13 已关联[上游已知限制 #231](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/231)，按[历史对照](stability.md#补充验证)单独统计。原批次在 Windows 上从 0.1.5 升至 0.1.6-beta.1，点击扩展重启按钮后虚拟环境正文变为英文，完整重启恢复中文。
 - SDK-08 矩阵通过，但[单独执行](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49780251160)首次打开 VS Code 自带引导。若要求两种运行方式都通过，最多 38/42。
 
 ## 下载进度对照

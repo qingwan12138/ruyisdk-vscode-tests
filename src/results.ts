@@ -14,6 +14,7 @@ export function category(e: unknown) {
 }
 export function finish(report: any, out: string) {
   const keys = [
+    "known-limit",
     "passed",
     "failed",
     "script",
@@ -37,6 +38,8 @@ export function finish(report: any, out: string) {
     "",
     "通过 " +
       report.counts.passed +
+      "，已知限制 " +
+      report.counts["known-limit"] +
       "，产品断言失败 " +
       report.counts.failed +
       "，脚本异常 " +
@@ -57,6 +60,13 @@ export function finish(report: any, out: string) {
       "",
       "## " + c.id + " · " + c.status,
       "",
+      ...(c.issue
+        ? [
+            "[上游 #231](" +
+              c.issue +
+              ") · Windows 历史升级对照，已知限制不计入通过",
+          ]
+        : []),
       "操作　" + c.steps,
       "",
       "预期　" + c.expected,
