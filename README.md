@@ -1,6 +1,8 @@
 # RuyiSDK VS Code 插件回归测试
 
-[42 项回归与已知问题](docs/regression.md) · [Issue 证据归档与审核](docs/issue-workflow.md) · [P1 收尾矩阵与复验方法](docs/stability.md) · [首轮 P1 报告](docs/P1.md) · [测试分支](https://github.com/qingwan12138/ruyisdk-vscode-tests/tree/codex/p1)
+[最新 P1 验收报告](docs/P1-acceptance.md) · [逐项结果](docs/P1-49827351496.json) · [完整矩阵](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496)
+
+[42 项回归与已知问题](docs/regression.md) · [Issue 证据归档与审核](docs/issue-workflow.md) · [P1 收尾矩阵与复验方法](docs/stability.md) · [首轮 P1 报告](docs/P1.md) · [收尾分支](https://github.com/qingwan12138/ruyisdk-vscode-tests/tree/codex/p1-runner)
 
 独立验证 [RuyiSDK 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)。[手测清单](docs/cases.md)保留首轮数据，后续结果按测试提交与批次归档。固定回归无需模型服务。
 

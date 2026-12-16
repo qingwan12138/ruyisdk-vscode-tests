@@ -1,0 +1,1192 @@
+{
+  "revision": "34d2f3f7df1b85b25691e9aba9297c21e499bd01",
+  "run": "49827351496",
+  "counts": {
+    "passed": 58,
+    "blocked": 2,
+    "failed": 1
+  },
+  "manual": {
+    "通过": 37,
+    "断言失败": 2,
+    "阻塞或异常": 2,
+    "已知限制": 1
+  },
+  "jobs": [
+    {
+      "job": "test (real-ui)",
+      "id": 153527489777,
+      "result": "failure"
+    },
+    {
+      "job": "test (fixture-ui)",
+      "id": 153527490391,
+      "result": "failure"
+    },
+    {
+      "job": "test (real-recovery)",
+      "id": 153527490432,
+      "result": "success"
+    },
+    {
+      "job": "test (fixture-host)",
+      "id": 153527490436,
+      "result": "success"
+    },
+    {
+      "job": "test (curl)",
+      "id": 153527490454,
+      "result": "success"
+    },
+    {
+      "job": "test (real-offline)",
+      "id": 153527490459,
+      "result": "success"
+    },
+    {
+      "job": "test (control)",
+      "id": 153527490520,
+      "result": "success"
+    },
+    {
+      "job": "test (fixture-setup)",
+      "id": 153527490744,
+      "result": "success"
+    },
+    {
+      "job": "test (real-cli)",
+      "id": 153527490764,
+      "result": "success"
+    },
+    {
+      "job": "test (real-channels)",
+      "id": 153527490789,
+      "result": "success"
+    },
+    {
+      "job": "test (release)",
+      "id": 153527490830,
+      "result": "success"
+    },
+    {
+      "job": "test (upgrade)",
+      "id": 153527491006,
+      "result": "success"
+    },
+    {
+      "job": "test (real-host)",
+      "id": 153527491410,
+      "result": "success"
+    }
+  ],
+  "linux": [
+    {
+      "job": "control",
+      "backend": "fixture",
+      "mode": "baseline",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.45.0",
+      "matched": true,
+      "cases": [
+        {
+          "id": "PKG-271",
+          "status": "passed",
+          "durationMs": 6589
+        },
+        {
+          "id": "PKG-272",
+          "status": "passed",
+          "durationMs": 7413
+        }
+      ]
+    },
+    {
+      "job": "control",
+      "backend": "fixture",
+      "mode": "host",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.45.0",
+      "cases": [
+        {
+          "id": "HOST",
+          "status": "passed",
+          "durationMs": 22472
+        }
+      ]
+    },
+    {
+      "job": "curl",
+      "backend": "fixture",
+      "mode": "curl",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.45.0",
+      "matched": true,
+      "cases": [
+        {
+          "id": "SDK-07-CURL",
+          "status": "passed",
+          "durationMs": 13760
+        }
+      ]
+    },
+    {
+      "job": "fixture-host",
+      "backend": "fixture",
+      "mode": "host",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.45.0",
+      "cases": [
+        {
+          "id": "HOST",
+          "status": "passed",
+          "durationMs": 20490
+        }
+      ]
+    },
+    {
+      "job": "fixture-setup",
+      "backend": "fixture",
+      "mode": "setup",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.45.0",
+      "cases": [
+        {
+          "id": "SDK-06",
+          "status": "passed",
+          "durationMs": 10791
+        }
+      ]
+    },
+    {
+      "job": "fixture-setup",
+      "backend": "fixture",
+      "mode": "setup",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.45.0",
+      "cases": [
+        {
+          "id": "SDK-14",
+          "status": "passed",
+          "durationMs": 5108
+        }
+      ]
+    },
+    {
+      "job": "fixture-setup",
+      "backend": "fixture",
+      "mode": "setup",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.45.0",
+      "cases": [
+        {
+          "id": "SDK-01",
+          "status": "passed",
+          "durationMs": 135622
+        }
+      ]
+    },
+    {
+      "job": "fixture-setup",
+      "backend": "fixture",
+      "mode": "setup",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.45.0",
+      "cases": [
+        {
+          "id": "SDK-02",
+          "status": "passed",
+          "durationMs": 6169
+        }
+      ]
+    },
+    {
+      "job": "fixture-setup",
+      "backend": "fixture",
+      "mode": "setup",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.45.0",
+      "cases": [
+        {
+          "id": "SDK-BOUNDARY",
+          "status": "passed",
+          "durationMs": 8659
+        }
+      ]
+    },
+    {
+      "job": "fixture-setup",
+      "backend": "fixture",
+      "mode": "setup",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.45.0",
+      "cases": [
+        {
+          "id": "SDK-WELCOME",
+          "status": "passed",
+          "durationMs": 4407
+        }
+      ]
+    },
+    {
+      "job": "fixture-ui",
+      "backend": "fixture",
+      "mode": "ui",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.45.0",
+      "cases": [
+        {
+          "id": "SDK-15",
+          "status": "passed",
+          "durationMs": 12243
+        },
+        {
+          "id": "SDK-16",
+          "status": "blocked",
+          "durationMs": 18248,
+          "error": "TimeoutError: 未定位到通知 /below the minimum supported version/"
+        },
+        {
+          "id": "PKG-271",
+          "status": "passed",
+          "durationMs": 5834
+        },
+        {
+          "id": "PKG-272",
+          "status": "passed",
+          "durationMs": 7283
+        },
+        {
+          "id": "SDK-10",
+          "status": "passed",
+          "durationMs": 4883
+        },
+        {
+          "id": "PKG-CLEAR",
+          "status": "passed",
+          "durationMs": 6417
+        },
+        {
+          "id": "BUILD-04",
+          "status": "passed",
+          "durationMs": 4677
+        },
+        {
+          "id": "SDK-09",
+          "status": "passed",
+          "durationMs": 3732
+        },
+        {
+          "id": "BUILD-01",
+          "status": "passed",
+          "durationMs": 7835
+        },
+        {
+          "id": "BUILD-02",
+          "status": "passed",
+          "durationMs": 9064
+        },
+        {
+          "id": "SDK-08",
+          "status": "passed",
+          "durationMs": 6605
+        },
+        {
+          "id": "SDK-04",
+          "status": "passed",
+          "durationMs": 3636
+        },
+        {
+          "id": "SDK-11",
+          "status": "blocked",
+          "durationMs": 3499,
+          "error": "Error: 2026-12-16 15:15:07.421 [warning] Failed to fetch GitHub releases: rate limit exceeded"
+        }
+      ]
+    },
+    {
+      "job": "fixture-ui",
+      "backend": "fixture",
+      "mode": "ui",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.56.0",
+      "cases": [
+        {
+          "id": "SDK-07",
+          "status": "passed",
+          "durationMs": 16436
+        }
+      ]
+    },
+    {
+      "job": "real-channels",
+      "backend": "real",
+      "mode": "channels",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.55.0",
+      "cases": [
+        {
+          "id": "SDK-CHANNELS",
+          "status": "passed",
+          "durationMs": 15781
+        }
+      ]
+    },
+    {
+      "job": "real-cli",
+      "backend": "real",
+      "mode": "cli",
+      "attempt": 1,
+      "archived": false,
+      "source": "https://github.com/ruyisdk/ruyi/releases/download/0.55.0/ruyi-0.55.0.amd64",
+      "version": "0.55.0",
+      "ruyi": "0.55.0",
+      "cases": [
+        {
+          "id": "CLI-REPO",
+          "status": "passed",
+          "durationMs": 2625
+        },
+        {
+          "id": "CLI-CURL",
+          "status": "passed",
+          "durationMs": 47793
+        },
+        {
+          "id": "CLI-PKG",
+          "status": "passed",
+          "durationMs": 7825
+        },
+        {
+          "id": "CLI-SOURCE",
+          "status": "passed",
+          "durationMs": 1886
+        },
+        {
+          "id": "CLI-MIRROR",
+          "status": "passed",
+          "durationMs": 6070
+        },
+        {
+          "id": "CLI-SYSROOT",
+          "status": "passed",
+          "durationMs": 38756
+        },
+        {
+          "id": "CLI-VENV",
+          "status": "passed",
+          "durationMs": 297865
+        }
+      ]
+    },
+    {
+      "job": "real-host",
+      "backend": "real",
+      "mode": "host",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.55.0",
+      "cases": [
+        {
+          "id": "HOST",
+          "status": "passed",
+          "durationMs": 31235
+        }
+      ]
+    },
+    {
+      "job": "real-offline",
+      "backend": "real",
+      "mode": "offline",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.55.0",
+      "cases": [
+        {
+          "id": "OFFLINE-UPDATE",
+          "status": "passed",
+          "durationMs": 9554
+        },
+        {
+          "id": "NEWS-06",
+          "status": "passed",
+          "durationMs": 8785
+        },
+        {
+          "id": "PKG-03",
+          "status": "passed",
+          "durationMs": 12806
+        }
+      ]
+    },
+    {
+      "job": "real-recovery",
+      "backend": "real",
+      "mode": "recovery",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.55.0",
+      "cases": [
+        {
+          "id": "PKG-RETRY",
+          "status": "passed",
+          "durationMs": 38019
+        },
+        {
+          "id": "SDK-05",
+          "status": "passed",
+          "durationMs": 24446
+        }
+      ]
+    },
+    {
+      "job": "real-ui",
+      "backend": "real",
+      "mode": "ui",
+      "attempt": 1,
+      "archived": false,
+      "source": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "version": "0.1.8-beta.1",
+      "ruyi": "0.55.0",
+      "cases": [
+        {
+          "id": "SDK-15",
+          "status": "passed",
+          "durationMs": 17031
+        },
+        {
+          "id": "PKG-271",
+          "status": "passed",
+          "durationMs": 6084
+        },
+        {
+          "id": "PKG-272",
+          "status": "passed",
+          "durationMs": 7712
+        },
+        {
+          "id": "BUILD-DESC",
+          "status": "passed",
+          "durationMs": 9372
+        },
+        {
+          "id": "SDK-10",
+          "status": "passed",
+          "durationMs": 5228
+        },
+        {
+          "id": "PKG-CLEAR",
+          "status": "passed",
+          "durationMs": 6785
+        },
+        {
+          "id": "BUILD-04",
+          "status": "passed",
+          "durationMs": 5297
+        },
+        {
+          "id": "PKG-04",
+          "status": "passed",
+          "durationMs": 15582
+        },
+        {
+          "id": "VENV-05",
+          "status": "passed",
+          "durationMs": 7733
+        },
+        {
+          "id": "NEWS-03",
+          "status": "passed",
+          "durationMs": 15905
+        },
+        {
+          "id": "NEWS-02",
+          "status": "passed",
+          "durationMs": 8915
+        },
+        {
+          "id": "NEWS-01",
+          "status": "passed",
+          "durationMs": 9599
+        },
+        {
+          "id": "NEWS-07",
+          "status": "passed",
+          "durationMs": 8683
+        },
+        {
+          "id": "VENV-01",
+          "status": "passed",
+          "durationMs": 12016
+        },
+        {
+          "id": "VENV-07",
+          "status": "passed",
+          "durationMs": 3065
+        },
+        {
+          "id": "VENV-02",
+          "status": "passed",
+          "durationMs": 10634
+        },
+        {
+          "id": "VENV-SYSROOT",
+          "status": "passed",
+          "durationMs": 24366
+        },
+        {
+          "id": "VENV-03",
+          "status": "passed",
+          "durationMs": 10632
+        },
+        {
+          "id": "VENV-04",
+          "status": "passed",
+          "durationMs": 6538
+        },
+        {
+          "id": "SDK-DOWNLOAD",
+          "status": "failed",
+          "durationMs": 96895,
+          "error": "AssertionError [ERR_ASSERTION]: 无可见下载进度"
+        },
+        {
+          "id": "PKG-02",
+          "status": "passed",
+          "durationMs": 9471
+        },
+        {
+          "id": "BUILD-05",
+          "status": "passed",
+          "durationMs": 15142
+        },
+        {
+          "id": "VENV-06",
+          "status": "passed",
+          "durationMs": 5957
+        },
+        {
+          "id": "SDK-03",
+          "status": "passed",
+          "durationMs": 16993
+        },
+        {
+          "id": "SDK-08",
+          "status": "passed",
+          "durationMs": 7860
+        },
+        {
+          "id": "SDK-04",
+          "status": "passed",
+          "durationMs": 4238
+        }
+      ]
+    },
+    {
+      "job": "release",
+      "backend": "fixture",
+      "mode": "baseline",
+      "attempt": 1,
+      "archived": false,
+      "source": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.8/ruyisdk-vscode-extension-0.1.8.vsix",
+      "version": "0.1.8",
+      "ruyi": "0.45.0",
+      "matched": true,
+      "cases": [
+        {
+          "id": "PKG-271",
+          "status": "failed",
+          "durationMs": 7860,
+          "error": "Error: #271"
+        },
+        {
+          "id": "PKG-272",
+          "status": "failed",
+          "durationMs": 4947,
+          "error": "Error: #272"
+        }
+      ]
+    },
+    {
+      "job": "release",
+      "backend": "fixture",
+      "mode": "host",
+      "attempt": 1,
+      "archived": false,
+      "source": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.8/ruyisdk-vscode-extension-0.1.8.vsix",
+      "version": "0.1.8",
+      "ruyi": "0.45.0",
+      "cases": [
+        {
+          "id": "HOST",
+          "status": "passed",
+          "durationMs": 24266
+        }
+      ]
+    },
+    {
+      "job": "upgrade",
+      "backend": "fixture",
+      "mode": "upgrade",
+      "attempt": 1,
+      "archived": false,
+      "source": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.5/ruyisdk-vscode-extension-0.1.5.vsix",
+      "version": "0.1.5",
+      "ruyi": "0.45.0",
+      "matched": true,
+      "cases": [
+        {
+          "id": "SDK-13",
+          "status": "passed",
+          "durationMs": 19817
+        }
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "route": "cli",
+      "status": "passed",
+      "matched": true,
+      "detachedRows": 0,
+      "stages": [
+        {
+          "sidebar": "RUYI\nRUYISDK 软件包\nemulator1 个软件包\ntoolchain1 个软件包\nRUYISDK 虚拟环境\n未检测到虚拟环境",
+          "command": "Ruyi: 管理仓库\nRuyi: Manage Repositories"
+        },
+        {
+          "sidebar": "RUYI\nRUYISDK 软件包\nemulator1 个软件包\nqemu-user-riscv-upstream（1 个版本）\ntoolchain1 个软件包\nRUYISDK 虚拟环境\n未检测到虚拟环境",
+          "command": "Ruyi: 管理仓库\nRuyi: Manage Repositories"
+        },
+        {
+          "sidebar": "RUYI\nRUYISDK 软件包\nemulator（模拟器）1 个软件包\ntoolchain（工具链）1 个软件包\nRUYISDK 虚拟环境\n找不到虚拟环境。\n创建虚拟环境",
+          "command": "Ruyi: 管理仓库\nRuyi: Manage Repositories"
+        }
+      ]
+    },
+    {
+      "route": "toast",
+      "status": "known-limit",
+      "matched": true,
+      "detachedRows": 0,
+      "stages": [
+        {
+          "sidebar": "RUYI\nRUYISDK 软件包\nemulator1 个软件包\ntoolchain1 个软件包\nRUYISDK 虚拟环境\n未检测到虚拟环境",
+          "command": "Ruyi: 管理仓库\nRuyi: Manage Repositories"
+        },
+        {
+          "sidebar": "RUYI\nRUYISDK 软件包\nemulator（模拟器）1 个软件包\ntoolchain（工具链）1 个软件包\nRUYISDK 虚拟环境\nNo virtual environments found.\nCreate Virtual Environment",
+          "command": "没有匹配的命令"
+        },
+        {
+          "sidebar": "RUYI\nRUYISDK 软件包\nemulator（模拟器）1 个软件包\ntoolchain（工具链）1 个软件包\nRUYISDK 虚拟环境\n找不到虚拟环境。\n创建虚拟环境",
+          "command": "Ruyi: 管理仓库\nRuyi: Manage Repositories"
+        }
+      ]
+    },
+    {
+      "route": "banner",
+      "status": "known-limit",
+      "matched": true,
+      "detachedRows": 0,
+      "stages": [
+        {
+          "sidebar": "RUYI\nRUYISDK 软件包\nemulator1 个软件包\ntoolchain1 个软件包\nRUYISDK 虚拟环境\n未检测到虚拟环境",
+          "command": "Ruyi: 管理仓库\nRuyi: Manage Repositories"
+        },
+        {
+          "sidebar": "RUYI\nRUYISDK 软件包\nemulator（模拟器）1 个软件包\ntoolchain（工具链）1 个软件包\nRUYISDK 虚拟环境\nNo virtual environments found.\nCreate Virtual Environment",
+          "command": "没有匹配的命令"
+        },
+        {
+          "sidebar": "RUYI\nRUYISDK 软件包\nemulator（模拟器）1 个软件包\ntoolchain（工具链）1 个软件包\nRUYISDK 虚拟环境\n找不到虚拟环境。\n创建虚拟环境",
+          "command": "Ruyi: 管理仓库\nRuyi: Manage Repositories"
+        }
+      ]
+    }
+  ],
+  "manualCases": [
+    {
+      "id": "SDK-01",
+      "checks": [
+        "SDK-01"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-02",
+      "checks": [
+        "SDK-02"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-03",
+      "checks": [
+        "SDK-03"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-04",
+      "checks": [
+        "SDK-04"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-05",
+      "checks": [
+        "CLI-MIRROR",
+        "SDK-05"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-06",
+      "checks": [
+        "SDK-06",
+        "SDK-CHANNELS"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-07",
+      "checks": [
+        "SDK-07",
+        "SDK-DOWNLOAD",
+        "CLI-CURL"
+      ],
+      "result": "断言失败"
+    },
+    {
+      "id": "SDK-08",
+      "checks": [
+        "SDK-WELCOME",
+        "SDK-08"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-09",
+      "checks": [
+        "OFFLINE-UPDATE",
+        "SDK-09"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-10",
+      "checks": [
+        "SDK-10",
+        "PKG-CLEAR"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-11",
+      "checks": [
+        "SDK-11"
+      ],
+      "result": "阻塞或异常"
+    },
+    {
+      "id": "SDK-12",
+      "checks": [
+        "PKG-271"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-13",
+      "checks": [
+        "SDK-13"
+      ],
+      "result": "已知限制"
+    },
+    {
+      "id": "SDK-14",
+      "checks": [
+        "SDK-14"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-15",
+      "checks": [
+        "SDK-15"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "SDK-16",
+      "checks": [
+        "SDK-16",
+        "SDK-BOUNDARY"
+      ],
+      "result": "阻塞或异常"
+    },
+    {
+      "id": "PKG-01",
+      "checks": [
+        "PKG-272"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "PKG-02",
+      "checks": [
+        "PKG-02"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "PKG-03",
+      "checks": [
+        "PKG-03",
+        "PKG-RETRY"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "PKG-04",
+      "checks": [
+        "PKG-04"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "PKG-05",
+      "checks": [
+        "PKG-04",
+        "SDK-DOWNLOAD"
+      ],
+      "result": "断言失败"
+    },
+    {
+      "id": "BUILD-01",
+      "checks": [
+        "BUILD-DESC",
+        "BUILD-01"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "BUILD-02",
+      "checks": [
+        "PKG-03",
+        "BUILD-02"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "BUILD-03",
+      "checks": [
+        "VENV-04"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "BUILD-04",
+      "checks": [
+        "BUILD-04",
+        "VENV-04"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "BUILD-05",
+      "checks": [
+        "BUILD-05"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "NEWS-01",
+      "checks": [
+        "NEWS-01"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "NEWS-02",
+      "checks": [
+        "NEWS-02"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "NEWS-03",
+      "checks": [
+        "NEWS-03"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "NEWS-04",
+      "checks": [
+        "NEWS-02"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "NEWS-05",
+      "checks": [
+        "NEWS-02"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "NEWS-06",
+      "checks": [
+        "NEWS-06"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "NEWS-07",
+      "checks": [
+        "NEWS-07"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "NEWS-08",
+      "checks": [
+        "NEWS-02"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "VENV-01",
+      "checks": [
+        "VENV-01"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "VENV-02",
+      "checks": [
+        "CLI-SYSROOT",
+        "VENV-02"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "VENV-03",
+      "checks": [
+        "VENV-03"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "VENV-04",
+      "checks": [
+        "VENV-04"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "VENV-05",
+      "checks": [
+        "VENV-05"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "VENV-06",
+      "checks": [
+        "VENV-06"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "VENV-07",
+      "checks": [
+        "VENV-07"
+      ],
+      "result": "通过"
+    },
+    {
+      "id": "VENV-08",
+      "checks": [
+        "VENV-SYSROOT",
+        "CLI-SYSROOT",
+        "VENV-03"
+      ],
+      "result": "通过"
+    }
+  ],
+  "download": {
+    "indexBytes": 95720659,
+    "expectedTotal": "91.29 MiB",
+    "ui": 0,
+    "cli": 101,
+    "installed": [
+      "11.0.0-ruyi.20260421"
+    ]
+  },
+  "evidence": {
+    "market": [
+      {
+        "keyword": "riscv",
+        "rank": 38,
+        "rechecks": 0
+      },
+      {
+        "keyword": "risc-v",
+        "rank": 40,
+        "rechecks": 0
+      },
+      {
+        "keyword": "toolchain",
+        "rank": 49,
+        "rechecks": 0
+      },
+      {
+        "keyword": "package manager",
+        "rank": 353,
+        "rechecks": 1
+      },
+      {
+        "keyword": "virtual environment",
+        "rank": 23,
+        "rechecks": 0
+      }
+    ],
+    "autoWelcome": "observed",
+    "guide": [
+      {
+        "url": "https://ruyisdk.org/en/docs/Package-Manager/installation/",
+        "title": "Installation | RuyiSDK",
+        "ready": "complete",
+        "length": 1200
+      },
+      {
+        "url": "https://ruyisdk.org/en/docs/Package-Manager/installation/",
+        "title": "Installation | RuyiSDK",
+        "ready": "complete",
+        "length": 1200
+      }
+    ],
+    "blocked": [
+      {
+        "id": "SDK-16",
+        "reason": "2026-12-16 15:13:35.485 [warning] Failed to fetch GitHub releases: rate limit exceeded"
+      },
+      {
+        "id": "SDK-11",
+        "reason": "Error: 2026-12-16 15:15:07.421 [warning] Failed to fetch GitHub releases: rate limit exceeded"
+      }
+    ],
+    "progress": [
+      "Installing gcc-upstream...: Downloaded 512 KiB of 1.99 MiB (19.23 MiB/s, 1s remaining)",
+      "Installing gcc-upstream...: Downloaded 1 MiB of 1.99 MiB (337.95 KiB/s, 3s remaining)"
+    ]
+  },
+  "supplement": {
+    "run": "49830316928",
+    "checks": [
+      {
+        "id": "SDK-07",
+        "status": "passed"
+      },
+      {
+        "id": "SDK-15",
+        "status": "passed"
+      },
+      {
+        "id": "SDK-16",
+        "status": "passed"
+      },
+      {
+        "id": "PKG-271",
+        "status": "passed"
+      },
+      {
+        "id": "PKG-272",
+        "status": "passed"
+      },
+      {
+        "id": "SDK-10",
+        "status": "passed"
+      },
+      {
+        "id": "PKG-CLEAR",
+        "status": "passed"
+      },
+      {
+        "id": "BUILD-04",
+        "status": "passed"
+      },
+      {
+        "id": "SDK-09",
+        "status": "passed"
+      },
+      {
+        "id": "BUILD-01",
+        "status": "passed"
+      },
+      {
+        "id": "BUILD-02",
+        "status": "passed"
+      },
+      {
+        "id": "SDK-08",
+        "status": "passed"
+      },
+      {
+        "id": "SDK-04",
+        "status": "passed"
+      },
+      {
+        "id": "SDK-11",
+        "status": "blocked"
+      }
+    ]
+  }
+}
