@@ -298,6 +298,9 @@ async function main() {
         ? "welcomePage"
         : "none",
       "window.zoomLevel": -1,
+      ...(includes("VENV-SYSROOT")
+        ? { "files.simpleDialog.enable": true }
+        : {}),
       ...(includes("VENV-06") ? { "window.dialogStyle": "custom" } : {}),
       "chat.disableAIFeatures": true,
     };
@@ -307,7 +310,14 @@ async function main() {
     if (
       o.backend === "real" &&
       selected.some((c) =>
-        ["VENV-01", "VENV-03", "VENV-04", "VENV-06", "VENV-07"].includes(c.id),
+        [
+          "VENV-SYSROOT",
+          "VENV-01",
+          "VENV-03",
+          "VENV-04",
+          "VENV-06",
+          "VENV-07",
+        ].includes(c.id),
       )
     ) {
       try {
@@ -355,37 +365,6 @@ async function main() {
           .includes(id + "@" + version),
       );
       report.installed = id + "@" + version;
-    }
-    if (includes("SDK-WELCOME")) {
-      // VS Code shows More only with >5 walkthroughs. Inert contributions, no code and no Ruyi text.
-      const extra = join(dir, "welcome-overflow");
-      fs.mkdirSync(extra, { recursive: true });
-      fs.writeFileSync(join(extra, "info.md"), "Layout precondition");
-      fs.writeFileSync(
-        join(extra, "package.json"),
-        JSON.stringify({
-          name: "welcome-overflow",
-          publisher: "local-tests",
-          version: "1.0.0",
-          engines: { vscode: "^1.90.0" },
-          contributes: {
-            walkthroughs: [1, 2, 3, 4].map((i) => ({
-              id: "layout" + i,
-              title: "Layout " + i,
-              description: "Layout precondition",
-              steps: [
-                {
-                  id: "read",
-                  title: "Read",
-                  description: "Layout",
-                  media: { markdown: "info.md" },
-                },
-              ],
-            })),
-          },
-        }),
-      );
-      report.layout = "4 declarative filler walkthroughs for Welcome > More";
     }
     if (chinese) {
       const langpack = "MS-CEINTL.vscode-language-pack-zh-hans";
@@ -457,9 +436,7 @@ exit 1
       ).version;
       process.env.TEST_RESOURCES = dir;
       process.env.EXTENSIONS_FOLDER = extensions;
-      if (includes("SDK-WELCOME"))
-        process.env.EXTENSION_DEV_PATH = join(dir, "welcome-overflow");
-      else delete process.env.EXTENSION_DEV_PATH;
+      delete process.env.EXTENSION_DEV_PATH;
     }
     process.env.P0 = JSON.stringify({
       out,

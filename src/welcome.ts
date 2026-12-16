@@ -31,6 +31,15 @@ export async function welcome(a: any) {
   else await new Workbench().executeCommand("Help: Welcome");
   await visible(".gettingStartedContainer");
   await driver.sleep(2000);
+  if (
+    await driver.executeScript(
+      () => !!document.querySelector(".gettingStarted.showDetails"),
+    )
+  ) {
+    await (await visible(".prev-button.button-link")).click();
+    await driver.sleep(800);
+  }
+  await visible(".gettingStarted.showCategories");
   a.welcome = await snapshot();
   a.cards = await driver.executeScript(() =>
     Array.from(
@@ -43,6 +52,15 @@ export async function welcome(a: any) {
     await driver.takeScreenshot(),
     "base64",
   );
+  // Dismiss an existing card to expose VS Code's More link in a clean profile with fewer than six entries.
+  const category = await visible(
+    "button.getting-started-category[x-dispatch*='ruyi.welcome']",
+  );
+  await driver.actions().move({ origin: category }).perform();
+  await (
+    await visible(".hide-category-button[x-dispatch*='ruyi.welcome']")
+  ).click();
+  await driver.sleep(950);
   a.hasMore = await driver.executeScript(
     () =>
       !!document.querySelector<HTMLElement>(".see-all-walkthroughs")
@@ -63,7 +81,11 @@ export async function welcome(a: any) {
   await box.confirm();
   await driver.sleep(2000);
   a.active = await (await visible(".tab.active")).getText();
-  a.guide = await snapshot();
+  a.guide = await (await visible(".gettingStarted.showDetails")).getText();
+  assert.match(
+    await (await visible(".showDetails h2[x-category-title-for]")).getText(),
+    /Get started with RuyiSDK/i,
+  );
   assert.match(a.guide, /Get started with RuyiSDK/i);
   assert.match(a.guide, /Install Ruyi/i);
   assert.match(a.welcome, /Get started with RuyiSDK/i);

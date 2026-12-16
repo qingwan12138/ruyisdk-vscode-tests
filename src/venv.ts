@@ -24,7 +24,7 @@ async function pick(prompt: string, value: string) {
   await box.setText(value);
   await box.confirm();
 }
-async function wizard(a: any, emulators = false) {
+async function wizard(a: any, emulators = false, kind = "Disabled") {
   await new Workbench().executeCommand("RuyiSDK: Create a New Venv");
   await pick("Select a profile", "generic");
   const tools = await input("one or more toolchains");
@@ -64,12 +64,20 @@ async function wizard(a: any, emulators = false) {
     return;
   }
   await pick("Include an emulator", "No");
-  await pick("Path to create", "./created");
-  await pick("Include a sysroot", "Disabled");
+  const dest = kind === "Disabled" ? "created" : "env-" + kind;
+  await pick("Path to create", "./" + dest);
+  await pick("Include a sysroot", kind);
+  if (kind !== "Disabled") {
+    const dialog = await InputBox.create(12000);
+    await dialog.setText(join(cfg.workspace, "headers") + "/");
+    await browser.driver.sleep(900);
+    a.path = await dialog.getText();
+    await dialog.confirm();
+  }
   await (await input("Specifier of extra")).cancel();
   await notice(/Venv created successfully|Failed to create venv/, a);
   assert.match(a.notices.at(-1), /created successfully/);
-  a.files = fs.readdirSync(join(cfg.workspace, "created", "bin"));
+  a.files = fs.readdirSync(join(cfg.workspace, dest, "bin"));
   assert.ok(a.files.includes("ruyi-activate"));
   assert.ok(a.files.some((f: string) => f.endsWith("-gcc")));
 }
@@ -83,6 +91,23 @@ export async function venv(id: string, a: any) {
     .getContent()
     .getSection("RuyiSDK Virtual Environment", CustomTreeSection);
   await tree.expand();
+  if (id === "VENV-SYSROOT") {
+    const src = join(cfg.workspace, "headers"),
+      header = "usr/include/probe.h";
+    fs.mkdirSync(join(src, "usr/include"), { recursive: true });
+    fs.writeFileSync(join(src, header), "original");
+    for (const kind of ["Copy", "Symlink"]) {
+      a[kind] = {};
+      await wizard(a[kind], false, kind);
+    }
+    fs.writeFileSync(join(src, header), "changed");
+    for (const kind of ["Copy", "Symlink"]) {
+      const f = join(cfg.workspace, "env-" + kind, "sysroot", header);
+      a[kind].value = fs.readFileSync(f, "utf8");
+      assert.equal(a[kind].value, kind === "Copy" ? "original" : "changed");
+    }
+    return;
+  }
   if (id === "VENV-01") return wizard(a, true);
   if (id === "VENV-03") {
     await wizard(a);

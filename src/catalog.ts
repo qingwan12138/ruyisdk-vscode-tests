@@ -92,6 +92,13 @@ const extra = [
     "real",
   ],
   [
+    "VENV-SYSROOT",
+    "venv",
+    "向导选择复制和链接目录，修改源文件",
+    "两个新环境分别保留原值、读取新值",
+    "real",
+  ],
+  [
     "VENV-03",
     "venv",
     "向导选择 generic、已安装工具链、禁用 sysroot",

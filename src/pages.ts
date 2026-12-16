@@ -163,6 +163,7 @@ export async function notice(
         }
         if (pattern.test(msg)) {
           (a.notices ??= []).push(msg);
+          if (button === "View Example") a.severity = await n.getType();
           if (button) await n.takeAction(button);
           return true;
         }

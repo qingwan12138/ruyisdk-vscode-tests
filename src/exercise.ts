@@ -384,11 +384,13 @@ export async function exercise(id: string, a: any) {
       return;
     case "BUILD-04":
       await wb.executeCommand("RuyiSDK: Build Project");
-      return details(
+      await details(
         a,
         /No supported build system/,
         "Build system detection rules",
       );
+      assert.equal(a.severity, "warning");
+      return;
     case "OFFLINE-UPDATE":
       await action("Update Package Manager Index");
       await notice(/Failed to update package index/, a, "View Details", 30000);
@@ -451,6 +453,7 @@ export async function exercise(id: string, a: any) {
     case "SDK-DOWNLOAD":
     case "PKG-04":
       return install(id, a);
+    case "VENV-SYSROOT":
     case "VENV-01":
     case "VENV-03":
     case "VENV-04":
