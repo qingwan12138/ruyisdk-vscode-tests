@@ -163,12 +163,22 @@ async function install(id: string, a: any) {
   await notice(/Install .*\?/, a, "Install");
   if (transfer) {
     a.progress = [];
+    a.messages = [];
     const finish = await browser.driver.wait(
       async () => {
         for (const n of await new Workbench().getNotifications()) {
           let text: string;
           try {
             text = await n.getMessage();
+            if (text.includes(name) && a.messages.at(-1) !== text) {
+              a.messages.push(text);
+              if (a.messages.length === 1)
+                fs.writeFileSync(
+                  join(cfg.out, "install-start.png"),
+                  await browser.driver.takeScreenshot(),
+                  "base64",
+                );
+            }
           } catch (e) {
             if (e instanceof Error && e.name === "StaleElementReferenceError")
               continue;
@@ -214,6 +224,12 @@ async function install(id: string, a: any) {
     await stable((s) => s.rows.includes(name));
     a.label = await (await pane.findItem(name))!.getText();
     assert.match(a.label, /1\/\d+ installed/);
+    a.rawProgress = fs
+      .readFileSync(join(cfg.out, "qemu.stderr"), "utf8")
+      .split(/\r?\n/)
+      .filter((s) => s.includes('"downloadprogress-v1"'))
+      .map((s) => JSON.parse(s))
+      .map((r) => [r.progress_bytes, r.total_bytes]);
     assert.ok(a.progress.length, "无可见下载进度");
     a.totals = [
       ...new Set(
@@ -320,29 +336,46 @@ export async function exercise(id: string, a: any) {
       assert.ok(a.search.message.includes("'" + q + "'"));
       return;
     }
-    case "SDK-08":
-      await wb.executeCommand("RuyiSDK: Show Home Page");
-      await frame(async () => {
-        await (await visible("button[onclick*=openWalkthrough]")).click();
-      });
-      await browser.driver.wait(
-        async () => {
-          a.guide = await (
-            await visible(".gettingStartedContainer,.gettingStartedSlide")
-          ).getText();
-          return a.guide.length > 0 && /Get started with/i.test(a.guide);
-        },
-        6500,
-        "未渲染引导页",
+    case "SDK-08": {
+      const openGuide = async () => {
+        await wb.executeCommand("RuyiSDK: Show Home Page");
+        await frame(async () => {
+          await (await visible("button[onclick*=openWalkthrough]")).click();
+        });
+        await visible(".gettingStartedContainer");
+        await browser.driver.sleep(6200);
+        return browser.driver.executeScript(() => ({
+          titles: Array.from(
+            document.querySelectorAll<HTMLElement>("h2[x-category-title-for]"),
+            (el) => [el.getAttribute("x-category-title-for"), el.innerText],
+          ),
+          steps: Array.from(
+            document.querySelectorAll<HTMLElement>("h3[x-step-title-for]"),
+            (el) => el.innerText,
+          ),
+          tab: document.querySelector<HTMLElement>(".tab.active")?.innerText,
+        }));
+      };
+      a.first = await openGuide();
+      fs.writeFileSync(
+        join(cfg.out, "home-first.png"),
+        await browser.driver.takeScreenshot(),
+        "base64",
       );
-      // The editor can initially show the default walkthrough while switching.
-      await browser.driver.sleep(1800);
-      a.guide = await (
-        await visible(".gettingStartedContainer,.gettingStartedSlide")
-      ).getText();
-      assert.match(a.guide, /Get started with RuyiSDK/i);
-      assert.match(a.guide, /Install Ruyi/i);
+      a.second = await openGuide();
+      for (const stage of [a.first, a.second]) {
+        assert.ok(
+          stage.titles.some(
+            ([id, title]: string[]) =>
+              id?.toLowerCase() === cfg.id + "#ruyi.welcome" &&
+              /Get started with RuyiSDK/i.test(title),
+          ),
+          JSON.stringify(stage),
+        );
+        assert.ok(stage.steps.includes("Install Ruyi"));
+      }
       return;
+    }
     case "SDK-04":
       await wb.executeCommand("RuyiSDK: Show Home Page");
       a.body = await frame(async () => (await visible("body")).getText());

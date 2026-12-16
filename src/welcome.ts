@@ -18,7 +18,17 @@ export async function welcome(a: any) {
     );
   a.initial = await snapshot();
   await driver.sleep(6000); // Wait for startup activation and category registration, then return from the auto-opened Home Webview.
-  await new Workbench().executeCommand("Help: Welcome");
+  const tab = await driver.executeScript<
+    import("selenium-webdriver").WebElement | null
+  >(
+    () =>
+      Array.from(document.querySelectorAll<HTMLElement>(".tab")).find((el) =>
+        /^(Welcome|Walkthrough:)/.test(el.innerText),
+      ) ?? null,
+  );
+  a.startupTab = tab ? await tab.getText() : "";
+  if (tab) await tab.click();
+  else await new Workbench().executeCommand("Help: Welcome");
   await visible(".gettingStartedContainer");
   await driver.sleep(2000);
   a.welcome = await snapshot();
@@ -58,5 +68,11 @@ export async function welcome(a: any) {
   assert.match(a.guide, /Install Ruyi/i);
   assert.match(a.welcome, /Get started with RuyiSDK/i);
   assert.ok(a.hasMore, "Welcome 没有 More 按钮");
-  assert.match(a.initial, /Get started with RuyiSDK/i);
+  assert.ok(a.startupTab, "首次启动没有 Welcome 标签页");
+  assert.ok(
+    a.cards.some(
+      (s: string) =>
+        s.toLowerCase() === "selectcategory:" + cfg.id + "#ruyi.welcome",
+    ),
+  );
 }

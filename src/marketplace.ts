@@ -35,10 +35,12 @@ export async function marketplace(a: any) {
     // Monaco recycles DOM rows. Count loaded positions, including duplicate IDs, never placeholders.
     const positions = new Map<number, string>();
     const deadline = Date.now() + (q === "package manager" ? 210000 : 25000);
-    let stall = 0;
+    let stall = 0,
+      up = false;
     while (Date.now() < deadline) {
       const page = await browser.driver.executeScript<{
         items: [number, string][];
+        rendered: number;
         total: number;
       }>(function (root: HTMLElement) {
         const items: [number, string][] = [];
@@ -58,7 +60,11 @@ export async function marketplace(a: any) {
             Number(row.getAttribute("aria-setsize") || 0),
           );
         }
-        return { items, total };
+        return {
+          items,
+          total,
+          rendered: root.querySelectorAll(".monaco-list-row").length,
+        };
       }, market);
       result.total = page.total || result.total;
       const size = positions.size;
@@ -72,15 +78,31 @@ export async function marketplace(a: any) {
       if (result.total && positions.size >= result.total) break;
       if (positions.size === size) stall++;
       else stall = 0;
-      if (stall > 55) break;
-      if (page.items.length >= 12 || stall > 10) {
+      if (result.total && positions.has(result.total) && !up) {
+        up = true;
+        stall = 0;
+      }
+      if (up && page.items.some(([pos]) => pos === 1) && stall > 8) break;
+      if (!up && stall > 55) break;
+      if (
+        (page.items.length > 0 && page.items.length === page.rendered) ||
+        stall > 20
+      ) {
         await browser.driver.executeScript(function (root: HTMLElement) {
           root.querySelector<HTMLElement>(".monaco-list")?.focus();
         }, market);
-        await browser.driver.actions().sendKeys(Key.PAGE_DOWN).perform();
+        await browser.driver
+          .actions()
+          .sendKeys(up ? Key.PAGE_UP : Key.PAGE_DOWN)
+          .perform();
       }
       await browser.driver.sleep(145);
     }
+    result.missing = Array.from(
+      { length: result.total || 0 },
+      (_, i) => i + 1,
+    ).filter((p) => !positions.has(p) && !result.found);
+    result.order = Object.fromEntries(positions);
     result.seen = [...new Set(positions.values())];
     result.loaded = positions.size;
     result.last = Math.max(0, ...positions.keys());
