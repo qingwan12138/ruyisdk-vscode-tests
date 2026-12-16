@@ -77,6 +77,8 @@ const operations: Record<string, (e: any) => void> = {
     assert.ok(e.files.length);
   },
   "CLI-VENV"(e) {
+    // Match the extension’s opt-in for the experimental entity command.
+    process.env.RUYI_EXPERIMENTAL = "1";
     const profiles = rows("entity", "list", "-t", "profile-v1").map(
       (v) => v.data?.["profile-v1"]?.id ?? v.entity_id,
     );
