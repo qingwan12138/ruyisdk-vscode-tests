@@ -146,6 +146,15 @@ const extra = [
 }));
 export const catalog = [
   {
+    id: "SDK-06",
+    module: "sdk",
+    kind: "setup",
+    backend: "fixture",
+    steps: "仅旧版与另装最新版分别启动",
+    expected: "仅旧版提示更新，另装最新版后无提示",
+  },
+
+  {
     id: "SDK-02",
     module: "sdk",
     kind: "setup",

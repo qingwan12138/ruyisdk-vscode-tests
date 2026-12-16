@@ -250,7 +250,7 @@ async function main() {
     if (o.backend === "fixture") {
       if (includes("SDK-16"))
         fs.writeFileSync(join(dir, "fixtures", "prefixed"), "");
-      if (includes("SDK-11") && !win) {
+      if ((includes("SDK-11") || includes("SDK-06")) && !win) {
         fs.mkdirSync(join(dir, "alternate"));
         fs.writeFileSync(
           alt,
@@ -268,7 +268,7 @@ async function main() {
     const settings = {
       "ruyi.ruyiPath": missing ? "" : ruyi,
       "ruyi.quietRuyiPath": !includes("SDK-15"),
-      "ruyi.checkForUpdates": includes("SDK-16"),
+      "ruyi.checkForUpdates": includes("SDK-16") || includes("SDK-06"),
       "ruyi.telemetry": false,
       "telemetry.telemetryLevel": "off",
       "extensions.autoUpdate": false,

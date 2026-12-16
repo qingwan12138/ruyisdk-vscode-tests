@@ -1,6 +1,6 @@
 import { notice, visible } from "./pages";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { ActivityBar, InputBox } from "vscode-extension-tester";
+import { Workbench, InputBox } from "vscode-extension-tester";
 import assert from "node:assert/strict";
 import { browser, cfg, action, expand, stable, openPackages } from "./pages";
 import { exercise } from "./exercise";
@@ -27,6 +27,64 @@ describe("RuyiSDK Packages", function () {
       };
       let driver = browser.driver;
       try {
+        if (id === "SDK-06") {
+          if (process.platform !== "linux")
+            throw new Blocked("需要 Linux PATH");
+          await notice(/A new version of Ruyi is available/, actual, "Later");
+          const latest = actual.notices[0].match(
+            /available: (\d+\.\d+\.\d+) \(current: 0\.45\.0\)/,
+          )?.[1];
+          assert.ok(latest);
+          await browser.quit();
+          writeFileSync(
+            cfg.alt,
+            '#!/bin/sh\nif [ "$1" = --version ]; then echo \'Ruyi ' +
+              latest +
+              "'; else exit 2; fi\n",
+          );
+          actual.secondary = latest;
+          await browser.start(cfg.code, [cfg.workspace]);
+          driver = browser.driver;
+          await browser.waitForWorkbench(45000);
+          await driver.manage().setTimeouts({ implicit: 0 });
+          await openPackages();
+          const logs = join(cfg.profile, "logs");
+          await driver.wait(() => {
+            const files = readdirSync(logs, { recursive: true })
+              .map(String)
+              .filter((f) => f.endsWith("RuyiSDK.log"));
+            actual.scan = files
+              .map((f) => readFileSync(join(logs, f), "utf8"))
+              .join("\n")
+              .split("\n")
+              .filter((l) => /GitHub|installation/.test(l));
+            if (
+              actual.scan.some((l: string) =>
+                l.includes("Failed to fetch GitHub"),
+              )
+            )
+              throw new Blocked("插件无法获取 GitHub Releases");
+            return (
+              /Fetched [1-9]\d* releases/.test(actual.scan.join(" ")) &&
+              actual.scan.some((l: string) =>
+                l.includes("Found 2 Ruyi installation"),
+              )
+            );
+          }, 16000);
+          await driver.sleep(1600);
+          actual.after = await Promise.all(
+            (await new Workbench().getNotifications()).map((n) =>
+              n.getMessage(),
+            ),
+          );
+          assert.doesNotMatch(
+            actual.after.join(" "),
+            /A new version of Ruyi is available|below the minimum/,
+          );
+          await stable((s) => s.rows.length > 0);
+          result.status = "passed";
+          return;
+        }
         if (id === "SDK-02") {
           const packFile = join(cfg.profile, "languagepacks.json");
           actual.initialMenu = await (await visible(".menubar")).getText();
@@ -48,11 +106,10 @@ describe("RuyiSDK Packages", function () {
             await browser.driver.manage().setTimeouts({ implicit: 0 });
           }
 
-          const control = await driver.wait(
-            async () => await new ActivityBar().getViewControl("RuyiSDK"),
-            18000,
-          );
-          await control!.openView();
+          // ExTester ActivityBar assumes the English aria-label "Active View Switcher".
+          await (
+            await visible(".activitybar [aria-label*='RuyiSDK' i]")
+          ).click();
           await driver.wait(async () => {
             actual.sidebar = await (await visible(".part.sidebar")).getText();
             return (
