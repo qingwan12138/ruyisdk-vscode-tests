@@ -1,3 +1,6 @@
+import { rcompare } from "semver";
+import { query } from "./news";
+import { Key } from "vscode-extension-tester";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { join } from "node:path";
@@ -35,7 +38,8 @@ async function wizard(a: any, emulators = false, kind = "Disabled") {
     )
       await n.dismiss();
   }
-  await new Workbench().executeCommand("RuyiSDK: Create a New Venv");
+  if (kind !== "Invalid")
+    await new Workbench().executeCommand("RuyiSDK: Create a New Venv");
   await pick("Select a profile", "generic");
   const tools = await input("one or more toolchains");
   await tools.setText(cfg.compiler);
@@ -52,22 +56,45 @@ async function wizard(a: any, emulators = false, kind = "Disabled") {
     await pick("Include an emulator", "Yes");
     const box = await input("Select an emulator");
     try {
-      a.items = await Promise.all(
-        (
-          await browser.driver.findElements(
-            By.css(".quick-input-widget .monaco-list-row"),
-          )
-        ).map(async (el) =>
-          (await el.findElement(By.css(".label-name"))).getText(),
-        ),
+      const expected = query(
+        "list",
+        "--category-is",
+        "emulator",
+        "--name-contains",
+        "",
+      ).flatMap((pkg) => pkg.vers.map((v: any) => [pkg.name, v.semver]));
+      if (new Set(expected.map((x) => x[0])).size < 2)
+        throw new Blocked("模拟器不足两种");
+      a.expected = expected.sort(
+        ([x, v], [y, u]) => x.localeCompare(y) || rcompare(v, u),
       );
-      a.names = a.items.map((s: string) => s.trim()).filter(Boolean);
-      if (new Set(a.names).size < 2)
-        throw new Blocked("可见模拟器不足两个名称，无法比较");
-      assert.deepEqual(
-        a.names,
-        [...a.names].sort((x, y) => x.localeCompare(y)),
-      );
+      const seen = new Map<number, string[]>();
+      for (let i = 0; i <= expected.length; i++) {
+        const page = await browser.driver.executeScript<
+          [number, string, string][]
+        >(() =>
+          Array.from(
+            document.querySelectorAll<HTMLElement>(
+              ".quick-input-widget .monaco-list-row",
+            ),
+            (el) => [
+              Number(el.dataset.index),
+              el.querySelector<HTMLElement>(".label-name")!.innerText.trim(),
+              el
+                .querySelector<HTMLElement>(".label-description")
+                ?.innerText.trim() ?? "",
+            ],
+          ),
+        );
+        const before = seen.size;
+        for (const [index, name, version] of page)
+          seen.set(index, [name, version.replace(/^v/, "")]);
+        if (before === seen.size) break;
+        await browser.driver.actions().sendKeys(Key.PAGE_DOWN).perform();
+        await browser.driver.sleep(350);
+      }
+      a.items = [...seen.entries()].sort(([i], [j]) => i - j).map(([, x]) => x);
+      assert.deepEqual(a.items, a.expected);
     } finally {
       await box.cancel();
     }
@@ -76,7 +103,32 @@ async function wizard(a: any, emulators = false, kind = "Disabled") {
   await pick("Include an emulator", "No");
   const dest = kind === "Disabled" ? "created" : "env-" + kind;
   await pick("Path to create", "./" + dest);
-  await pick("Include a sysroot", kind);
+  await pick("Include a sysroot", kind === "Invalid" ? "Copy" : kind);
+  if (kind === "Invalid") {
+    const dialog = await InputBox.create(12000);
+    // Linux accepts * and ?. Also exceed NAME_MAX so this path cannot be created.
+    const bad = join(cfg.workspace, "invalid*?" + "x".repeat(255), "headers");
+    await dialog.setText(bad);
+    await browser.driver.sleep(950);
+    a.path = await dialog.getText();
+    assert.equal(a.path, bad);
+    await (await visible(".quick-input-widget .monaco-button")).click();
+    await browser.driver.sleep(1400);
+    a.validation = await (await visible(".quick-input-widget")).getText();
+    fs.writeFileSync(
+      join(cfg.out, "invalid.png"),
+      await browser.driver.takeScreenshot(),
+      "base64",
+    );
+    await dialog.cancel();
+    assert.match(
+      a.validation,
+      /valid path|path that exists|path does not exist|Could not create folder|name too long/i,
+    );
+    assert.ok(!fs.existsSync(join(cfg.workspace, dest)));
+    assert.ok(!fs.readFileSync(cfg.calls, "utf8").includes("./" + dest));
+    return;
+  }
   if (kind !== "Disabled") {
     const dialog = await InputBox.create(12000);
     await dialog.setText(join(cfg.workspace, "headers") + "/");
@@ -135,6 +187,14 @@ export async function venv(id: string, a: any) {
     .getContent()
     .getSection("RuyiSDK Virtual Environment", CustomTreeSection);
   await tree.expand();
+  if (id === "VENV-02") {
+    const actions = await tree.getActions();
+    a.labels = await Promise.all(actions.map((x) => x.getLabel()));
+    const button = actions[a.labels.indexOf("Create a New Venv")];
+    if (!button) throw Error("缺少创建环境按钮");
+    await button.click();
+    return wizard(a, false, "Invalid");
+  }
   if (id === "VENV-SYSROOT") {
     const src = join(cfg.workspace, "headers"),
       header = "usr/include/probe.h";

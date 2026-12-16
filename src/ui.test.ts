@@ -182,7 +182,7 @@ describe("RuyiSDK Packages", function () {
             actual.path = JSON.parse(
               readFileSync(join(cfg.profile, "User/settings.json"), "utf8"),
             )["ruyi.ruyiPath"];
-            assert.equal(actual.path, cfg.alt);
+            assert.equal(actual.path, cfg.ruyi);
             await restart();
             await openPackages();
             await stable((s) => s.rows.length > 0);

@@ -90,7 +90,7 @@ export async function upgrade(a: any) {
     await shortcut("p");
     await (await visible(".quick-input-widget input")).sendKeys("VSIX");
     await d.sleep(600);
-    a.menu = await (await visible(".quick-input-widget")).getText();
+    a.vsixMenu = await (await visible(".quick-input-widget")).getText();
     await (
       await d.findElement(
         By.xpath(
@@ -148,6 +148,7 @@ export async function upgrade(a: any) {
   a.restarted = await capture("restarted");
   for (const stage of [a.before, a.live, a.restarted]) {
     assert.match(stage.sidebar, /RuyiSDK 虚拟环境/i);
+    assert.match(stage.sidebar, /未检测到虚拟环境|找不到虚拟环境/);
     assert.match(stage.command, /Ruyi(SDK)?.*管理仓库/i);
   }
 }

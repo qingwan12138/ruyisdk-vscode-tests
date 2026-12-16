@@ -326,7 +326,7 @@ async function main() {
         ? "welcomePage"
         : "none",
       "window.zoomLevel": -1,
-      ...(includes("VENV-SYSROOT") || upgrade
+      ...(includes("VENV-SYSROOT") || includes("VENV-02") || upgrade
         ? { "files.simpleDialog.enable": true }
         : {}),
       ...(includes("VENV-06") ? { "window.dialogStyle": "custom" } : {}),
@@ -339,6 +339,7 @@ async function main() {
       o.backend === "real" &&
       selected.some((c) =>
         [
+          "VENV-02",
           "VENV-SYSROOT",
           "VENV-01",
           "VENV-03",

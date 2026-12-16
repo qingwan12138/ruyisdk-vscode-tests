@@ -469,6 +469,7 @@ export async function exercise(id: string, a: any) {
     case "SDK-DOWNLOAD":
     case "PKG-04":
       return install(id, a);
+    case "VENV-02":
     case "VENV-SYSROOT":
     case "VENV-01":
     case "VENV-03":
