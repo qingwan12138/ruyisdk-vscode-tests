@@ -72,7 +72,8 @@ async function wizard(a: any, emulators = false, kind = "Disabled") {
     await dialog.setText(join(cfg.workspace, "headers") + "/");
     await browser.driver.sleep(900);
     a.path = await dialog.getText();
-    await dialog.confirm();
+    assert.equal(a.path, join(cfg.workspace, "headers") + "/");
+    await (await visible(".quick-input-widget .monaco-button")).click();
   }
   await (await input("Specifier of extra")).cancel();
   await notice(/Venv created successfully|Failed to create venv/, a);

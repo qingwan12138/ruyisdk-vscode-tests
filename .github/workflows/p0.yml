@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, host, ui, cli, offline, setup, all]
+        options: [baseline, host, ui, cli, offline, setup, all, matrix]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA
@@ -30,8 +30,9 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 5
       matrix:
-        target: ${{ fromJSON(inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
+        target: ${{ fromJSON(inputs.mode == 'matrix' && '["real-cli","real-ui","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -52,6 +53,14 @@ jobs:
           CASE_ID: ${{ inputs.case_id }}
         run: |
           set -euo pipefail
+          if [[ "$MODE" == matrix ]]; then
+            [[ "$MODULE" == all && -z "$CASE_ID" ]] || exit 2
+            case "$TARGET" in
+              release|control) MODE=baseline; BACKEND=fixture ;;
+              upgrade) exec xvfb-run -a node dist/cli.js upgrade ;;
+              *) MODE="${TARGET#*-}"; BACKEND="${TARGET%-*}" ;;
+            esac
+          fi
           if [[ "$MODE" == baseline ]]; then
             [[ "$BACKEND" == fixture ]] || { echo "baseline requires fixture"; exit 2; }
             ref=(--version 0.1.8)
@@ -70,7 +79,7 @@ jobs:
       - if: always()
         run: |
           for f in reports/*/report.md; do
-            if [[ -f "$f" ]]; then cat "$f" >> "$GITHUB_STEP_SUMMARY"; fi
+            if [[ -f "$f" ]]; then head -n 5 "$f" >> "$GITHUB_STEP_SUMMARY"; echo >> "$GITHUB_STEP_SUMMARY"; fi
           done
       - uses: actions/upload-artifact@v6
         if: always()
