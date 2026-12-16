@@ -1,12 +1,13 @@
 import { browser, cfg, visible } from "./pages";
-import { Workbench, InputBox } from "vscode-extension-tester";
+import { walkthrough } from "./walkthrough";
+import { InputBox } from "vscode-extension-tester";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 
 export async function welcome(a: any) {
   const driver = browser.driver;
-  await driver.sleep(3000);
+
   const snapshot = () =>
     driver.executeScript<string>(() =>
       Array.from(
@@ -17,20 +18,38 @@ export async function welcome(a: any) {
         .join("\n"),
     );
   a.initial = await snapshot();
-  await driver.sleep(6000); // Wait for startup activation and category registration, then return from the auto-opened Home Webview.
-  const tab = await driver.executeScript<
-    import("selenium-webdriver").WebElement | null
-  >(
-    () =>
-      Array.from(document.querySelectorAll<HTMLElement>(".tab")).find((el) =>
-        /^(Welcome|Walkthrough:)/.test(el.innerText),
-      ) ?? null,
+  a.startupTabs = [];
+  const deadline = Date.now() + 20000;
+  do {
+    const tabs = await driver.executeScript<string[]>(() =>
+      Array.from(document.querySelectorAll<HTMLElement>(".tab"), (el) =>
+        el.innerText.trim(),
+      ),
+    );
+    if (JSON.stringify(tabs) !== JSON.stringify(a.startupTabs.at(-1)))
+      a.startupTabs.push(tabs);
+    a.startupTab = tabs.find((t) => /^(Welcome|Walkthrough:)/.test(t));
+    if (a.startupTab && tabs.includes("RuyiSDK")) break;
+    await driver.sleep(250);
+  } while (Date.now() < deadline);
+  writeFileSync(
+    join(cfg.out, "startup.png"),
+    await driver.takeScreenshot(),
+    "base64",
   );
-  a.startupTab = tab ? await tab.getText() : "";
-  if (tab) await tab.click();
-  else await new Workbench().executeCommand("Help: Welcome");
+  assert.ok(a.startupTab, "首次启动没有 Welcome 标签页");
+  const tab = await driver.executeScript<
+    import("selenium-webdriver").WebElement
+  >(
+    (title: string) =>
+      Array.from(document.querySelectorAll<HTMLElement>(".tab")).find(
+        (el) => el.innerText.trim() === title,
+      ),
+    a.startupTab,
+  );
+  await tab.click();
   await visible(".gettingStartedContainer");
-  await driver.sleep(2000);
+  await visible(".gettingStarted.showDetails,.gettingStarted.showCategories");
   if (
     await driver.executeScript(
       () => !!document.querySelector(".gettingStarted.showDetails"),
@@ -40,6 +59,7 @@ export async function welcome(a: any) {
     await driver.sleep(800);
   }
   await visible(".gettingStarted.showCategories");
+  await visible("button.getting-started-category[x-dispatch*='ruyi.welcome']");
   a.welcome = await snapshot();
   a.cards = await driver.executeScript(() =>
     Array.from(
@@ -60,17 +80,18 @@ export async function welcome(a: any) {
   await (
     await visible(".hide-category-button[x-dispatch*='ruyi.welcome']")
   ).click();
-  await driver.sleep(950);
-  a.hasMore = await driver.executeScript(
-    () =>
-      !!document.querySelector<HTMLElement>(".see-all-walkthroughs")
-        ?.offsetWidth,
-  );
-  if (a.hasMore) await (await visible(".see-all-walkthroughs")).click();
-  else await new Workbench().executeCommand("Welcome: Open Walkthrough...");
+  const more = await visible(".see-all-walkthroughs");
+  a.hasMore = await more.isDisplayed();
+  await more.click();
   const box = await InputBox.create(9000);
   await box.setText("RuyiSDK");
-  await driver.sleep(900);
+  await driver.wait(
+    async () =>
+      /Get started with RuyiSDK/i.test(
+        await (await visible(".quick-input-widget")).getText(),
+      ),
+    9000,
+  );
   a.more = await (await visible(".quick-input-widget")).getText();
   writeFileSync(
     join(cfg.out, "more.png"),
@@ -79,13 +100,9 @@ export async function welcome(a: any) {
   );
   assert.match(a.more, /Get started with RuyiSDK/i);
   await box.confirm();
-  await driver.sleep(2000);
-  a.active = await (await visible(".tab.active")).getText();
-  a.guide = await (await visible(".gettingStarted.showDetails")).getText();
-  assert.match(
-    await (await visible(".showDetails h2[x-category-title-for]")).getText(),
-    /Get started with RuyiSDK/i,
-  );
+  const state = await walkthrough(a, "selected");
+  a.active = state.tab;
+  a.guide = state.body;
   assert.match(a.guide, /Get started with RuyiSDK/i);
   assert.match(a.guide, /Install Ruyi/i);
   assert.match(a.welcome, /Get started with RuyiSDK/i);

@@ -1,3 +1,4 @@
+import { walkthrough } from "./walkthrough";
 import { networkInterfaces } from "node:os";
 import {
   EditorView,
@@ -392,7 +393,7 @@ export async function exercise(id: string, a: any) {
       a.tabs = await editors.getOpenEditorTitles();
       if (a.tabs.includes("Ruyi News Cards"))
         await editors.closeEditor("Ruyi News Cards");
-      const openGuide = async () => {
+      const openGuide = async (key: string) => {
         await wb.executeCommand("RuyiSDK: Show Home Page");
         await browser.driver.wait(
           async () =>
@@ -404,54 +405,18 @@ export async function exercise(id: string, a: any) {
         await frame(async () => {
           await (await visible("button[onclick*=openWalkthrough]")).click();
         });
-        await visible(".gettingStartedContainer");
-        const history: string[] = [];
-        for (let i = 0; i < 24; i++) {
-          const title = await browser.driver.executeScript<string>(
-            () =>
-              document.querySelector<HTMLElement>(
-                ".showDetails h2[x-category-title-for]",
-              )?.innerText || "",
+        try {
+          await walkthrough(a, key);
+        } finally {
+          fs.writeFileSync(
+            join(cfg.out, "home-" + key + ".png"),
+            await browser.driver.takeScreenshot(),
+            "base64",
           );
-          if (title !== history.at(-1)) history.push(title);
-          if (title === "Get started with RuyiSDK" && i >= 4) break;
-          await browser.driver.sleep(500);
         }
-        (a.transitions ??= []).push(history);
-        return browser.driver.executeScript(() => ({
-          titles: Array.from(
-            document.querySelectorAll<HTMLElement>(
-              ".showDetails h2[x-category-title-for]",
-            ),
-            (el) => [el.getAttribute("x-category-title-for"), el.innerText],
-          ),
-          steps: Array.from(
-            document.querySelectorAll<HTMLElement>(
-              ".showDetails h3[x-step-title-for]",
-            ),
-            (el) => el.innerText,
-          ),
-          tab: document.querySelector<HTMLElement>(".tab.active")?.innerText,
-        }));
       };
-      a.first = await openGuide();
-      fs.writeFileSync(
-        join(cfg.out, "home-first.png"),
-        await browser.driver.takeScreenshot(),
-        "base64",
-      );
-      a.second = await openGuide();
-      for (const stage of [a.first, a.second]) {
-        assert.ok(
-          stage.titles.some(
-            ([id, title]: string[]) =>
-              id?.toLowerCase() === cfg.id + "#ruyi.welcome" &&
-              /Get started with RuyiSDK/i.test(title),
-          ),
-          JSON.stringify(stage),
-        );
-        assert.ok(stage.steps.includes("Install Ruyi"));
-      }
+      await openGuide("first");
+      await openGuide("second");
       return;
     }
     case "SDK-04":
