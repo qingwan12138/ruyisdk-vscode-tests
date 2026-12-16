@@ -356,6 +356,23 @@ describe("RuyiSDK Packages", function () {
         if (result.status === "error")
           result.status =
             e instanceof assert.AssertionError ? "failed" : category(e);
+        if (
+          ["SDK-06", "SDK-16", "SDK-BOUNDARY"].includes(id) &&
+          result.status === "environment"
+        ) {
+          const logs = join(cfg.profile, "logs");
+          if (existsSync(logs)) {
+            const failure = readdirSync(logs, { recursive: true })
+              .map(String)
+              .filter((f) => f.endsWith("RuyiSDK.log"))
+              .flatMap((f) => readFileSync(join(logs, f), "utf8").split("\n"))
+              .find((l) => l.includes("Failed to fetch GitHub releases"));
+            if (failure) {
+              actual.upstream = failure;
+              result.status = "blocked";
+            }
+          }
+        }
         result.error = String(e);
         console.error(e);
         throw e;

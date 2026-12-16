@@ -167,7 +167,12 @@ async function main() {
         shell: cmd,
         encoding: "utf8",
         windowsHide: true,
-        timeout: mode === "cli" ? 1050000 : 480000,
+        timeout:
+          mode === "cli"
+            ? 1350000
+            : mode === "ui" && o.backend === "real"
+              ? 900000
+              : 480000,
         maxBuffer: 16 * 1024 * 1024,
       },
     );

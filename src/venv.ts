@@ -73,7 +73,25 @@ async function wizard(a: any, emulators = false, kind = "Disabled") {
     await browser.driver.sleep(900);
     a.path = await dialog.getText();
     assert.equal(a.path, join(cfg.workspace, "headers") + "/");
-    await (await visible(".quick-input-widget .monaco-button")).click();
+    // The first accept may only navigate into a directory. Accept again only while the same folder picker is active.
+    a.dialog = [];
+    for (let i = 0; i < 3; i++) {
+      const state = await browser.driver.executeScript<{
+        path?: string;
+        button?: string;
+      }>(() => ({
+        path: document.querySelector<HTMLInputElement>(
+          ".quick-input-widget input",
+        )?.value,
+        button: document.querySelector<HTMLElement>(
+          ".quick-input-widget .monaco-button",
+        )?.innerText,
+      }));
+      a.dialog.push(state);
+      if (state.button !== "OK" || state.path !== a.path) break;
+      await (await visible(".quick-input-widget .monaco-button")).click();
+      await browser.driver.sleep(1100);
+    }
   }
   await (await input("Specifier of extra")).cancel();
   await notice(/Venv created successfully|Failed to create venv/, a);
