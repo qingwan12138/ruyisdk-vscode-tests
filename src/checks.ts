@@ -195,4 +195,8 @@ test("SDK-14 waits for both title and article without accepting a generic page",
       assert.ok(!guideStable(other, other, page.url));
   }
   assert.ok(guideStable(page, page, page.url));
+  const canonical = { ...page, url: page.url + "/" };
+  assert.ok(guideStable(canonical, canonical, page.url));
+  const redirected = { ...page, url: page.url + "/other" };
+  assert.ok(!guideStable(redirected, redirected, page.url));
 });

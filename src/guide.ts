@@ -14,7 +14,7 @@ export function guideStable(
 ) {
   return (
     current.ready === "complete" &&
-    current.url === expected &&
+    (current.url === expected || current.url === expected + "/") &&
     current.title.includes("Installation | RuyiSDK") &&
     current.article.includes("Installation") &&
     previous?.ready === "complete" &&
@@ -68,7 +68,9 @@ export async function checkGuide(actual: any, out: string) {
       "等待官方指南标题和正文稳定",
       500,
     );
-    assert.equal(actual.finalUrl, actual.url);
+    assert.ok(
+      actual.finalUrl === actual.url || actual.finalUrl === actual.url + "/",
+    );
     assert.ok(actual.title.includes("Installation | RuyiSDK"));
     assert.match(actual.article, /Installation/);
   } catch (e) {
