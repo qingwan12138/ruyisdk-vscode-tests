@@ -97,8 +97,8 @@ async function main() {
     if (cmd && [file, ...args].some((a) => /["%\r\n]/.test(a)))
       throw Error("不支持的 Windows 路径");
     const result = spawnSync(
-      cmd ? '"' + file + '"' : file,
-      cmd ? args.map((a) => '"' + a + '"') : args,
+      cmd ? [file, ...args].map((a) => '"' + a + '"').join(" ") : file,
+      cmd ? [] : args,
       {
         cwd,
         shell: cmd,
@@ -355,6 +355,20 @@ async function main() {
     report.exitCode = 2;
     console.error(e);
   } finally {
+    // On Windows Electron helpers can still hold the profile after WebDriver quits.
+    try {
+      await fs.promises.rm(dir, {
+        recursive: true,
+        force: true,
+        maxRetries: 8,
+        retryDelay: 250,
+      });
+    } catch (error) {
+      report.cleanupError = String(error);
+      report.exitCode = 2;
+      fs.appendFileSync(log, "Cleanup: " + String(error) + "\n");
+      console.error(error);
+    }
     report.durationMs = Date.now() - started;
     fs.writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
     fs.writeFileSync(
@@ -390,8 +404,8 @@ async function main() {
       out,
       report.cases.map((c: any) => [c.id, c.status]),
     );
-    process.exitCode = report.matched ? 0 : report.exitCode;
-    fs.rmSync(dir, { force: true, recursive: true, maxRetries: 5 });
+    process.exitCode =
+      report.matched && !report.cleanupError ? 0 : report.exitCode;
   }
 }
 function jsonCall(line: string, dir: string) {

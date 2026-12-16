@@ -25,6 +25,8 @@ xvfb-run -a npm run baseline -- --version 0.1.8
 xvfb-run -a npm run baseline -- --commit "$ref"
 ```
 
+同一台桌面上请串行运行各条命令。多实例抢占资源时出现过初始视图等待超时，已单列为执行异常。Windows 如有临时目录清理失败，检查 cleanupError 和 raw.log，进程退出 2。
+
 改动 TypeScript 后执行 `npm run build`。每次只选一个目标。普通回归命令全部通过退出 0，断言失败退出 1，参数错误、环境异常、定位失败或无测试退出 2。旧版两项失败时 Mocha 原始退出码为 2，由 CLI 按实际失败数量核对后归为断言失败。baseline 重新执行整组 UI 并另行核对历史特征、截图与退出码。匹配时命令返回 0，报告保留旧版 failed 和 exitCode 1。
 
 ## 证据边界
