@@ -139,6 +139,23 @@ const extra = [
 }));
 export const catalog = [
   {
+    id: "SDK-02",
+    module: "sdk",
+    kind: "setup",
+    backend: "fixture",
+    steps: "安装官方中文语言包，用中文启动扩展宿主",
+    expected: "VS Code 语言与 RuyiSDK 命令及视图标题一致",
+  },
+  {
+    id: "SDK-14",
+    module: "sdk",
+    kind: "setup",
+    backend: "fixture",
+    steps: "无 Ruyi 启动，模拟 pip 系列安装失败",
+    expected: "显示安装入口、实际尝试 pip/pipx，报错提供指南",
+  },
+
+  {
     id: "NEWS-06",
     module: "news",
     kind: "offline",

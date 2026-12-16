@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, host, ui, cli, offline, all]
+        options: [baseline, host, ui, cli, offline, setup, all]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA

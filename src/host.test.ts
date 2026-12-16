@@ -4,7 +4,8 @@ import { realpathSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 const config = JSON.parse(process.env.P0!);
 suite("Installed VSIX", () => {
-  test("HOST", async () => {
+  const key = config.selected[0].id;
+  test(key, async () => {
     let status = "environment";
     try {
       const ext = vscode.extensions.getExtension(config.id);
@@ -34,10 +35,24 @@ suite("Installed VSIX", () => {
       );
       assert.equal(evidence.version, config.version);
       assert.equal(evidence.vscode, config.vscode);
-      assert.equal(evidence.language, "en");
+      assert.equal(evidence.language, config.locale);
       assert.equal(evidence.ruyi, config.ruyi);
       status = "failed";
       assert.ok(ext.isActive);
+      if (key === "SDK-02") {
+        const manifest = ext.packageJSON.contributes;
+        const title = manifest.commands.find(
+          (c: any) => c.command === "ruyi.home.show",
+        ).title;
+        const view: any = Object.values(manifest.views)
+          .flat()
+          .find((v: any) => v.id === "ruyiVenvsView");
+        const labels = { title: title.value ?? title, view: view?.name };
+        Object.assign(evidence, labels);
+        console.log(labels);
+        assert.equal(labels.title, "显示首页");
+        assert.equal(labels.view, "RuyiSDK 虚拟环境");
+      }
       for (const name of ["search", "clearSearch"])
         assert.ok(commands.includes("ruyi.packages." + name));
       await vscode.commands.executeCommand("ruyi.packages.clearSearch");
@@ -51,12 +66,12 @@ suite("Installed VSIX", () => {
           await new Promise((r) => setTimeout(r, 250));
       }
       writeFileSync(
-        join(config.out, "HOST.json.result"),
+        join(config.out, key + ".json.result"),
         JSON.stringify({ status: "passed", actual: evidence }),
       );
     } catch (error) {
       writeFileSync(
-        join(config.out, "HOST.json.result"),
+        join(config.out, key + ".json.result"),
         JSON.stringify({ status, error: String(error) }),
       );
       throw error;

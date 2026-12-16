@@ -1,4 +1,4 @@
-import { notice } from "./pages";
+import { notice, visible } from "./pages";
 import { readFileSync } from "node:fs";
 import { InputBox } from "vscode-extension-tester";
 import assert from "node:assert/strict";
@@ -27,6 +27,22 @@ describe("RuyiSDK Packages", function () {
       };
       const driver = browser.driver;
       try {
+        if (id === "SDK-14") {
+          await notice(/Ruyi not found/, actual, "Install Ruyi");
+          await notice(/Automatic installation failed/, actual);
+          actual.actions = await (
+            await visible(".notifications-toasts")
+          ).getText();
+          actual.attempts = readFileSync(
+            join(process.env.TEST_RESOURCES!, "attempts"),
+            "utf8",
+          );
+          assert.match(actual.attempts, /pip install/);
+          assert.match(actual.attempts, /pipx install/);
+          assert.match(actual.actions, /Open Installation Guide/);
+          result.status = "passed";
+          return;
+        }
         if (id === "PKG-271" && !cfg.expected.qemu)
           throw new Blocked("真实 CLI 未列出 qemu");
         if (id === "PKG-272" && !cfg.expected.versions.length)

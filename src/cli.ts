@@ -47,11 +47,33 @@ async function main() {
   if (["cli", "offline"].includes(mode) && o.backend !== "real")
     throw Error("cli 和 offline 模式必须使用 real");
   validate(o, mode === "baseline");
+  if (mode === "setup") {
+    if (o.backend !== "fixture") throw Error("启动场景需要 fixture");
+    if (!o.case) {
+      process.exitCode = Math.max(
+        ...select(mode, o).map(
+          (c) =>
+            spawnSync(
+              process.execPath,
+              [__filename, mode, ...args, "--case", c.id],
+              { stdio: "inherit", windowsHide: true },
+            ).status ?? 2,
+        ),
+      );
+      return;
+    }
+  }
+  const chinese = mode === "setup" && o.case === "SDK-02";
+  const missing = mode === "setup" && o.case === "SDK-14";
+  const locale = chinese ? "zh-cn" : "en";
+
   if (mode === "all") {
     if (o.case || (o.module && o.module !== "all"))
       throw Error("all 不接受筛选，请用指定入口");
     const statuses = (
-      o.backend === "real" ? ["host", "ui", "offline", "cli"] : ["host", "ui"]
+      o.backend === "real"
+        ? ["host", "ui", "offline", "cli"]
+        : ["host", "ui", "setup"]
     ).map(
       (kind) =>
         spawnSync(process.execPath, [__filename, kind, ...args], {
@@ -85,7 +107,7 @@ async function main() {
     revision: process.env.GITHUB_SHA,
     fixture: o.backend === "fixture" ? "固定索引，模拟 Ruyi 0.45.0" : undefined,
     started: new Date().toISOString(),
-    language: "en",
+    language: locale,
     expectedCode: vscode,
     log: "raw.log",
     cases: selected.map((c) => ({ ...c, status: "not-run" })),
@@ -244,7 +266,7 @@ async function main() {
       }
     }
     const settings = {
-      "ruyi.ruyiPath": ruyi,
+      "ruyi.ruyiPath": missing ? "" : ruyi,
       "ruyi.quietRuyiPath": !includes("SDK-15"),
       "ruyi.checkForUpdates": includes("SDK-16"),
       "ruyi.telemetry": false,
@@ -288,7 +310,7 @@ async function main() {
     const flags = [
       "--user-data-dir=" + profile,
       "--extensions-dir=" + extensions,
-      "--locale=en",
+      "--locale=" + locale,
     ];
     report.vscode = run(cli, [...flags, "--version"])
       .stdout.trim()
@@ -302,7 +324,45 @@ async function main() {
         .includes(id + "@" + version),
     );
     report.installed = id + "@" + version;
-    const ui = mode !== "host";
+    if (chinese) {
+      const langpack = "MS-CEINTL.vscode-language-pack-zh-hans";
+      run(cli, [...flags, "--install-extension", langpack, "--force"]);
+      report.langpack = run(cli, [
+        ...flags,
+        "--list-extensions",
+        "--show-versions",
+      ])
+        .stdout.split(/\r?\n/)
+        .find((line) =>
+          line.toLowerCase().startsWith(langpack.toLowerCase() + "@"),
+        );
+      if (!report.langpack) throw new Blocked("缺少简体中文语言包");
+    }
+    const ui = mode !== "host" && !chinese;
+    if (missing) {
+      if (process.platform !== "linux")
+        throw new Blocked("安装向导仅测试 Linux");
+      if (
+        process.env.PATH?.split(":").some((d) => fs.existsSync(join(d, "ruyi")))
+      )
+        throw new Blocked("PATH 已存在 Ruyi");
+      const bin = join(dir, "failure-bin");
+      fs.mkdirSync(bin);
+      for (const cmd of ["python3", "pip", "pip3", "pipx"]) {
+        fs.writeFileSync(
+          join(bin, cmd),
+          `#!/bin/sh
+echo "$0 $*" >> "$TEST_RESOURCES/attempts"
+echo INSTALLER_BLOCKED >&2
+exit 1
+`,
+          { mode: 0o755 },
+        );
+      }
+      report.fixture = "无 Ruyi，隔离 PATH 模拟 pip/pipx 拒绝安装";
+      process.env.PIP_NO_INDEX = "1";
+      process.env.PATH = bin + ":" + process.env.PATH;
+    }
     if (ui) {
       const platform = win ? "win64" : "linux64";
       const zip = join(cache, win ? "driver.zip" : "linux-driver.zip");
@@ -338,6 +398,7 @@ async function main() {
     }
     process.env.P0 = JSON.stringify({
       out,
+      locale,
       mode,
       id,
       version,
@@ -435,7 +496,10 @@ async function main() {
     try {
       collect(test.status!);
     } finally {
-      verifyCalls(ctx, out, o.backend === "real");
+      if (missing) {
+        assert.equal(read(ctx.calls), "");
+        report.noRuyiCalls = true;
+      } else verifyCalls(ctx, out, o.backend === "real");
     }
     if (mode === "baseline") {
       const [q, b] = report.cases;

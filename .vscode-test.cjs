@@ -1,5 +1,5 @@
 const { defineConfig } = require("@vscode/test-cli");
-const { code, workspace, profile, extensions } = JSON.parse(process.env.P0);
+const { locale,code, workspace, profile, extensions } = JSON.parse(process.env.P0);
 module.exports = defineConfig({
   useInstallation: { fromPath: code },
   extensionDevelopmentPath: __dirname,
@@ -8,7 +8,7 @@ module.exports = defineConfig({
   launchArgs: [
     "--user-data-dir=" + profile,
     "--extensions-dir=" + extensions,
-    "--locale=en",
+    "--locale="+locale,
     "--disable-workspace-trust",
     "--skip-welcome",
     "--skip-release-notes",
