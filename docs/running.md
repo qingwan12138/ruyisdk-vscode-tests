@@ -69,3 +69,17 @@ npm run baseline -- --commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7
 baseline 核对历史特征及截图。0.1.8 需同时复现 [#271](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/271) 的有包却报空、[#272](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/272) 的分类和搜索均缺失。对照提交要求两项通过。常规回归无预期失败豁免。
 
 每次运行产生独立 reports 子目录，含 report.json、中文 report.md、raw.log 和适用的 preflight.jsonl、calls.jsonl、宿主记录、截图、插件及驱动日志。桌面启动前失败可能没有截图。脚本退出 0 表示通过或历史特征匹配，1 表示业务断言失败，2 表示参数、环境、脚本、前置条件、未执行或清理问题。查看 cases 和 counts 区分原因。断言失败需结合截图和日志归因。报告含本机路径，请勿提交原始产物。
+
+## 汇总完整矩阵
+
+在对应测试提交使用同版本用例清单。将一次矩阵下载至空目录，保留各 results-* 目录，不混入独立重跑。下例为 PowerShell。
+
+```powershell
+$run = "49834651902"
+gh run download $run -D "reports/cloud-$run"
+npm run report:matrix -- "reports/cloud-$run"
+```
+
+查看目录下的 matrix.md 和 matrix.json。任务异常、缺失、重复或断言失败会保留非零退出码。Linux 汇总默认将 SDK-13 标为证据不全。可在目录后追加同一提交的三份 Windows report.json 路径，分别来自[命令行、通知和横幅升级](stability.md)。在 Windows 运行这三次测试之前设置 `$env:GITHUB_SHA = git rev-parse HEAD`，结束后移除该环境变量。
+
+普通断言失败时，工具在对应 report.json 旁写入 draft-编号.md，使用本地截图。重新汇总会覆盖草稿，编辑前另存。核对实际步骤、版本、错误内容和截图，脱敏并检索已有问题后再按[预览流程](issue-workflow.md)替换为原生附件地址。不会自动上传或提交。

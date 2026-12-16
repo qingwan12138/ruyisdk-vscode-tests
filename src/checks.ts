@@ -264,3 +264,67 @@ test("one retry only for proven release rate limits; keep both attempts", async 
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+import { manual, summarize } from "./manual";
+import { readdirSync } from "node:fs";
+
+import { draft } from "./draft";
+
+test("42 manual mappings require every backend and separate Windows evidence", () => {
+  const results: Record<string, string> = {};
+  for (const [job, backend] of [
+    ["fixture", "fixture"],
+    ["real", "real"],
+  ]) {
+    for (const mode of backend === "fixture"
+      ? ["setup", "ui", "upgrade"]
+      : ["ui", "cli", "channels", "offline", "recovery"]) {
+      for (const c of select(mode, { backend }))
+        results[job + "/" + mode + "/" + c.id] = "passed";
+    }
+  }
+  assert.equal(Object.keys(manual).length, 42);
+  assert.equal(summarize(results).counts["通过"], 41);
+  assert.equal(
+    summarize(results, ["passed", "known-limit", "known-limit"]).counts[
+      "已知限制"
+    ],
+    1,
+  );
+  results["real/ui/SDK-DOWNLOAD"] = "failed";
+  results["fixture/ui/SDK-16"] = "blocked";
+  results["real/ui/PKG-271"] = "not-run";
+  assert.deepEqual(summarize(results).counts, {
+    通过: 37,
+    断言失败: 2,
+    阻塞或异常: 1,
+    证据不全: 2,
+  });
+});
+test("draft only for failed assertions with a safe ID", () => {
+  const dir = mkdtempSync(join(tmpdir(), "p15-"));
+  try {
+    for (const [id, status] of [
+      ["SDK-01", "blocked"],
+      ["../SDK-02", "failed"],
+      ["SDK-03", "failed"],
+    ]) {
+      draft(
+        dir,
+        "report.json",
+        {
+          backend: "fixture",
+          platform: "linux",
+          mode: "ui",
+          source: "test",
+          expectedCode: "test",
+        },
+        { id, status, steps: "操作", expected: "预期" },
+        "test",
+      );
+    }
+    assert.deepEqual(readdirSync(dir), ["draft-SDK-03.md"]);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});

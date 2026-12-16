@@ -1,3 +1,6 @@
+import { limited } from "./limits";
+import { summarize } from "./manual";
+import { draft } from "./draft";
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 import assert from "node:assert/strict";
@@ -22,7 +25,7 @@ assert.ok(
 );
 const url = "https://github.com/qingwan12138/ruyisdk-vscode-tests";
 const lines = [
-  "# P1 单次矩阵验收记录",
+  "# 单次矩阵验收记录",
   "",
   "[测试提交](" +
     url +
@@ -41,7 +44,12 @@ const lines = [
   "|任务|模式|编号|结果|证据|",
   "|---|---|---|---|---|",
 ];
+const reportProblems = reports
+  .filter((r) => r.cleanupError || r.failureKind || r.error)
+  .map((r) => ({ file: r.file, kind: r.failureKind ?? "environment" }));
+const history: Record<string, boolean> = {};
 const issues: string[] = [];
+const notes: string[] = [];
 const results: Record<string, string> = {};
 for (const job of [
   "curl",
@@ -76,13 +84,19 @@ for (const job of [
       );
       const r = matched[0],
         item = r?.cases.find((v: any) => v.id === c.id);
-      const status = item?.status ?? "not-run";
+      const status =
+        matched.length > 1 ||
+        (r &&
+          (r.backend !== backend ||
+            r.cases.filter((v: any) => v.id === c.id).length !== 1))
+          ? "invalid"
+          : (item?.status ?? "not-run");
       const key = job + "/" + mode + "/" + c.id;
       if (
         matched.length !== 1 ||
         r?.cleanupError ||
         r?.backend !== backend ||
-        r?.failureKind ||
+        status === "invalid" ||
         (mode === "upgrade"
           ? !r?.matched || !["passed", "known-limit"].includes(status)
           : mode === "baseline" || mode === "curl"
@@ -90,7 +104,24 @@ for (const job of [
             : status !== "passed")
       )
         issues.push(key);
-      if (!baseline) results[key] = status;
+      if (!baseline) {
+        results[key] = status;
+        if (
+          limited(c.id, status, item?.error ?? "", item?.actual?.upstream ?? "")
+        ) {
+          notes.push(
+            key +
+              " · 插件查询 GitHub Releases 时被限流，第 " +
+              r.attempt +
+              " 次尝试仍阻塞。" +
+              (c.id === "SDK-CHANNELS" && !item.actual?.secondary
+                ? "当前使用 PyPI 0.54.0，尚未切换到官方二进制。"
+                : ""),
+          );
+        }
+        if (status === "failed")
+          draft(dir, r.file, r, item, url + "/actions/runs/" + run);
+      } else history[key] = !issues.includes(key);
       const base = r?.file.slice(0, -11);
       const links = r
         ? "[JSON](" +
@@ -107,6 +138,61 @@ for (const job of [
     }
   }
 }
+
+const windows: Record<string, string> = {};
+for (const path of process.argv.slice(3)) {
+  const r = JSON.parse(readFileSync(path, "utf8"));
+  const c = r.cases[0],
+    route = c.actual?.route ?? "cli";
+  assert.ok(
+    r.platform === "win32" &&
+      r.revision === revision &&
+      r.mode === "upgrade" &&
+      r.backend === "fixture" &&
+      c.id === "SDK-13" &&
+      ["cli", "toast", "banner"].includes(route) &&
+      !(route in windows),
+    "Windows 升级报告不匹配或重复",
+  );
+  windows[route] =
+    r.matched && !r.cleanupError && !r.failureKind ? c.status : "invalid";
+}
+const manual = summarize(
+  {
+    ...results,
+    "upgrade/upgrade/SDK-13": history["upgrade/upgrade/SDK-13"]
+      ? "passed"
+      : "invalid",
+  },
+  Object.values(windows),
+);
+lines.push(
+  "",
+  "## 手测映射",
+  "",
+  "同一编号要求所有普通后端均通过。SDK-13 还需同提交的 Windows 三条路径。历史缺陷对照不参与普通计数。",
+  "",
+  JSON.stringify(manual.counts),
+  "",
+  "Windows " + JSON.stringify(windows),
+  "",
+  "|手测|结果|关联检查|",
+  "|---|---|---|",
+  ...manual.rows.map(
+    (v) => "|" + v.id + "|" + v.result + "|" + v.sources.join("、") + "|",
+  ),
+);
+lines.splice(
+  4,
+  0,
+  "任务级异常（单项结果另列） " +
+    (reportProblems.map((p) => p.file + " " + p.kind).join("、") || "无"),
+  "",
+  ...notes,
+  "",
+  "需要复核的检查 " + (issues.join("、") || "无"),
+  "",
+);
 const counts: Record<string, number> = {};
 for (const s of Object.values(results)) counts[s] = (counts[s] ?? 0) + 1;
 lines.splice(
@@ -121,7 +207,27 @@ lines.splice(
 writeFileSync(join(dir, "matrix.md"), lines.join("\n") + "\n");
 writeFileSync(
   join(dir, "matrix.json"),
-  JSON.stringify({ revision, run, counts, results, issues }, null, 2),
+  JSON.stringify(
+    {
+      revision,
+      run,
+      counts,
+      results,
+      issues,
+      notes,
+      reportProblems,
+      history,
+      windows,
+      manual,
+    },
+    null,
+    2,
+  ),
 );
 console.log({ revision, run, counts, issues });
-if (issues.length) process.exitCode = 1;
+if (
+  issues.length ||
+  reportProblems.length ||
+  Object.values(windows).includes("invalid")
+)
+  process.exitCode = 1;

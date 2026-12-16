@@ -1,6 +1,10 @@
 # RuyiSDK VS Code 扩展自动化测试
 
-[快速开始](#快速开始) · [运行指南](docs/running.md) · [用例清单](docs/cases.md) · [回归报告](docs/P1-acceptance.md) · [Apache-2.0](LICENSE)
+[![回归状态](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml/badge.svg?branch=main)](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml) ![Node.js](https://img.shields.io/badge/Node.js-24.22.1-417e38) · [更新记录](CHANGELOG.md)
+
+状态徽章对应 main 最近一次工作流，可能是单项复跑。完整矩阵结果见回归报告。
+
+[快速开始](#快速开始) · [运行指南](docs/running.md) · [用例清单](docs/cases.md) · [回归报告](docs/P1.5.md) · [Apache-2.0](LICENSE)
 
 本项目为 [RuyiSDK VS Code 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)提供独立的回归测试。可以验证发行版、本地 VSIX 或指定源码提交，检查扩展能否正常激活、界面操作是否符合预期，以及侧栏显示是否与 [Ruyi CLI](https://github.com/ruyisdk/ruyi) 的实际结果一致。
 
@@ -71,7 +75,7 @@ npm run test:ui -- --vsix ./extension.vsix --module packages
 - `blocked` 表示前置条件不满足，例如 GitHub 限流。脚本错误、环境异常和未执行分别记录。
 - 历史对照中的 `matched` 表示符合指定版本的历史表现。已知限制 `known-limit` 单独统计，不计入普通通过数。
 
-[运行指南](docs/running.md) 提供版本选择、完整命令及退出码说明。[验收报告](docs/P1-acceptance.md) 记录固定版本组合的执行结果、未通过项和对应证据，可用于比较后续版本。
+[运行指南](docs/running.md) 提供版本选择、完整命令及退出码说明。[验收报告](docs/P1.5.md) 记录固定版本组合的执行结果、未通过项和对应证据，可用于比较后续版本。
 
 ## 反馈与贡献
 

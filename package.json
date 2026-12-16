@@ -22,7 +22,8 @@
     "test:setup": "node dist/cli.js setup",
     "test:recovery": "node dist/cli.js recovery --backend real",
     "test:channels": "node dist/cli.js channels --backend real",
-    "test:upgrade": "node dist/cli.js upgrade"
+    "test:upgrade": "node dist/cli.js upgrade",
+    "report:matrix": "node dist/matrix.js"
   },
   "devDependencies": {
     "@types/mocha": "10.0.10",
