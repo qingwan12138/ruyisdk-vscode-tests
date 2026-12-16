@@ -203,8 +203,9 @@ export const catalog = [
     module: "sdk",
     kind: "setup",
     backend: "fixture",
-    steps: "新配置欢迎页检查引导，点击 More 后选择 RuyiSDK",
-    expected: "首次显示扩展引导，更多列表可打开并有安装步骤",
+    steps: "记录启动标签，执行 Help: Welcome，点击 More 后选择 RuyiSDK",
+    expected:
+      "欢迎页显示 RuyiSDK 卡片，更多列表可打开并有安装步骤。自动打开仅观察",
   },
   {
     id: "SDK-01",

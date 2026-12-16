@@ -42,7 +42,7 @@ Remove-Item Env:P1_UPGRADE_ROUTE
 - [SDK-01 市场检索](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49767059826) 在未安装目标的真实工作台执行原始五个关键词，按虚拟列表位置追踪已加载 ID。Page Down 后重新聚焦编辑器。未找到时会向上补查，仍有空缺则阻塞。package manager 当次排第 350 位，排名会变。
 - [SDK-07 真实下载](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49766060627) 的 QEMU 安装完成，树和 CLI 都显示已安装。0.55.0 的 qemu.stderr 为 downloadprogress-v1，界面只出现 Starting installation。上游[调用环境](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7/src/ruyi/index.ts)选择 requests，[解析代码](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7/src/common/helpers.ts)到 0.56.0 才读取 JSON。SDK-DOWNLOAD 保留进度断言。
 - [独立真实 curl](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49767342465) 用 RUYI_OVERRIDE_FETCHER=curl 在 CLI 单独下载。95,720,659 字节对应悬浮提示 91.29 MiB，curl 给出 91.2M。SDK-07 的 1.99 与 1.9 属于固定样本。三个场景各自保存证据，互不替代。
-- [SDK-08 首页复验](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49767260122) 直接读取详情标题的贡献 ID 和步骤，保留首次与第二次导航。SDK-WELCOME 单独移除 ExTester 的跳过欢迎页参数，返回首次欢迎页，检查目标卡片，关闭后从 More 列表打开，断言标题与 Install Ruyi。未修改被测插件。
+- [SDK-08 首页复验](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49767260122) 直接读取详情标题的贡献 ID 和步骤，保留首次与第二次导航。SDK-WELCOME 单独移除 ExTester 的跳过欢迎页参数，将启动标签与截图记录为观察项（startupObservation），未观察到自动打开不判失败。执行 Help: Welcome 后检查目标卡片，关闭后从 More 列表打开，断言标题与 Install Ruyi。未修改被测插件。
 - SDK-11 与 SDK-15 保留原配置重启。SDK-BOUNDARY 根据当前最低版本复核警告，若上游匿名 API 限流则记录原因。ExTester 的 start 会清空配置，重启使用 8.32.0 的 launch。更新 ExTester 时应先复核该内部接口和欢迎页启动参数。
 - NEWS-01 通过真实 ruyi self clean --news-read-status 清空独立环境的已读状态。VENV-SYSROOT 由向导选择目录，修改头文件后分别对照副本与链接。BUILD-04 另核对通知类型，BUILD-05 从资源管理器右键菜单开始。
 
