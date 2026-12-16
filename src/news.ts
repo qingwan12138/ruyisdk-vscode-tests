@@ -174,12 +174,17 @@ export async function news(id: string, a: any) {
   });
   a.read = cli().find((r) => r.ord === target.ord)?.is_read;
   assert.equal(a.read, true);
-  for(let i=0;i<2;i++){
-    await browser.driver.actions().keyDown(Key.CONTROL).sendKeys("w").keyUp(Key.CONTROL).perform()
-    if(i===0)await frame(cards)
+  for (let i = 0; i < 2; i++) {
+    await browser.driver
+      .actions()
+      .keyDown(Key.CONTROL)
+      .sendKeys("w")
+      .keyUp(Key.CONTROL)
+      .perform();
+    if (i === 0) await frame(cards);
   }
-  await open()
-  a.reopened=(await rendered()).find(c=>c.no===target.ord)
-  assert.equal(a.reopened.unread,false)
+  await open();
+  a.reopened = (await rendered()).find((c) => c.no === target.ord);
+  assert.equal(a.reopened.unread, false);
   assert.deepEqual(a.loading, { busy: true, locked: true });
 }

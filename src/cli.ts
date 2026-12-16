@@ -211,10 +211,30 @@ async function main() {
         c.expected =
           "board-util/wlink 版本 " + JSON.stringify(expected.versions);
     }
+    const includes = (key: string) => selected.some((c) => c.id === key);
+    const alt = join(dir, "alternate", "ruyi");
+    if (o.backend === "fixture") {
+      if (includes("SDK-16"))
+        fs.writeFileSync(join(dir, "fixtures", "prefixed"), "");
+      if (includes("SDK-11") && !win) {
+        fs.mkdirSync(join(dir, "alternate"));
+        fs.writeFileSync(
+          alt,
+          "#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'Ruyi 0.44.0'; else exit 2; fi\n",
+          { mode: 0o755 },
+        );
+        process.env.PATH =
+          join(dir, "fixtures") +
+          ":" +
+          join(dir, "alternate") +
+          ":" +
+          process.env.PATH;
+      }
+    }
     const settings = {
       "ruyi.ruyiPath": ruyi,
-      "ruyi.quietRuyiPath": true,
-      "ruyi.checkForUpdates": false,
+      "ruyi.quietRuyiPath": !includes("SDK-15"),
+      "ruyi.checkForUpdates": includes("SDK-16"),
       "ruyi.telemetry": false,
       "telemetry.telemetryLevel": "off",
       "extensions.autoUpdate": false,
@@ -316,6 +336,7 @@ async function main() {
       settings,
       expected,
       backend: o.backend,
+      alt,
       binary: ctx.binary,
       compiler,
       setupError,

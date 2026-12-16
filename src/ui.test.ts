@@ -1,3 +1,5 @@
+import { notice } from "./pages";
+import { readFileSync } from "node:fs";
 import { InputBox } from "vscode-extension-tester";
 import assert from "node:assert/strict";
 import { browser, cfg, action, expand, stable, openPackages } from "./pages";
@@ -30,6 +32,26 @@ describe("RuyiSDK Packages", function () {
         if (id === "PKG-272" && !cfg.expected.versions.length)
           throw new Blocked("真实 CLI 未列出 board-util/wlink");
         await openPackages();
+        if (id === "SDK-15" || id === "SDK-16") {
+          if (id === "SDK-15") {
+            await notice(/Ruyi detected/, actual, "Don't show again");
+            assert.ok(actual.notices[0].includes(cfg.ruyi));
+            await driver.wait(
+              async () =>
+                (actual.quiet = JSON.parse(
+                  readFileSync(join(cfg.profile, "User/settings.json"), "utf8"),
+                )["ruyi.quietRuyiPath"]),
+              6000,
+            );
+          } else {
+            if (cfg.backend !== "fixture") throw new Blocked("需要模拟低版本");
+            await notice(/below the minimum supported version/, actual);
+            assert.match(actual.notices[0], /Ruyi version 0\.45\.0 is below/);
+          }
+          await stable((s) => s.rows.length > 0);
+          result.status = "passed";
+          return;
+        }
         actual.initial = await stable(
           (s) =>
             s.message !== "" ||

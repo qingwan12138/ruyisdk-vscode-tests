@@ -92,7 +92,21 @@ const extra = [
     "成功通知与 RISC-V 目标文件",
     "real",
   ],
+  [
+    "SDK-07",
+    "sdk",
+    "比较索引和模拟 curl 截断进度",
+    "总量均为 1.99 MiB",
+    "fixture",
+  ],
   ["SDK-04", "sdk", "从命令面板打开首页", "显示欢迎语与包管理入口"],
+  [
+    "SDK-11",
+    "sdk",
+    "从状态栏切换到模拟 0.44.0",
+    "提示过期且路径切换",
+    "fixture",
+  ],
 ].map(([id, module, steps, expected, backend]) => ({
   id,
   module,
@@ -102,6 +116,21 @@ const extra = [
   kind: "ui",
 }));
 export const catalog = [
+  {
+    id: "SDK-15",
+    module: "sdk",
+    kind: "ui",
+    steps: "启动后关闭路径提醒",
+    expected: "显示配置的路径并持久化不再提示",
+  },
+  {
+    id: "SDK-16",
+    module: "sdk",
+    kind: "ui",
+    backend: "fixture",
+    steps: "以带前缀的过低版本启动",
+    expected: "显示低版本警告且不重复 Ruyi 前缀",
+  },
   ...[
     [
       "CLI-REPO",

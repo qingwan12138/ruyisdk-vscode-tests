@@ -50,7 +50,7 @@ async function install(id: string, a: any) {
   assert.ok(a.tree.rows.includes(version));
   const item = await pane.findItem(version);
   if (!item) throw Error("缺少版本行");
-  if (id === "BUILD-01") {
+  if (id === "BUILD-01" || id === "SDK-07") {
     await browser.driver
       .actions()
       .move({
@@ -85,12 +85,28 @@ async function install(id: string, a: any) {
     );
     assert.ok(a.tip.includes("Description: Fixture GNU compiler"));
     assert.ok(a.tip.includes("Download size: 1.99 MiB"));
-    return;
+    if (id === "BUILD-01") return;
+    await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
+    fs.writeFileSync(join(dirname(cfg.ruyi), "progress"), "");
   }
   const button = await item.getActionButton("Install Package");
   if (!button) throw Error("未定位到安装按钮");
   await button.click();
   await notice(/Install .*\?/, a, "Install");
+  if (id === "SDK-07") {
+    await notice(/Downloaded .* of /, a);
+    fs.writeFileSync(
+      join(cfg.out, "SDK-07-progress.png"),
+      await browser.driver.takeScreenshot(),
+      "base64",
+    );
+    await details(a, /Failed to install package/, "FIXTURE_INSTALL_FAILURE");
+    assert.match(
+      a.notices.find((s: string) => s.includes("Downloaded")),
+      /of 1\.99 MiB/,
+    );
+    return;
+  }
   if (!real)
     return details(a, /Failed to install package/, "FIXTURE_INSTALL_FAILURE");
   await notice(
@@ -171,6 +187,41 @@ export async function exercise(id: string, a: any) {
       } finally {
         fs.rmSync(marker);
       }
+      return;
+    }
+    case "SDK-07":
+      try {
+        await install(id, a);
+      } finally {
+        fs.rmSync(join(dirname(cfg.ruyi), "progress"), { force: true });
+      }
+      return;
+    case "SDK-11": {
+      if (process.platform !== "linux")
+        throw new Blocked("双 PATH 样本需要 Linux");
+      await (
+        await browser.driver.findElement(
+          By.xpath(
+            "//*[contains(@class,'statusbar-item')]//*[contains(.,'Ruyi 0.45.0')]",
+          ),
+        )
+      ).click();
+      await visible(
+        ".quick-input-widget input[placeholder*='Select Ruyi installation']",
+        25000,
+      );
+      a.choices = await (
+        await visible(".quick-input-widget .monaco-list")
+      ).getText();
+      const box = await InputBox.create(5000);
+      await box.setText("0.44.0");
+      await box.confirm();
+      await notice(/Ruyi path set to/, a, "Later");
+      a.path = JSON.parse(
+        fs.readFileSync(join(cfg.profile, "User/settings.json"), "utf8"),
+      )["ruyi.ruyiPath"];
+      assert.equal(a.path, cfg.alt);
+      assert.match(a.choices, /Outdated/);
       return;
     }
     case "BUILD-01":
