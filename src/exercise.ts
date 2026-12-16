@@ -1,4 +1,4 @@
-import { By, InputBox, Workbench } from "vscode-extension-tester";
+import { Key, By, InputBox, Workbench } from "vscode-extension-tester";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { dirname, join } from "node:path";
@@ -57,6 +57,14 @@ async function install(id: string, a: any) {
         origin: await item.findElement(By.css(".label-name")),
         duration: 450,
       })
+      .perform();
+    await item.click();
+    await browser.driver
+      .actions()
+      .keyDown(Key.CONTROL)
+      .sendKeys("k")
+      .sendKeys("i")
+      .keyUp(Key.CONTROL)
       .perform();
     a.tip = await browser.driver.wait(
       async () => {

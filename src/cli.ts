@@ -139,7 +139,13 @@ async function main() {
     );
     if (result.error) throw result.error;
     if (result.status === null || (check && result.status !== 0))
-      throw Error(file + " exit " + result.status + " see raw.log");
+      throw Error(
+        file +
+          " exit " +
+          result.status +
+          " see raw.log " +
+          result.stderr.slice(-280),
+      );
     return result;
   }
   function fetch(url: string, file: string, digest?: string) {
@@ -231,7 +237,11 @@ async function main() {
         run(ctx.binary, ["install", compiler], workspace);
         for (const name of ["seed", "sub/nested-env", "sub/deeper/too-deep"]) {
           fs.mkdirSync(join(workspace, name, ".."), { recursive: true });
-          run(ctx.binary, ["venv", "-t", compiler, "generic", name], workspace);
+          run(
+            ctx.binary,
+            ["venv", "--without-sysroot", "-t", compiler, "generic", name],
+            workspace,
+          );
         }
       } catch (e) {
         setupError = String(e);

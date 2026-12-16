@@ -29,7 +29,11 @@ async function wizard(a: any) {
   await pick("Select a profile", "generic");
   const tools = await input("one or more toolchains");
   await tools.setText(cfg.compiler);
-  const row = await visible(".quick-input-widget .monaco-list-row");
+  const row = await browser.driver.wait(async () => {
+    const r = await visible(".quick-input-widget .monaco-list-row");
+    return (await r.getText()).includes(cfg.compiler) ? r : false;
+  }, 8000);
+  if (!row) throw Error("未找到预装工具链");
   a.choice = await row.getText();
   assert.ok(a.choice.includes(cfg.compiler) && a.choice.includes("Installed"));
   await (await row.findElement(By.css(".monaco-checkbox"))).click();

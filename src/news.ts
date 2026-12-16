@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
-import { By, InputBox } from "vscode-extension-tester";
+import { Key, By, InputBox } from "vscode-extension-tester";
 import { browser, cfg, frame, visible } from "./pages";
 import { Blocked } from "./results";
 export function query(...args: string[]) {
@@ -53,7 +53,13 @@ async function rendered() {
 }
 export async function news(id: string, a: any) {
   const cli = () => query("news", "list").filter((r) => r.ty === "newsitem-v1");
-  const rows = cli();
+  let rows = cli();
+  if (id === "NEWS-07" && rows.length > 1 && rows.every((r) => !r.is_read)) {
+    execFileSync(cfg.binary, ["news", "read", String(rows[0].ord)], {
+      timeout: 20000,
+    });
+    rows = cli();
+  }
   if (!rows.length) throw new Blocked("CLI 没有新闻");
   await open();
   const initial = await rendered();
@@ -64,6 +70,20 @@ export async function news(id: string, a: any) {
   );
   for (const r of rows)
     assert.equal(initial.find((c) => c.no === r.ord)?.id, r.id);
+  if (id === "NEWS-01") {
+    const item = rows.find((r) => !r.is_read);
+    if (!item) throw new Blocked("没有未读文章");
+    a.ord = item.ord;
+    assert.equal(initial.find((c) => c.no === a.ord)?.unread, true);
+    execFileSync(cfg.binary, ["news", "read", String(a.ord)], {
+      timeout: 20000,
+    });
+    assert.equal(cli().find((r) => r.ord === a.ord).is_read, true);
+    await open();
+    a.after = (await rendered()).find((c) => c.no === a.ord);
+    assert.equal(a.after.unread, false);
+    return;
+  }
   if (id === "NEWS-03") {
     a.search = [];
     const first = initial[0];
@@ -154,5 +174,12 @@ export async function news(id: string, a: any) {
   });
   a.read = cli().find((r) => r.ord === target.ord)?.is_read;
   assert.equal(a.read, true);
+  for(let i=0;i<2;i++){
+    await browser.driver.actions().keyDown(Key.CONTROL).sendKeys("w").keyUp(Key.CONTROL).perform()
+    if(i===0)await frame(cards)
+  }
+  await open()
+  a.reopened=(await rendered()).find(c=>c.no===target.ord)
+  assert.equal(a.reopened.unread,false)
   assert.deepEqual(a.loading, { busy: true, locked: true });
 }
