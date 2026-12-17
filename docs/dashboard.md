@@ -10,15 +10,15 @@
 
 ## 生成与回放
 
-开发分支和 main 上的 P2 工作流在 conclude 成功或失败后发布。没有新任务、仅计划、取消或缺少判定报告时不产生新结果。独立的 P1 单项命令仍按原方式输出报告。发布成功不会修改回归的退出状态。
+main 上的 P2 工作流在 conclude 成功或失败后发布。没有新任务、仅计划、取消或缺少判定报告时不产生新结果。独立的 P1 单项命令仍按原方式输出报告。发布成功不会修改回归的退出状态。
 
 回放只读取本仓库指定工作流原有的 P2 产物，不重跑 VS Code。需要原运行仍保留 p2-plan、p2-analysis、p2-verdict 和用例报告。
 
 ```sh
-gh workflow run p0.yml --ref codex/p2-automation -f mode=report -f version=49983484254
+gh workflow run p0.yml --ref main -f mode=report -f version=49983484254
 ```
 
-按源运行编号去重，最多保留 40 批。历史快照 p2-history 保留 90 天，失效后用仓库内的两次完整矩阵重新初始化。较早的补录不会取代最新批次。Pages 使用 GitHub Actions 部署，环境 github-pages 仅允许已配置的分支。合并并移除开发分支后应同时移除对应的部署许可。
+按源运行编号去重，最多保留 40 批。历史快照 p2-history 保留 90 天，失效后用仓库内的两次完整矩阵重新初始化。较早的补录不会取代最新批次。Pages 使用 GitHub Actions 部署，环境 github-pages 仅允许 main 分支发布。
 
 ## 审核草稿
 

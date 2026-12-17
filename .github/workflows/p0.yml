@@ -173,7 +173,7 @@ jobs:
 
   publication:
     needs: conclude
-    if: "!cancelled() && github.repository == 'qingwan12138/ruyisdk-vscode-tests' && (github.ref_name == 'main' || github.ref_name == 'codex/p2-automation') && (inputs.mode == 'report' || contains(fromJSON('[\"success\",\"failure\"]'), needs.conclude.result))"
+    if: "!cancelled() && github.repository == 'qingwan12138/ruyisdk-vscode-tests' && github.ref_name == 'main' && (inputs.mode == 'report' || contains(fromJSON('[\"success\",\"failure\"]'), needs.conclude.result))"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency: p2-pages

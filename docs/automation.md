@@ -4,10 +4,10 @@
 
 ## 使用方式
 
-在已登录 GitHub CLI 的仓库目录里执行。开发分支使用下面的 ref。网页端的参数选项可能仍来自默认分支。
+在已登录 GitHub CLI 的仓库目录里执行。以下命令使用默认分支。
 
 ```powershell
-$ref = "codex/p2-automation"
+$ref = "main"
 gh workflow run p0.yml --ref $ref -f mode=plan
 gh workflow run p0.yml --ref $ref -f mode=auto
 ```
@@ -33,7 +33,7 @@ gh workflow run p0.yml --ref $ref -f mode=compat -f case_id=PKG-04
 
 ## 选择规则
 
-每天 02:17 UTC（北京时间 10:17）检查一次。[GitHub 定时事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)只运行默认分支上的工作流，开发分支不会自行定时触发。手动 auto 和定时入口共用发现与测试逻辑。工作流只有仓库内容和 Actions 读取权限。只在查询元数据和读取记录的步骤提供工作流令牌。
+每天 02:17 UTC（北京时间 10:17）检查一次。[GitHub 定时事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)只运行默认分支上的工作流，开发分支不会自行定时触发。手动 auto 和定时入口共用发现与测试逻辑。版本发现仅使用读取权限。看板部署和通知任务分别使用 Pages 部署权限和 Issue 写入权限。
 
 按发布时间读取各上游最近 100 条发行记录，排除草稿和不支持的标签。自动执行只选当前正式版。预发行版需高于当前正式版。两次检查之间有多个版本发布时只测试最新组合，旧版可手动指定。
 
