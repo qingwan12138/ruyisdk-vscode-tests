@@ -1,0 +1,215 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { execFileSync } from "node:child_process";
+import semver from "semver";
+import { tag } from "./target";
+import { select } from "./catalog";
+
+type Release = {
+  tag_name: string;
+  published_at: string;
+  draft: boolean;
+  prerelease: boolean;
+};
+export function versions(rows: Release[]) {
+  const list = rows
+    .filter((r) => !r.draft && tag.test(r.tag_name) && semver.valid(r.tag_name))
+    .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
+  const [current, previous] = list.filter((r) => !r.prerelease);
+  assert.ok(current, "缺少正式版");
+  const preview = list.find(
+    (r) => r.prerelease && semver.gt(r.tag_name, current.tag_name),
+  );
+  return {
+    stable: current.tag_name,
+    previous: previous?.tag_name,
+    preview: preview?.tag_name,
+  };
+}
+export type Versions = ReturnType<typeof versions>;
+export type Probe = {
+  ext: string;
+  cli: string;
+  mode: string;
+  backend: string;
+  id: string;
+  name: string;
+};
+export type Ledger = Record<string, string>;
+export function probe(
+  ext: string,
+  cli: string,
+  mode: string,
+  backend: string,
+  id: string,
+  name: string,
+): Probe {
+  assert.ok(
+    (tag.test(ext) || /^[a-f0-9]{40}$/.test(ext)) &&
+      tag.test(cli) &&
+      ["fixture", "real"].includes(backend),
+  );
+  const cases = select(mode, { backend });
+  assert.ok(!id || cases.some((c) => c.id === id), "用例不适用该后端 " + id);
+  return { ext, cli, mode, backend, id, name };
+}
+export function plan(
+  e: Versions,
+  r: Versions,
+  seen: Ledger,
+  mode: string,
+  dev?: string,
+) {
+  const work: Probe[] = [];
+  const keys: string[] = [];
+  const fresh = (key: string) =>
+    mode === "force" || mode === "compat" || !seen[key];
+  const pair = e.stable + "/" + r.stable;
+  const full =
+    mode === "force" ||
+    (fresh(pair) &&
+      !Object.keys(seen).some((k) => k.startsWith(e.stable + "/")));
+  const add = (
+    ext: string,
+    cli: string,
+    id: string,
+    kind = "ui",
+    backend = "real",
+  ) => work.push(probe(ext, cli, kind, backend, id, "probe-" + work.length));
+  if (mode === "compat") {
+    assert.ok(dev);
+    for (const cli of [r.stable, r.preview])
+      if (cli) {
+        add(dev, cli, "PKG-04");
+        add(dev, cli, "SDK-DOWNLOAD");
+      }
+    return { full: false, work, keys };
+  }
+  if (fresh(pair)) {
+    keys.push(pair);
+    if (!full) {
+      add(e.stable, r.stable, "", "cli");
+      add(e.stable, r.stable, "HOST", "host");
+      add(e.stable, r.stable, "PKG-04");
+      add(e.stable, r.stable, "SDK-DOWNLOAD");
+    }
+  }
+  if (r.previous) {
+    const key = "back/" + e.stable + "/" + r.previous;
+    if (fresh(key)) {
+      keys.push(key);
+      add(e.stable, r.previous, "PKG-04");
+    }
+  }
+  if (e.preview) {
+    const key = "preview/" + e.preview + "/" + r.stable;
+    if (fresh(key)) {
+      keys.push(key);
+      add(e.preview, r.stable, "HOST", "host");
+      add(e.preview, r.stable, "PKG-271", "ui", "fixture");
+      add(e.preview, r.stable, "PKG-04");
+    }
+  }
+  return { full, work, keys };
+}
+function gh(...args: string[]) {
+  return execFileSync(process.env.RUYI_TEST_GH || "gh", args, {
+    encoding: "utf8",
+    maxBuffer: 16000000,
+    timeout: 90000,
+  });
+}
+export function output(name: string, value: unknown) {
+  const line = name + "=" + JSON.stringify(value);
+  if (process.env.GITHUB_OUTPUT)
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, line + "\n");
+}
+export function summary(s: string) {
+  console.log(s);
+  if (process.env.GITHUB_STEP_SUMMARY)
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, s + "\n\n");
+}
+function load(): Ledger {
+  const {
+    GITHUB_REPOSITORY: repo,
+    GITHUB_REF_NAME: branch,
+    GITHUB_RUN_ID: run,
+  } = process.env;
+  if (!repo || !branch) return {};
+  const items = JSON.parse(
+    gh(
+      "api",
+      "repos/" + repo + "/actions/artifacts?name=p2-ledger&per_page=100",
+    ),
+  ).artifacts;
+  const last = items.find(
+    (a: any) =>
+      !a.expired &&
+      a.workflow_run?.head_branch === branch &&
+      String(a.workflow_run.id) !== run &&
+      a.workflow_run.head_repository_id === a.workflow_run.repository_id,
+  );
+  if (!last) return {};
+  gh(
+    "run",
+    "download",
+    String(last.workflow_run.id),
+    "-n",
+    "p2-ledger",
+    "-D",
+    "previous",
+  );
+  const state = JSON.parse(fs.readFileSync("previous/ledger.json", "utf8"));
+  assert.ok(state && typeof state === "object" && !Array.isArray(state));
+  return state;
+}
+export type Plan = ReturnType<typeof plan> & {
+  e: Versions;
+  r: Versions;
+  mode: string;
+  seen: Ledger;
+};
+if (require.main === module) {
+  const releases = (repo: string) =>
+    versions(
+      JSON.parse(
+        gh(
+          "api",
+          "repos/ruyisdk/" + repo + "/releases?per_page=100",
+          "--jq",
+          "map({tag_name,published_at,draft,prerelease})",
+        ),
+      ),
+    );
+  const mode = process.env.MODE || "plan";
+  const e = releases("ruyisdk-vscode-extension"),
+    r = releases("ruyi");
+  const dev =
+    mode === "compat"
+      ? gh(
+          "api",
+          "repos/ruyisdk/ruyisdk-vscode-extension/commits/main",
+          "--jq",
+          ".sha",
+        ).trim()
+      : undefined;
+  const seen = load();
+  const p: Plan = { ...plan(e, r, seen, mode, dev), e, r, mode, seen };
+  if (mode === "plan") summary("仅预览，未触发用例");
+  summary(
+    "### 版本发现\n\n插件 " +
+      e.stable +
+      " · Ruyi " +
+      r.stable +
+      " · 完整矩阵 " +
+      p.full +
+      " · 额外任务 " +
+      p.work.length +
+      "\n\n" +
+      (p.keys.join("、") ||
+        (p.work.length ? "手动开发版对照" : "组合已验证，本次不运行测试")),
+  );
+  output("plan", p);
+  console.log(JSON.stringify(p, null, 2));
+  fs.writeFileSync("plan.json", JSON.stringify(p, null, 2));
+}

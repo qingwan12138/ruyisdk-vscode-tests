@@ -1,0 +1,126 @@
+name: RuyiSDK test suite
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: 'baseline'
+      version:
+        type: string
+        default: 'latest'
+      module:
+        type: string
+        default: 'all'
+      backend:
+        type: string
+        default: 'fixture'
+      ruyi_version:
+        type: string
+        default: '0.55.0'
+      case_id:
+        type: string
+        default: ''
+      label:
+        type: string
+        default: ''
+permissions:
+  contents: read
+
+jobs:
+  releases:
+    if: inputs.mode == 'matrix' && inputs.module == 'all' && !inputs.case_id
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        id: [SDK-06, SDK-11, SDK-16, SDK-BOUNDARY, SDK-CHANNELS]
+    uses: ./.github/workflows/releases.yml
+    with:
+      case_id: ${{ matrix.id }}
+      version: ${{ inputs.version }}
+      ruyi_version: ${{ inputs.ruyi_version }}
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        target: ${{ fromJSON(inputs.mode == 'matrix' && '["real-cli","real-ui","real-recovery","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade","curl"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run checks
+      - name: Read public release metadata
+        env:
+          BACKEND: ${{ inputs.backend }}
+          RUYI: ${{ inputs.ruyi_version }}
+          MODE: ${{ inputs.mode }}
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ inputs.version }}
+          MODULE: ${{ inputs.module }}
+          CASE_ID: ${{ inputs.case_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: node dist/prefetch.js
+      - name: Run isolated extension tests
+        env:
+          P1_CORE: ${{ inputs.mode == 'matrix' && '1' || '0' }}
+          P1_RELEASE_CACHE: "1"
+          P1_RELEASE_RETRY: "1"
+          BACKEND: ${{ inputs.backend }}
+          RUYI: ${{ inputs.ruyi_version }}
+          MODE: ${{ inputs.mode }}
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ inputs.version }}
+          MODULE: ${{ inputs.module }}
+          CASE_ID: ${{ inputs.case_id }}
+        run: |
+          set -euo pipefail
+          if [[ "$MODE" == matrix ]]; then
+            [[ "$MODULE" == all && -z "$CASE_ID" ]] || exit 2
+            case "$TARGET" in
+              release|control) MODE=baseline; BACKEND=fixture ;;
+              curl) MODE=curl; BACKEND=fixture ;;
+              upgrade) exec xvfb-run -a node dist/cli.js upgrade ;;
+              *) MODE="${TARGET#*-}"; BACKEND="${TARGET%-*}" ;;
+            esac
+          fi
+          if [[ "$MODE" == upgrade ]]; then
+            [[ "$BACKEND" == fixture && ( "$VERSION" == latest || "$VERSION" == 0.1.5 ) ]] || exit 2
+            ref=(--version 0.1.5 --module "$MODULE" --backend fixture)
+            if [[ -n "$CASE_ID" ]]; then ref+=(--case "$CASE_ID"); fi
+          elif [[ "$MODE" == curl ]]; then
+            [[ "$BACKEND" == fixture && "$MODULE" == all && -z "$CASE_ID" ]] || exit 2
+            ref=(--commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7)
+          elif [[ "$MODE" == baseline ]]; then
+            [[ "$BACKEND" == fixture ]] || { echo "baseline requires fixture"; exit 2; }
+            ref=(--version 0.1.8)
+            if [[ "$TARGET" == control ]]; then
+              ref=(--commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7)
+            fi
+            xvfb-run -a node dist/cli.js host "${ref[@]}"
+          else
+            ref=(--version "$VERSION")
+            if [[ "$VERSION" =~ ^[0-9a-f]{40}$ ]]; then ref=(--commit "$VERSION"); fi
+            ref+=(--module "$MODULE" --backend "$BACKEND")
+            if [[ "$BACKEND" == real ]]; then ref+=(--ruyi-version "$RUYI"); fi
+            if [[ -n "$CASE_ID" ]]; then ref+=(--case "$CASE_ID"); fi
+          fi
+          xvfb-run -a -s "-screen 0 1600x1000x24" node dist/cli.js "$MODE" "${ref[@]}"
+      - if: always()
+        run: |
+          for f in reports/*/report.md; do
+            if [[ -f "$f" ]]; then head -n 5 "$f" >> "$GITHUB_STEP_SUMMARY"; echo >> "$GITHUB_STEP_SUMMARY"; fi
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ${{ inputs.label || format('results-{0}', matrix.target) }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 7

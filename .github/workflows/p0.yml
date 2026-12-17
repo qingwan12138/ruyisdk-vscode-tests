@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix]
+        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, compat]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA
@@ -19,32 +19,31 @@ on:
         default: 0.55.0
       case_id:
         required: false
-concurrency:
-  group: p1-${{ github.ref }}-${{ inputs.mode }}-${{ inputs.backend }}-${{ inputs.version }}-${{ inputs.module }}-${{ inputs.case_id }}-${{ inputs.ruyi_version }}
-  cancel-in-progress: false
+  schedule:
+    - cron: '17 2 * * *'
 permissions:
   contents: read
+  actions: read
+concurrency:
+  group: regression-${{ github.ref }}-${{ (github.event_name == 'schedule' || contains(fromJSON('["auto","force","plan","compat"]'), inputs.mode)) && 'p2' || toJSON(inputs.mode) }}-${{ inputs.case_id }}
+  cancel-in-progress: false
 jobs:
-  releases:
-    if: inputs.mode == 'matrix' && inputs.module == 'all' && !inputs.case_id
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        id: [SDK-06, SDK-11, SDK-16, SDK-BOUNDARY, SDK-CHANNELS]
-    uses: ./.github/workflows/releases.yml
+  manual:
+    if: github.event_name == 'workflow_dispatch' && !contains(fromJSON('["auto","force","plan","compat"]'), inputs.mode)
+    uses: ./.github/workflows/suite.yml
     with:
-      case_id: ${{ matrix.id }}
+      mode: ${{ inputs.mode }}
       version: ${{ inputs.version }}
+      backend: ${{ inputs.backend }}
+      module: ${{ inputs.module }}
+      case_id: ${{ inputs.case_id }}
       ruyi_version: ${{ inputs.ruyi_version }}
-  test:
+  discover:
+    if: github.event_name == 'schedule' || contains(fromJSON('["auto","force","plan","compat"]'), inputs.mode)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      max-parallel: 3
-      matrix:
-        target: ${{ fromJSON(inputs.mode == 'matrix' && '["real-cli","real-ui","real-recovery","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade","curl"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
+    timeout-minutes: 6
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -54,71 +53,111 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund && npm run checks
-      - name: Read public release metadata
+      - id: plan
         env:
-          BACKEND: ${{ inputs.backend }}
-          RUYI: ${{ inputs.ruyi_version }}
-          MODE: ${{ inputs.mode }}
-          TARGET: ${{ matrix.target }}
-          VERSION: ${{ inputs.version }}
-          MODULE: ${{ inputs.module }}
-          CASE_ID: ${{ inputs.case_id }}
           GH_TOKEN: ${{ github.token }}
-        run: node dist/prefetch.js
-      - name: Run isolated extension tests
-        env:
-          P1_CORE: ${{ inputs.mode == 'matrix' && '1' || '0' }}
-          P1_RELEASE_CACHE: "1"
-          P1_RELEASE_RETRY: "1"
-          BACKEND: ${{ inputs.backend }}
-          RUYI: ${{ inputs.ruyi_version }}
-          MODE: ${{ inputs.mode }}
-          TARGET: ${{ matrix.target }}
-          VERSION: ${{ inputs.version }}
-          MODULE: ${{ inputs.module }}
-          CASE_ID: ${{ inputs.case_id }}
-        run: |
-          set -euo pipefail
-          if [[ "$MODE" == matrix ]]; then
-            [[ "$MODULE" == all && -z "$CASE_ID" ]] || exit 2
-            case "$TARGET" in
-              release|control) MODE=baseline; BACKEND=fixture ;;
-              curl) MODE=curl; BACKEND=fixture ;;
-              upgrade) exec xvfb-run -a node dist/cli.js upgrade ;;
-              *) MODE="${TARGET#*-}"; BACKEND="${TARGET%-*}" ;;
-            esac
-          fi
-          if [[ "$MODE" == upgrade ]]; then
-            [[ "$BACKEND" == fixture && ( "$VERSION" == latest || "$VERSION" == 0.1.5 ) ]] || exit 2
-            ref=(--version 0.1.5 --module "$MODULE" --backend fixture)
-            if [[ -n "$CASE_ID" ]]; then ref+=(--case "$CASE_ID"); fi
-          elif [[ "$MODE" == curl ]]; then
-            [[ "$BACKEND" == fixture && "$MODULE" == all && -z "$CASE_ID" ]] || exit 2
-            ref=(--commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7)
-          elif [[ "$MODE" == baseline ]]; then
-            [[ "$BACKEND" == fixture ]] || { echo "baseline requires fixture"; exit 2; }
-            ref=(--version 0.1.8)
-            if [[ "$TARGET" == control ]]; then
-              ref=(--commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7)
-            fi
-            xvfb-run -a node dist/cli.js host "${ref[@]}"
-          else
-            ref=(--version "$VERSION")
-            if [[ "$VERSION" =~ ^[0-9a-f]{40}$ ]]; then ref=(--commit "$VERSION"); fi
-            ref+=(--module "$MODULE" --backend "$BACKEND")
-            if [[ "$BACKEND" == real ]]; then ref+=(--ruyi-version "$RUYI"); fi
-            if [[ -n "$CASE_ID" ]]; then ref+=(--case "$CASE_ID"); fi
-          fi
-          xvfb-run -a -s "-screen 0 1600x1000x24" node dist/cli.js "$MODE" "${ref[@]}"
-      - if: always()
-        run: |
-          for f in reports/*/report.md; do
-            if [[ -f "$f" ]]; then head -n 5 "$f" >> "$GITHUB_STEP_SUMMARY"; echo >> "$GITHUB_STEP_SUMMARY"; fi
-          done
+          MODE: ${{ inputs.mode || 'auto' }}
+        run: node dist/discover.js
+      - uses: actions/upload-artifact@v6
+        with:
+          name: p2-plan
+          path: plan.json
+          retention-days: 14
+  full:
+    needs: discover
+    if: inputs.mode != 'plan' && fromJSON(needs.discover.outputs.plan).full
+    uses: ./.github/workflows/suite.yml
+    with:
+      mode: matrix
+      version: ${{ fromJSON(needs.discover.outputs.plan).e.stable }}
+      ruyi_version: ${{ fromJSON(needs.discover.outputs.plan).r.stable }}
+  compatibility:
+    needs: discover
+    if: inputs.mode != 'plan' && fromJSON(needs.discover.outputs.plan).work[0].name != ''
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        task: ${{ fromJSON(needs.discover.outputs.plan).work }}
+    uses: ./.github/workflows/suite.yml
+    with:
+      mode: ${{ matrix.task.mode }}
+      version: ${{ matrix.task.ext }}
+      ruyi_version: ${{ matrix.task.cli }}
+      backend: ${{ matrix.task.backend }}
+      case_id: ${{ matrix.task.id }}
+      label: ${{ matrix.task.name }}
+  analyze:
+    needs: [discover, full, compatibility]
+    if: "!cancelled() && needs.discover.result == 'success' && inputs.mode != 'plan'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      retries: ${{ steps.scan.outputs.retries }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v6
+        with:
+          path: collected
+      - id: scan
+        run: node dist/analyze.js
+      - uses: actions/upload-artifact@v6
+        with:
+          name: p2-analysis
+          path: analysis.json
+          retention-days: 14
+  verify:
+    needs: analyze
+    if: "!cancelled() && needs.analyze.result == 'success' && fromJSON(needs.analyze.outputs.retries)[0].name != ''"
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        task: ${{ fromJSON(needs.analyze.outputs.retries) }}
+    uses: ./.github/workflows/suite.yml
+    with:
+      mode: ${{ matrix.task.mode }}
+      version: ${{ matrix.task.ext }}
+      ruyi_version: ${{ matrix.task.cli }}
+      backend: ${{ matrix.task.backend }}
+      case_id: ${{ matrix.task.id }}
+      label: ${{ matrix.task.name }}
+  conclude:
+    needs: [discover, analyze, verify]
+    if: "!cancelled() && needs.analyze.result == 'success'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v6
+        with:
+          path: collected
+          pattern: '{p2-*,retry-*}'
+      - run: node dist/analyze.js finish
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: results-${{ matrix.target }}
-          path: reports/
+          name: p2-verdict
+          path: verdict.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
+      - uses: actions/upload-artifact@v6
+        if: "!cancelled() && hashFiles('ledger.json') != ''"
+        with:
+          name: p2-ledger
+          path: ledger.json
+          retention-days: 90
