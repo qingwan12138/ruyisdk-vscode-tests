@@ -876,3 +876,53 @@ test("curl carriage returns become editor line breaks without removing evidence"
   ])
     assert.notEqual(editorText(changed), rendered);
 });
+
+import { queue as p3queue, key as p3key, clipped } from "./p3";
+test("P3 backfills releases in publication order, excluding drafts and duplicates", () => {
+  const rows = [
+    "0.1.8",
+    "0.1.9-beta.1",
+    "0.1.9-beta.2",
+    "0.1.9",
+    "0.2.0-beta.1",
+    "0.2.0",
+  ].map((tag_name, i) => ({
+    tag_name,
+    published_at: new Date(1000 * i).toISOString(),
+    prerelease: tag_name.includes("-"),
+    draft: i === 5,
+    body: "",
+    assets: [],
+  }));
+  const input = [...rows, rows[2]].reverse();
+  assert.deepEqual(
+    p3queue(input, "0.1.8").map((p) => [
+      p.stable.tag_name,
+      p.target.tag_name,
+      p.previous?.tag_name,
+    ]),
+    [
+      ["0.1.8", "0.1.9-beta.1", undefined],
+      ["0.1.8", "0.1.9-beta.2", "0.1.9-beta.1"],
+      ["0.1.8", "0.1.9", undefined],
+      ["0.1.9", "0.2.0-beta.1", undefined],
+    ],
+  );
+  assert.equal(p3queue(input, "0.1.8", "0.1.9-beta.1").length, 1);
+  assert.throws(() => p3queue(input, "0.1.7"));
+});
+test("P3 invalidates cached comparisons on every identity field", () => {
+  const args = ["a", "b", "digest", "cli", "policy", "prev"] as const;
+  const id = p3key(...args);
+  assert.equal(id, p3key(...args));
+  for (let i = 0; i < args.length; i++) {
+    const changed: [string, string, string, string, string, string] = [...args];
+    changed[i] += "!";
+    assert.notEqual(id, p3key(...changed));
+  }
+});
+test("P3 flags clipped source, including multibyte text", () => {
+  assert.deepEqual(clipped("abc", 3), { patch: "abc", truncated: false });
+  assert.equal(clipped("测试", 3).truncated, true);
+  assert.equal(clipped("abcdef", 2).patch, "ab");
+});

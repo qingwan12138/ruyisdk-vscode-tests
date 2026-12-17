@@ -1,0 +1,38 @@
+name: P3 discovery replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/p3-1-discovery]
+    paths:
+      - src/p3.ts
+      - .github/workflows/p3-replay.yml
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run checks
+      - name: Compare released tags and verify idempotency
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          npm run p3:discover -- 0.1.8 0.1.9-beta.1
+          jq -e '.complete and .version == "0.1.9-beta.1" and .baseline == "0.1.8" and (.diff.changes | length > 0) and (.diff.pulls | length > 0)' reports/p3/*/changes.json
+          npm run p3:discover -- 0.1.8 0.1.9-beta.1 | tee /tmp/replay.log
+          grep -q '已去重' /tmp/replay.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: p3-changes
+          path: reports/p3/
+          retention-days: 14
