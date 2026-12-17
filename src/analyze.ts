@@ -5,12 +5,41 @@ import { select } from "./catalog";
 import { limited } from "./limits";
 import { Plan, Probe, probe, output, summary } from "./discover";
 
-export function classify(c: any, raw = "") {
+export function hasWlink(file: string) {
+  const path = join(root, dirname(file), "preflight.jsonl");
+  if (!fs.existsSync(path)) return false;
+  return fs
+    .readFileSync(path, "utf8")
+    .split(/\r?\n/)
+    .some((line) => {
+      if (!line.includes("wlink")) return false;
+      try {
+        const row = JSON.parse(line);
+        return (
+          row.ty === "pkglistoutput-v1" &&
+          row.category === "board-util" &&
+          row.name === "wlink" &&
+          Array.isArray(row.vers) &&
+          row.vers.some((v: any) => v.semver)
+        );
+      } catch {
+        return false;
+      }
+    });
+}
+export function classify(c: any, raw = "", cliHasWlink = false) {
   const msg = c.error ?? "";
   if (c.status === "passed") return "通过";
   if (limited(c.id, c.status, msg, c.actual?.upstream ?? ""))
     return "GitHub 限流";
   if (c.status === "failed") {
+    if (
+      c.id === "SDK-DOWNLOAD" &&
+      c.actual?.totals?.length &&
+      c.actual?.expectedTotal &&
+      !c.actual.totals.includes(c.actual.expectedTotal)
+    )
+      return "下载总量与悬浮提示不一致";
     if (c.id === "SDK-DOWNLOAD" && msg.includes("无可见下载进度"))
       return "已知特征 #304";
     if (
@@ -31,7 +60,11 @@ export function classify(c: any, raw = "") {
           v?.rows?.length === 0,
       )
     )
-      return "wlink 搜索为空，疑似 #272";
+      return cliHasWlink &&
+        a.before?.rows?.length &&
+        !a.before.rows.includes("board-util")
+        ? "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）"
+        : "wlink 搜索为空，原因待查";
     if (a?.notices?.some((v: string) => /^Ruyi version Ruyi /.test(v)))
       return "版本提示重复 Ruyi";
     return "业务断言失败";
@@ -107,6 +140,12 @@ function scan(p: Plan) {
     findings: Finding[] = [],
     errors: string[] = [];
   const expected = [...p.work];
+  const incomplete = new Set<string>();
+  const primary = p.e.stable + "/" + p.r.stable;
+  const keyFor = (t: Probe) =>
+    p.keys.find(
+      (k) => k === t.ext + "/" + t.cli || k.endsWith("/" + t.ext + "/" + t.cli),
+    ) ?? primary;
   const sources = reports();
   if (p.full) {
     for (const [backend, modes] of [
@@ -132,8 +171,10 @@ function scan(p: Plan) {
             r.cleanupError ||
             (r.mode === "host" ? r.exitCode !== 0 : !r.matched),
         )
-      )
+      ) {
         errors.push(job + " 历史对照异常");
+        incomplete.add(primary);
+      }
     }
   }
   const add = (task: Probe) => {
@@ -179,6 +220,7 @@ function scan(p: Plan) {
           .map((item: any) => ({ ...x, item })),
       );
       if (hits.length !== 1) {
+        incomplete.add(keyFor(t));
         errors.push([t.name, t.mode, c.id, "报告数", hits.length].join(" "));
         continue;
       }
@@ -186,11 +228,18 @@ function scan(p: Plan) {
         log = join(root, dirname(file), "raw.log");
       if (r.cleanupError || r.failureKind)
         errors.push(file + " " + (r.failureKind ?? "cleanup"));
+      if (
+        r.failureKind ||
+        r.cleanupError ||
+        !["passed", "failed"].includes(item.status)
+      )
+        incomplete.add(keyFor(t));
       const reason = classify(
         item,
         item.status !== "passed" && fs.existsSync(log)
           ? fs.readFileSync(log, "utf8")
           : "",
+        item.status === "failed" && t.backend === "real" && hasWlink(file),
       );
       const task = { ...t, id: c.id };
       const row: Finding = {
@@ -205,11 +254,24 @@ function scan(p: Plan) {
         item.status === "failed" ||
         ["启动异常", "网络异常", "UI 定位异常"].includes(reason)
       ) {
+        if (
+          item.status === "not-run" &&
+          findings.some((f) => f.file === file && f.retry)
+        ) {
+          continue;
+        }
         row.retry = add(task);
         if (
           item.status === "failed" &&
-          row.controls.length === 0 &&
-          retries.length < 16
+          !findings.some(
+            (f) =>
+              f !== row &&
+              f.reason === reason &&
+              f.task.backend === task.backend &&
+              f.task.ext === task.ext &&
+              f.task.cli === task.cli &&
+              reason !== "业务断言失败",
+          )
         ) {
           const ext = t.ext === p.e.stable ? p.e.previous : p.e.stable;
           if (ext && t.mode !== "cli")
@@ -222,7 +284,12 @@ function scan(p: Plan) {
     }
   }
   const problems = findings.filter((f) => f.status !== "passed");
-  write("analysis.json", { findings, errors: [...new Set(errors)], retries });
+  write("analysis.json", {
+    findings,
+    errors: [...new Set(errors)],
+    retries,
+    incomplete: [...incomplete],
+  });
   output("retries", retries);
   summary(
     [
@@ -244,9 +311,13 @@ function finish(p: Plan) {
     findings,
     errors,
     retries,
-  }: { findings: Finding[]; errors: string[]; retries: Probe[] } = read(
-    "collected/p2-analysis/analysis.json",
-  );
+    incomplete = [],
+  }: {
+    findings: Finding[];
+    errors: string[];
+    retries: Probe[];
+    incomplete?: string[];
+  } = read("collected/p2-analysis/analysis.json");
   const rows = reports();
   const checks = retries.map((t) => {
     const hits = rows.filter((a) => a.job === t.name && matches(a.r, t));
@@ -264,7 +335,9 @@ function finish(p: Plan) {
     return {
       ...t,
       status: c?.status ?? "not-run",
-      reason: c ? classify(c) : "缺报告",
+      reason: c
+        ? classify(c, "", t.backend === "real" && hasWlink(hits[0].file))
+        : "缺报告",
       file: hits[0]?.file,
     };
   });
@@ -290,19 +363,32 @@ function finish(p: Plan) {
         );
       const verdict = !repeat
         ? "需人工分析"
-        : repeat.status === "passed"
-          ? "未复现，保留首轮失败"
-          : repeat.status === "failed" && repeat.reason === f.reason
-            ? "同类断言再次失败"
-            : "复验结果不一致";
+        : repeat.status === "not-run"
+          ? "复验证据缺失"
+          : repeat.status === "passed"
+            ? "未复现，保留首轮失败"
+            : repeat.status === "failed" && repeat.reason === f.reason
+              ? "同类断言再次失败"
+              : "复验结果不一致";
       return { ...f, verdict, repeat, controls, indication };
     });
   const complete =
     errors.length === 0 &&
     findings.every((f) => ["passed", "failed"].includes(f.status));
   const ledger = { ...p.seen };
-  if (complete)
-    for (const key of p.keys) ledger[key] = process.env.GITHUB_RUN_ID!;
+  // A comparison never changes the result of a completed primary run.
+  const recorded = p.keys.filter(
+    (key) =>
+      !incomplete.includes(key) &&
+      findings.some((f) => key.endsWith(f.task.ext + "/" + f.task.cli)) &&
+      !issues.some(
+        (f) =>
+          key.endsWith(f.task.ext + "/" + f.task.cli) &&
+          f.retry &&
+          (!f.repeat || !["passed", "failed"].includes(f.repeat.status)),
+      ),
+  );
+  for (const key of recorded) ledger[key] = process.env.GITHUB_RUN_ID!;
   if (p.mode === "auto" || p.mode === "force") write("ledger.json", ledger);
   write("verdict.json", {
     run: process.env.GITHUB_RUN_ID,
@@ -311,7 +397,7 @@ function finish(p: Plan) {
     issues,
     checks,
     first: findings.length,
-    recorded: complete ? p.keys : [],
+    recorded,
   });
   summary(
     [
@@ -319,7 +405,7 @@ function finish(p: Plan) {
       "首轮 " +
         findings.length +
         " 项，记录组合 " +
-        (complete ? p.keys.length : 0) +
+        recorded.length +
         " 个。记录表示已执行，不代表通过。",
       ...errors,
       ...issues.map(

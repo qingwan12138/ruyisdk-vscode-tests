@@ -141,6 +141,20 @@ export function summary(s: string) {
   if (process.env.GITHUB_STEP_SUMMARY)
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, s + "\n\n");
 }
+export function newest(items: any[], branch: string, run: string | undefined) {
+  return items
+    .filter(
+      (a) =>
+        !a.expired &&
+        a.workflow_run?.head_branch === branch &&
+        String(a.workflow_run.id) !== run &&
+        a.workflow_run.head_repository_id === a.workflow_run.repository_id,
+    )
+    .sort(
+      (a, b) =>
+        Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id,
+    )[0];
+}
 function load(): Ledger {
   const {
     GITHUB_REPOSITORY: repo,
@@ -148,18 +162,18 @@ function load(): Ledger {
     GITHUB_RUN_ID: run,
   } = process.env;
   if (!repo || !branch) return {};
-  const items = JSON.parse(
+  const pages = JSON.parse(
     gh(
       "api",
+      "--paginate",
+      "--slurp",
       "repos/" + repo + "/actions/artifacts?name=p2-ledger&per_page=100",
     ),
-  ).artifacts;
-  const last = items.find(
-    (a: any) =>
-      !a.expired &&
-      a.workflow_run?.head_branch === branch &&
-      String(a.workflow_run.id) !== run &&
-      a.workflow_run.head_repository_id === a.workflow_run.repository_id,
+  );
+  const last = newest(
+    pages.flatMap((page: any) => page.artifacts),
+    branch,
+    run,
   );
   if (!last) return {};
   gh(
@@ -173,6 +187,10 @@ function load(): Ledger {
   );
   const state = JSON.parse(fs.readFileSync("previous/ledger.json", "utf8"));
   assert.ok(state && typeof state === "object" && !Array.isArray(state));
+  assert.ok(
+    Object.values(state).every((v) => typeof v === "string" && /^\d+$/.test(v)),
+    "无效的版本运行记录",
+  );
   return state;
 }
 export type Plan = ReturnType<typeof plan> & {
@@ -222,6 +240,18 @@ if (require.main === module) {
         (p.work.length ? "手动兼容性检查" : "组合已验证，本次不运行测试")),
   );
   output("plan", p);
+  if (
+    mode === "auto" &&
+    !p.full &&
+    !p.work.length &&
+    process.env.GITHUB_OUTPUT
+  ) {
+    fs.writeFileSync("ledger.json", JSON.stringify(seen, null, 2));
+    summary(
+      "版本未变化，未重跑。上次主组合运行编号 " +
+        seen[e.stable + "/" + r.stable],
+    );
+  }
   console.log(JSON.stringify(p, null, 2));
   if (process.env.GITHUB_OUTPUT)
     fs.writeFileSync("plan.json", JSON.stringify(p, null, 2));

@@ -65,6 +65,12 @@ jobs:
           name: p2-plan
           path: plan.json
           retention-days: 14
+      - uses: actions/upload-artifact@v6
+        if: hashFiles('ledger.json') != ''
+        with:
+          name: p2-ledger
+          path: ledger.json
+          retention-days: 90
   full:
     needs: discover
     if: inputs.mode != 'plan' && fromJSON(needs.discover.outputs.plan).full
@@ -91,7 +97,7 @@ jobs:
       label: ${{ matrix.task.name }}
   analyze:
     needs: [discover, full, compatibility]
-    if: "!cancelled() && needs.discover.result == 'success' && inputs.mode != 'plan'"
+    if: "!cancelled() && needs.discover.result == 'success' && inputs.mode != 'plan' && (fromJSON(needs.discover.outputs.plan).full || fromJSON(needs.discover.outputs.plan).work[0].name != '')"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:

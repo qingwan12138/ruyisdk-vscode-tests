@@ -473,3 +473,40 @@ test("failure classification requires evidence and preserves assertion status", 
   assert.equal(err("blocked", "missing tool"), "前置条件阻塞");
   assert.equal(err("script", "unexpected"), "脚本异常");
 });
+
+import { newest } from "./discover";
+test("ledger lookup is branch-local and independent of API ordering", () => {
+  const item = (id: number, branch = "branch") => ({
+    id,
+    created_at: "2026-01-0" + id,
+    workflow_run: {
+      id,
+      head_branch: branch,
+      repository_id: 1,
+      head_repository_id: 1,
+    },
+  });
+  const rows = [
+    item(1),
+    item(5, "main"),
+    item(2),
+    item(4),
+    { ...item(3), expired: true },
+  ];
+  assert.equal(newest(rows, "branch", "4").id, 2);
+  assert.equal(newest(rows, "other", "4"), undefined);
+});
+test("an empty wlink query alone cannot establish the historical signature", () => {
+  const c = {
+    status: "failed",
+    id: "PKG-04",
+    actual: {
+      search: { message: "Searching 'wlink': No results found.", rows: [] },
+      before: { rows: ["emulator"] },
+    },
+  };
+  assert.doesNotMatch(classify(c), /#272/);
+  assert.match(classify(c, "", true), /#272/);
+  c.actual.before.rows.push("board-util");
+  assert.doesNotMatch(classify(c, "", true), /#272/);
+});
