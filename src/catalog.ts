@@ -17,6 +17,7 @@ const host = {
 };
 
 const extra = [
+  ["BETA-EMPTY", "explore", "创建虚拟环境并选择 generic，无可用工具链", "显示无工具链错误并停止创建", "fixture"],
   ["BETA-CANCEL", "explore", "安装 gcc 后点击进度通知中的 Cancel", "模拟安装进程提前结束", "fixture"],
   ["BETA-COUNT", "explore", "展开 emulator 和 board-util", "英文包数和版本数使用正确单复数", "fixture"],
   [

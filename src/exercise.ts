@@ -623,6 +623,25 @@ export async function exercise(id: string, a: any) {
       }
       return;
     }
+    case "BETA-EMPTY": {
+      if (cfg.backend !== "fixture") throw new Blocked("需要固定索引");
+      const dir = dirname(cfg.ruyi);
+      const marker = join(dir, "empty-tools");
+      fs.writeFileSync(marker, "");
+      try {
+        await new Workbench().executeCommand("RuyiSDK: Create a New Venv");
+        const profile = await InputBox.create(12000);
+        await profile.setText("generic");
+        await profile.confirm();
+        await notice(/No toolchains|Failed to create venv/, a);
+        a.query = JSON.parse(fs.readFileSync(join(dir,"empty-result"),"utf8"));
+        assert.equal(a.notices.at(-1), "No toolchains are available on the current host.");
+        assert.doesNotMatch(fs.readFileSync(cfg.calls,"utf8"), /"venv"/);
+      } finally {
+        fs.rmSync(marker, {force:true});
+      }
+      return;
+    }
     case "BETA-CANCEL": {
       if (cfg.backend !== "fixture") throw new Blocked("仅支持模拟安装");
       const marker = join(dirname(cfg.ruyi), "cancel-test");
