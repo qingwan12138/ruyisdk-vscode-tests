@@ -118,7 +118,10 @@ import { By, Workbench, WebView } from "vscode-extension-tester";
 export async function openPackages() {
   const driver = browser.driver;
   const control = await driver.wait(
-    async () => await new ActivityBar().getViewControl("RuyiSDK"),
+    async () =>
+      await new ActivityBar().getViewControl(
+        cfg.version === "0.1.7" ? "Ruyi" : "RuyiSDK",
+      ),
     20000,
   );
   const view = await control!.openView();
