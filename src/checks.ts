@@ -564,3 +564,52 @@ test("a fixture alone cannot establish that a historical issue no longer reprodu
   assert.equal(describe([f]).environment.length, 1);
   assert.deepEqual(describe([f]).clear, []);
 });
+import { events, matchIssues } from "./publish";
+test("issue review includes closed and open, avoids generic matches", () => {
+  const issues = [
+    { number: 304, state: "open" as const, title: "下载进度" },
+    { number: 272, state: "closed" as const, title: "wlink 搜索" },
+  ];
+  assert.equal(matchIssues("历史特征 #272", issues)[0].state, "closed");
+  assert.equal(matchIssues("已知特征 #304", issues)[0].number, 304);
+  assert.deepEqual(matchIssues("业务断言失败", issues), []);
+});
+test("notifications are scoped and replay safe", () => {
+  const row = {
+    id: "PKG-04",
+    ext: "0.1.8",
+    cli: "0.55.0",
+    mode: "ui",
+    backend: "real",
+    status: "failed",
+    reason: "业务断言失败",
+    repeat: "同类断言再次失败",
+    related: [],
+  };
+  const b = {
+    run: "20",
+    mode: "dev",
+    full: false,
+    complete: true,
+    rows: [row],
+  };
+  assert.equal(events(b, []).length, 1);
+  assert.deepEqual(events(b, [b]), []);
+  const old = { ...b, run: "19" };
+  assert.equal(
+    events({ ...b, rows: [{ ...row, status: "passed" }] }, [old]).length,
+    1,
+  );
+  assert.deepEqual(
+    events({ ...b, rows: [{ ...row, status: "passed", cli: "0.54.0" }] }, [
+      old,
+    ]),
+    [],
+  );
+  const env = { ...row, status: "environment" };
+  assert.equal(
+    events({ ...b, rows: [env] }, [{ ...old, rows: [env] }]).length,
+    1,
+  );
+  assert.equal(events({ ...b, rows: [], full: true }, []).length, 1);
+});

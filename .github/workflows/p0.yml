@@ -4,10 +4,10 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core]
+        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core, report]
         default: baseline
       version:
-        description: Extension tag, latest or full upstream SHA
+        description: Extension tag, latest or full upstream SHA or report run ID
         default: latest
       module:
         default: all
@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   manual:
-    if: github.event_name == 'workflow_dispatch' && !contains(fromJSON('["auto","force","plan","dev","compat","core"]'), inputs.mode)
+    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'report' && !contains(fromJSON('["auto","force","plan","dev","compat","core"]'), inputs.mode)
     uses: ./.github/workflows/suite.yml
     with:
       mode: ${{ inputs.mode }}
@@ -170,3 +170,92 @@ jobs:
           name: p2-ledger
           path: ledger.json
           retention-days: 90
+
+  publication:
+    needs: conclude
+    if: "!cancelled() && github.repository == 'qingwan12138/ruyisdk-vscode-tests' && (github.ref_name == 'main' || github.ref_name == 'codex/p2-automation') && (inputs.mode == 'report' || contains(fromJSON('[\"success\",\"failure\"]'), needs.conclude.result))"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency: p2-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run checks
+      - name: Read verdict and upstream issue index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.mode == 'report' && inputs.version || github.run_id }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '.head_repository.full_name + ":" + .path')" == "$GITHUB_REPOSITORY:.github/workflows/p0.yml" ]]
+          gh run download "$SOURCE_RUN" -D reports/input
+          gh api --paginate 'repos/ruyisdk/ruyisdk-vscode-extension/issues?state=all&per_page=100' --jq '.[] |select(.pull_request==null)|{number,title,state}' >reports/p2-index.jsonl
+          prev=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=p2-history&per_page=100" --jq '[.artifacts[]|select(.expired==false and (.workflow_run.head_branch=="codex/p2-automation" or .workflow_run.head_branch=="main") and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
+          if [[ -n "$prev" ]]; then gh run download "$prev" -n p2-history -D reports/previous; fi
+          node dist/publish.js reports/input "$SOURCE_RUN"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: p2-review
+          path: reports/review
+          retention-days: 14
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: reports/site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - uses: actions/upload-artifact@v6
+        with:
+          name: p2-history
+          path: reports/site/records.json
+          retention-days: 90
+      - uses: actions/upload-artifact@v6
+        with:
+          name: p2-notice
+          path: reports/notice.json
+          retention-days: 7
+
+  notify:
+    needs: publication
+    if: "!cancelled() && needs.publication.result == 'success'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: read
+      issues: write
+    concurrency: p2-notify
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: p2-notice
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const {run,digest,send}=require('./notice.json')
+            const repo=context.repo
+            const title='RuyiSDK 自动化回归通知'
+            const marker='<!-- p2-notify:'+run+' -->'
+            const body=marker+'\n'+digest
+            const list=await github.paginate(github.rest.issues.listForRepo,{...repo,state:'all',creator:'github-actions[bot]',per_page:100})
+            const issue=list.find(i=>i.title===title && !i.pull_request)
+            if(!issue) {
+              await github.rest.issues.create({...repo,title,body:'订阅本帖可接收完整回归、疑似新增或恢复、连续环境异常通知。关闭本帖可暂停通知。\n\n'+body})
+              return
+            }
+            if(!send || issue.state==='closed' || issue.body.includes(marker))return core.info('无需重复通知')
+            const args={...repo,issue_number:issue.number}
+            const comments=await github.paginate(github.rest.issues.listComments,args)
+            if(!comments.some(c=>c.body.includes(marker)))await github.rest.issues.createComment({...args,body})
+

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>RuyiSDK · 回归看板</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f6fa;
+      color: #162d44;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+    }
+    header {
+      background: #102b43;
+      color: white;
+      padding: 20px 0;
+    }
+    main,
+    header div {
+      width: min(1100px, 93%);
+      margin: auto;
+    }
+    header b {
+      letter-spacing: 1px;
+    }
+    header a {
+      color: #99e7db;
+      float: right;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 14px;
+    }
+    a {
+      color: #006e82;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    section,
+    .row,
+    summary,
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    section {
+      margin: 30px 0 18px;
+    }
+    article {
+      background: white;
+      padding: 22px;
+      border: 1px solid #dce5ee;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1.4fr;
+      gap: 16px;
+    }
+    strong {
+      font-size: 42px;
+      display: block;
+      color: #007967;
+    }
+    small,
+    p {
+      color: #526a81;
+    }
+    select,
+    input,
+    button {
+      border: 1px solid #ccd8e4;
+      border-radius: 8px;
+      font: inherit;
+      padding: 7px 10px;
+      background: white;
+      color: inherit;
+      max-width: 100%;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-size: 13px;
+    }
+    button:hover,
+    button.active {
+      background: #e6f6f3;
+      border-color: #52ac9b;
+    }
+    .bar {
+      margin: 5px 0;
+      font-size: 13px;
+    }
+    .bar span {
+      width: 74px;
+    }
+    .bar b {
+      width: 50px;
+      text-align: right;
+    }
+    meter {
+      flex: 1;
+      min-width: 24px;
+      height: 14px;
+    }
+    meter::-webkit-meter-optimum-value {
+      background: #139583;
+    }
+    details {
+      border-top: 1px solid #e3ebf2;
+      margin-top: 10px;
+      padding-top: 10px;
+    }
+    summary b {
+      min-width: 145px;
+    }
+    em {
+      font-style: normal;
+      font-size: 13px;
+      color: #a24320;
+      background: #fff0e7;
+      border-radius: 6px;
+      padding: 3px 9px;
+    }
+    em.ok {
+      color: #006758;
+      background: #def6ee;
+    }
+    img {
+      max-width: 100%;
+      display: block;
+      margin-top: 14px;
+    }
+    code {
+      font-size: 14px;
+    }
+    footer {
+      padding: 8px 0 32px;
+      color: #526a81;
+    }
+    @media (max-width: 780px) {
+      .grid {
+        display: block;
+      }
+      article {
+        padding: 16px;
+      }
+      summary {
+        gap: 5px;
+      }
+      h1 {
+        font-size: 23px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <a href="https://github.com/qingwan12138/ruyisdk-vscode-tests">GitHub ↗</a
+      ><b>◈ RuyiSDK</b>　/　VS Code
+    </div>
+  </header>
+  <main>
+    <section>
+      <h1>自动化回归看板</h1>
+      <select id="batch" aria-label="运行批次"></select>
+    </section>
+    <div class="grid">
+      <article id="score">正在加载…</article>
+      <article id="modules"></article>
+      <article id="trend"></article>
+    </div>
+    <article>
+      <h2>版本与测试环境</h2>
+      <div id="matrix"></div>
+    </article>
+    <article>
+      <div class="row">
+        <h2>用例详情</h2>
+        <input
+          type="search"
+          placeholder="搜索用例、模块或原因"
+          id="query"
+          aria-label="搜索"
+        /><select id="filter" aria-label="结果筛选">
+          <option value="">全部结果</option>
+          <option value="failed">断言失败</option>
+          <option value="passed">通过</option>
+          <option value="other">其他状态</option>
+        </select>
+      </div>
+      <div id="rows"></div>
+    </article>
+    <footer>
+      按首次执行计数，复测单列。不同范围的通过率不可直接比较。截图经审核后公开，完整日志与其他截图见
+      Actions 产物，受保留期限制。
+    </footer>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+    const count = (a) => a.filter((x) => x.status === "passed").length,
+      ratio = (a) => count(a) + " / " + a.length;
+    const labels = {
+      sdk: "SDK 管理",
+      packages: "包管理",
+      build: "源码编译",
+      news: "新闻",
+      venv: "虚拟环境",
+      host: "扩展宿主",
+    };
+    const states = {
+      passed: "通过",
+      failed: "断言失败",
+      blocked: "阻塞",
+      environment: "环境异常",
+      script: "脚本异常",
+      skipped: "跳过",
+      "not-run": "未执行",
+    };
+    Promise.all(
+      ["records", "cases"].map((x) =>
+        fetch(x + ".json", { cache: "no-store" }).then((r) => r.json()),
+      ),
+    )
+      .then(([data, cases]) => {
+        const def = (r) => cases.find((c) => c.id === r.id) || {},
+          mod = (r) => labels[def(r).module] || "其他";
+        const label = (b) =>
+          (b.full ? "完整矩阵 · " : "专项 · ") + b.mode + " #" + b.run;
+        el("batch").innerHTML = data
+          .map((b) => "<option>" + esc(label(b)) + "</option>")
+          .join("");
+        function render() {
+          const i = el("batch").selectedIndex,
+            b = data[i],
+            a = b.rows;
+          el("score").innerHTML =
+            "<h2>首次通过率 " +
+            (b.complete ? "" : "· 数据不完整") +
+            "</h2><strong>" +
+            (a.length ? ((100 * count(a)) / a.length).toFixed(1) + "%" : "—") +
+            "</strong>" +
+            ratio(a) +
+            " 通过 · " +
+            a.filter((r) => r.status === "failed").length +
+            ' 失败<p><a href="https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/' +
+            esc(b.run) +
+            '">原始日志与附件 ↗</a></p>';
+          el("modules").innerHTML =
+            "<h2>模块通过数</h2>" +
+            Object.values(labels)
+              .map((m) => {
+                const arr = a.filter((r) => mod(r) === m);
+                return (
+                  '<div class="bar"><span>' +
+                  m +
+                  '</span><meter max="' +
+                  (arr.length || 1) +
+                  '" value="' +
+                  count(arr) +
+                  '"></meter><b>' +
+                  (arr.length ? ratio(arr) : "—") +
+                  "</b></div>"
+                );
+              })
+              .join("");
+          el("trend").innerHTML =
+            "<h2>近期通过率趋势</h2>" +
+            data
+              .slice(0, 5)
+              .map(
+                (x, j) =>
+                  '<button class="' +
+                  (i === j ? "active" : "") +
+                  '">' +
+                  esc(label(x)) +
+                  "<b>" +
+                  (x.rows.length
+                    ? Math.round((100 * count(x.rows)) / x.rows.length) + "%"
+                    : "—") +
+                  "</b></button>",
+              )
+              .join("");
+          el("trend")
+            .querySelectorAll("button")
+            .forEach(
+              (btn, j) =>
+                (btn.onclick = () => {
+                  el("batch").selectedIndex = j;
+                  render();
+                }),
+            );
+          const version = (r) =>
+            [
+              r.ext.length === 40 ? r.ext.slice(0, 8) : r.ext,
+              r.backend === "fixture" ? "模拟数据" : "Ruyi " + r.cli,
+            ].join("　/　");
+          el("matrix").innerHTML = [...new Set(a.map(version))]
+            .map(
+              (v) =>
+                '<div class="row"><code>' +
+                esc(v) +
+                "</code><b>" +
+                ratio(a.filter((r) => version(r) === v)) +
+                " 通过</b></div>",
+            )
+            .join("");
+          const f = el("filter").value,
+            q = el("query").value.toLowerCase();
+          el("rows").innerHTML =
+            a
+              .filter(
+                (r) =>
+                  (!f ||
+                    f === r.status ||
+                    (f === "other" &&
+                      !["passed", "failed"].includes(r.status))) &&
+                  [r.id, mod(r), r.reason].join(" ").toLowerCase().includes(q),
+              )
+              .sort(
+                (x, y) =>
+                  Number(y.status === "failed") - Number(x.status === "failed"),
+              )
+              .map(
+                (r) =>
+                  "<details><summary><b>▸ " +
+                  esc(r.id) +
+                  "</b><small>" +
+                  mod(r) +
+                  " · " +
+                  esc(r.mode) +
+                  " · " +
+                  esc(version(r)) +
+                  '</small><em class="' +
+                  (r.status === "passed" ? "ok" : "") +
+                  '">' +
+                  esc(states[r.status] || r.status) +
+                  "</em></summary><p>" +
+                  esc(
+                    [r.reason, r.note, r.repeat, r.group]
+                      .filter(Boolean)
+                      .join(" · "),
+                  ) +
+                  "</p>操作　" +
+                  esc(def(r).steps) +
+                  "<br>预期　" +
+                  esc(def(r).expected) +
+                  "<br>" +
+                  (r.related || [])
+                    .map(
+                      (t) =>
+                        '<a href="https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/' +
+                        Number(t.number) +
+                        '">相关 #' +
+                        Number(t.number) +
+                        " · " +
+                        esc(t.state) +
+                        " " +
+                        esc(t.title) +
+                        " ↗</a><br>",
+                    )
+                    .join("") +
+                  (r.image
+                    ? '<img alt="失败现场" src="' + esc(r.image) + '">'
+                    : "") +
+                  "</details>",
+              )
+              .join("") || "没有匹配的记录";
+        }
+        for (const id of ["batch", "query", "filter"]) el(id).oninput = render;
+        render();
+      })
+      .catch(
+        () =>
+          (el("score").textContent = "报告读取失败，请刷新或查看 Actions。"),
+      );
+  </script>
+</html>
