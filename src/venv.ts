@@ -30,14 +30,33 @@ async function pick(prompt: string, value: string) {
 async function wizard(a: any, emulators = false, kind = "Disabled") {
   // Success notifications carry no destination. Discard earlier completions and
   // require the matching child exit before using this notification as evidence.
-  for (const n of await new Workbench().getNotifications()) {
-    if (
-      /Venv created successfully|Failed to create venv/.test(
-        await n.getMessage(),
-      )
-    )
-      await n.dismiss();
-  }
+  // Hovering over a toast pauses auto-dismiss. Move off it and observe the
+  // actual disappearance instead of racing ExTester's hover-only close button.
+  await browser.driver.actions().move({ x: 12, y: 12 }).perform();
+  a.previousNotificationsCleared = await browser.driver.wait(
+    async () => {
+      try {
+        for (const n of await new Workbench().getNotifications()) {
+          if (
+            /Venv created successfully|Failed to create venv/.test(
+              await n.getMessage(),
+            )
+          )
+            return false;
+        }
+        return true;
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          error.name === "StaleElementReferenceError"
+        )
+          return false;
+        throw error;
+      }
+    },
+    25000,
+    "上一轮虚拟环境创建通知仍可见",
+  );
   if (kind !== "Invalid")
     await new Workbench().executeCommand("RuyiSDK: Create a New Venv");
   await pick("Select a profile", "generic");
