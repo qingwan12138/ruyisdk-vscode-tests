@@ -1,6 +1,6 @@
 # 运行指南
 
-[返回项目首页](../README.md) · [用例清单](cases.md) · [矩阵汇总与专项验证](stability.md)
+[返回项目首页](../README.md) · [用例清单](cases.md) · [矩阵汇总与专项验证](archive/stability.md)
 
 ## Windows 快速开始
 
@@ -49,7 +49,7 @@ gh workflow run p0.yml --ref main -f mode=all -f backend=real -f version=$ref
 gh run list --branch main
 ```
 
-[完整矩阵汇总步骤](stability.md#单次矩阵)包括产物下载与逐项核对。
+[完整矩阵汇总步骤](archive/stability.md#单次矩阵)包括产物下载与逐项核对。
 
 在 Ubuntu 24.04 上使用 Xvfb、ChromeDriver 150.0.7871.124 及 npm 缓存。独立任务最长 30 分钟，失败也上传 reports，保留 7 天。用 `gh run view RUN_ID --log` 和 `gh run download RUN_ID -D reports/cloud-RUN_ID` 复查。大工具链会消耗数百 MiB 下载流量，排查时优先单条执行。
 
@@ -59,7 +59,7 @@ gh run list --branch main
 
 ## 历史对照与报告
 
-工作流另提供独立的 [curl 进度对照和升级测试](stability.md)，分别使用模式 `curl`、`upgrade`。
+工作流另提供独立的 [curl 进度对照和升级测试](archive/stability.md)，分别使用模式 `curl`、`upgrade`。
 
 ```powershell
 npm run baseline -- --version 0.1.8
@@ -80,6 +80,6 @@ gh run download $run -D "reports/cloud-$run"
 npm run report:matrix -- "reports/cloud-$run"
 ```
 
-查看目录下的 matrix.md 和 matrix.json。任务异常、缺失、重复或断言失败会保留非零退出码。Linux 汇总默认将 SDK-13 标为证据不全。可在目录后追加同一提交的三份 Windows report.json 路径，分别来自[命令行、通知和横幅升级](stability.md)。在 Windows 运行这三次测试之前设置 `$env:GITHUB_SHA = git rev-parse HEAD`，结束后移除该环境变量。
+查看目录下的 matrix.md 和 matrix.json。任务异常、缺失、重复或断言失败会保留非零退出码。Linux 汇总默认将 SDK-13 标为证据不全。可在目录后追加同一提交的三份 Windows report.json 路径，分别来自[命令行、通知和横幅升级](archive/stability.md)。在 Windows 运行这三次测试之前设置 `$env:GITHUB_SHA = git rev-parse HEAD`，结束后移除该环境变量。
 
 普通断言失败时，工具在对应 report.json 旁写入 draft-编号.md，使用本地截图。重新汇总会覆盖草稿，编辑前另存。核对实际步骤、版本、错误内容和截图，脱敏并检索已有问题后再按[预览流程](issue-workflow.md)替换为原生附件地址。不会自动上传或提交。

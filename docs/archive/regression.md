@@ -1,6 +1,6 @@
 # P1 回归与问题索引
 
-[测试提交 72b9da6](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/72b9da67d6d6faa109ca025976fe2b826395ac87) · [完整矩阵](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49780530388) · [运行说明](stability.md) · [首轮记录](cases.md)
+[测试提交 72b9da6](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/72b9da67d6d6faa109ca025976fe2b826395ac87) · [完整矩阵](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49780530388) · [运行说明](stability.md) · [首轮记录](../cases.md)
 
 2026-12-16 快照。12 个 Linux 任务中普通回归 60/62 通过，另有 6 次历史检查符合预期。首轮有两项 GitHub 限流阻塞，重跑整个 fixture-setup 任务后 6 项均通过。Windows 另验三种升级路径，命令行安装通过，两个重启扩展按钮均复现中文异常。
 

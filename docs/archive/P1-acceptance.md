@@ -1,6 +1,6 @@
 # RuyiSDK VS Code 插件自动化测试 · P1 收尾验收
 
-2026-12-16 · [测试提交 34d2f3f](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/34d2f3f7df1b85b25691e9aba9297c21e499bd01) · [完整矩阵](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496) · [逐项数据](P1-49827351496.json) · [手测步骤与前置条件](cases.md)
+2026-12-16 · [测试提交 34d2f3f](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/34d2f3f7df1b85b25691e9aba9297c21e499bd01) · [完整矩阵](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496) · [逐项数据](P1-49827351496.json) · [手测步骤与前置条件](../cases.md)
 
 **P1 已执行完整回归，未达到全绿。** 13 个 Linux 任务中 11 个成功，2 个未通过。普通回归 61 项，58 通过（95.1%）、1 断言失败、2 限流阻塞、0 跳过、0 未执行。8 项历史检查符合预期。固定 curl 复现、历史插件 #271 和 #272 的预期失败均未算作普通通过。
 
