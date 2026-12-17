@@ -63,48 +63,90 @@ async function details(a: any, pattern: RegExp, token: string) {
   assert.ok(a.text.includes(token));
 }
 
-// Observe native WebDriver input without dispatching events or changing focus.
+// ExTester can see the toast while VS Code is still replacing the progress
+// notification. Only click once the actual button is stable and unobstructed.
 async function updateDetails(a: any) {
-  await browser.driver.executeScript(() => {
-    const events: unknown[] = [];
-    const controller = new AbortController();
-    const start = performance.now();
-    for (const type of ["pointerdown", "pointerup", "click", "keydown"])
-      document.addEventListener(
-        type,
-        (e) => {
-          const el = e.target as HTMLElement;
-          const button = el.closest('[role="button"],button');
-          const box = el.getBoundingClientRect();
-          events.push({
-            type,
-            ms: Math.round(performance.now() - start),
-            trusted: e.isTrusted,
-            action: button?.textContent?.trim().slice(0, 50),
-            target: el.className.toString().slice(0, 80),
-            x: Math.round(box.x),
-            y: Math.round(box.y),
-            focused: document.hasFocus(),
-          });
-        },
-        { capture: true, signal: controller.signal },
-      );
-    (window as any).__finishUpdateTrace = () => {
-      controller.abort();
-      return events;
-    };
-  });
+  const driver = browser.driver;
+  const failure = /Failed to update package index/;
+  await notice(failure, a, undefined, 30000);
+  let previous = "",
+    since = 0;
+  a.detailsTarget = [];
+  const button = await driver.wait(
+    async () => {
+      try {
+        for (const n of await new Workbench().getNotifications()) {
+          if (!failure.test(await n.getMessage())) continue;
+          for (const action of await n.getActions()) {
+            if ((await action.getTitle()) !== "View Details") continue;
+            const sample = await driver.executeScript<{
+              rect: number[];
+              ready: boolean;
+            }>((el: HTMLElement) => {
+              const b = el.getBoundingClientRect();
+              const target = document.elementFromPoint(
+                b.x + b.width / 2,
+                b.y + b.height / 2,
+              );
+              return {
+                rect: [b.x, b.y, b.width, b.height],
+                ready:
+                  document.hasFocus() &&
+                  b.width > 0 &&
+                  b.height > 0 &&
+                  el.contains(target) &&
+                  el.getAttribute("aria-disabled") !== "true",
+              };
+            }, action);
+            const key = JSON.stringify([await action.getId(), sample.rect]);
+            if (a.detailsTarget.length < 60) a.detailsTarget.push(sample);
+            if (!sample.ready) continue;
+            if (previous !== key) {
+              previous = key;
+              since = Date.now();
+            }
+            return Date.now() - since >= 300 ? action : false;
+          }
+        }
+      } catch (error) {
+        if (!(
+          error instanceof Error && error.name === "StaleElementReferenceError"
+        ))
+          throw error;
+      }
+      previous = "";
+      return false;
+    },
+    10000,
+    "View Details 按钮未稳定显示或被遮挡",
+    100,
+  );
+  if (!button) throw Error("未定位到 View Details");
+  // A WebDriver click response alone does not establish delivery to this button.
+  await driver.executeScript((el: HTMLElement) => {
+    const w = window as any;
+    w.__updateClick = false;
+    el.addEventListener(
+      "click",
+      (e) => {
+        w.__updateClick = e.isTrusted;
+      },
+      { capture: true, once: true },
+    );
+  }, button);
   try {
-    await notice(/Failed to update package index/, a, "View Details", 30000);
-    await compareError(a, "update");
+    await button.click();
+    a.detailsClicked = await driver.executeScript(
+      () => (window as any).__updateClick,
+    );
+    if (!a.detailsClicked)
+      throw Error("View Details 未收到 WebDriver 原生点击");
   } finally {
-    a.inputTrace = await browser.driver.executeScript(() => {
-      const w = window as any;
-      const result = w.__finishUpdateTrace();
-      delete w.__finishUpdateTrace;
-      return result;
+    await driver.executeScript(() => {
+      delete (window as any).__updateClick;
     });
   }
+  await compareError(a, "update");
 }
 
 async function compareError(a: any, op: string) {
