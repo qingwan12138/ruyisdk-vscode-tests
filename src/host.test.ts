@@ -48,12 +48,15 @@ suite("Installed VSIX", () => {
           return {
             command,
             hidden: menus.commandPalette.some((item: any) => item.command === command && item.when === "false"),
-            context: menus["view/item/context"].some((item: any) => item.command === command),
+            declared: ext.packageJSON.contributes.commands.some((item: any) => item.command === command),
+            context: name.startsWith("repo.")
+              ? menus["view/title"].some((item: any) => item.command === "ruyi.repo.manage")
+              : menus["view/item/context"].some((item: any) => item.command === command),
           };
         });
         console.log("BETA-MENU", JSON.stringify(checks));
         writeFileSync(join(config.out, "menus.json"), JSON.stringify(checks));
-        assert.ok(checks.every(c => c.hidden && c.context));
+        assert.ok(checks.every(c => c.hidden && c.declared && c.context));
       }
       await vscode.commands.executeCommand("ruyi.packages.clearSearch");
       if (config.backend === "real") {
