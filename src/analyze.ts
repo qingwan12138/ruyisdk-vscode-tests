@@ -100,14 +100,111 @@ export function classify(c: any, raw = "", cliHasWlink = false) {
     )[c.status] ?? "待分析"
   );
 }
-type Finding = {
+export type Finding = {
   task: Probe;
   status: string;
   reason: string;
   file: string;
   retry?: string;
-  controls: string[];
+  affectedBy?: string;
 };
+// Only merge explicit, shared signatures in the same environment.
+function signature(f: Finding) {
+  const issue = f.reason.match(
+    /^(?:历史特征|已知特征) (#271|#272|#304)(?:（|$)/,
+  )?.[1];
+  return issue ?? (f.reason === "版本提示重复 Ruyi" ? f.reason : undefined);
+}
+export function scheduleRetries(rows: Finding[]) {
+  const work: Probe[] = [];
+  const representatives = new Map<string, Finding>();
+  for (const f of rows) {
+    delete f.retry;
+    delete f.affectedBy;
+    if (
+      f.status !== "failed" &&
+      !["启动异常", "网络异常", "UI 定位异常"].includes(f.reason)
+    )
+      continue;
+    const { task: t } = f;
+    const shared = f.status === "failed" ? signature(f) : undefined;
+    const key = JSON.stringify([
+      t.ext,
+      t.cli,
+      t.backend,
+      shared ?? (f.status === "not-run" ? f.file : [t.mode, t.id]),
+    ]);
+    const other = representatives.get(key);
+    if (other) {
+      f.affectedBy = other.task.id;
+      continue;
+    }
+    representatives.set(key, f);
+    f.retry = "retry-" + work.length;
+    work.push({ ...t, name: f.retry });
+  }
+  return work;
+}
+export function describe(rows: Finding[]) {
+  const known = new Set<string>(),
+    candidates = new Set<string>(),
+    environment: string[] = [],
+    clear: string[] = [];
+  const tracking: Record<string, string> = {
+    "PKG-271": "#271",
+    "PKG-272": "#272",
+    "SDK-DOWNLOAD": "#304",
+  };
+  for (const f of rows) {
+    if (f.status === "passed") continue;
+    if (f.status !== "failed") {
+      environment.push(f.task.id + " " + f.reason);
+      continue;
+    }
+    const sig = signature(f);
+    if (sig?.startsWith("#")) known.add(sig);
+    else candidates.add(sig ?? f.task.id + " " + f.reason);
+  }
+  for (const [id, number] of Object.entries(tracking)) {
+    const cases = rows.filter(
+      (r) => r.task.id === id && r.task.backend === "real",
+    );
+    if (
+      cases.length &&
+      cases.every((r) => r.status === "passed") &&
+      !known.has(number)
+    )
+      clear.push(number);
+  }
+  const affected = rows.filter((f) => f.affectedBy).length;
+  const lines = [
+    "已知问题特征 " +
+      known.size +
+      " 组 · 待核实 " +
+      candidates.size +
+      " 组 · 关联失败 " +
+      affected +
+      " 项 · 非业务异常 " +
+      environment.length +
+      " 项",
+    "已知特征 " +
+      ([...known].join("、") || "无") +
+      "；真实检查通过且未复现 " +
+      (clear.join("、") || "无") +
+      "。未复现仅针对本次测试组合。",
+    "待核实 " +
+      ([...candidates].join("、") || "无") +
+      "。首次观察到的断言不等于新缺陷。",
+  ];
+  return {
+    known: [...known],
+    candidates: [...candidates],
+    environment,
+    clear,
+    affected,
+    lines,
+  };
+}
 const read = (f: string) => JSON.parse(fs.readFileSync(f, "utf8"));
 const write = (f: string, o: unknown) =>
   fs.writeFileSync(f, JSON.stringify(o, null, 2) + "\n");
@@ -156,52 +253,7 @@ function scan(p: Plan) {
         expected.push(
           probe(p.e.stable, p.r.stable, mode, backend, "", "results-"),
         );
-    for (const [job, count] of [
-      ["release", 3],
-      ["control", 3],
-      ["upgrade", 1],
-      ["curl", 1],
-    ] as const) {
-      const rows = sources.filter((a) => a.job === "results-" + job);
-      if (
-        rows.reduce((n, a) => n + a.r.cases.length, 0) !== count ||
-        rows.some(
-          ({ r }) =>
-            r.failureKind ||
-            r.cleanupError ||
-            (r.mode === "host" ? r.exitCode !== 0 : !r.matched),
-        )
-      ) {
-        errors.push(job + " 历史对照异常");
-        incomplete.add(primary);
-      }
-    }
   }
-  const add = (task: Probe) => {
-    const scheduled = retries.find(
-      (a) =>
-        a.ext === task.ext &&
-        a.cli === task.cli &&
-        a.id === task.id &&
-        a.backend === task.backend &&
-        a.mode === task.mode,
-    );
-    if (scheduled) return scheduled.name;
-    const name = "retry-" + retries.length;
-    retries.push({ ...task, name });
-    return name;
-  };
-  const control = (t: Probe) => {
-    const found = p.work.find(
-      (a) =>
-        a.ext === t.ext &&
-        a.cli === t.cli &&
-        a.backend === t.backend &&
-        a.id === t.id &&
-        a.mode === t.mode,
-    );
-    return found?.name ?? add(t);
-  };
   for (const t of expected) {
     const group = sources.filter(
       ({ r, job }) =>
@@ -247,42 +299,11 @@ function scan(p: Plan) {
         status: item.status,
         reason,
         file,
-        controls: [],
       };
       findings.push(row);
-      if (
-        item.status === "failed" ||
-        ["启动异常", "网络异常", "UI 定位异常"].includes(reason)
-      ) {
-        if (
-          item.status === "not-run" &&
-          findings.some((f) => f.file === file && f.retry)
-        ) {
-          continue;
-        }
-        row.retry = add(task);
-        if (
-          item.status === "failed" &&
-          !findings.some(
-            (f) =>
-              f !== row &&
-              f.reason === reason &&
-              f.task.backend === task.backend &&
-              f.task.ext === task.ext &&
-              f.task.cli === task.cli &&
-              reason !== "业务断言失败",
-          )
-        ) {
-          const ext = t.ext === p.e.stable ? p.e.previous : p.e.stable;
-          if (ext && t.mode !== "cli")
-            row.controls.push(control({ ...task, ext }));
-          const cli = t.cli === p.r.stable ? p.r.previous : p.r.stable;
-          if (cli && t.backend === "real" && t.mode !== "channels")
-            row.controls.push(control({ ...task, cli }));
-        }
-      }
     }
   }
+  retries.push(...scheduleRetries(findings));
   const problems = findings.filter((f) => f.status !== "passed");
   write("analysis.json", {
     findings,
@@ -298,7 +319,7 @@ function scan(p: Plan) {
         findings.length +
         " 项，异常 " +
         problems.length +
-        " 项，复验及对照 " +
+        " 项，独立复验 " +
         retries.length +
         " 项",
       ...errors,
@@ -345,32 +366,18 @@ function finish(p: Plan) {
     .filter((f) => f.status !== "passed")
     .map((f) => {
       const repeat = checks.find((t) => t.name === f.retry);
-      const controls = [
-        ...checks,
-        ...findings
-          .filter((v) => v.task.name.startsWith("probe-"))
-          .map((v) => ({
-            ...v.task,
-            status: v.status,
-            reason: v.reason,
-            file: v.file,
-          })),
-      ].filter((t) => f.controls.includes(t.name));
-      const indication = controls
-        .filter((t) => t.status === "passed")
-        .map((t) =>
-          t.ext !== f.task.ext ? "切换插件后通过" : "切换 CLI 后通过",
-        );
-      const verdict = !repeat
-        ? "需人工分析"
-        : repeat.status === "not-run"
-          ? "复验证据缺失"
-          : repeat.status === "passed"
-            ? "未复现，保留首轮失败"
-            : repeat.status === "failed" && repeat.reason === f.reason
-              ? "同类断言再次失败"
-              : "复验结果不一致";
-      return { ...f, verdict, repeat, controls, indication };
+      const verdict = f.affectedBy
+        ? "关联失败，未单独复验"
+        : !repeat
+          ? "需人工分析"
+          : repeat.status === "not-run"
+            ? "复验证据缺失"
+            : repeat.status === "passed"
+              ? "未复现，保留首轮失败"
+              : repeat.status === "failed" && repeat.reason === f.reason
+                ? "同类断言再次失败"
+                : "复验结果不一致";
+      return { ...f, verdict, repeat };
     });
   const complete =
     errors.length === 0 &&
@@ -390,7 +397,9 @@ function finish(p: Plan) {
   );
   for (const key of recorded) ledger[key] = process.env.GITHUB_RUN_ID!;
   if (p.mode === "auto" || p.mode === "force") write("ledger.json", ledger);
+  const overview = describe(findings);
   write("verdict.json", {
+    overview,
     run: process.env.GITHUB_RUN_ID,
     complete,
     errors,
@@ -408,19 +417,17 @@ function finish(p: Plan) {
         recorded.length +
         " 个。记录表示已执行，不代表通过。",
       ...errors,
-      ...issues.map(
-        (f) =>
-          f.task.id +
-          " · " +
-          f.reason +
-          " · " +
-          f.verdict +
-          " " +
-          f.indication.join("、") +
-          "\n\n" +
-          f.controls
-            .map((c) => c.ext + " / " + c.cli + " " + c.reason)
-            .join(" · "),
+      ...overview.lines,
+      ...issues.map((f) =>
+        [
+          f.task.backend,
+          f.task.id,
+          f.reason,
+          f.verdict,
+          f.affectedBy ? "代表用例 " + f.affectedBy : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
       ),
     ].join("\n\n"),
   );

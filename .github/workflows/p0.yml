@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, compat, core]
+        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA
@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   manual:
-    if: github.event_name == 'workflow_dispatch' && !contains(fromJSON('["auto","force","plan","compat","core"]'), inputs.mode)
+    if: github.event_name == 'workflow_dispatch' && !contains(fromJSON('["auto","force","plan","dev","compat","core"]'), inputs.mode)
     uses: ./.github/workflows/suite.yml
     with:
       mode: ${{ inputs.mode }}
@@ -39,7 +39,7 @@ jobs:
       case_id: ${{ inputs.case_id }}
       ruyi_version: ${{ inputs.ruyi_version }}
   discover:
-    if: github.event_name == 'schedule' || contains(fromJSON('["auto","force","plan","compat","core"]'), inputs.mode)
+    if: github.event_name == 'schedule' || contains(fromJSON('["auto","force","plan","dev","compat","core"]'), inputs.mode)
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     outputs:
@@ -57,6 +57,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.mode || 'auto' }}
+          CASE_ID: ${{ inputs.case_id }}
           VERSION: ${{ inputs.version }}
           RUYI: ${{ inputs.ruyi_version }}
         run: node dist/discover.js
@@ -77,6 +78,7 @@ jobs:
     uses: ./.github/workflows/suite.yml
     with:
       mode: matrix
+      history: false
       version: ${{ fromJSON(needs.discover.outputs.plan).e.stable }}
       ruyi_version: ${{ fromJSON(needs.discover.outputs.plan).r.stable }}
   compatibility:
@@ -84,7 +86,7 @@ jobs:
     if: inputs.mode != 'plan' && fromJSON(needs.discover.outputs.plan).work[0].name != ''
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 3
       matrix:
         task: ${{ fromJSON(needs.discover.outputs.plan).work }}
     uses: ./.github/workflows/suite.yml

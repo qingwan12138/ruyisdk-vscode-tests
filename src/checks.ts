@@ -424,7 +424,7 @@ test("first observation, no change, new CLI, preview, developer controls and for
   assert.ok(p.full);
   assert.deepEqual(
     p.work.map((t) => t.cli),
-    ["0.54.0"],
+    [],
   );
   const seen = Object.fromEntries(p.keys.map((k) => [k, "123"]));
   assert.deepEqual(plan(e, r, seen, "auto"), {
@@ -450,7 +450,17 @@ test("first observation, no change, new CLI, preview, developer controls and for
     pre.work.map((t) => t.id),
     ["HOST", "PKG-271", "PKG-04"],
   );
-  const compat = plan(e, r, seen, "compat", control);
+  const dev = plan(e, r, seen, "dev", control);
+  assert.deepEqual(
+    dev.work.map((t) => t.id),
+    ["PKG-271", "PKG-272", "SDK-DOWNLOAD"],
+  );
+  assert.ok(dev.work.every((t) => t.ext === control && t.cli === r.stable));
+  const compat = plan(e, r, seen, "compat", control, "PKG-04");
+  assert.deepEqual(
+    compat.work.map((t) => t.id),
+    ["PKG-04", "PKG-04"],
+  );
   assert.deepEqual(
     [...new Set(compat.work.map((t) => t.cli))],
     [r.stable, r.preview],
@@ -509,4 +519,48 @@ test("an empty wlink query alone cannot establish the historical signature", () 
   assert.match(classify(c, "", true), /#272/);
   c.actual.before.rows.push("board-util");
   assert.doesNotMatch(classify(c, "", true), /#272/);
+});
+
+import { describe, scheduleRetries, Finding } from "./analyze";
+test("group only proven signatures and keep the original outcomes", () => {
+  const row = (
+    id: string,
+    reason: string,
+    backend = "real",
+    cli = "0.55.0",
+  ): Finding => ({
+    task: { id, backend, cli, ext: "0.1.8", name: "test", mode: "ui" },
+    status: "failed",
+    reason,
+    file: "report.json",
+  });
+  const rows = [
+    row("PKG-272", "历史特征 #272"),
+    row("PKG-04", "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）"),
+    row("PKG-272", "历史特征 #272", "fixture"),
+    row("PKG-272", "历史特征 #272", "real", "0.54.0"),
+    row("SDK-03", "业务断言失败"),
+    row("SDK-07", "业务断言失败"),
+  ];
+  assert.equal(scheduleRetries(rows).length, 5);
+  assert.equal(rows[1].affectedBy, "PKG-272");
+  assert.ok(rows.every((f) => f.status === "failed"));
+  assert.deepEqual(describe(rows).known, ["#272"]);
+  assert.equal(describe(rows).candidates.length, 2);
+  assert.equal(describe(rows).affected, 1);
+});
+test("a fixture alone cannot establish that a historical issue no longer reproduces", () => {
+  const f: Finding = {
+    status: "passed",
+    reason: "通过",
+    file: "report.json",
+    task: probe(control, "0.55.0", "ui", "fixture", "PKG-271", "probe-0"),
+  };
+  assert.deepEqual(describe([f]).clear, []);
+  f.task.backend = "real";
+  assert.deepEqual(describe([f]).clear, ["#271"]);
+  f.status = "environment";
+  f.reason = "启动异常";
+  assert.equal(describe([f]).environment.length, 1);
+  assert.deepEqual(describe([f]).clear, []);
 });

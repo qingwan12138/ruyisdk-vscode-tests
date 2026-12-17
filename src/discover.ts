@@ -59,11 +59,11 @@ export function plan(
   seen: Ledger,
   mode: string,
   dev?: string,
+  focus?: string,
 ) {
   const work: Probe[] = [];
   const keys: string[] = [];
-  const fresh = (key: string) =>
-    mode === "force" || mode === "compat" || !seen[key];
+  const fresh = (key: string) => mode === "force" || !seen[key];
   const pair = e.stable + "/" + r.stable;
   const full =
     mode === "force" ||
@@ -90,13 +90,16 @@ export function plan(
     );
     return { full: false, work, keys };
   }
-  if (mode === "compat") {
+  if (mode === "dev" || mode === "compat") {
     assert.ok(dev);
-    for (const cli of [r.stable, r.preview])
-      if (cli) {
-        add(dev, cli, "PKG-04");
-        add(dev, cli, "SDK-DOWNLOAD");
-      }
+    if (mode === "dev") {
+      for (const id of ["PKG-271", "PKG-272", "SDK-DOWNLOAD"])
+        add(dev, r.stable, id);
+    } else {
+      const id = focus || "SDK-DOWNLOAD";
+      assert.ok(r.preview, "当前没有领先于正式版的 CLI 预发行版");
+      for (const cli of [r.stable, r.preview]) add(dev, cli, id);
+    }
     return { full: false, work, keys };
   }
   if (fresh(pair)) {
@@ -106,13 +109,6 @@ export function plan(
       add(e.stable, r.stable, "HOST", "host");
       add(e.stable, r.stable, "PKG-04");
       add(e.stable, r.stable, "SDK-DOWNLOAD");
-    }
-  }
-  if (r.previous) {
-    const key = "back/" + e.stable + "/" + r.previous;
-    if (fresh(key)) {
-      keys.push(key);
-      add(e.stable, r.previous, "PKG-04");
     }
   }
   if (e.preview) {
@@ -215,7 +211,7 @@ if (require.main === module) {
   const e = releases("ruyisdk-vscode-extension"),
     r = releases("ruyi");
   const dev =
-    mode === "compat"
+    mode === "compat" || mode === "dev"
       ? gh(
           "api",
           "repos/ruyisdk/ruyisdk-vscode-extension/commits/main",
@@ -223,8 +219,14 @@ if (require.main === module) {
           ".sha",
         ).trim()
       : undefined;
-  const seen = ["compat", "core"].includes(mode) ? {} : load();
-  const p: Plan = { ...plan(e, r, seen, mode, dev), e, r, mode, seen };
+  const seen = ["compat", "core", "dev"].includes(mode) ? {} : load();
+  const p: Plan = {
+    ...plan(e, r, seen, mode, dev, process.env.CASE_ID),
+    e,
+    r,
+    mode,
+    seen,
+  };
   if (mode === "plan") summary("仅预览，未触发用例");
   summary(
     "### 版本发现\n\n插件 " +

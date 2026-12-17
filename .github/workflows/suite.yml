@@ -20,6 +20,9 @@ on:
       case_id:
         type: string
         default: ''
+      history:
+        type: boolean
+        default: true
       label:
         type: string
         default: ''
@@ -46,7 +49,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        target: ${{ fromJSON(inputs.mode == 'matrix' && '["real-cli","real-ui","real-recovery","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade","curl"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
+        target: ${{ fromJSON(inputs.mode == 'matrix' && !inputs.history && '["real-cli","real-ui","real-recovery","fixture-setup","fixture-ui","real-offline","real-host","fixture-host"]' || inputs.mode == 'matrix' && '["real-cli","real-ui","real-recovery","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade","curl"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
