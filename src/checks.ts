@@ -596,6 +596,12 @@ test("notifications are scoped and replay safe", () => {
   assert.equal(events(b, []).length, 1);
   assert.deepEqual(events(b, [b]), []);
   const old = { ...b, run: "19" };
+  assert.match(
+    events({ ...b, rows: [{ ...row, status: "passed", ext: "0.1.9" }] }, [
+      old,
+    ])[0],
+    /疑似修复/,
+  );
   assert.equal(
     events({ ...b, rows: [{ ...row, status: "passed" }] }, [old]).length,
     1,

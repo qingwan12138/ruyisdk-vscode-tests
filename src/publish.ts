@@ -32,7 +32,7 @@ const read = (file: string) =>
 const write = (file: string, obj: unknown) =>
   fs.writeFileSync(file, JSON.stringify(obj));
 const key = (r: Row) => [r.id, r.mode, r.backend].join("/");
-export function matchIssues(reason: string, index: Issue[]) {
+function signatureNumber(reason: string) {
   const number =
     Number(reason.match(/^(?:已知|历史)特征 #(271|272|304)\b/)?.[1]) ||
     (
@@ -41,6 +41,10 @@ export function matchIssues(reason: string, index: Issue[]) {
         number
       >
     )[reason];
+  return number;
+}
+export function matchIssues(reason: string, index: Issue[]) {
+  const number = signatureNumber(reason);
   const words =
     reason.match(
       /wlink|下载|进度|搜索|安装|更新|提示|版本|重复|虚拟环境|新闻|软件包/gi,
@@ -67,13 +71,37 @@ export function events(batch: Batch, history: Batch[]) {
     notes.add(batch.complete ? "完整回归已结束" : "完整回归有缺失，请核查");
   for (const r of batch.rows) {
     if (r.group) continue;
+    const prior = history
+      .filter((b) => b.mode === batch.mode)
+      .flatMap((b) => b.rows)
+      .find((p) => key(p) === key(r) && p.cli === r.cli);
+    if (
+      r.status === "passed" &&
+      prior?.status === "failed" &&
+      prior.repeat === "同类断言再次失败" &&
+      prior.ext !== r.ext &&
+      !batch.rows.some(
+        (x) => key(x) === key(r) && x.cli === r.cli && x.status === "failed",
+      )
+    )
+      notes.add(
+        "疑似修复 " +
+          r.id +
+          " · Ruyi " +
+          r.cli +
+          " · 插件 " +
+          prior.ext.slice(0, 10) +
+          " → " +
+          r.ext.slice(0, 10) +
+          "，请核对版本顺序及原因",
+      );
     const prev = history
       .flatMap((b) => b.rows)
       .find((p) => key(p) === key(r) && p.cli === r.cli && p.ext === r.ext);
     if (
       r.status === "failed" &&
       r.repeat === "同类断言再次失败" &&
-      r.related?.length === 0 &&
+      !signatureNumber(r.reason) &&
       !(prev?.reason === r.reason && prev.repeat === r.repeat)
     )
       notes.add("待核实的新失败 " + r.id + " · " + r.reason);
@@ -160,7 +188,8 @@ function generate() {
       basename(file) !== "report.json"
     )
       throw Error("报告路径异常");
-    const test = read(file).cases.find((c: any) => c.id === id);
+    const report = read(file);
+    const test = report.cases.find((c: any) => c.id === id);
     const a = test?.actual;
     if (Array.isArray(a?.rawProgress) && Array.isArray(a?.progress))
       r.note =
@@ -171,7 +200,6 @@ function generate() {
         " 条";
     const image = run + "-" + id + ".png";
     if (fs.existsSync(join("web", image))) {
-      fs.copyFileSync(join("web", image), join(site, image));
       r.image = image;
     }
     if (r.group) return r;
@@ -200,9 +228,15 @@ function generate() {
           i.title,
       )
       .join("\n\n");
-    const title = r.related[0]?.number ? "参考-" + r.related[0].number : id;
+    const known = signatureNumber(reason);
+    const title = known ? "参考-" + known : id;
     const lines = drafts.get(title) ?? [
-      "# [Bug] " + reason,
+      known
+        ? "# 补充证据 · #" +
+          known +
+          " " +
+          (index.find((x) => x.number === known)?.title ?? reason)
+        : "# [Bug] " + id + " · " + reason,
       "仅供人工审核。" +
         (links
           ? "请先核对已有问题，已关闭的问题也需要确认是否复发。"
@@ -211,10 +245,26 @@ function generate() {
     ];
     lines.push(
       "## " + id + " · " + backend + " / " + mode,
-      "插件 " + ext + " · Ruyi " + cli + " · Ubuntu 24.04",
-      "复现步骤：" + (def?.steps ?? test?.steps ?? "见运行记录"),
+      "插件 " +
+        ext +
+        " (" +
+        report.version +
+        ") · " +
+        (backend === "fixture" ? "模拟数据" : "Ruyi " + cli) +
+        " · Ubuntu 24.04 · VS Code " +
+        (report.expectedCode ?? "见报告"),
+      "复现步骤：" +
+        (reason === "已知特征 #304"
+          ? "1. 更新 Ruyi 索引并打开 RuyiSDK Packages。\n2. 展开 emulator 下的 qemu-system-riscv-upstream，悬停未安装版本并记录大小。\n3. 点击安装，在下载过程中观察 VS Code 进度通知，同时核对 CLI 事件。\n4. 下载结束后核对已安装状态。"
+          : (def?.steps ?? test?.steps ?? "见运行记录")),
       "预期：" + (def?.expected ?? test?.expected ?? "见运行记录"),
       "实际：" + reason + " " + (r.note ?? ""),
+      "断言摘要 " +
+        JSON.stringify(
+          String(test?.error ?? reason)
+            .split("\n")[0]
+            .slice(0, 300),
+        ),
       "复测：" + (r.repeat ?? "未复测"),
       "[原始记录](" +
         url +
