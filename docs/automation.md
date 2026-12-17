@@ -1,6 +1,6 @@
 # 版本发现、兼容性测试与失败复验
 
-[运行指南](running.md) · [分支验证记录](p2-validation.md)
+[运行指南](running.md) · [P2.7 验收记录](p2-7.md) · [早期验证记录](p2-validation.md)
 
 ## 使用方式
 
@@ -35,7 +35,7 @@ gh workflow run p0.yml --ref $ref -f mode=compat -f case_id=PKG-04
 
 每天 02:17 UTC（北京时间 10:17）检查一次。[GitHub 定时事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)只运行默认分支上的工作流，开发分支不会自行定时触发。手动 auto 和定时入口共用发现与测试逻辑。版本发现仅使用读取权限。看板部署和通知任务分别使用 Pages 部署权限和 Issue 写入权限。
 
-按发布时间读取各上游最近 100 条发行记录，排除草稿和不支持的标签。自动执行只选当前正式版。预发行版需高于当前正式版。两次检查之间有多个版本发布时只测试最新组合，旧版可手动指定。
+按发布时间读取各上游最近 100 条发行记录，排除草稿和不支持的标签。正式版矩阵与上游 main 核心检查独立调度。预发行版需高于当前正式版。两次检查之间有多个版本发布时只测试最新组合，旧版可手动指定。
 
 |条件|策略|
 |---|---|
@@ -43,7 +43,11 @@ gh workflow run p0.yml --ref $ref -f mode=compat -f case_id=PKG-04
 |只有 CLI 正式版更新|真实 CLI 组、真实宿主、PKG-04、SDK-DOWNLOAD|
 |旧插件、旧 CLI 及历史缺陷对照|只在手动选择版本或指定 matrix、baseline、curl、upgrade 时运行|
 |插件新预发行版|真实宿主、固定样本 PKG-271、真实 PKG-04|
+|上游 main 提交或 CLI 正式版变化|固定 main 的完整 SHA，使用真实 CLI 执行 PKG-271、PKG-272、SDK-DOWNLOAD|
+|领先的 CLI 预发行版或上游 main 提交变化|搭配同一 main 提交单独验证 SDK-DOWNLOAD，保留完整版本号|
 |没有变化|只更新分支记录和计划，不启动 VS Code|
+
+开发版两个组合分别记录为 main/SHA/CLI 和 cli-preview/SHA/CLI。按检查时的分支快照执行，不逐个补跑间隔内的提交。force 重跑全部当前组合。
 
 分支内串行处理 auto 和 force。p2-ledger 按分支读取最新未过期的同仓库记录，保存 90 天，空跑会续存。删除运行或所有记录过期可能导致再次执行。更换测试代码后可用 force 主动复验。已记录指该组合的主检查执行完毕，断言失败也会保留，不等于通过。主检查缺失、重复、环境阻塞或脚本错误时不登记对应组合。已有记录不会被一次失败的强制复验抹除。
 
