@@ -205,7 +205,11 @@ export async function mirrorInstall(a: any) {
       assert.deepEqual(stage.installed, [cfg.expected.versions.at(-1)]);
       await action("Clear Package Search");
       await stable((s) => !s.message && s.rows.length > 0);
-      await search("wlink");
+      stage.search = await search("wlink");
+      assert.ok(
+        stage.search.rows.includes("board-util"),
+        "搜索 wlink 后未显示 board-util",
+      );
       await expand("board-util");
       await stable((s) => s.rows.includes("wlink"));
       stage.label = await (await pane.findItem("wlink"))!.getText();

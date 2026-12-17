@@ -375,3 +375,101 @@ test("anonymous quota cannot suppress final execution or turn failures into retr
     );
   }
 });
+import { plan, versions, probe } from "./discover";
+import { classify } from "./analyze";
+test("discovery excludes drafts and superseded previews, orders by publication", () => {
+  const row = (
+    tag_name: string,
+    day: number,
+    prerelease = false,
+    draft = false,
+  ) => ({
+    tag_name,
+    prerelease,
+    draft,
+    published_at: "2026-12-0" + day + "T10:00:00Z",
+  });
+  const list = [
+    row("0.1.8-beta.1", 2, true),
+    row("0.1.7", 1),
+    row("0.1.9", 4, false, true),
+    row("0.1.8", 3),
+  ];
+  assert.deepEqual(versions(list), {
+    stable: "0.1.8",
+    previous: "0.1.7",
+    preview: undefined,
+  });
+  assert.equal(
+    versions([...list, row("0.1.9-beta.2", 5, true)]).preview,
+    "0.1.9-beta.2",
+  );
+  assert.throws(() => versions([row("0.1.8", 1, false, true)]));
+});
+test("first observation, no change, new CLI, preview, developer controls and force", () => {
+  const e = versions([
+    {
+      tag_name: "0.1.8",
+      draft: false,
+      prerelease: false,
+      published_at: "2026-11-13",
+    },
+  ]);
+  const r = {
+    stable: "0.55.0",
+    previous: "0.54.0",
+    preview: "0.56.0-alpha.20261123",
+  };
+  const p = plan(e, r, {}, "auto");
+  assert.ok(p.full);
+  assert.deepEqual(
+    p.work.map((t) => t.cli),
+    ["0.54.0"],
+  );
+  const seen = Object.fromEntries(p.keys.map((k) => [k, "123"]));
+  assert.deepEqual(plan(e, r, seen, "auto"), {
+    full: false,
+    work: [],
+    keys: [],
+  });
+  assert.ok(plan(e, r, seen, "force").full);
+  assert.ok(plan({ ...e, stable: "0.1.9" }, r, seen, "auto").full);
+  const newer = plan(
+    e,
+    { stable: "0.56.0", previous: r.stable, preview: undefined },
+    seen,
+    "auto",
+  );
+  assert.ok(
+    !newer.full &&
+      newer.work.some((t) => t.mode === "cli") &&
+      newer.work.every((t) => t.backend === "real"),
+  );
+  const pre = plan({ ...e, preview: "0.1.9-beta.1" }, r, seen, "auto");
+  assert.deepEqual(
+    pre.work.map((t) => t.id),
+    ["HOST", "PKG-271", "PKG-04"],
+  );
+  const compat = plan(e, r, seen, "compat", control);
+  assert.deepEqual(
+    [...new Set(compat.work.map((t) => t.cli))],
+    [r.stable, r.preview],
+  );
+  assert.throws(() =>
+    probe(e.stable, r.stable, "ui", "fixture", "PKG-04", "invalid"),
+  );
+});
+test("failure classification requires evidence and preserves assertion status", () => {
+  const err = (status: string, error: string, id = "SDK-01") =>
+    classify({ id, status, error });
+  assert.equal(
+    err("failed", "无可见下载进度", "SDK-DOWNLOAD"),
+    "已知特征 #304",
+  );
+  assert.equal(err("failed", "总量不一致", "SDK-DOWNLOAD"), "业务断言失败");
+  assert.equal(err("environment", "SessionNotCreated"), "启动异常");
+  assert.equal(err("script", "ElementNotInteractableError"), "UI 定位异常");
+  assert.equal(err("not-run", "curl: (28)"), "网络异常");
+  assert.equal(err("blocked", "missing tool"), "前置条件阻塞");
+  assert.equal(err("script", "unexpected"), "脚本异常");
+});

@@ -76,6 +76,20 @@ export function plan(
     kind = "ui",
     backend = "real",
   ) => work.push(probe(ext, cli, kind, backend, id, "probe-" + work.length));
+  const core = (ext: string, cli: string) => {
+    add(ext, cli, "HOST", "host");
+    add(ext, cli, "PKG-271", "ui", "fixture");
+    add(ext, cli, "PKG-04");
+  };
+  if (mode === "core") {
+    core(
+      process.env.VERSION && process.env.VERSION !== "latest"
+        ? process.env.VERSION
+        : e.stable,
+      process.env.RUYI || r.stable,
+    );
+    return { full: false, work, keys };
+  }
   if (mode === "compat") {
     assert.ok(dev);
     for (const cli of [r.stable, r.preview])
@@ -105,9 +119,7 @@ export function plan(
     const key = "preview/" + e.preview + "/" + r.stable;
     if (fresh(key)) {
       keys.push(key);
-      add(e.preview, r.stable, "HOST", "host");
-      add(e.preview, r.stable, "PKG-271", "ui", "fixture");
-      add(e.preview, r.stable, "PKG-04");
+      core(e.preview, r.stable);
     }
   }
   return { full, work, keys };
@@ -193,7 +205,7 @@ if (require.main === module) {
           ".sha",
         ).trim()
       : undefined;
-  const seen = load();
+  const seen = ["compat", "core"].includes(mode) ? {} : load();
   const p: Plan = { ...plan(e, r, seen, mode, dev), e, r, mode, seen };
   if (mode === "plan") summary("仅预览，未触发用例");
   summary(
@@ -207,9 +219,10 @@ if (require.main === module) {
       p.work.length +
       "\n\n" +
       (p.keys.join("、") ||
-        (p.work.length ? "手动开发版对照" : "组合已验证，本次不运行测试")),
+        (p.work.length ? "手动兼容性检查" : "组合已验证，本次不运行测试")),
   );
   output("plan", p);
   console.log(JSON.stringify(p, null, 2));
-  fs.writeFileSync("plan.json", JSON.stringify(p, null, 2));
+  if (process.env.GITHUB_OUTPUT)
+    fs.writeFileSync("plan.json", JSON.stringify(p, null, 2));
 }

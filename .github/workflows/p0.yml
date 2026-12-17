@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, compat]
+        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, compat, core]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA
@@ -25,11 +25,11 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: regression-${{ github.ref }}-${{ (github.event_name == 'schedule' || contains(fromJSON('["auto","force","plan","compat"]'), inputs.mode)) && 'p2' || toJSON(inputs.mode) }}-${{ inputs.case_id }}
+  group: regression-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.mode == 'auto' || inputs.mode == 'force') && 'auto' || format('{0}-{1}-{2}-{3}-{4}-{5}', inputs.mode, inputs.backend, inputs.version, inputs.module, inputs.case_id, inputs.ruyi_version) }}
   cancel-in-progress: false
 jobs:
   manual:
-    if: github.event_name == 'workflow_dispatch' && !contains(fromJSON('["auto","force","plan","compat"]'), inputs.mode)
+    if: github.event_name == 'workflow_dispatch' && !contains(fromJSON('["auto","force","plan","compat","core"]'), inputs.mode)
     uses: ./.github/workflows/suite.yml
     with:
       mode: ${{ inputs.mode }}
@@ -39,7 +39,7 @@ jobs:
       case_id: ${{ inputs.case_id }}
       ruyi_version: ${{ inputs.ruyi_version }}
   discover:
-    if: github.event_name == 'schedule' || contains(fromJSON('["auto","force","plan","compat"]'), inputs.mode)
+    if: github.event_name == 'schedule' || contains(fromJSON('["auto","force","plan","compat","core"]'), inputs.mode)
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     outputs:
@@ -57,6 +57,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.mode || 'auto' }}
+          VERSION: ${{ inputs.version }}
+          RUYI: ${{ inputs.ruyi_version }}
         run: node dist/discover.js
       - uses: actions/upload-artifact@v6
         with:
@@ -146,7 +148,6 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           path: collected
-          pattern: '{p2-*,retry-*}'
       - run: node dist/analyze.js finish
       - uses: actions/upload-artifact@v6
         if: always()

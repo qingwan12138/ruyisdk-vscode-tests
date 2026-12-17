@@ -474,6 +474,30 @@ describe("RuyiSDK Packages", function () {
           }
         }
         result.error = String(e);
+        // Avoid serializing editor contents, form values or the entire workbench.
+        try {
+          const dom = await driver.executeScript(function () {
+            return Array.from(
+              document.querySelectorAll(
+                ".notifications-toasts [role],.sidebar [role],.quick-input-widget [role],.statusbar [role]",
+              ),
+            )
+              .filter((el) => el.getClientRects().length)
+              .slice(0, 180)
+              .map((el) => ({
+                role: el.getAttribute("role"),
+                label: el.getAttribute("aria-label")?.slice(0, 160),
+                expanded: el.getAttribute("aria-expanded"),
+              }));
+          });
+          writeFileSync(
+            join(cfg.out, id + ".dom.json"),
+            JSON.stringify(dom, null, 2),
+          );
+        } catch (diagnostic) {
+          console.warn("DOM capture unavailable", String(diagnostic));
+        }
+
         console.error(e);
         throw e;
       } finally {

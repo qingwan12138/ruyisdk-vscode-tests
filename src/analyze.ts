@@ -18,6 +18,22 @@ export function classify(c: any, raw = "") {
       c.signature === "#" + c.id.slice(4)
     )
       return "历史特征 " + c.signature;
+    const a = c.actual;
+    if (
+      [
+        a?.search,
+        a?.offline?.search,
+        a?.official?.search,
+        a?.mirror?.search,
+      ].some(
+        (v) =>
+          v?.message === "Searching 'wlink': No results found." &&
+          v?.rows?.length === 0,
+      )
+    )
+      return "wlink 搜索为空，疑似 #272";
+    if (a?.notices?.some((v: string) => /^Ruyi version Ruyi /.test(v)))
+      return "版本提示重复 Ruyi";
     return "业务断言失败";
   }
   if (c.status === "blocked") return "前置条件阻塞";
@@ -34,7 +50,11 @@ export function classify(c: any, raw = "") {
     )
   )
     return "启动异常";
-  if (/NoSuchElement|stale element|TimeoutError|未定位到/.test(evidence))
+  if (
+    /NoSuchElement|ElementNotInteractable|stale element|TimeoutError|未定位到/.test(
+      evidence,
+    )
+  )
     return "UI 定位异常";
   return (
     (
@@ -117,9 +137,29 @@ function scan(p: Plan) {
     }
   }
   const add = (task: Probe) => {
+    const scheduled = retries.find(
+      (a) =>
+        a.ext === task.ext &&
+        a.cli === task.cli &&
+        a.id === task.id &&
+        a.backend === task.backend &&
+        a.mode === task.mode,
+    );
+    if (scheduled) return scheduled.name;
     const name = "retry-" + retries.length;
     retries.push({ ...task, name });
     return name;
+  };
+  const control = (t: Probe) => {
+    const found = p.work.find(
+      (a) =>
+        a.ext === t.ext &&
+        a.cli === t.cli &&
+        a.backend === t.backend &&
+        a.id === t.id &&
+        a.mode === t.mode,
+    );
+    return found?.name ?? add(t);
   };
   for (const t of expected) {
     const group = sources.filter(
@@ -172,16 +212,17 @@ function scan(p: Plan) {
           retries.length < 16
         ) {
           const ext = t.ext === p.e.stable ? p.e.previous : p.e.stable;
-          if (ext && t.mode !== "cli") row.controls.push(add({ ...task, ext }));
+          if (ext && t.mode !== "cli")
+            row.controls.push(control({ ...task, ext }));
           const cli = t.cli === p.r.stable ? p.r.previous : p.r.stable;
           if (cli && t.backend === "real" && t.mode !== "channels")
-            row.controls.push(add({ ...task, cli }));
+            row.controls.push(control({ ...task, cli }));
         }
       }
     }
   }
   const problems = findings.filter((f) => f.status !== "passed");
-  write("analysis.json", { findings, errors, retries });
+  write("analysis.json", { findings, errors: [...new Set(errors)], retries });
   output("retries", retries);
   summary(
     [
@@ -231,7 +272,22 @@ function finish(p: Plan) {
     .filter((f) => f.status !== "passed")
     .map((f) => {
       const repeat = checks.find((t) => t.name === f.retry);
-      const controls = checks.filter((t) => f.controls.includes(t.name));
+      const controls = [
+        ...checks,
+        ...findings
+          .filter((v) => v.task.name.startsWith("probe-"))
+          .map((v) => ({
+            ...v.task,
+            status: v.status,
+            reason: v.reason,
+            file: v.file,
+          })),
+      ].filter((t) => f.controls.includes(t.name));
+      const indication = controls
+        .filter((t) => t.status === "passed")
+        .map((t) =>
+          t.ext !== f.task.ext ? "切换插件后通过" : "切换 CLI 后通过",
+        );
       const verdict = !repeat
         ? "需人工分析"
         : repeat.status === "passed"
@@ -239,7 +295,7 @@ function finish(p: Plan) {
           : repeat.status === "failed" && repeat.reason === f.reason
             ? "同类断言再次失败"
             : "复验结果不一致";
-      return { ...f, verdict, repeat, controls };
+      return { ...f, verdict, repeat, controls, indication };
     });
   const complete =
     errors.length === 0 &&
@@ -273,6 +329,8 @@ function finish(p: Plan) {
           f.reason +
           " · " +
           f.verdict +
+          " " +
+          f.indication.join("、") +
           "\n\n" +
           f.controls
             .map((c) => c.ext + " / " + c.cli + " " + c.reason)
