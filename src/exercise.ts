@@ -518,8 +518,7 @@ export async function exercise(id: string, a: any) {
     }
     case "OFFLINE-UPDATE":
       await action("Update Package Manager Index");
-      await notice(/Failed to update package index/, a, "View Details", 30000);
-      return compareError(a, "update");
+      return updateDetails(a);
     case "BUILD-DESC":
       return install(id, a);
     case "SDK-09": {
