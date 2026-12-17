@@ -1,6 +1,6 @@
 # RuyiSDK VS Code 插件自动化测试 · P1 收尾验收
 
-2026-12-16 · [测试提交 34d2f3f](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/34d2f3f7df1b85b25691e9aba9297c21e499bd01) · [完整矩阵](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496) · [逐项数据](P1-49827351496.json) · [手测步骤与前置条件](../cases.md)
+2026-12-16 · [测试提交 34d2f3f](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/34d2f3f7df1b85b25691e9aba9297c21e499bd01) · [完整矩阵](runs.md#49827351496) · [逐项数据](P1-49827351496.json) · [手测步骤与前置条件](../cases.md)
 
 **P1 已执行完整回归，未达到全绿。** 13 个 Linux 任务中 11 个成功，2 个未通过。普通回归 61 项，58 通过（95.1%）、1 断言失败、2 限流阻塞、0 跳过、0 未执行。8 项历史检查符合预期。固定 curl 复现、历史插件 #271 和 #272 的预期失败均未算作普通通过。
 
@@ -17,33 +17,33 @@ GitHub Actions 的 Ubuntu 24.04 标准 runner 使用 Xvfb、VS Code 1.149.0、No
 
 ## 13 个任务
 
-|任务及日志|Actions 结论|普通回归通过 / 总数|结果说明|
+|任务及归档结果|Actions 结论|普通回归通过 / 总数|结果说明|
 |---|---|---:|---|
-|[real-ui](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527489777)|failure|25 / 26|SDK-DOWNLOAD failed|
-|[fixture-ui](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527490391)|failure|12 / 14|SDK-16 blocked，SDK-11 blocked|
-|[real-recovery](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527490432)|success|2 / 2||
-|[fixture-host](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527490436)|success|1 / 1||
-|[curl](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527490454)|success|历史对照|SDK-07-CURL passed（对照吻合）|
-|[real-offline](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527490459)|success|3 / 3||
-|[control](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527490520)|success|历史对照|PKG-271 passed（对照吻合），PKG-272 passed（对照吻合），HOST passed|
-|[fixture-setup](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527490744)|success|6 / 6||
-|[real-cli](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527490764)|success|7 / 7||
-|[real-channels](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527490789)|success|1 / 1||
-|[release](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527490830)|success|历史对照|PKG-271 failed（对照吻合），PKG-272 failed（对照吻合），HOST passed|
-|[upgrade](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527491006)|success|历史对照|SDK-13 passed（对照吻合）|
-|[real-host](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496/job/153527491410)|success|1 / 1||
+|[real-ui](P1-49827351496.json#L17-L19)|failure|25 / 26|SDK-DOWNLOAD failed|
+|[fixture-ui](P1-49827351496.json#L22-L24)|failure|12 / 14|SDK-16 blocked，SDK-11 blocked|
+|[real-recovery](P1-49827351496.json#L27-L29)|success|2 / 2||
+|[fixture-host](P1-49827351496.json#L32-L34)|success|1 / 1||
+|[curl](P1-49827351496.json#L37-L39)|success|历史对照|SDK-07-CURL passed（对照吻合）|
+|[real-offline](P1-49827351496.json#L42-L44)|success|3 / 3||
+|[control](P1-49827351496.json#L47-L49)|success|历史对照|PKG-271 passed（对照吻合），PKG-272 passed（对照吻合），HOST passed|
+|[fixture-setup](P1-49827351496.json#L52-L54)|success|6 / 6||
+|[real-cli](P1-49827351496.json#L57-L59)|success|7 / 7||
+|[real-channels](P1-49827351496.json#L62-L64)|success|1 / 1||
+|[release](P1-49827351496.json#L67-L69)|success|历史对照|PKG-271 failed（对照吻合），PKG-272 failed（对照吻合），HOST passed|
+|[upgrade](P1-49827351496.json#L72-L74)|success|历史对照|SDK-13 passed（对照吻合）|
+|[real-host](P1-49827351496.json#L77-L79)|success|1 / 1||
 
 ## 复验与限制
 
-- **SDK-DOWNLOAD 复现 [#304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304)。** QEMU 11.0.0-ruyi.20260421 安装完成，CLI 和包树均显示已安装。索引为 95,720,659 字节，悬浮提示为 91.29 MiB。CLI 记录 101 条进度，界面未采集到字节进度。手测 SDK-07 和 PKG-05 共享这条失败。固定 JSON 样本通过和[早前 alpha 真实对照](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49805880822)不能替代当前结果。
+- **SDK-DOWNLOAD 复现 [#304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304)。** QEMU 11.0.0-ruyi.20260421 安装完成，CLI 和包树均显示已安装。索引为 95,720,659 字节，悬浮提示为 91.29 MiB。CLI 记录 101 条进度，界面未采集到字节进度。手测 SDK-07 和 PKG-05 共享这条失败。固定 JSON 样本通过和[早前 alpha 真实对照](runs.md#49805880822)不能替代当前结果。
 - **SDK-01** 的五个关键词均在真实商店界面命中目标扩展。toolchain 位于第 49 位。package manager 首次读取 3261 个位置，有 490 个重复 ID，独立重查后在第 353 位命中。未合并两次搜索结果。
-- **SDK-WELCOME** 记录到自动启动欢迎页。正式判定使用 Help: Welcome 打开后验证卡片、More、目标引导及安装步骤，自动显示仍仅观察。SDK-08 在正常欢迎页配置下验证两次首页导航。[跳过欢迎页时首次打开系统引导](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49814453427)仍为另一个配置下的风险。
+- **SDK-WELCOME** 记录到自动启动欢迎页。正式判定使用 Help: Welcome 打开后验证卡片、More、目标引导及安装步骤，自动显示仍仅观察。SDK-08 在正常欢迎页配置下验证两次首页导航。[跳过欢迎页时首次打开系统引导](runs.md#49814453427)仍为另一个配置下的风险。
 - **SDK-14** 模拟 pip 与 pipx 安装失败，检查插件打开的原始地址，Chrome 连续两次读取到稳定标题和正文，仅允许最终地址补末尾斜杠。
 - **CLI** 完整用例运行约 402 秒，最后一项创建虚拟环境、编译并检查 RISC-V 目标文件耗时约 297 秒。progress.log 显示 GNU 工具链共 347,151,240 字节。期间每 30 秒输出当前状态，下载结束后继续记录创建环境和编译步骤。
-- **限流** 本批次未触发自动重跑。插件的匿名请求仍可能受限。[此前 SDK-06](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49820829946) 两次均被阻塞，验证了重跑上限。框架认证令牌仅用于读取公开发行版元数据。
-- **前一批次** [5a34409 的完整矩阵](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49825351652) 也是 60/61，仅 SDK-DOWNLOAD 失败。Windows 复验发现的脚本错误已另行修正，两批结果不混算。
+- **限流** 本批次未触发自动重跑。插件的匿名请求仍可能受限。[此前 SDK-06](runs.md#49820829946) 两次均被阻塞，验证了重跑上限。框架认证令牌仅用于读取公开发行版元数据。
+- **前一批次** [5a34409 的完整矩阵](runs.md#49825351652) 也是 60/61，仅 SDK-DOWNLOAD 失败。Windows 复验发现的脚本错误已另行修正，两批结果不混算。
 - **阻塞判定。** SDK-16 的插件日志及 SDK-11 的错误记录均显示 rate limit exceeded。SDK-11 检查切换安装路径后的版本状态，当前自动重跑名单未包括它，整组未自动重跑。matrix.json 的 issues 会标记同一阻塞报告内的所有关联用例，统计应使用 results 与每条用例的 status，避免把同组通过项误报为失败。
-- **[同一提交的固定样本 UI 整组复验](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49830316928)** 13/14 通过。SDK-16 恢复通过，SDK-11 仍被 GitHub 限流阻塞。独立复验不覆盖原矩阵结果。
+- **[同一提交的固定样本 UI 整组复验](runs.md#49830316928)** 13/14 通过。SDK-16 恢复通过，SDK-11 仍被 GitHub 限流阻塞。独立复验不覆盖原矩阵结果。
 
 ### Windows SDK-13
 

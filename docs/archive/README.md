@@ -1,6 +1,6 @@
 # 历史报告与验证记录
 
-[最新完整回归](../latest-report.md) · [运行指南](../running.md) · [用例清单](../cases.md)
+[最新完整回归](../latest-report.md) · [117 条历史运行索引](runs.md) · [运行指南](../running.md) · [用例清单](../cases.md)
 
 |阶段|报告|逐项数据|
 |---|---|---|

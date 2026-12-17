@@ -1,0 +1,418 @@
+{
+  "revision": "65b160197760d3b87746d79232558fab4084f6fb",
+  "run": "49973860308",
+  "counts": {
+    "passed": 60,
+    "failed": 1
+  },
+  "results": {
+    "fixture-host/host/HOST": "passed",
+    "real-host/host/HOST": "passed",
+    "fixture-ui/ui/SDK-15": "passed",
+    "fixture-ui/ui/SDK-16": "passed",
+    "fixture-ui/ui/PKG-271": "passed",
+    "fixture-ui/ui/PKG-272": "passed",
+    "fixture-ui/ui/SDK-10": "passed",
+    "fixture-ui/ui/PKG-CLEAR": "passed",
+    "fixture-ui/ui/BUILD-04": "passed",
+    "fixture-ui/ui/SDK-09": "passed",
+    "fixture-ui/ui/BUILD-01": "passed",
+    "fixture-ui/ui/BUILD-02": "passed",
+    "fixture-ui/ui/SDK-07": "passed",
+    "fixture-ui/ui/SDK-08": "passed",
+    "fixture-ui/ui/SDK-04": "passed",
+    "fixture-ui/ui/SDK-11": "passed",
+    "real-ui/ui/SDK-15": "passed",
+    "real-ui/ui/PKG-271": "passed",
+    "real-ui/ui/PKG-272": "passed",
+    "real-ui/ui/BUILD-DESC": "passed",
+    "real-ui/ui/SDK-10": "passed",
+    "real-ui/ui/PKG-CLEAR": "passed",
+    "real-ui/ui/BUILD-04": "passed",
+    "real-ui/ui/PKG-04": "passed",
+    "real-ui/ui/VENV-05": "passed",
+    "real-ui/ui/NEWS-03": "passed",
+    "real-ui/ui/NEWS-02": "passed",
+    "real-ui/ui/NEWS-01": "passed",
+    "real-ui/ui/NEWS-07": "passed",
+    "real-ui/ui/VENV-01": "passed",
+    "real-ui/ui/VENV-07": "passed",
+    "real-ui/ui/VENV-02": "passed",
+    "real-ui/ui/VENV-SYSROOT": "passed",
+    "real-ui/ui/VENV-03": "passed",
+    "real-ui/ui/VENV-04": "passed",
+    "real-ui/ui/SDK-DOWNLOAD": "failed",
+    "real-ui/ui/PKG-02": "passed",
+    "real-ui/ui/BUILD-05": "passed",
+    "real-ui/ui/VENV-06": "passed",
+    "real-ui/ui/SDK-03": "passed",
+    "real-ui/ui/SDK-08": "passed",
+    "real-ui/ui/SDK-04": "passed",
+    "real-cli/cli/CLI-REPO": "passed",
+    "real-cli/cli/CLI-CURL": "passed",
+    "real-cli/cli/CLI-PKG": "passed",
+    "real-cli/cli/CLI-SOURCE": "passed",
+    "real-cli/cli/CLI-MIRROR": "passed",
+    "real-cli/cli/CLI-SYSROOT": "passed",
+    "real-cli/cli/CLI-VENV": "passed",
+    "real-channels/channels/SDK-CHANNELS": "passed",
+    "real-recovery/recovery/PKG-RETRY": "passed",
+    "real-recovery/recovery/SDK-05": "passed",
+    "real-offline/offline/OFFLINE-UPDATE": "passed",
+    "real-offline/offline/NEWS-06": "passed",
+    "real-offline/offline/PKG-03": "passed",
+    "fixture-setup/setup/SDK-BOUNDARY": "passed",
+    "fixture-setup/setup/SDK-WELCOME": "passed",
+    "fixture-setup/setup/SDK-01": "passed",
+    "fixture-setup/setup/SDK-06": "passed",
+    "fixture-setup/setup/SDK-02": "passed",
+    "fixture-setup/setup/SDK-14": "passed"
+  },
+  "issues": [
+    "real-ui/ui/SDK-DOWNLOAD"
+  ],
+  "notes": [],
+  "reportProblems": [],
+  "history": {
+    "curl/curl/SDK-07-CURL": true,
+    "release/host/HOST": true,
+    "release/baseline/PKG-271": true,
+    "release/baseline/PKG-272": true,
+    "control/host/HOST": true,
+    "control/baseline/PKG-271": true,
+    "control/baseline/PKG-272": true,
+    "upgrade/upgrade/SDK-13": true
+  },
+  "windows": {
+    "cli": "passed",
+    "toast": "known-limit",
+    "banner": "known-limit"
+  },
+  "manual": {
+    "counts": {
+      "通过": 39,
+      "断言失败": 2,
+      "已知限制": 1
+    },
+    "rows": [
+      {
+        "id": "SDK-01",
+        "sources": [
+          "fixture-setup/setup/SDK-01"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-02",
+        "sources": [
+          "fixture-setup/setup/SDK-02"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-03",
+        "sources": [
+          "real-ui/ui/SDK-03"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-04",
+        "sources": [
+          "fixture-ui/ui/SDK-04",
+          "real-ui/ui/SDK-04"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-05",
+        "sources": [
+          "real-cli/cli/CLI-MIRROR",
+          "real-recovery/recovery/SDK-05"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-06",
+        "sources": [
+          "fixture-setup/setup/SDK-06",
+          "real-channels/channels/SDK-CHANNELS"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-07",
+        "sources": [
+          "fixture-ui/ui/SDK-07",
+          "real-ui/ui/SDK-DOWNLOAD",
+          "real-cli/cli/CLI-CURL"
+        ],
+        "result": "断言失败"
+      },
+      {
+        "id": "SDK-08",
+        "sources": [
+          "fixture-setup/setup/SDK-WELCOME",
+          "fixture-ui/ui/SDK-08",
+          "real-ui/ui/SDK-08"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-09",
+        "sources": [
+          "real-offline/offline/OFFLINE-UPDATE",
+          "fixture-ui/ui/SDK-09"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-10",
+        "sources": [
+          "fixture-ui/ui/SDK-10",
+          "real-ui/ui/SDK-10",
+          "fixture-ui/ui/PKG-CLEAR",
+          "real-ui/ui/PKG-CLEAR"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-11",
+        "sources": [
+          "fixture-ui/ui/SDK-11"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-12",
+        "sources": [
+          "fixture-ui/ui/PKG-271",
+          "real-ui/ui/PKG-271"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-13",
+        "sources": [
+          "upgrade/upgrade/SDK-13"
+        ],
+        "result": "已知限制"
+      },
+      {
+        "id": "SDK-14",
+        "sources": [
+          "fixture-setup/setup/SDK-14"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-15",
+        "sources": [
+          "fixture-ui/ui/SDK-15",
+          "real-ui/ui/SDK-15"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "SDK-16",
+        "sources": [
+          "fixture-ui/ui/SDK-16",
+          "fixture-setup/setup/SDK-BOUNDARY"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "PKG-01",
+        "sources": [
+          "fixture-ui/ui/PKG-272",
+          "real-ui/ui/PKG-272"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "PKG-02",
+        "sources": [
+          "real-ui/ui/PKG-02"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "PKG-03",
+        "sources": [
+          "real-offline/offline/PKG-03",
+          "real-recovery/recovery/PKG-RETRY"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "PKG-04",
+        "sources": [
+          "real-ui/ui/PKG-04"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "PKG-05",
+        "sources": [
+          "real-ui/ui/PKG-04",
+          "real-ui/ui/SDK-DOWNLOAD"
+        ],
+        "result": "断言失败"
+      },
+      {
+        "id": "BUILD-01",
+        "sources": [
+          "real-ui/ui/BUILD-DESC",
+          "fixture-ui/ui/BUILD-01"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "BUILD-02",
+        "sources": [
+          "real-offline/offline/PKG-03",
+          "fixture-ui/ui/BUILD-02"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "BUILD-03",
+        "sources": [
+          "real-ui/ui/VENV-04"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "BUILD-04",
+        "sources": [
+          "fixture-ui/ui/BUILD-04",
+          "real-ui/ui/BUILD-04",
+          "real-ui/ui/VENV-04"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "BUILD-05",
+        "sources": [
+          "real-ui/ui/BUILD-05"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "NEWS-01",
+        "sources": [
+          "real-ui/ui/NEWS-01"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "NEWS-02",
+        "sources": [
+          "real-ui/ui/NEWS-02"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "NEWS-03",
+        "sources": [
+          "real-ui/ui/NEWS-03"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "NEWS-04",
+        "sources": [
+          "real-ui/ui/NEWS-02"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "NEWS-05",
+        "sources": [
+          "real-ui/ui/NEWS-02"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "NEWS-06",
+        "sources": [
+          "real-offline/offline/NEWS-06"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "NEWS-07",
+        "sources": [
+          "real-ui/ui/NEWS-07"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "NEWS-08",
+        "sources": [
+          "real-ui/ui/NEWS-02"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "VENV-01",
+        "sources": [
+          "real-ui/ui/VENV-01"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "VENV-02",
+        "sources": [
+          "real-cli/cli/CLI-SYSROOT",
+          "real-ui/ui/VENV-02"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "VENV-03",
+        "sources": [
+          "real-ui/ui/VENV-03"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "VENV-04",
+        "sources": [
+          "real-ui/ui/VENV-04"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "VENV-05",
+        "sources": [
+          "real-ui/ui/VENV-05"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "VENV-06",
+        "sources": [
+          "real-ui/ui/VENV-06"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "VENV-07",
+        "sources": [
+          "real-ui/ui/VENV-07"
+        ],
+        "result": "通过"
+      },
+      {
+        "id": "VENV-08",
+        "sources": [
+          "real-ui/ui/VENV-SYSROOT",
+          "real-cli/cli/CLI-SYSROOT",
+          "real-ui/ui/VENV-03"
+        ],
+        "result": "通过"
+      }
+    ]
+  }
+}

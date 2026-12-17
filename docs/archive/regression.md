@@ -1,6 +1,6 @@
 # P1 回归与问题索引
 
-[测试提交 72b9da6](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/72b9da67d6d6faa109ca025976fe2b826395ac87) · [完整矩阵](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49780530388) · [运行说明](stability.md) · [首轮记录](../cases.md)
+[测试提交 72b9da6](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/72b9da67d6d6faa109ca025976fe2b826395ac87) · [完整矩阵](runs.md#49780530388) · [运行说明](stability.md) · [首轮记录](../cases.md)
 
 2026-12-16 快照。12 个 Linux 任务中普通回归 60/62 通过，另有 6 次历史检查符合预期。首轮有两项 GitHub 限流阻塞，重跑整个 fixture-setup 任务后 6 项均通过。Windows 另验三种升级路径，命令行安装通过，两个重启扩展按钮均复现中文异常。
 
@@ -10,7 +10,7 @@
 
 - SDK-07 和 PKG-05 共享 SDK-DOWNLOAD 的进度断言。[上游 #304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304) 只跟踪实时进度缺失。curl 总量精度差异另见[已关闭的 #270](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/270)。
 - SDK-13 已关联[上游已知限制 #231](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/231)，按[历史对照](stability.md#补充验证)单独统计。原批次在 Windows 上从 0.1.5 升至 0.1.6-beta.1，点击扩展重启按钮后虚拟环境正文变为英文，完整重启恢复中文。
-- SDK-08 矩阵通过，但[单独执行](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49780251160)首次打开 VS Code 自带引导。若要求两种运行方式都通过，最多 38/42。
+- SDK-08 矩阵通过，但[单独执行](runs.md#49780251160)首次打开 VS Code 自带引导。若要求两种运行方式都通过，最多 38/42。
 
 ## 下载进度对照
 
@@ -18,10 +18,10 @@
 
 |插件|Ruyi CLI|UI 字节进度|显示总量|运行|
 |---|---|---|---|---|
-|0.1.8 正式版|0.55.0|39 条|91.2 MiB|[精度失败](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49785542323)|
-|9c1d909|0.55.0|0 条|未显示|[进度失败](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49780530388)|
-|0.1.8 正式版|0.56.0-alpha.20261123|53 条|91.2 MiB|[精度失败](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49788490520)|
-|9c1d909|0.56.0-alpha.20261123|96 条|91.29 MiB|[通过](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49788486834)|
+|0.1.8 正式版|0.55.0|39 条|91.2 MiB|[精度失败](runs.md#49785542323)|
+|9c1d909|0.55.0|0 条|未显示|[进度失败](runs.md#49780530388)|
+|0.1.8 正式版|0.56.0-alpha.20261123|53 条|91.2 MiB|[精度失败](runs.md#49788490520)|
+|9c1d909|0.56.0-alpha.20261123|96 条|91.29 MiB|[通过](runs.md#49788486834)|
 
 下列命令手动派发一次真实复验。插件可传正式版标签或完整提交 SHA，CLI 默认以 0.55.0 为准。SDK-07 固定样本另用 fixture 后端，不能作为真实下载证据。
 

@@ -1,5 +1,15 @@
 # 更新记录
 
+## v0.1.1 · 2026-12-17
+
+本版本改进 RuyiSDK VS Code 扩展测试框架的 GitHub 限流处理。
+
+- 将 5 条依赖 GitHub Releases 的检查独立调度，运行前读取匿名额度。首台额度不足或插件日志确认限流时，最多换一次 runner。保留首次证据，普通断言失败不重试。
+- 汇总工具按测试编号核对拆分后的结果，缺失或重复记录不能通过。归档历史报告，新增运行索引。
+- [main 完整回归](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49973860308)普通检查 60/61 通过、0 阻塞，5 条联网检查均首轮通过。真实 UI 仍复现[下载进度缺失 #304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304)。Windows 两条升级路径复现[已知限制 #231](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/231)。
+
+[版本测试报告](https://github.com/qingwan12138/ruyisdk-vscode-tests/blob/v0.1.1/docs/latest-report.md) · [使用指南](https://github.com/qingwan12138/ruyisdk-vscode-tests/blob/v0.1.1/docs/running.md)
+
 ## v0.1.0 · 2026-12-16
 
 首次整理发布 RuyiSDK VS Code 扩展独立测试框架。版本号仅指测试工具。

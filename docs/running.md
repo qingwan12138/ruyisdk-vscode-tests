@@ -75,7 +75,7 @@ baseline 核对历史特征及截图。0.1.8 需同时复现 [#271](https://gith
 在对应测试提交使用同版本用例清单。将一次矩阵下载至空目录，保留各 results-* 目录，不混入独立重跑。下例为 PowerShell。
 
 ```powershell
-$run = "49834651902"
+$run = "49973860308"
 gh run download $run -D "reports/cloud-$run"
 npm run report:matrix -- "reports/cloud-$run"
 ```

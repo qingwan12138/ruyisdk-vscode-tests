@@ -2,7 +2,7 @@
 
 ## 单次矩阵
 
-从包含本次改动的分支手动派发，使用上游固定对照提交。普通回归不会使用历史预期失败。旧版和对照、两种宿主、两种 UI、启动场景、断网、独立 CLI、升级、双渠道与恢复场景加上独立 curl 历史对照，共 13 个任务。各任务使用隔离的 Ubuntu 24.04，失败后继续其他任务。升级任务另需在 Windows 执行 npm run test:upgrade 复核原平台。
+从包含本次改动的分支手动派发，使用上游固定对照提交。普通回归不会使用历史预期失败。旧版和对照、两种宿主、两种 UI、启动场景、断网、独立 CLI、升级、双渠道与恢复场景加上独立 curl 历史对照，原为 13 个任务。v0.1.1 将双渠道和另外四项联网检查拆出，调整为 12 个常规任务及 5 个独立联网任务。各任务使用隔离的 Ubuntu 24.04，失败后继续其他任务。升级任务另需在 Windows 执行 npm run test:upgrade 复核原平台。
 
 ```powershell
 $ref = "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7"
@@ -39,10 +39,10 @@ Remove-Item Env:P1_UPGRADE_ROUTE
 
 ## 排查证据
 
-- [SDK-01 市场检索](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49767059826) 在未安装目标的真实工作台执行原始五个关键词，按虚拟列表位置追踪已加载 ID。Page Down 后重新聚焦编辑器。未找到时会向上补查，仍有空缺则阻塞。package manager 当次排第 350 位，排名会变。
-- [SDK-07 真实下载](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49766060627) 的 QEMU 安装完成，树和 CLI 都显示已安装。0.55.0 的 qemu.stderr 为 downloadprogress-v1，界面只出现 Starting installation。上游[调用环境](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7/src/ruyi/index.ts)选择 requests，[解析代码](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7/src/common/helpers.ts)到 0.56.0 才读取 JSON。SDK-DOWNLOAD 保留进度断言。
-- [独立真实 curl](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49767342465) 用 RUYI_OVERRIDE_FETCHER=curl 在 CLI 单独下载。95,720,659 字节对应悬浮提示 91.29 MiB，curl 给出 91.2M。SDK-07 的 1.99 与 1.9 属于固定样本。三个场景各自保存证据，互不替代。
-- [SDK-08 首页复验](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49767260122) 直接读取详情标题的贡献 ID 和步骤，保留首次与第二次导航。SDK-WELCOME 单独移除 ExTester 的跳过欢迎页参数，将启动标签与截图记录为观察项（startupObservation），未观察到自动打开不判失败。执行 Help: Welcome 后检查目标卡片，关闭后从 More 列表打开，断言标题与 Install Ruyi。未修改被测插件。
+- [SDK-01 市场检索](runs.md#49767059826) 在未安装目标的真实工作台执行原始五个关键词，按虚拟列表位置追踪已加载 ID。Page Down 后重新聚焦编辑器。未找到时会向上补查，仍有空缺则阻塞。package manager 当次排第 350 位，排名会变。
+- [SDK-07 真实下载](runs.md#49766060627) 的 QEMU 安装完成，树和 CLI 都显示已安装。0.55.0 的 qemu.stderr 为 downloadprogress-v1，界面只出现 Starting installation。上游[调用环境](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7/src/ruyi/index.ts)选择 requests，[解析代码](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7/src/common/helpers.ts)到 0.56.0 才读取 JSON。SDK-DOWNLOAD 保留进度断言。
+- [独立真实 curl](runs.md#49767342465) 用 RUYI_OVERRIDE_FETCHER=curl 在 CLI 单独下载。95,720,659 字节对应悬浮提示 91.29 MiB，curl 给出 91.2M。SDK-07 的 1.99 与 1.9 属于固定样本。三个场景各自保存证据，互不替代。
+- [SDK-08 首页复验](runs.md#49767260122) 直接读取详情标题的贡献 ID 和步骤，保留首次与第二次导航。SDK-WELCOME 单独移除 ExTester 的跳过欢迎页参数，将启动标签与截图记录为观察项（startupObservation），未观察到自动打开不判失败。执行 Help: Welcome 后检查目标卡片，关闭后从 More 列表打开，断言标题与 Install Ruyi。未修改被测插件。
 - SDK-11 与 SDK-15 保留原配置重启。SDK-BOUNDARY 根据当前最低版本复核警告，若上游匿名 API 限流则记录原因。ExTester 的 start 会清空配置，重启使用 8.32.0 的 launch。更新 ExTester 时应先复核该内部接口和欢迎页启动参数。
 - NEWS-01 通过真实 ruyi self clean --news-read-status 清空独立环境的已读状态。VENV-SYSROOT 由向导选择目录，修改头文件后分别对照副本与链接。BUILD-04 另核对通知类型，BUILD-05 从资源管理器右键菜单开始。
 
@@ -70,10 +70,10 @@ gh workflow run p0.yml --ref $branch -f mode=ui -f backend=real -f version=$ref 
 
 ### 1428afd 验证记录
 
-- [JSON 固定样本](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49805794315) 两个进度点都显示 1.99 MiB。[curl 对照](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49805801860) 复现 1.9 MiB 截断，matched 为 true。
-- [真实 0.56.0-alpha.20261123](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49805880822) 安装 QEMU 11.0.0-ruyi.20260421 成功。101 条 CLI 进度的总量均为 95,720,659 字节，88 条 UI 采样的总量均为 91.29 MiB。该结果不代表 0.55.0 或未来正式版。
+- [JSON 固定样本](runs.md#49805794315) 两个进度点都显示 1.99 MiB。[curl 对照](runs.md#49805801860) 复现 1.9 MiB 截断，matched 为 true。
+- [真实 0.56.0-alpha.20261123](runs.md#49805880822) 安装 QEMU 11.0.0-ruyi.20260421 成功。101 条 CLI 进度的总量均为 95,720,659 字节，88 条 UI 采样的总量均为 91.29 MiB。该结果不代表 0.55.0 或未来正式版。
 - **暂缓跟进，未提交上游。** 88 条采样中仅首条出现剩余时间异常，持续时间和复现率未知。真实下载首条 UI 采样显示“Downloaded 0 B of 91.29 MiB (0 B/s, Infinityh NaNm NaNs remaining)”。可在该批次 report.json 的 actual.progress 中查阅。总量检查未覆盖剩余时间格式。
-- [fixture UI 整组](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49806123069) 14/14 通过。旧版配置 13 项和独立 JSON 配置 1 项均执行一次，无阻塞或跳过。
+- [fixture UI 整组](runs.md#49806123069) 14/14 通过。旧版配置 13 项和独立 JSON 配置 1 项均执行一次，无阻塞或跳过。
 
 ## 版本查询限流和 CLI 进度
 
@@ -87,6 +87,6 @@ gh workflow run p0.yml --ref $branch -f mode=ui -f backend=real -f version=$ref 
 
 ### 2026-12-17 联网隔离验证
 
-[完整矩阵 4176eb7](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49840317924)使用插件 9c1d909 和 Ruyi 0.55.0。五项联网检查首轮均通过，按 SDK-06、SDK-11、SDK-16、SDK-BOUNDARY、SDK-CHANNELS 顺序，匿名额度分别剩 57、53、60、58、60。与 v0.1.0 发布前 61 个普通检查的任务、模式和编号逐项一致，60 通过、0 阻塞、1 失败。唯一失败为 SDK-DOWNLOAD 无可见下载进度，见[上游 #304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304)。8 项 Linux 历史检查符合预期。本次未重做 Windows 升级。
+[完整矩阵 4176eb7](runs.md#49840317924)使用插件 9c1d909 和 Ruyi 0.55.0。五项联网检查首轮均通过，按 SDK-06、SDK-11、SDK-16、SDK-BOUNDARY、SDK-CHANNELS 顺序，匿名额度分别剩 57、53、60、58、60。与 v0.1.0 发布前 61 个普通检查的任务、模式和编号逐项一致，60 通过、0 阻塞、1 失败。唯一失败为 SDK-DOWNLOAD 无可见下载进度，见[上游 #304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304)。8 项 Linux 历史检查符合预期。本次未重做 Windows 升级。
 
-[独立调度演练](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49840861001)仅对 SDK-CHANNELS 临时把首轮需求提高到 61。首台 runner 1000000625 剩余 60 次，移交到 1000000626 后剩余 54 次。第二台真实执行，通过 0.54.0 到 0.55.0 的提示与切换断言。演练不计入矩阵，通过调高门槛验证换机，未人为耗尽 GitHub 额度。另用历史批次 49827351496 和 49834651902 的原始阻塞报告验证限流识别。正常矩阵本轮没有自然触发限流，仍可能出现两台 runner 同时限流。
+[独立调度演练](runs.md#49840861001)仅对 SDK-CHANNELS 临时把首轮需求提高到 61。首台 runner 1000000625 剩余 60 次，移交到 1000000626 后剩余 54 次。第二台真实执行，通过 0.54.0 到 0.55.0 的提示与切换断言。演练不计入矩阵，通过调高门槛验证换机，未人为耗尽 GitHub 额度。另用历史批次 49827351496 和 49834651902 的原始阻塞报告验证限流识别。正常矩阵本轮没有自然触发限流，仍可能出现两台 runner 同时限流。
