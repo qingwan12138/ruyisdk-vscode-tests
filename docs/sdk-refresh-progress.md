@@ -33,3 +33,15 @@
 - 开发版 9c1d909 搭配 0.55.0，3 项中 2 通过、1 项关联 #304。搭配 0.56.0-alpha.20261123 的下载专项通过。上文单独运行的开发版 SDK-03、SDK-07 和历史对照均不计入 65 项。
 - 全部断言失败中 12 项匹配历史问题，1 项匹配已开启的问题。本次未生成新草稿。通知预览将 SDK-03 标为疑似恢复，实际变化来自测试判定修正，插件版本未变。
 - OFFLINE-UPDATE 在首轮和 retry-8 都收到索引更新失败通知，但等待编辑器详情分别在 12110 ms、12126 ms 后超时。复测截图中 View Details 按钮仍可见。自动摘要将此类非业务异常统一写成复验结果不一致，两个原始报告均为 environment。未确认是点击未生效还是插件未打开详情。保留异常，不计为通过。
+
+## OFFLINE-UPDATE 后续复核
+
+[插件 0.1.8 处理逻辑](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/0.1.8/src/packages/refresh.command.ts)在用户选择 View Details 后打开包含原始错误的文本文档。原失败截图仍显示通知，ChromeDriver 确认执行了点击命令，但没有浏览器端点击送达证据。不能仅凭这两次超时确定插件缺陷或坐实动画竞态。
+
+相同插件和真实 CLI 组合下，[原逻辑一](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50004839013)、[原逻辑二](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50004844789)、[输入跟踪一](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50004911588)、[输入跟踪二](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50004918936)均通过。两次输入跟踪均观察到 View Details 上真实的按下、释放和点击。
+
+[4a212f0](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/4a212f0) 仅调整这一用例。ExTester 选中匹配的通知按钮，确认焦点、按钮中心无遮挡且同一元素的位置稳定至少 300 毫秒后点击一次。必须收到可信点击，仍用原有 12 秒等待编辑器显示，并逐字比对非空的 CLI 标准错误输出。未使用脚本触发点击，未重试产品操作。
+
+修正后 [单跑一](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50005406320)、[单跑二](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50005412279)、[单跑三](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50005456110)均通过。三次均仅有 lo 接口，非 root，按钮收到可信点击，详情与 237 字符的标准错误输出一致。
+
+[离线组联跑](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50005450256)中 OFFLINE-UPDATE 用时 9.694 秒，通过同样的真实点击及 237 字符全文比对。后续任务达到隔离服务 350 秒上限，NEWS-06 和 PKG-03 最终记录为 not-run，整组失败。本次针对 OFFLINE-UPDATE 的四次验证均通过，不能据此断言所有离线测试通过，也不能证明先前的偶发超时已彻底消除。
