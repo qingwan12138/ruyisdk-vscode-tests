@@ -49,6 +49,8 @@ gh workflow run p0.yml --ref main -f mode=all -f backend=real -f version=$ref
 gh run list --branch main
 ```
 
+在包含离线隔离改动的分支上，`offline` 全组与矩阵均为每条离线用例创建独立任务。下载 `results-real-offline-<编号>` 中的报告，核对 `actual.interfaces`、`calls.jsonl` 和命令错误输出。指定 `case_id` 的单项运行仍使用 `results-regression`。CLI 一次选择多个离线用例时，会串行启动独立子进程，每项都有独立的隔离服务和报告。
+
 [完整矩阵汇总步骤](archive/stability.md#单次矩阵)包括产物下载与逐项核对。
 
 在 Ubuntu 24.04 上使用 Xvfb、ChromeDriver 150.0.7871.124 及 npm 缓存。独立任务最长 30 分钟，失败也上传 reports，保留 7 天。用 `gh run view RUN_ID --log` 和 `gh run download RUN_ID -D reports/cloud-RUN_ID` 复查。大工具链会消耗数百 MiB 下载流量，排查时优先单条执行。

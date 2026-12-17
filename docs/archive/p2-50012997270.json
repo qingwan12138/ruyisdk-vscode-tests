@@ -1,0 +1,985 @@
+{
+  "run": "50012997270",
+  "plan": [
+    "0.1.8/0.55.0",
+    "main/9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7/0.55.0",
+    "cli-preview/9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7/0.56.0-alpha.20261123"
+  ],
+  "complete": false,
+  "recorded": [
+    "main/9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7/0.55.0",
+    "cli-preview/9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7/0.56.0-alpha.20261123"
+  ],
+  "first": [
+    {
+      "id": "PKG-271",
+      "ext": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49983484254",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "PKG-272",
+      "ext": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49983484254",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-DOWNLOAD",
+      "ext": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "failed",
+      "reason": "已知特征 #304",
+      "repeat": "同类断言再次失败",
+      "note": "CLI 进度记录 101 条，界面进度记录 0 条",
+      "review": "linked",
+      "previousRun": "49983484254",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "SDK-DOWNLOAD",
+      "ext": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "cli": "0.56.0-alpha.20261123",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49978031565",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "HOST",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "host",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-15",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-16",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "failed",
+      "reason": "版本提示重复 Ruyi",
+      "repeat": "同类断言再次失败",
+      "fix": "cbe832a46b6251d3ac5e4cab10af3588d4abb6f6",
+      "inclusion": "absent",
+      "review": "historical",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "PKG-271",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "failed",
+      "reason": "历史特征 #271",
+      "repeat": "同类断言再次失败",
+      "fix": "e8ef7a6a607ea32b88e24bb9d7c03c7acd8ffe60",
+      "inclusion": "absent",
+      "review": "historical",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "PKG-272",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "failed",
+      "reason": "历史特征 #272",
+      "repeat": "同类断言再次失败",
+      "fix": "f6a0d171d8e02524bd99d13b9fbf9147e2cabe3e",
+      "inclusion": "absent",
+      "review": "historical",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "SDK-10",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "PKG-CLEAR",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "BUILD-04",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-09",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "BUILD-01",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "BUILD-02",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-07",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "failed",
+      "reason": "下载总量与悬浮提示不一致",
+      "repeat": "同类断言再次失败",
+      "fix": "d70a13a71717de68e0d236df04e8178f034a1d7b",
+      "inclusion": "absent",
+      "review": "historical",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "SDK-08",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-04",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-11",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-BOUNDARY",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "setup",
+      "status": "failed",
+      "reason": "版本提示重复 Ruyi",
+      "group": "SDK-16",
+      "repeat": "关联失败，未单独复验",
+      "fix": "cbe832a46b6251d3ac5e4cab10af3588d4abb6f6",
+      "inclusion": "absent",
+      "review": "historical",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "SDK-WELCOME",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "setup",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-01",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "setup",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-06",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "setup",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-02",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "setup",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-14",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "fixture",
+      "mode": "setup",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "HOST",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "host",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-15",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "PKG-271",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "failed",
+      "reason": "历史特征 #271",
+      "repeat": "同类断言再次失败",
+      "fix": "e8ef7a6a607ea32b88e24bb9d7c03c7acd8ffe60",
+      "inclusion": "absent",
+      "review": "historical",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "PKG-272",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "failed",
+      "reason": "历史特征 #272",
+      "repeat": "同类断言再次失败",
+      "fix": "f6a0d171d8e02524bd99d13b9fbf9147e2cabe3e",
+      "inclusion": "absent",
+      "review": "historical",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "BUILD-DESC",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-10",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "PKG-CLEAR",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "BUILD-04",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "PKG-04",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "group": "PKG-272",
+      "repeat": "关联失败，未单独复验",
+      "fix": "f6a0d171d8e02524bd99d13b9fbf9147e2cabe3e",
+      "inclusion": "absent",
+      "review": "historical",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "VENV-05",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "NEWS-03",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "NEWS-02",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "NEWS-01",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "NEWS-07",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "VENV-01",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "VENV-07",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "VENV-02",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "VENV-SYSROOT",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "environment"
+    },
+    {
+      "id": "VENV-03",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "VENV-04",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-DOWNLOAD",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "failed",
+      "reason": "下载总量与悬浮提示不一致",
+      "repeat": "同类断言再次失败",
+      "note": "CLI 进度记录 0 条，界面进度记录 48 条",
+      "fix": "d70a13a71717de68e0d236df04e8178f034a1d7b",
+      "inclusion": "absent",
+      "review": "historical",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "PKG-02",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "BUILD-05",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "VENV-06",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-03",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "failed",
+      "change": "疑似恢复"
+    },
+    {
+      "id": "SDK-08",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "SDK-04",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "ui",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "CLI-REPO",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "cli",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "CLI-CURL",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "cli",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "CLI-PKG",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "cli",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "CLI-SOURCE",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "cli",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "CLI-MIRROR",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "cli",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "CLI-SYSROOT",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "cli",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "CLI-VENV",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "cli",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "OFFLINE-UPDATE",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "offline",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "NEWS-06",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "offline",
+      "status": "passed",
+      "reason": "通过",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    },
+    {
+      "id": "PKG-03",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "offline",
+      "status": "not-run",
+      "reason": "未执行",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "PKG-RETRY",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "recovery",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "group": "PKG-272",
+      "repeat": "关联失败，未单独复验",
+      "fix": "f6a0d171d8e02524bd99d13b9fbf9147e2cabe3e",
+      "inclusion": "absent",
+      "review": "historical",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "SDK-05",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "recovery",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "group": "PKG-272",
+      "repeat": "关联失败，未单独复验",
+      "fix": "f6a0d171d8e02524bd99d13b9fbf9147e2cabe3e",
+      "inclusion": "absent",
+      "review": "historical",
+      "previousRun": "49991728118",
+      "previousStatus": "failed"
+    },
+    {
+      "id": "SDK-CHANNELS",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "backend": "real",
+      "mode": "channels",
+      "status": "blocked",
+      "reason": "GitHub 限流",
+      "previousRun": "49991728118",
+      "previousStatus": "passed"
+    }
+  ],
+  "checks": [
+    {
+      "ext": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-DOWNLOAD",
+      "name": "retry-0",
+      "status": "failed",
+      "reason": "已知特征 #304",
+      "file": "retry-0/p1-ui-SxHgKK/report.json"
+    },
+    {
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-16",
+      "name": "retry-1",
+      "status": "failed",
+      "reason": "版本提示重复 Ruyi",
+      "file": "retry-1/p1-ui-2Vu366/report.json"
+    },
+    {
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "PKG-271",
+      "name": "retry-2",
+      "status": "failed",
+      "reason": "历史特征 #271",
+      "file": "retry-2/p1-ui-MAOtkt/report.json"
+    },
+    {
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "PKG-272",
+      "name": "retry-3",
+      "status": "failed",
+      "reason": "历史特征 #272",
+      "file": "retry-3/p1-ui-t8Nij1/report.json"
+    },
+    {
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-07",
+      "name": "retry-4",
+      "status": "failed",
+      "reason": "下载总量与悬浮提示不一致",
+      "file": "retry-4/p1-ui-GxAxne/report.json"
+    },
+    {
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-271",
+      "name": "retry-5",
+      "status": "failed",
+      "reason": "历史特征 #271",
+      "file": "retry-5/p1-ui-eul4tS/report.json"
+    },
+    {
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-272",
+      "name": "retry-6",
+      "status": "failed",
+      "reason": "历史特征 #272",
+      "file": "retry-6/p1-ui-miJDNh/report.json"
+    },
+    {
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-DOWNLOAD",
+      "name": "retry-7",
+      "status": "failed",
+      "reason": "下载总量与悬浮提示不一致",
+      "file": "retry-7/p1-ui-iSRT4s/report.json"
+    }
+  ],
+  "errors": [
+    "results-real-offline-PKG-03/p1-offline-zrUvo7/report.json environment",
+    "results-network-SDK-CHANNELS-2/p1-channels-zJdQMG/report.json blocked"
+  ],
+  "offlineEvidence": [
+    {
+      "run": "50013003849",
+      "id": "NEWS-06",
+      "status": "passed",
+      "file": "results-real-offline-NEWS-06/p1-offline-07ZDfi/report.json",
+      "interfaces": [
+        "lo"
+      ],
+      "uid": 1001
+    },
+    {
+      "run": "50013003849",
+      "id": "OFFLINE-UPDATE",
+      "status": "passed",
+      "file": "results-real-offline-OFFLINE-UPDATE/p1-offline-tkEsLq/report.json",
+      "interfaces": [
+        "lo"
+      ],
+      "uid": 1001,
+      "click": true,
+      "stderrMatched": true
+    },
+    {
+      "run": "50013003849",
+      "id": "PKG-03",
+      "status": "passed",
+      "file": "results-real-offline-PKG-03/p1-offline-I3RUY1/report.json",
+      "interfaces": [
+        "lo"
+      ],
+      "uid": 1001,
+      "click": true,
+      "stderrMatched": true,
+      "target": {
+        "name": "qemu-system-riscv-upstream",
+        "category": "emulator",
+        "version": "11.0.0-ruyi.20260421",
+        "bytes": 95720659
+      },
+      "args": [
+        "install",
+        "emulator/qemu-system-riscv-upstream(==11.0.0-ruyi.20260421)"
+      ],
+      "exit": 1,
+      "proxyInjection": false,
+      "installed": [
+        false,
+        false
+      ]
+    },
+    {
+      "run": "50014593278",
+      "id": "PKG-03",
+      "status": "passed",
+      "file": "results-regression/p1-offline-4j8CCA/report.json",
+      "interfaces": [
+        "lo"
+      ],
+      "uid": 1001,
+      "click": true,
+      "stderrMatched": true,
+      "target": {
+        "name": "qemu-system-riscv-upstream",
+        "category": "emulator",
+        "version": "11.0.0-ruyi.20260421",
+        "bytes": 95720659
+      },
+      "args": [
+        "install",
+        "emulator/qemu-system-riscv-upstream(==11.0.0-ruyi.20260421)"
+      ],
+      "exit": 1,
+      "proxyInjection": false,
+      "installed": [
+        false,
+        false
+      ]
+    },
+    {
+      "run": "50012997270",
+      "id": "NEWS-06",
+      "status": "passed",
+      "file": "results-real-offline-NEWS-06/p1-offline-uTl0EJ/report.json",
+      "interfaces": [
+        "lo"
+      ],
+      "uid": 1001
+    },
+    {
+      "run": "50012997270",
+      "id": "OFFLINE-UPDATE",
+      "status": "passed",
+      "file": "results-real-offline-OFFLINE-UPDATE/p1-offline-ACpXrj/report.json",
+      "interfaces": [
+        "lo"
+      ],
+      "uid": 1001,
+      "click": true,
+      "stderrMatched": true
+    },
+    {
+      "run": "50012997270",
+      "id": "PKG-03",
+      "status": "not-run",
+      "file": "results-real-offline-PKG-03/p1-offline-zrUvo7/report.json"
+    }
+  ]
+}

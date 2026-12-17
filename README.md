@@ -2,9 +2,9 @@
 
 [![回归状态](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml/badge.svg?branch=main)](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml) ![Node.js](https://img.shields.io/badge/Node.js-24.22.1-417e38) · [更新记录](CHANGELOG.md)
 
-状态徽章对应 main 最近一次工作流，可能是单项复跑。完整矩阵结果见回归报告。
+状态徽章对应 main 最近一次工作流，可能是单项复跑。P2.7 分支的完整结果见[验收报告](docs/p2-7-final.md)，该分支只在 Actions 中提供看板预览。
 
-[快速开始](#快速开始) · [运行指南](docs/running.md) · [用例清单](docs/cases.md) · [回归报告](docs/latest-report.md) · [在线看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/) · [通知与审核](docs/dashboard.md) · [历史报告](docs/archive/) · [Apache-2.0](LICENSE)
+[快速开始](#快速开始) · [运行指南](docs/running.md) · [用例清单](docs/cases.md) · [回归报告](docs/p2-7-final.md) · [在线看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/) · [通知与审核](docs/dashboard.md) · [历史报告](docs/archive/) · [Apache-2.0](LICENSE)
 
 本项目为 [RuyiSDK VS Code 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)提供独立的回归测试。可以验证发行版、本地 VSIX 或指定源码提交，检查扩展能否正常激活、界面操作是否符合预期，以及侧栏显示是否与 [Ruyi CLI](https://github.com/ruyisdk/ruyi) 的实际结果一致。
 
@@ -16,7 +16,7 @@
 
 无需本地 Linux 环境。拥有仓库写入权限的用户可直接运行 [RuyiSDK regression](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml)。其他用户可先 Fork 本仓库，在自己的仓库中启用 Actions。
 
-1. 打开 **Actions → RuyiSDK regression → Run workflow**，选择 `main`。
+1. 打开 **Actions → RuyiSDK regression → Run workflow**，选择要验证的测试分支。本文的 P2.7 验收使用 `codex/p2-7`。
 2. 按下表选择一种场景。首次使用建议运行第一行，其余参数保留默认值。
 3. 运行结束后，在该次运行的 **Summary** 查看结果，从 **Artifacts** 下载报告和截图。
 
@@ -26,9 +26,11 @@
 | 在 VS Code 侧栏搜索并清除关键词 | `ui` | `latest` | `fixture` | `PKG-CLEAR` |
 | 用真实 Ruyi 安装软件包并核对侧栏 | `ui` | `latest` | `real` | `PKG-04` |
 | 复现历史问题并与修复提交对照 | `baseline` | 固定版本 | `fixture` | 留空 |
+| 独立检查断网更新、离线新闻和安装失败 | `offline` | `0.1.8` | `real` | 留空 |
+| 重新验证当前正式版、开发版与兼容性组合 | `force` | 自动发现 | 由任务指定 | 留空 |
 | 运行完整回归矩阵 | `matrix` | `latest` | 由任务指定 | 留空 |
 
-工作流默认模式为 `baseline`。完整矩阵请将 `module` 保持为 `all`。矩阵包含 12 个常规任务和 5 个独立联网任务。联网任务首轮通过时，对应的重试任务显示为 `skipped`。真实后端默认使用 Ruyi `0.55.0`，下载工具链可能需要数百 MiB 流量。[自动回归指南](docs/automation.md)介绍版本发现、兼容性组合和独立复验。定时触发只对默认分支生效。
+工作流默认模式为 `baseline`。完整矩阵请将 `module` 保持为 `all`。手动 `matrix` 包含 14 个矩阵任务（含历史对照）和 5 个独立联网任务。自动回归 `force` 使用 10 个正式版矩阵任务和 5 个联网任务，另按实际版本安排专项检查。联网任务首轮通过时，对应的重试任务显示为 `skipped`。真实后端默认使用 Ruyi `0.55.0`，下载工具链可能需要数百 MiB 流量。[自动回归指南](docs/automation.md)介绍版本发现、兼容性组合和独立复验。定时触发只对默认分支生效。
 
 ### 在本地运行
 
@@ -61,11 +63,18 @@ npm run test:ui -- --vsix ./extension.vsix --module packages
 | --- | --- |
 | `test:host` | 在 VS Code 扩展宿主中检查安装路径、版本、激活、配置和命令 |
 | `test:ui` | 操作真实 VS Code 窗口，检查侧栏、通知、命令面板和 Webview |
+| `test:offline` | 使用真实 Ruyi 和插件，在隔离网络中核对更新失败详情、缓存新闻和安装失败后的状态 |
 | `test:cli` | 直接运行真实 Ruyi，检查软件源、安装、卸载、虚拟环境及编译。此入口不启动 VS Code |
 
 **`fixture`** 使用固定索引和模拟命令，便于复现特定数据或错误。宿主与 UI 用例仍使用真实 VS Code。商店搜索、在线指南等场景仍需网络。
 
 **`real`** 在 Linux x86-64 上下载官方 Ruyi，校验 SHA-256 和版本，隔离用户目录、缓存和索引。真实后端失败时不会切换到固定样本。
+
+## 断网测试如何隔离
+
+选择 `offline` 和 `real`，将模块保持为 `all`，可在三个独立的 Ubuntu runner 上执行 OFFLINE-UPDATE、NEWS-06 和 PKG-03。每项单独准备 CLI 索引、临时目录和 VS Code 窗口，进入仅有回环接口的网络环境。单项超时不会占用其他用例的执行时间。
+
+PKG-03 按真实索引选择未安装的 QEMU 版本，核对下载失败、错误详情和安装状态。搜索 `wlink` 与分类缺失由 PKG-272 独立检查。
 
 ## 查看结果
 
@@ -75,7 +84,7 @@ npm run test:ui -- --vsix ./extension.vsix --module packages
 - `blocked` 表示前置条件不满足，例如 GitHub 限流。脚本错误、环境异常和未执行分别记录。
 - 历史对照中的 `matched` 表示符合指定版本的历史表现。已知限制 `known-limit` 单独统计，不计入普通通过数。
 
-[运行指南](docs/running.md) 提供版本选择、完整命令及退出码说明。[最新回归报告](docs/latest-report.md) 记录固定版本组合的执行结果、未通过项和对应证据，可用于比较后续版本。
+[运行指南](docs/running.md) 提供版本选择、完整命令及退出码说明。[最新回归报告](docs/p2-7-final.md) 记录固定版本组合的执行结果、未通过项和对应证据，可用于比较后续版本。
 
 ## 反馈与贡献
 

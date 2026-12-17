@@ -1,10 +1,10 @@
 # 版本发现、兼容性测试与失败复验
 
-[运行指南](running.md) · [P2.7 验收记录](p2-7.md) · [早期验证记录](p2-validation.md)
+[运行指南](running.md) · [P2.7 最终验收](p2-7-final.md) · [前次验收](p2-7.md) · [早期验证记录](p2-validation.md)
 
 ## 使用方式
 
-在已登录 GitHub CLI 的仓库目录里执行。以下命令使用默认分支。
+在已登录 GitHub CLI 的仓库目录里执行。以下命令使用默认分支。复验 P2.7 时将 $ref 设为 codex/p2-7。
 
 ```powershell
 $ref = "main"
