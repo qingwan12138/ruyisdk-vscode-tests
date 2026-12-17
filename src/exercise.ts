@@ -63,6 +63,50 @@ async function details(a: any, pattern: RegExp, token: string) {
   assert.ok(a.text.includes(token));
 }
 
+// Observe native WebDriver input without dispatching events or changing focus.
+async function updateDetails(a: any) {
+  await browser.driver.executeScript(() => {
+    const events: unknown[] = [];
+    const controller = new AbortController();
+    const start = performance.now();
+    for (const type of ["pointerdown", "pointerup", "click", "keydown"])
+      document.addEventListener(
+        type,
+        (e) => {
+          const el = e.target as HTMLElement;
+          const button = el.closest('[role="button"],button');
+          const box = el.getBoundingClientRect();
+          events.push({
+            type,
+            ms: Math.round(performance.now() - start),
+            trusted: e.isTrusted,
+            action: button?.textContent?.trim().slice(0, 50),
+            target: el.className.toString().slice(0, 80),
+            x: Math.round(box.x),
+            y: Math.round(box.y),
+            focused: document.hasFocus(),
+          });
+        },
+        { capture: true, signal: controller.signal },
+      );
+    (window as any).__finishUpdateTrace = () => {
+      controller.abort();
+      return events;
+    };
+  });
+  try {
+    await notice(/Failed to update package index/, a, "View Details", 30000);
+    await compareError(a, "update");
+  } finally {
+    a.inputTrace = await browser.driver.executeScript(() => {
+      const w = window as any;
+      const result = w.__finishUpdateTrace();
+      delete w.__finishUpdateTrace;
+      return result;
+    });
+  }
+}
+
 async function compareError(a: any, op: string) {
   await visible(".editor-instance .monaco-editor .view-lines");
   const stderr = fs.readFileSync(join(cfg.out, op + ".stderr"), "utf8").trim();
