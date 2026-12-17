@@ -1,4 +1,4 @@
-import { offlineTarget, verifyOfflineInstall } from "./offline";
+import { editorText, offlineTarget, verifyOfflineInstall } from "./offline";
 import { verifyProgress } from "./sdk-evidence";
 import { walkthrough } from "./walkthrough";
 import { networkInterfaces } from "node:os";
@@ -168,7 +168,7 @@ async function compareError(a: any, op: string) {
   assert.ok(stderr.length > 0);
   assert.equal(
     a.details.replaceAll("\r\n", "\n"),
-    stderr.replaceAll("\r\n", "\n"),
+    op === "install" ? editorText(stderr) : stderr.replaceAll("\r\n", "\n"),
   );
 }
 

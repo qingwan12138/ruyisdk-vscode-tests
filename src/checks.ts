@@ -862,3 +862,17 @@ test("both matrices and direct offline group isolate every catalog case once", (
   );
   assert.deepEqual(groups, [expected, expected, expected]);
 });
+
+import { editorText } from "./offline";
+test("curl carriage returns become editor line breaks without removing evidence", () => {
+  const raw = "head\r\n\r  0  0\rerror\ttext\nend";
+  const rendered = editorText(raw);
+  assert.equal(rendered, "head\n\n  0  0\nerror\ttext\nend");
+  for (const changed of [
+    raw.replace("\r  0", "  0"),
+    raw.replace("0  0", "0 0"),
+    raw.replace("error", ""),
+    raw.replace("end", "END"),
+  ])
+    assert.notEqual(editorText(changed), rendered);
+});

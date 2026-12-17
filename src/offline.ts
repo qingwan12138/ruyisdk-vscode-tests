@@ -57,3 +57,9 @@ export function verifyOfflineInstall(
     "目标版本仍存在且没有任何版本安装成功",
   );
 }
+
+// VS Code's text model treats CR, LF and CRLF as line breaks. Preserve every
+// logical line (including blank lines) and all non-EOL characters.
+export function editorText(stderr: string) {
+  return stderr.replace(/\r\n?/g, "\n");
+}
