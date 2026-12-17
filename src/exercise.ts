@@ -1,3 +1,4 @@
+import { verifyProgress } from "./sdk-evidence";
 import { walkthrough } from "./walkthrough";
 import { networkInterfaces } from "node:os";
 import {
@@ -164,7 +165,7 @@ async function install(id: string, a: any) {
       assert.equal(a.expectedTotal, "1.99 MiB");
       fs.writeFileSync(
         join(dirname(cfg.ruyi), "progress"),
-        id === "SDK-07" ? "json" : "curl",
+        id === "SDK-07" ? "auto" : "curl",
       );
     }
   }
@@ -252,7 +253,16 @@ async function install(id: string, a: any) {
   }
   if (id === "SDK-07" || id === "SDK-07-CURL") {
     const legacy = id === "SDK-07-CURL";
-    a.protocol = legacy ? "curl" : "downloadprogress-v1";
+    const protocolFile = join(dirname(cfg.ruyi), "install-protocol.json");
+    await browser.driver.wait(
+      () => fs.existsSync(protocolFile),
+      10000,
+      "未记录安装协议",
+    );
+    const install = JSON.parse(fs.readFileSync(protocolFile, "utf8"));
+    a.installArgs = install.args;
+    a.protocol = install.protocol;
+    if (legacy) assert.equal(a.protocol, "curl");
     a.progress = [];
     for (const [i, current] of (legacy
       ? ["972 KiB"]
@@ -271,16 +281,9 @@ async function install(id: string, a: any) {
         await browser.driver.takeScreenshot(),
         "base64",
       );
-      assert.ok(
-        msg.includes(
-          "Downloaded " +
-            current +
-            " of " +
-            (legacy ? "1.9 MiB" : a.expectedTotal) +
-            " (",
-        ),
-        msg,
-      );
+      if (legacy)
+        assert.ok(msg.includes("Downloaded " + current + " of 1.9 MiB ("), msg);
+      else assert.ok(msg.includes("Downloaded " + current + " of "), msg);
     }
     await details(a, /Failed to install package/, "FIXTURE_INSTALL_FAILURE");
     if (legacy) a.reproduced = "#270";
@@ -294,13 +297,10 @@ async function install(id: string, a: any) {
         .trim()
         .split("\n")
         .map((s) => JSON.parse(s));
-      assert.deepEqual(
-        a.events.map((e: any) => [e.ty, e.progress_bytes, e.total_bytes]),
-        [
-          [a.protocol, 524288, a.indexBytes],
-          [a.protocol, 1048576, a.indexBytes],
-        ],
+      a.totals = a.progress.map(
+        (msg: string) => msg.match(/ of ([0-9.]+ [KMGT]iB)\s+\(/)?.[1],
       );
+      verifyProgress(a);
     }
     return;
   }

@@ -728,3 +728,69 @@ test("closed issues need commit evidence, history remains failed without a notif
     /疑似新增/,
   );
 });
+import { roots, verifyRefresh, verifyProgress } from "./sdk-evidence";
+test("SDK-03 checks empty state, CLI set and exact roots independent of expanded children", () => {
+  const originalRoots = roots({
+    rows: ["toolchain", "gcc", "emulator"],
+    levels: [1, 2, 1],
+  });
+  const list = ["board-util/wlink", "emulator/qemu", "toolchain/gcc"];
+  const data = {
+    originalRoots,
+    restoredRoots: ["emulator", "toolchain"],
+    cliBefore: list,
+    cliDisabled: [],
+    cliEnabled: list,
+    hidden: { rows: [] },
+  };
+  verifyRefresh(data);
+  for (const patch of [
+    { restoredRoots: ["toolchain"] },
+    { restoredRoots: [...originalRoots, "unexpected"] },
+    { hidden: { rows: ["emulator"] } },
+    { cliEnabled: list.slice(1) },
+    { cliDisabled: list },
+    { originalRoots: [], restoredRoots: [] },
+  ])
+    assert.throws(() => verifyRefresh({ ...data, ...patch }));
+});
+test("SDK-07 checks both events, protocol and exact totals, including ordinary curl", () => {
+  const data = {
+    protocol: "curl",
+    installArgs: ["install", "gcc-upstream"],
+    indexBytes: 2086666,
+    expectedTotal: "1.99 MiB",
+    totals: ["1.99 MiB", "1.99 MiB"],
+    events: [{ line: "25 1.9M 25 512k" }, { line: "50 1.9M 50 1024k" }],
+  };
+  verifyProgress(data);
+  const truncated = { ...data, totals: ["1.9 MiB", "1.9 MiB"] };
+  assert.throws(() => verifyProgress(truncated));
+  assert.equal(
+    classify({ id: "SDK-07", status: "failed", actual: truncated }),
+    "下载总量与悬浮提示不一致",
+  );
+  const json = {
+    ...data,
+    protocol: "downloadprogress-v1",
+    installArgs: ["--porcelain", ...data.installArgs],
+    events: [524288, 1048576].map((progress_bytes) => ({
+      ty: "downloadprogress-v1",
+      progress_bytes,
+      total_bytes: 2086666,
+    })),
+  };
+  verifyProgress(json);
+  for (const sample of [data, json]) {
+    assert.throws(() =>
+      verifyProgress({ ...sample, totals: ["1.99 MiB", "1.9 MiB"] }),
+    );
+    assert.throws(() => verifyProgress({ ...sample, events: [] }));
+    assert.throws(() =>
+      verifyProgress({
+        ...sample,
+        installArgs: sample === data ? json.installArgs : data.installArgs,
+      }),
+    );
+  }
+});

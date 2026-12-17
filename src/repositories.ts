@@ -1,3 +1,4 @@
+import { roots, verifyRefresh } from "./sdk-evidence";
 import { InputBox, Workbench, ActivityBar, Key } from "vscode-extension-tester";
 import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -61,28 +62,38 @@ export async function repository(id: string, a: any) {
     }
     return;
   }
-  const names = () =>
-    query("list", "--name-contains", "wlink").map((r) => r.name);
-  if (!names().includes("wlink")) throw new Blocked("需要 wlink");
+
+  const packages = () =>
+    query("list", "--name-contains", "")
+      .filter((p) => p.ty === "pkglistoutput-v1")
+      .map((p) => p.category + "/" + p.name)
+      .sort();
+  a.cliBefore = packages();
+  if (!a.cliBefore.includes("board-util/wlink"))
+    throw new Blocked("需要 wlink");
+  a.originalRoots = roots(a.before);
+  assert.ok(a.originalRoots.length > 0);
   try {
     await manage("Disable");
     await notice(/ruyisdk disabled successfully/, a);
     a.disabled = repo();
     assert.equal(a.disabled.active, false);
-    a.names = names();
-    if (a.names.includes("wlink"))
-      throw new Blocked("禁用后仍有其他来源提供 wlink");
+    a.cliDisabled = packages();
+    if (a.cliDisabled.length)
+      throw new Blocked("禁用后仍有可查询的软件包，无法验证唯一仓库");
     a.hidden = await stable((s) => !s.busy);
-    assert.ok(!a.hidden.rows.includes("board-util"));
+    assert.deepEqual(a.hidden.rows, [], "禁用唯一仓库后侧栏应为空");
   } finally {
     if (!repo().active) {
       await manage("Enable");
       await notice(/ruyisdk enabled successfully/, a);
     }
     assert.equal(repo().active, true);
-    a.enabled = await stable((s) => s.rows.length > 0);
-    assert.ok(a.enabled.rows.includes("board-util"));
   }
+  a.cliEnabled = packages();
+  a.enabled = await stable((s) => !s.busy);
+  a.restoredRoots = roots(a.enabled);
+  verifyRefresh(a);
 }
 export async function extract(a: any) {
   const root = cfg.workspace;

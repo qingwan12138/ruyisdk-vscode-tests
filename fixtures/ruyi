@@ -6,8 +6,10 @@ require('node:fs').appendFileSync(__dirname + '/calls.jsonl', JSON.stringify({sc
 if (args.includes('install') || (args.includes('update') && require('node:fs').existsSync(__dirname+'/fail-update'))) {
   if(args.includes('install') && require('node:fs').existsSync(__dirname+'/progress')) {
     const fs = require('node:fs');
-    if(fs.readFileSync(__dirname+'/progress','utf8') === 'json') {
-      if(!args.includes('--porcelain')) throw Error('missing --porcelain');
+    const ordinary = fs.readFileSync(__dirname+'/progress','utf8') === 'auto';
+    const json = ordinary && args.includes('--porcelain');
+    fs.writeFileSync(__dirname+'/install-protocol.json',JSON.stringify({args,protocol:json?'downloadprogress-v1':'curl'}));
+    if(json) {
       const emit = progress_bytes => {
         const line = JSON.stringify({ty:'downloadprogress-v1', t:Date.now()*1000,
           req_id:'00000000000000000000000000000007',done:false,error:null,
@@ -17,6 +19,16 @@ if (args.includes('install') || (args.includes('update') && require('node:fs').e
       };
       emit(512*1024);
       setTimeout(()=>emit(1024*1024),3000);
+      setTimeout(()=>console.error('FIXTURE_INSTALL_FAILURE'),6500);
+    } else if(ordinary) {
+      // curl rounds 2086666 bytes down to 1.9M in its progress meter.
+      const emit = (pct, size) => {
+        const line = pct+' 1.9M '+pct+' '+size+' 0 0 123 0 0:00:10 0:00:05 0:00:05 123k';
+        fs.appendFileSync(__dirname+'/progress.jsonl',JSON.stringify({line})+'\n');
+        console.error(line);
+      };
+      emit(25,'512k');
+      setTimeout(()=>emit(50,'1024k'),3000);
       setTimeout(()=>console.error('FIXTURE_INSTALL_FAILURE'),6500);
     } else {
     console.error('50 1.9M 50 972k 0 0 123 0 0:00:10 0:00:05 0:00:05 123k');

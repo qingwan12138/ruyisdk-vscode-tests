@@ -34,7 +34,10 @@ export function classify(c: any, raw = "", cliHasWlink = false) {
     return "GitHub 限流";
   if (c.status === "failed") {
     if (
-      c.id === "SDK-DOWNLOAD" &&
+      (c.id === "SDK-DOWNLOAD" ||
+        (c.id === "SDK-07" &&
+          c.actual?.protocol === "curl" &&
+          c.actual?.totals?.every((x: string) => x === "1.9 MiB"))) &&
       c.actual?.totals?.length &&
       c.actual?.expectedTotal &&
       !c.actual.totals.includes(c.actual.expectedTotal)
