@@ -2,7 +2,7 @@
 
 [![回归状态](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml/badge.svg?branch=main)](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml) ![Node.js](https://img.shields.io/badge/Node.js-24.22.1-417e38) · [更新记录](CHANGELOG.md)
 
-状态徽章对应 main 最近一次工作流，可能是单项复跑。P2.7 分支的完整结果见[验收报告](docs/p2-7-final.md)，该分支只在 Actions 中提供看板预览。
+状态徽章对应 main 最近一次工作流，可能是单项复跑。P2.7 分支的完整结果见[验收报告](docs/p2-7-final.md)，该次运行只在 Actions 中提供看板预览。
 
 [快速开始](#快速开始) · [运行指南](docs/running.md) · [用例清单](docs/cases.md) · [回归报告](docs/p2-7-final.md) · [在线看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/) · [通知与审核](docs/dashboard.md) · [历史报告](docs/archive/) · [Apache-2.0](LICENSE)
 
@@ -16,7 +16,7 @@
 
 无需本地 Linux 环境。拥有仓库写入权限的用户可直接运行 [RuyiSDK regression](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml)。其他用户可先 Fork 本仓库，在自己的仓库中启用 Actions。
 
-1. 打开 **Actions → RuyiSDK regression → Run workflow**，选择要验证的测试分支。本文的 P2.7 验收使用 `codex/p2-7`。
+1. 打开 **Actions → RuyiSDK regression → Run workflow**，选择默认分支 `main`。
 2. 按下表选择一种场景。首次使用建议运行第一行，其余参数保留默认值。
 3. 运行结束后，在该次运行的 **Summary** 查看结果，从 **Artifacts** 下载报告和截图。
 

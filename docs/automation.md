@@ -4,7 +4,7 @@
 
 ## 使用方式
 
-在已登录 GitHub CLI 的仓库目录里执行。以下命令使用默认分支。复验 P2.7 时将 $ref 设为 codex/p2-7。
+在已登录 GitHub CLI 的仓库目录里执行。以下命令使用默认分支。复验当前完整组合时使用 `force` 模式。
 
 ```powershell
 $ref = "main"
