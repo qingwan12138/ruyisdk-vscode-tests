@@ -626,7 +626,7 @@ test("open signatures link only, closed signatures require review, weak matches 
   assert.equal(reviewAction("已知特征 #304", [open]), "linked");
   assert.equal(
     reviewAction("已知特征 #304", [{ ...open, state: "closed" }]),
-    "recheck",
+    "unknown",
   );
   assert.equal(reviewAction("下载进度异常", [open]), "new");
 });
@@ -665,4 +665,66 @@ test("issue body follows 304 sections and uses recorded evidence", () => {
   assert.match(md, /2\. 搜索\n3\. 展开/);
   assert.match(md, /\| Ruyi \| 0\.55\.0 \|/);
   assert.match(md, /!\[截图\]\(test.png\)/);
+});
+import { compareResult } from "./publish";
+test("P2.7 independently schedules main, stable and preview CLI without repeating recorded combinations", () => {
+  const e = { stable: "0.1.8", previous: "0.1.7", preview: undefined };
+  const r = { ...e, stable: "0.55.0", preview: "0.56.0-alpha.1" };
+  const p = plan(e, r, {}, "auto", control);
+  assert.ok(p.full);
+  assert.deepEqual(
+    p.work.map((t) => t.id),
+    ["PKG-271", "PKG-272", "SDK-DOWNLOAD", "SDK-DOWNLOAD"],
+  );
+  assert.equal(p.work[3].cli, r.preview);
+  const seen = Object.fromEntries(p.keys.map((k) => [k, "100"]));
+  assert.deepEqual(plan(e, r, seen, "auto", control), {
+    full: false,
+    keys: [],
+    work: [],
+  });
+  assert.equal(
+    plan(e, { ...r, preview: "0.56.0-beta.1" }, seen, "auto", control).work
+      .length,
+    1,
+  );
+  assert.equal(plan(e, r, seen, "auto", "a".repeat(40)).work.length, 4);
+  assert.equal(plan(e, r, seen, "force", control).work.length, 4);
+});
+test("closed issues need commit evidence, history remains failed without a notification", () => {
+  const reason = "历史特征 #272",
+    index = [{ number: 272, state: "closed" as const, title: "wlink" }];
+  assert.equal(reviewAction(reason, index, "included"), "recheck");
+  assert.equal(reviewAction(reason, index, "unknown"), "unknown");
+  assert.equal(reviewAction(reason, index, "absent"), "historical");
+  const r = {
+    id: "PKG-272",
+    ext: "0.1.8",
+    cli: "0.55.0",
+    mode: "ui",
+    backend: "real",
+    status: "failed",
+    reason,
+    repeat: "同类断言再次失败",
+    review: "historical" as const,
+  };
+  const b = { run: "5", mode: "dev", full: false, complete: true, rows: [r] };
+  assert.deepEqual(events(b, []), []);
+  assert.equal(r.status, "failed");
+  assert.match(
+    events({ ...b, rows: [{ ...r, review: "recheck" }] }, [])[0],
+    /疑似复发/,
+  );
+  assert.deepEqual(
+    events({ ...b, rows: [{ ...r, review: "unknown" }] }, []),
+    [],
+  );
+  const old = { ...b, run: "4", rows: [{ ...r, status: "passed" }] };
+  assert.equal(compareResult({ ...r, ext: control }, [old]), undefined);
+  assert.equal(compareResult({ ...r, ext: "0.1.7" }, [old]), undefined);
+  assert.equal(compareResult({ ...r, backend: "fixture" }, [old]), undefined);
+  assert.match(
+    events({ ...b, rows: [{ ...r, review: "new" }] }, [old])[0],
+    /疑似新增/,
+  );
 });

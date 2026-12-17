@@ -194,6 +194,10 @@
       <article id="trend"></article>
     </div>
     <article>
+      <h2>分版本通过率</h2>
+      <div id="tracks"></div>
+      <h2>缺陷与异常</h2>
+      <div id="changes"></div>
       <h2>版本与测试环境</h2>
       <div id="matrix"></div>
     </article>
@@ -263,6 +267,96 @@
           const i = el("batch").selectedIndex,
             b = data[i],
             a = b.rows;
+
+          const track = (r) =>
+            r.ext.length === 40
+              ? "开发版"
+              : r.ext.includes("-")
+                ? "预发行版"
+                : "正式版";
+          const names = {
+            linked: "已知未关闭",
+            historical: "历史已知",
+            recheck: "疑似复发",
+            unknown: "修复版本待核实",
+            new: "待核实",
+          };
+          const category = (r) =>
+            r.status === "failed"
+              ? r.change || names[r.review] || "未分类"
+              : r.change;
+          el("tracks").innerHTML = ["正式版", "开发版", "预发行版"]
+            .map((t) => {
+              const slice = a.filter((r) => track(r) === t);
+              return (
+                '<div class="bar"><span>' +
+                t +
+                '</span><meter max="' +
+                (slice.length || 1) +
+                '" value="' +
+                count(slice) +
+                '"></meter><b style="width:auto">' +
+                (slice.length
+                  ? ratio(slice) +
+                    " · " +
+                    ((100 * count(slice)) / slice.length).toFixed(1) +
+                    "%"
+                  : "未执行") +
+                "</b></div>"
+              );
+            })
+            .join("");
+          const diffs = a.filter(
+            (r) => r.previousStatus && r.previousStatus !== r.status,
+          );
+          el("changes").innerHTML =
+            "<p>按用例计数，关联失败分别保留。与上次可比记录相比，" +
+            a.filter((r) => r.previousRun).length +
+            " 项有基线，" +
+            diffs.length +
+            " 项状态变化。</p>" +
+            [
+              "历史已知",
+              "已知未关闭",
+              "疑似新增",
+              "疑似复发",
+              "疑似修复",
+              "疑似恢复",
+              "待核实",
+              "修复版本待核实",
+              "未分类",
+            ]
+              .map((c) => c + " " + a.filter((r) => category(r) === c).length)
+              .join("　") +
+            "<p>环境异常 " +
+            a.filter((r) => r.status === "environment").length +
+            "　脚本异常 " +
+            a.filter((r) => r.status === "script").length +
+            "　前置阻塞 " +
+            a.filter((r) => r.status === "blocked").length +
+            "</p>" +
+            diffs
+              .map(
+                (r) =>
+                  "<p>" +
+                  esc(
+                    r.id +
+                      " · " +
+                      r.backend +
+                      " · " +
+                      r.ext.slice(0, 10) +
+                      " / " +
+                      r.cli +
+                      " · #" +
+                      r.previousRun +
+                      " " +
+                      r.previousStatus +
+                      " → " +
+                      r.status,
+                  ) +
+                  "</p>",
+              )
+              .join("");
           el("score").innerHTML =
             "<h2>首次通过率 " +
             (b.complete ? "" : "· 数据不完整") +
@@ -344,7 +438,10 @@
                     f === r.status ||
                     (f === "other" &&
                       !["passed", "failed"].includes(r.status))) &&
-                  [r.id, mod(r), r.reason].join(" ").toLowerCase().includes(q),
+                  [r.id, mod(r), r.reason, category(r)]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(q),
               )
               .sort(
                 (x, y) =>
@@ -366,7 +463,17 @@
                   esc(states[r.status] || r.status) +
                   "</em></summary><p>" +
                   esc(
-                    [r.reason, r.note, r.repeat, r.group]
+                    [
+                      category(r),
+                      r.reason,
+                      r.note,
+                      r.repeat,
+                      r.group,
+                      r.fix &&
+                        "修复提交 " + r.fix.slice(0, 8) + " · " + r.inclusion,
+                      r.previousRun &&
+                        "上次 #" + r.previousRun + " " + r.previousStatus,
+                    ]
                       .filter(Boolean)
                       .join(" · "),
                   ) +

@@ -111,6 +111,22 @@ export function plan(
       add(e.stable, r.stable, "SDK-DOWNLOAD");
     }
   }
+
+  if (dev) {
+    const key = "main/" + dev + "/" + r.stable;
+    if (fresh(key)) {
+      keys.push(key);
+      for (const id of ["PKG-271", "PKG-272", "SDK-DOWNLOAD"])
+        add(dev, r.stable, id);
+    }
+    if (r.preview) {
+      const key = "cli-preview/" + dev + "/" + r.preview;
+      if (fresh(key)) {
+        keys.push(key);
+        add(dev, r.preview, "SDK-DOWNLOAD");
+      }
+    }
+  }
   if (e.preview) {
     const key = "preview/" + e.preview + "/" + r.stable;
     if (fresh(key)) {
@@ -211,7 +227,7 @@ if (require.main === module) {
   const e = releases("ruyisdk-vscode-extension"),
     r = releases("ruyi");
   const dev =
-    mode === "compat" || mode === "dev"
+    mode !== "core"
       ? gh(
           "api",
           "repos/ruyisdk/ruyisdk-vscode-extension/commits/main",

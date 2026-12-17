@@ -1,3 +1,5 @@
+import { fixes, ancestry, channel, type Inclusion } from "./fixes";
+import semver from "semver";
 import { formatDraft } from "./draft";
 import fs from "node:fs";
 import { dirname, join, basename, resolve, sep } from "node:path";
@@ -17,7 +19,12 @@ type Row = {
   repeat?: string;
   image?: string;
   group?: string;
-  review?: "linked" | "recheck" | "new";
+  review?: "linked" | "recheck" | "new" | "historical" | "unknown";
+  fix?: string;
+  inclusion?: Inclusion;
+  change?: string;
+  previousRun?: string;
+  previousStatus?: string;
 };
 type Batch = {
   run: string;
@@ -45,12 +52,20 @@ export function signatureNumber(reason: string) {
     )[reason];
   return number;
 }
-export function reviewAction(reason: string, index: Issue[]) {
+export function reviewAction(
+  reason: string,
+  index: Issue[],
+  inclusion: Inclusion = "unknown",
+) {
   const exact = index.find((i) => i.number === signatureNumber(reason));
   return exact?.state === "open"
     ? "linked"
     : exact?.state === "closed"
-      ? "recheck"
+      ? inclusion === "included"
+        ? "recheck"
+        : inclusion === "absent"
+          ? "historical"
+          : "unknown"
       : "new";
 }
 export function matchIssues(reason: string, index: Issue[]) {
@@ -70,67 +85,71 @@ export function matchIssues(reason: string, index: Issue[]) {
     .sort((a, b) => Number(b.number === number) - Number(a.number === number))
     .slice(0, 5);
 }
-export function events(batch: Batch, history: Batch[]) {
+
+export function compareResult(r: Row, history: Batch[]) {
+  const candidates = history.flatMap((b) =>
+    b.rows
+      .filter(
+        (p) =>
+          key(p) === key(r) &&
+          p.cli === r.cli &&
+          channel(p.ext) === channel(r.ext),
+      )
+      .map((p) => ({ p, run: b.run })),
+  );
+  const prior = candidates.find(
+    ({ p }) =>
+      p.ext === r.ext ||
+      (channel(r.ext) === "开发版"
+        ? ancestry(p.ext, r.ext) === "included"
+        : semver.valid(r.ext) &&
+          semver.valid(p.ext) &&
+          semver.gt(r.ext, p.ext)),
+  );
+  if (!prior) return;
+  const { p, run } = prior;
+  r.previousRun = run;
+  r.previousStatus = p.status;
   if (
-    history.some((b) => b.run === batch.run) ||
-    history.some((b) => +b.run > +batch.run)
+    r.status === "passed" &&
+    p.status === "failed" &&
+    p.repeat === "同类断言再次失败"
   )
-    return [];
+    r.change = p.ext === r.ext ? "疑似恢复" : "疑似修复";
+  if (p.status === "passed" && r.status === "failed" && r.review === "new")
+    r.change = "疑似新增";
+  return p;
+}
+export function events(batch: Batch, history: Batch[]) {
+  if (history.some((b) => +b.run >= +batch.run)) return [];
   const notes = new Set<string>();
   if (batch.full)
-    notes.add(batch.complete ? "完整回归已结束" : "完整回归有缺失，请核查");
+    notes.add(batch.complete ? "完整回归已结束" : "完整回归含异常，请核查");
   for (const r of batch.rows) {
+    const prev = compareResult(r, history);
     if (r.group) continue;
-    const prior = history
-      .filter((b) => b.mode === batch.mode)
-      .flatMap((b) => b.rows)
-      .find((p) => key(p) === key(r) && p.cli === r.cli);
-    if (
-      r.status === "passed" &&
-      prior?.status === "failed" &&
-      prior.repeat === "同类断言再次失败" &&
-      prior.ext !== r.ext &&
-      !batch.rows.some(
-        (x) => key(x) === key(r) && x.cli === r.cli && x.status === "failed",
-      )
-    )
-      notes.add(
-        "疑似修复 " +
-          r.id +
-          " · Ruyi " +
-          r.cli +
-          " · 插件 " +
-          prior.ext.slice(0, 10) +
-          " → " +
-          r.ext.slice(0, 10) +
-          "，请核对版本顺序及原因",
-      );
-    const prev = history
-      .flatMap((b) => b.rows)
-      .find((p) => key(p) === key(r) && p.cli === r.cli && p.ext === r.ext);
     if (
       r.status === "failed" &&
       r.repeat === "同类断言再次失败" &&
-      r.review !== "linked" &&
-      !(prev?.reason === r.reason && prev.repeat === r.repeat)
-    )
+      !(
+        prev?.reason === r.reason &&
+        prev.repeat === r.repeat &&
+        prev.review === r.review
+      )
+    ) {
+      if (r.review === "recheck")
+        notes.add("疑似复发 #" + signatureNumber(r.reason) + " · " + r.id);
+      if (!r.review || r.review === "new")
+        notes.add((r.change ?? "待核实") + " " + r.id + " · " + r.reason);
+    }
+    if (r.status === "passed" && r.change)
       notes.add(
-        (r.review === "recheck"
-          ? "疑似复发 #" + signatureNumber(r.reason) + " "
-          : "待核实的新失败 ") +
-          r.id +
-          " · " +
-          r.reason,
+        r.change + " " + r.id + " · " + r.ext.slice(0, 10) + " / " + r.cli,
       );
     if (
-      r.status === "passed" &&
-      prev?.status === "failed" &&
-      prev.repeat === "同类断言再次失败"
-    )
-      notes.add("疑似恢复 " + r.id + "（相同版本复测通过，需人工确认）");
-    if (
-      ["environment", "blocked"].includes(r.status) &&
-      prev?.status === r.status &&
+      ["environment", "blocked", "script"].includes(r.status) &&
+      prev?.ext === r.ext &&
+      prev.status === r.status &&
       prev.reason === r.reason
     )
       notes.add("连续异常 " + r.id + " · " + r.reason);
@@ -177,6 +196,10 @@ function generate() {
   const site = "reports/site",
     review = "reports/review";
   for (const path of [site, review]) fs.mkdirSync(path, { recursive: true });
+  const history: Batch[] = fs.existsSync("reports/previous/records.json")
+    ? read("reports/previous/records.json")
+    : seed();
+  const earlier = history.filter((b) => +b.run < +run);
   const drafts = new Map<string, string[]>();
   const rows: Row[] = analysis.findings.map((f: Finding, n: number) => {
     const { id, ext, cli, backend, mode } = f.task;
@@ -193,7 +216,10 @@ function generate() {
       reason,
       group: f.affectedBy,
     };
-    if (status !== "failed") return r;
+    if (status !== "failed") {
+      compareResult(r, earlier);
+      return r;
+    }
     r.related = matchIssues(reason, index);
     const issue = verdict.issues.find(
       (i: Finding) => i.file === f.file && i.task.id === id,
@@ -219,8 +245,19 @@ function generate() {
     if (fs.existsSync(join("web", image))) {
       r.image = image;
     }
-    r.review = reviewAction(reason, index);
-    if (r.group || r.review === "linked") return r;
+
+    const number = signatureNumber(reason);
+    if (
+      number &&
+      index.some((i) => i.number === number && i.state === "closed")
+    ) {
+      r.fix = fixes[number];
+      r.inclusion = r.fix ? ancestry(r.fix, ext) : "unknown";
+    }
+    r.review = reviewAction(reason, index, r.inclusion);
+    compareResult(r, earlier);
+    if (r.group || r.review === "linked" || r.review === "historical") return r;
+
     const def = catalog.find((c) => c.id === id);
     let shot = "";
     if (
@@ -234,7 +271,12 @@ function generate() {
     }
 
     const known = signatureNumber(reason);
-    const title = r.review === "recheck" ? "复核-" + known : id;
+    const title =
+      r.review === "recheck"
+        ? "复核-" + known
+        : r.review === "unknown"
+          ? "待核实-" + known
+          : id;
     const prior = drafts.get(title);
     const comparison = analysis.findings
       .filter(
@@ -267,6 +309,7 @@ function generate() {
           known +
           ")。"
         : "",
+      r.inclusion === "unknown" ? "未确认修复提交是否包含在被测版本中。" : "",
       r.note,
       r.repeat ?? "未复测",
     ]
@@ -306,9 +349,6 @@ function generate() {
     full: !!plan.full,
     complete: !!verdict.complete,
   };
-  const history: Batch[] = fs.existsSync("reports/previous/records.json")
-    ? read("reports/previous/records.json")
-    : seed();
   const notes = events(current, history);
   const batches = [current, ...history.filter((b) => b.run !== run)]
     .sort((a, b) => +b.run - +a.run)
@@ -317,6 +357,18 @@ function generate() {
     for (const r of b.rows)
       if (r.image && /^\d+-[\w-]+\.png$/.test(r.image))
         fs.copyFileSync(join("web", r.image), join(site, r.image));
+
+  const summary = rows.reduce<Record<string, number>>((counts, r) => {
+    const k = r.review ?? r.status;
+    counts[k] = (counts[k] ?? 0) + 1;
+    return counts;
+  }, {});
+  console.log("判定分布", summary);
+  write(review + "/summary.json", {
+    run,
+    summary,
+    rows: rows.filter((r) => r.change || r.inclusion || r.status !== "passed"),
+  });
   write(site + "/records.json", batches);
   fs.copyFileSync("web/index.html", site + "/index.html");
   write(site + "/cases.json", catalog);

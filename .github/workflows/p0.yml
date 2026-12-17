@@ -173,18 +173,13 @@ jobs:
 
   publication:
     needs: conclude
-    if: "!cancelled() && github.repository == 'qingwan12138/ruyisdk-vscode-tests' && github.ref_name == 'main' && (inputs.mode == 'report' || contains(fromJSON('[\"success\",\"failure\"]'), needs.conclude.result))"
+    if: "!cancelled() && github.repository == 'qingwan12138/ruyisdk-vscode-tests' && (github.ref_name == 'main' || github.ref_name == 'codex/p2-7') && (inputs.mode == 'report' || contains(fromJSON('[\"success\",\"failure\"]'), needs.conclude.result))"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    concurrency: p2-pages
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: p2-render-${{ github.ref_name }}
     permissions:
       contents: read
       actions: read
-      pages: write
-      id-token: write
     steps:
       - uses: actions/checkout@v6
         with:
@@ -200,7 +195,7 @@ jobs:
           SOURCE_RUN: ${{ inputs.mode == 'report' && inputs.version || github.run_id }}
         run: |
           [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq 'select(.event=="workflow_dispatch" or .event=="schedule") | select(.head_branch=="main" or .head_branch=="codex/p2-automation") | .head_repository.full_name + ":" + .path')" == "$GITHUB_REPOSITORY:.github/workflows/p0.yml" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq 'select(.event=="workflow_dispatch" or .event=="schedule") | select(.head_branch=="main" or .head_branch=="codex/p2-automation" or .head_branch=="codex/p2-7") | .head_repository.full_name + ":" + .path')" == "$GITHUB_REPOSITORY:.github/workflows/p0.yml" ]]
           gh run download "$SOURCE_RUN" -D reports/input
           gh api --paginate 'repos/ruyisdk/ruyisdk-vscode-extension/issues?state=all&per_page=100' --jq '.[] |select(.pull_request==null)|{number,title,state}' >reports/p2-index.jsonl
           prev=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=p2-history&per_page=100" --jq '[.artifacts[]|select(.expired==false and (.workflow_run.head_branch=="codex/p2-automation" or .workflow_run.head_branch=="main") and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
@@ -211,14 +206,19 @@ jobs:
           name: p2-review
           path: reports/review
           retention-days: 14
+      - uses: actions/upload-artifact@v6
+        if: github.ref_name != 'main'
+        with:
+          name: p2-preview
+          path: reports/site
+          retention-days: 14
       - uses: actions/upload-pages-artifact@v5
+        if: github.ref_name == 'main'
         with:
           path: reports/site
-      - id: deploy
-        uses: actions/deploy-pages@v5
       - uses: actions/upload-artifact@v6
         with:
-          name: p2-history
+          name: ${{ github.ref_name == 'main' && 'p2-history' || 'p2-preview-history' }}
           path: reports/site/records.json
           retention-days: 90
       - uses: actions/upload-artifact@v6
@@ -227,9 +227,25 @@ jobs:
           path: reports/notice.json
           retention-days: 7
 
-  notify:
+  deploy:
     needs: publication
-    if: "!cancelled() && needs.publication.result == 'success'"
+    if: "!cancelled() && github.ref_name == 'main' && needs.publication.result == 'success'"
+    runs-on: ubuntu-24.04
+    concurrency: p2-pages
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  notify:
+    needs: deploy
+    if: "!cancelled() && needs.deploy.result == 'success'"
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
