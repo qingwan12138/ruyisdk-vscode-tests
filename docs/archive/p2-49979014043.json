@@ -1,0 +1,1337 @@
+{
+  "run": "49979014043",
+  "revision": "62934ee",
+  "e": {
+    "stable": "0.1.8",
+    "previous": "0.1.7"
+  },
+  "r": {
+    "stable": "0.55.0",
+    "previous": "0.54.0",
+    "preview": "0.56.0-alpha.20261123"
+  },
+  "recorded": [
+    "0.1.8/0.55.0",
+    "back/0.1.8/0.54.0"
+  ],
+  "errors": [
+    "retry-1 复验不完整",
+    "retry-4 复验不完整",
+    "retry-6 复验不完整",
+    "retry-8 复验不完整",
+    "retry-10 复验不完整",
+    "retry-13 复验不完整",
+    "retry-16 复验不完整",
+    "retry-18 复验不完整",
+    "retry-20 复验不完整",
+    "retry-23 复验不完整"
+  ],
+  "first": [
+    {
+      "name": "probe-0",
+      "ext": "0.1.8",
+      "cli": "0.54.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-04",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "file": "probe-0/p1-ui-e0QmSu/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "host",
+      "backend": "fixture",
+      "id": "HOST",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-host/p1-host-95cuh6/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-15",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-ui/p1-ui-aiNjvq/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-16",
+      "status": "failed",
+      "reason": "版本提示重复 Ruyi",
+      "file": "results-network-SDK-16-1/p1-ui-nwaEbJ/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "PKG-271",
+      "status": "failed",
+      "reason": "历史特征 #271",
+      "file": "results-fixture-ui/p1-ui-aiNjvq/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "PKG-272",
+      "status": "failed",
+      "reason": "历史特征 #272",
+      "file": "results-fixture-ui/p1-ui-aiNjvq/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-10",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-ui/p1-ui-aiNjvq/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "PKG-CLEAR",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-ui/p1-ui-aiNjvq/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "BUILD-04",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-ui/p1-ui-aiNjvq/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-09",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-ui/p1-ui-aiNjvq/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "BUILD-01",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-ui/p1-ui-aiNjvq/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "BUILD-02",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-ui/p1-ui-aiNjvq/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-07",
+      "status": "failed",
+      "reason": "业务断言失败",
+      "file": "results-fixture-ui/p1-ui-jXHeR5/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-08",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-ui/p1-ui-aiNjvq/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-04",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-ui/p1-ui-aiNjvq/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-11",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-network-SDK-11-1/p1-ui-WZhPtt/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "setup",
+      "backend": "fixture",
+      "id": "SDK-BOUNDARY",
+      "status": "failed",
+      "reason": "版本提示重复 Ruyi",
+      "file": "results-network-SDK-BOUNDARY-1/p1-setup-7SxsD0/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "setup",
+      "backend": "fixture",
+      "id": "SDK-WELCOME",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-setup/p1-setup-09svJI/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "setup",
+      "backend": "fixture",
+      "id": "SDK-01",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-setup/p1-setup-RUwePt/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "setup",
+      "backend": "fixture",
+      "id": "SDK-06",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-network-SDK-06-1/p1-setup-MBqsXw/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "setup",
+      "backend": "fixture",
+      "id": "SDK-02",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-setup/p1-setup-TrPaLz/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "setup",
+      "backend": "fixture",
+      "id": "SDK-14",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-fixture-setup/p1-setup-IzYcZj/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "host",
+      "backend": "real",
+      "id": "HOST",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-host/p1-host-2fWOGy/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-15",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-271",
+      "status": "failed",
+      "reason": "历史特征 #271",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-272",
+      "status": "failed",
+      "reason": "历史特征 #272",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "BUILD-DESC",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-10",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-CLEAR",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "BUILD-04",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-04",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "VENV-05",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "NEWS-03",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "NEWS-02",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "NEWS-01",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "NEWS-07",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "VENV-01",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "VENV-07",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "VENV-02",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "VENV-SYSROOT",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "VENV-03",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "VENV-04",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-DOWNLOAD",
+      "status": "failed",
+      "reason": "下载总量与悬浮提示不一致",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-02",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "BUILD-05",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "VENV-06",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-03",
+      "status": "failed",
+      "reason": "业务断言失败",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-08",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-04",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-ui/p1-ui-T6XlyK/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "cli",
+      "backend": "real",
+      "id": "CLI-REPO",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-cli/p1-cli-n5nC6c/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "cli",
+      "backend": "real",
+      "id": "CLI-CURL",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-cli/p1-cli-n5nC6c/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "cli",
+      "backend": "real",
+      "id": "CLI-PKG",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-cli/p1-cli-n5nC6c/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "cli",
+      "backend": "real",
+      "id": "CLI-SOURCE",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-cli/p1-cli-n5nC6c/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "cli",
+      "backend": "real",
+      "id": "CLI-MIRROR",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-cli/p1-cli-n5nC6c/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "cli",
+      "backend": "real",
+      "id": "CLI-SYSROOT",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-cli/p1-cli-n5nC6c/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "cli",
+      "backend": "real",
+      "id": "CLI-VENV",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-cli/p1-cli-n5nC6c/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "offline",
+      "backend": "real",
+      "id": "OFFLINE-UPDATE",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-offline/p1-offline-GlBM7b/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "offline",
+      "backend": "real",
+      "id": "NEWS-06",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-real-offline/p1-offline-GlBM7b/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "offline",
+      "backend": "real",
+      "id": "PKG-03",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "file": "results-real-offline/p1-offline-GlBM7b/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "recovery",
+      "backend": "real",
+      "id": "PKG-RETRY",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "file": "results-real-recovery/p1-recovery-WZc2WJ/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "recovery",
+      "backend": "real",
+      "id": "SDK-05",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "file": "results-real-recovery/p1-recovery-WZc2WJ/report.json"
+    },
+    {
+      "name": "results-",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "channels",
+      "backend": "real",
+      "id": "SDK-CHANNELS",
+      "status": "passed",
+      "reason": "通过",
+      "file": "results-network-SDK-CHANNELS-1/p1-channels-EFJ8Bi/report.json"
+    }
+  ],
+  "issues": [
+    {
+      "id": "PKG-04",
+      "backend": "real",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "repeat": "retry-0",
+      "controls": [
+        {
+          "ext": "0.1.7",
+          "cli": "0.54.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "PKG-04",
+          "name": "retry-1",
+          "status": "environment",
+          "reason": "UI 定位异常",
+          "file": "retry-1/p1-ui-lKxZ5r/report.json"
+        },
+        {
+          "ext": "0.1.8",
+          "cli": "0.55.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "PKG-04",
+          "name": "retry-2",
+          "status": "failed",
+          "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+          "file": "retry-2/p1-ui-JLRfok/report.json"
+        }
+      ],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "SDK-16",
+      "backend": "fixture",
+      "reason": "版本提示重复 Ruyi",
+      "repeat": "retry-3",
+      "controls": [
+        {
+          "ext": "0.1.7",
+          "cli": "0.55.0",
+          "mode": "ui",
+          "backend": "fixture",
+          "id": "SDK-16",
+          "name": "retry-4",
+          "status": "environment",
+          "reason": "UI 定位异常",
+          "file": "retry-4/p1-ui-W6YCHl/report.json"
+        }
+      ],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "PKG-271",
+      "backend": "fixture",
+      "reason": "历史特征 #271",
+      "repeat": "retry-5",
+      "controls": [
+        {
+          "ext": "0.1.7",
+          "cli": "0.55.0",
+          "mode": "ui",
+          "backend": "fixture",
+          "id": "PKG-271",
+          "name": "retry-6",
+          "status": "environment",
+          "reason": "UI 定位异常",
+          "file": "retry-6/p1-ui-36dLDi/report.json"
+        }
+      ],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "PKG-272",
+      "backend": "fixture",
+      "reason": "历史特征 #272",
+      "repeat": "retry-7",
+      "controls": [
+        {
+          "ext": "0.1.7",
+          "cli": "0.55.0",
+          "mode": "ui",
+          "backend": "fixture",
+          "id": "PKG-272",
+          "name": "retry-8",
+          "status": "environment",
+          "reason": "UI 定位异常",
+          "file": "retry-8/p1-ui-yx57YI/report.json"
+        }
+      ],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "SDK-07",
+      "backend": "fixture",
+      "reason": "业务断言失败",
+      "repeat": "retry-9",
+      "controls": [
+        {
+          "ext": "0.1.7",
+          "cli": "0.55.0",
+          "mode": "ui",
+          "backend": "fixture",
+          "id": "SDK-07",
+          "name": "retry-10",
+          "status": "environment",
+          "reason": "UI 定位异常",
+          "file": "retry-10/p1-ui-BlwiLb/report.json"
+        }
+      ],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "SDK-BOUNDARY",
+      "backend": "fixture",
+      "reason": "版本提示重复 Ruyi",
+      "repeat": "retry-11",
+      "controls": [],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "PKG-271",
+      "backend": "real",
+      "reason": "历史特征 #271",
+      "repeat": "retry-12",
+      "controls": [
+        {
+          "ext": "0.1.7",
+          "cli": "0.55.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "PKG-271",
+          "name": "retry-13",
+          "status": "environment",
+          "reason": "UI 定位异常",
+          "file": "retry-13/p1-ui-1VZJe7/report.json"
+        },
+        {
+          "ext": "0.1.8",
+          "cli": "0.54.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "PKG-271",
+          "name": "retry-14",
+          "status": "failed",
+          "reason": "历史特征 #271",
+          "file": "retry-14/p1-ui-VVLKnm/report.json"
+        }
+      ],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "PKG-272",
+      "backend": "real",
+      "reason": "历史特征 #272",
+      "repeat": "retry-15",
+      "controls": [
+        {
+          "ext": "0.1.7",
+          "cli": "0.55.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "PKG-272",
+          "name": "retry-16",
+          "status": "environment",
+          "reason": "UI 定位异常",
+          "file": "retry-16/p1-ui-Ao9p0u/report.json"
+        },
+        {
+          "ext": "0.1.8",
+          "cli": "0.54.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "PKG-272",
+          "name": "retry-17",
+          "status": "failed",
+          "reason": "历史特征 #272",
+          "file": "retry-17/p1-ui-hnXgxH/report.json"
+        }
+      ],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "PKG-04",
+      "backend": "real",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "repeat": "retry-2",
+      "controls": [
+        {
+          "ext": "0.1.7",
+          "cli": "0.55.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "PKG-04",
+          "name": "retry-18",
+          "status": "environment",
+          "reason": "UI 定位异常",
+          "file": "retry-18/p1-ui-FMl4tC/report.json"
+        },
+        {
+          "ext": "0.1.8",
+          "cli": "0.54.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "PKG-04",
+          "name": "probe-0",
+          "status": "failed",
+          "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+          "file": "probe-0/p1-ui-e0QmSu/report.json"
+        }
+      ],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "SDK-DOWNLOAD",
+      "backend": "real",
+      "reason": "下载总量与悬浮提示不一致",
+      "repeat": "retry-19",
+      "controls": [
+        {
+          "ext": "0.1.7",
+          "cli": "0.55.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "SDK-DOWNLOAD",
+          "name": "retry-20",
+          "status": "environment",
+          "reason": "UI 定位异常",
+          "file": "retry-20/p1-ui-KLogwW/report.json"
+        },
+        {
+          "ext": "0.1.8",
+          "cli": "0.54.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "SDK-DOWNLOAD",
+          "name": "retry-21",
+          "status": "failed",
+          "reason": "下载总量与悬浮提示不一致",
+          "file": "retry-21/p1-ui-iQLXks/report.json"
+        }
+      ],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "SDK-03",
+      "backend": "real",
+      "reason": "业务断言失败",
+      "repeat": "retry-22",
+      "controls": [
+        {
+          "ext": "0.1.7",
+          "cli": "0.55.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "SDK-03",
+          "name": "retry-23",
+          "status": "environment",
+          "reason": "UI 定位异常",
+          "file": "retry-23/p1-ui-yt3aJD/report.json"
+        },
+        {
+          "ext": "0.1.8",
+          "cli": "0.54.0",
+          "mode": "ui",
+          "backend": "real",
+          "id": "SDK-03",
+          "name": "retry-24",
+          "status": "failed",
+          "reason": "业务断言失败",
+          "file": "retry-24/p1-ui-6iy45e/report.json"
+        }
+      ],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "PKG-03",
+      "backend": "real",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "repeat": "retry-25",
+      "controls": [],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "PKG-RETRY",
+      "backend": "real",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "repeat": "retry-26",
+      "controls": [],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    },
+    {
+      "id": "SDK-05",
+      "backend": "real",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "repeat": "retry-27",
+      "controls": [],
+      "verdict": "同类断言再次失败",
+      "indication": []
+    }
+  ],
+  "checks": [
+    {
+      "name": "retry-0",
+      "ext": "0.1.8",
+      "cli": "0.54.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-04",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "file": "retry-0/p1-ui-SyERk4/report.json"
+    },
+    {
+      "name": "retry-1",
+      "ext": "0.1.7",
+      "cli": "0.54.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-04",
+      "status": "environment",
+      "reason": "UI 定位异常",
+      "file": "retry-1/p1-ui-lKxZ5r/report.json"
+    },
+    {
+      "name": "retry-2",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-04",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "file": "retry-2/p1-ui-JLRfok/report.json"
+    },
+    {
+      "name": "retry-3",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-16",
+      "status": "failed",
+      "reason": "版本提示重复 Ruyi",
+      "file": "retry-3/p1-ui-lioDWF/report.json"
+    },
+    {
+      "name": "retry-4",
+      "ext": "0.1.7",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-16",
+      "status": "environment",
+      "reason": "UI 定位异常",
+      "file": "retry-4/p1-ui-W6YCHl/report.json"
+    },
+    {
+      "name": "retry-5",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "PKG-271",
+      "status": "failed",
+      "reason": "历史特征 #271",
+      "file": "retry-5/p1-ui-pn00GX/report.json"
+    },
+    {
+      "name": "retry-6",
+      "ext": "0.1.7",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "PKG-271",
+      "status": "environment",
+      "reason": "UI 定位异常",
+      "file": "retry-6/p1-ui-36dLDi/report.json"
+    },
+    {
+      "name": "retry-7",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "PKG-272",
+      "status": "failed",
+      "reason": "历史特征 #272",
+      "file": "retry-7/p1-ui-xjkG77/report.json"
+    },
+    {
+      "name": "retry-8",
+      "ext": "0.1.7",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "PKG-272",
+      "status": "environment",
+      "reason": "UI 定位异常",
+      "file": "retry-8/p1-ui-yx57YI/report.json"
+    },
+    {
+      "name": "retry-9",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-07",
+      "status": "failed",
+      "reason": "业务断言失败",
+      "file": "retry-9/p1-ui-rwn9c2/report.json"
+    },
+    {
+      "name": "retry-10",
+      "ext": "0.1.7",
+      "cli": null,
+      "mode": "ui",
+      "backend": "fixture",
+      "id": "SDK-07",
+      "status": "environment",
+      "reason": "UI 定位异常",
+      "file": "retry-10/p1-ui-BlwiLb/report.json"
+    },
+    {
+      "name": "retry-11",
+      "ext": "0.1.8",
+      "cli": null,
+      "mode": "setup",
+      "backend": "fixture",
+      "id": "SDK-BOUNDARY",
+      "status": "failed",
+      "reason": "版本提示重复 Ruyi",
+      "file": "retry-11/p1-setup-k1lFks/report.json"
+    },
+    {
+      "name": "retry-12",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-271",
+      "status": "failed",
+      "reason": "历史特征 #271",
+      "file": "retry-12/p1-ui-HCrxF4/report.json"
+    },
+    {
+      "name": "retry-13",
+      "ext": "0.1.7",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-271",
+      "status": "environment",
+      "reason": "UI 定位异常",
+      "file": "retry-13/p1-ui-1VZJe7/report.json"
+    },
+    {
+      "name": "retry-14",
+      "ext": "0.1.8",
+      "cli": "0.54.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-271",
+      "status": "failed",
+      "reason": "历史特征 #271",
+      "file": "retry-14/p1-ui-VVLKnm/report.json"
+    },
+    {
+      "name": "retry-15",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-272",
+      "status": "failed",
+      "reason": "历史特征 #272",
+      "file": "retry-15/p1-ui-z7C8iU/report.json"
+    },
+    {
+      "name": "retry-16",
+      "ext": "0.1.7",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-272",
+      "status": "environment",
+      "reason": "UI 定位异常",
+      "file": "retry-16/p1-ui-Ao9p0u/report.json"
+    },
+    {
+      "name": "retry-17",
+      "ext": "0.1.8",
+      "cli": "0.54.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-272",
+      "status": "failed",
+      "reason": "历史特征 #272",
+      "file": "retry-17/p1-ui-hnXgxH/report.json"
+    },
+    {
+      "name": "retry-18",
+      "ext": "0.1.7",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "PKG-04",
+      "status": "environment",
+      "reason": "UI 定位异常",
+      "file": "retry-18/p1-ui-FMl4tC/report.json"
+    },
+    {
+      "name": "retry-19",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-DOWNLOAD",
+      "status": "failed",
+      "reason": "下载总量与悬浮提示不一致",
+      "file": "retry-19/p1-ui-jF0uq0/report.json"
+    },
+    {
+      "name": "retry-20",
+      "ext": "0.1.7",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-DOWNLOAD",
+      "status": "environment",
+      "reason": "UI 定位异常",
+      "file": "retry-20/p1-ui-KLogwW/report.json"
+    },
+    {
+      "name": "retry-21",
+      "ext": "0.1.8",
+      "cli": "0.54.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-DOWNLOAD",
+      "status": "failed",
+      "reason": "下载总量与悬浮提示不一致",
+      "file": "retry-21/p1-ui-iQLXks/report.json"
+    },
+    {
+      "name": "retry-22",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-03",
+      "status": "failed",
+      "reason": "业务断言失败",
+      "file": "retry-22/p1-ui-S0GUAy/report.json"
+    },
+    {
+      "name": "retry-23",
+      "ext": "0.1.7",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-03",
+      "status": "environment",
+      "reason": "UI 定位异常",
+      "file": "retry-23/p1-ui-yt3aJD/report.json"
+    },
+    {
+      "name": "retry-24",
+      "ext": "0.1.8",
+      "cli": "0.54.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-03",
+      "status": "failed",
+      "reason": "业务断言失败",
+      "file": "retry-24/p1-ui-6iy45e/report.json"
+    },
+    {
+      "name": "retry-25",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "offline",
+      "backend": "real",
+      "id": "PKG-03",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "file": "retry-25/p1-offline-xv3dKD/report.json"
+    },
+    {
+      "name": "retry-26",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "recovery",
+      "backend": "real",
+      "id": "PKG-RETRY",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "file": "retry-26/p1-recovery-XqkFJV/report.json"
+    },
+    {
+      "name": "retry-27",
+      "ext": "0.1.8",
+      "cli": "0.55.0",
+      "mode": "recovery",
+      "backend": "real",
+      "id": "SDK-05",
+      "status": "failed",
+      "reason": "历史特征 #272（CLI 存在、侧栏缺分类、搜索为空）",
+      "file": "retry-27/p1-recovery-ksyd8U/report.json"
+    }
+  ]
+}
