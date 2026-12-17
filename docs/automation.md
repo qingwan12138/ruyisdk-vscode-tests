@@ -17,14 +17,16 @@ gh workflow run p0.yml --ref $ref -f mode=auto
 |plan|查询上游和当前分支的记录，预览待执行组合|否|
 |auto|发现未执行的组合，按下表测试|是|
 |force|忽略已执行标记，主动复验全部当前组合|是|
-|compat|解析上游 main 的完整 SHA，分别配最新正式 CLI 和版本号领先的最新预发行 CLI，检查 PKG-04 与 SDK-DOWNLOAD|否|
+|dev|锁定上游 main 提交和最新正式 CLI，执行真实 UI 的 PKG-271、PKG-272、SDK-DOWNLOAD|否|
+|compat|锁定上游 main，仅对 case_id 指定的真实 UI 用例比较最新正式 CLI 和领先的预发行 CLI。默认 SDK-DOWNLOAD|否|
 |core|手动指定 version 和 ruyi_version，执行一次核心检查|否|
 
 其余入口沿用 [P1 工作流](../.github/workflows/suite.yml)。自动模式自行解析版本，只有 core 使用手填的版本参数。兼容性选择以本次发现时的快照为准。单条测试仍可用 ui 等模式指定 case_id。
 
 ```powershell
 gh workflow run p0.yml --ref $ref -f mode=core -f version=0.1.8-beta.1 -f ruyi_version=0.55.0
-gh workflow run p0.yml --ref $ref -f mode=compat
+gh workflow run p0.yml --ref $ref -f mode=dev
+gh workflow run p0.yml --ref $ref -f mode=compat -f case_id=PKG-04
 ```
 
 本地执行 `npm ci` 后使用 `npm run p2:plan` 可查看首次计划。需要已登录的 gh，本地默认不读取云端执行记录。RUYI_TEST_GH 可指定 gh 的完整路径。
@@ -33,13 +35,13 @@ gh workflow run p0.yml --ref $ref -f mode=compat
 
 每天 02:17 UTC（北京时间 10:17）检查一次。[GitHub 定时事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)只运行默认分支上的工作流，开发分支不会自行定时触发。手动 auto 和定时入口共用发现与测试逻辑。工作流只有仓库内容和 Actions 读取权限。只在查询元数据和读取记录的步骤提供工作流令牌。
 
-按发布时间读取各上游最近 100 条发行记录，排除草稿和不支持的标签。选取最新及上一正式版。预发行版需高于当前正式版。两次检查之间有多个版本发布时只测试最新组合，旧版可手动指定。
+按发布时间读取各上游最近 100 条发行记录，排除草稿和不支持的标签。自动执行只选当前正式版。预发行版需高于当前正式版。两次检查之间有多个版本发布时只测试最新组合，旧版可手动指定。
 
 |条件|策略|
 |---|---|
-|首次运行或插件新正式版|完整 Linux 矩阵，包含 P0 的独立对照|
+|首次运行或插件新正式版|当前正式版的全部 61 项普通 Linux 检查|
 |只有 CLI 正式版更新|真实 CLI 组、真实宿主、PKG-04、SDK-DOWNLOAD|
-|新的上一版 CLI 组合|用最新正式插件执行真实 PKG-04|
+|旧插件、旧 CLI 及历史缺陷对照|只在手动选择版本或指定 matrix、baseline、curl、upgrade 时运行|
 |插件新预发行版|真实宿主、固定样本 PKG-271、真实 PKG-04|
 |没有变化|只更新分支记录和计划，不启动 VS Code|
 
@@ -47,8 +49,9 @@ gh workflow run p0.yml --ref $ref -f mode=compat
 
 ## 结果和诊断
 
-- p2-plan 给出版本、计划及历史批次。p2-analysis 按任务、模式、后端及编号核对首轮检查。历史组独立检查 matched，不套用到普通回归。
-- 普通断言失败在独立 runner 复验。可用时替换一个版本作对照，已安排的相同任务优先复用，同一明确特征在同一组合和后端共享诊断范围。仅 CLI 检查不切换插件。固定样本不切换真实 CLI。双安装路径要求当前正式 CLI，不作旧 CLI 对照。
+- p2-plan 给出版本、计划及历史批次。p2-analysis 按任务、模式、后端及编号核对首轮检查。手动历史组使用原有 matched 判定。普通回归一律保留实际失败。
+- 每个失败特征仅在同一插件、CLI 和后端内选一条代表用例复验一次。只合并有明确证据的历史特征和重复版本前缀。普通断言按用例分开；启动前整组失败只做一次探测。所有首轮状态仍进入结论，关联项没有独立复验时会明确标记。失败不自动触发旧版本下载。
+- p2-verdict 的 overview 将已知问题、待核实特征、关联失败和非业务异常分开统计。clear 仅表示对应的真实用例在本轮通过且没有相同已知特征，不能推断其他版本也已修复。未匹配的失败需要人工核对，不能当作已确认的新缺陷。
 - 插件限流沿用独立 runner 机制。网络、启动及界面定位异常最多追加一次诊断，整组未启动时只选一项探测，不能代替整组。脚本错误、其他前置条件阻塞和未知异常保留人工排查。UI 异常时尽力采集可见控件的角色、标签与展开状态，配合截图和 raw.log 使用。发布前需脱敏。
 - p2-verdict 包含首轮问题、复验及对照、缺失证据和已记录组合。complete 表示证据完整性，不能作为通过标志。以原始任务、断言和最终工作流结论共同判断。重跑成功不会覆盖首轮失败。无版本变化的绿色运行也不会改变上一轮结果。
 - 测试产物保存 7 天，计划及首轮分析 14 天，最终分析 30 天。未接入外部模型，不写入上游仓库，不自动提交 Issue。

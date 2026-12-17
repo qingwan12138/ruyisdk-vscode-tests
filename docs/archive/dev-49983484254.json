@@ -1,0 +1,65 @@
+{
+  "overview": {
+    "known": [
+      "#304"
+    ],
+    "candidates": [],
+    "environment": [],
+    "clear": [
+      "#271",
+      "#272"
+    ],
+    "affected": 0,
+    "lines": [
+      "已知问题特征 1 组 · 待核实 0 组 · 关联失败 0 项 · 非业务异常 0 项",
+      "已知特征 #304；真实检查通过且未复现 #271、#272。未复现仅针对本次测试组合。",
+      "待核实 无。首次观察到的断言不等于新缺陷。"
+    ]
+  },
+  "run": "49983484254",
+  "complete": true,
+  "errors": [],
+  "issues": [
+    {
+      "task": {
+        "ext": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+        "cli": "0.55.0",
+        "mode": "ui",
+        "backend": "real",
+        "id": "SDK-DOWNLOAD",
+        "name": "probe-2"
+      },
+      "status": "failed",
+      "reason": "已知特征 #304",
+      "file": "probe-2/p1-ui-bjXoM0/report.json",
+      "retry": "retry-0",
+      "verdict": "同类断言再次失败",
+      "repeat": {
+        "ext": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+        "cli": "0.55.0",
+        "mode": "ui",
+        "backend": "real",
+        "id": "SDK-DOWNLOAD",
+        "name": "retry-0",
+        "status": "failed",
+        "reason": "已知特征 #304",
+        "file": "retry-0/p1-ui-wPXE8X/report.json"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "ext": "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7",
+      "cli": "0.55.0",
+      "mode": "ui",
+      "backend": "real",
+      "id": "SDK-DOWNLOAD",
+      "name": "retry-0",
+      "status": "failed",
+      "reason": "已知特征 #304",
+      "file": "retry-0/p1-ui-wPXE8X/report.json"
+    }
+  ],
+  "first": 3,
+  "recorded": []
+}
