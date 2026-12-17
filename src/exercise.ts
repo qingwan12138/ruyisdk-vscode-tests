@@ -277,6 +277,23 @@ async function install(id: string, a: any) {
   if (!button) throw Error("未定位到安装按钮");
   await button.click();
   await notice(/Install .*\?/, a, "Install");
+  if (id === "BETA-CANCEL") {
+    const dir = dirname(cfg.ruyi);
+    const pidFile = join(dir, "install.pid");
+    await browser.driver.wait(() => fs.existsSync(pidFile), 10000);
+    a.pid = Number(fs.readFileSync(pidFile,"utf8"));
+    const alive = () => fs.existsSync("/proc/" + a.pid);
+    assert.ok(alive());
+    fs.writeFileSync(join(cfg.out, "before-cancel.png"), await browser.driver.takeScreenshot(), "base64");
+    await notice(/Installing|Starting installation/i, a, "Cancel", 8000);
+    const start = Date.now();
+    while (alive() && Date.now() - start < 10000) await browser.driver.sleep(200);
+    a.elapsedMs = Date.now() - start;
+    a.stopped = !alive();
+    console.log("BETA-CANCEL", JSON.stringify({pid:a.pid,stopped:a.stopped,ms:a.elapsedMs}));
+    assert.ok(a.stopped && !fs.existsSync(join(dir,"expired")), "安装进程未在取消后退出");
+    return;
+  }
   if (transfer) {
     a.progress = [];
     a.messages = [];
@@ -603,6 +620,17 @@ export async function exercise(id: string, a: any) {
         );
       } finally {
         fs.rmSync(marker);
+      }
+      return;
+    }
+    case "BETA-CANCEL": {
+      if (cfg.backend !== "fixture") throw new Blocked("仅支持模拟安装");
+      const marker = join(dirname(cfg.ruyi), "cancel-test");
+      fs.writeFileSync(marker, "");
+      try {
+        await install(id, a);
+      } finally {
+        fs.rmSync(marker, {force:true});
       }
       return;
     }

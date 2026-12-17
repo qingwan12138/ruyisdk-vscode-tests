@@ -4,6 +4,12 @@ const rows = require('./index.json');
 const args = process.argv.slice(2);
 require('node:fs').appendFileSync(__dirname + '/calls.jsonl', JSON.stringify({script:__filename,args})+'\n')
 if (args.includes('install') || (args.includes('update') && require('node:fs').existsSync(__dirname+'/fail-update'))) {
+  if(args.includes('install') && require('node:fs').existsSync(__dirname+'/cancel-test')) {
+    const fs = require('node:fs');
+    fs.writeFileSync(__dirname+'/install.pid',String(process.pid));
+    setTimeout(()=>{fs.writeFileSync(__dirname+'/expired','1');process.exit(1)},45000);
+    return;
+  }
   if(args.includes('install') && require('node:fs').existsSync(__dirname+'/progress')) {
     const fs = require('node:fs');
     const ordinary = fs.readFileSync(__dirname+'/progress','utf8') === 'auto';
