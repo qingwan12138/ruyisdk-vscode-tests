@@ -1,3 +1,4 @@
+import { formatDraft } from "./draft";
 import fs from "node:fs";
 import { dirname, join, basename, resolve, sep } from "node:path";
 import { catalog } from "./catalog";
@@ -16,6 +17,7 @@ type Row = {
   repeat?: string;
   image?: string;
   group?: string;
+  review?: "linked" | "recheck" | "new";
 };
 type Batch = {
   run: string;
@@ -32,7 +34,7 @@ const read = (file: string) =>
 const write = (file: string, obj: unknown) =>
   fs.writeFileSync(file, JSON.stringify(obj));
 const key = (r: Row) => [r.id, r.mode, r.backend].join("/");
-function signatureNumber(reason: string) {
+export function signatureNumber(reason: string) {
   const number =
     Number(reason.match(/^(?:已知|历史)特征 #(271|272|304)\b/)?.[1]) ||
     (
@@ -42,6 +44,14 @@ function signatureNumber(reason: string) {
       >
     )[reason];
   return number;
+}
+export function reviewAction(reason: string, index: Issue[]) {
+  const exact = index.find((i) => i.number === signatureNumber(reason));
+  return exact?.state === "open"
+    ? "linked"
+    : exact?.state === "closed"
+      ? "recheck"
+      : "new";
 }
 export function matchIssues(reason: string, index: Issue[]) {
   const number = signatureNumber(reason);
@@ -101,10 +111,17 @@ export function events(batch: Batch, history: Batch[]) {
     if (
       r.status === "failed" &&
       r.repeat === "同类断言再次失败" &&
-      !signatureNumber(r.reason) &&
+      r.review !== "linked" &&
       !(prev?.reason === r.reason && prev.repeat === r.repeat)
     )
-      notes.add("待核实的新失败 " + r.id + " · " + r.reason);
+      notes.add(
+        (r.review === "recheck"
+          ? "疑似复发 #" + signatureNumber(r.reason) + " "
+          : "待核实的新失败 ") +
+          r.id +
+          " · " +
+          r.reason,
+      );
     if (
       r.status === "passed" &&
       prev?.status === "failed" &&
@@ -202,7 +219,8 @@ function generate() {
     if (fs.existsSync(join("web", image))) {
       r.image = image;
     }
-    if (r.group) return r;
+    r.review = reviewAction(reason, index);
+    if (r.group || r.review === "linked") return r;
     const def = catalog.find((c) => c.id === id);
     let shot = "";
     if (
@@ -214,68 +232,71 @@ function generate() {
       fs.copyFileSync(join(dirname(file), test.screenshot), join(review, png));
       shot = "![失败截图](" + png + ")";
     }
-    const links = r.related
+
+    const known = signatureNumber(reason);
+    const title = r.review === "recheck" ? "复核-" + known : id;
+    const prior = drafts.get(title);
+    const comparison = analysis.findings
+      .filter(
+        (x: Finding) =>
+          x !== f &&
+          x.task.id === id &&
+          x.task.backend === backend &&
+          x.task.mode === mode,
+      )
       .map(
-        (i) =>
-          "[" +
-          i.state +
-          " #" +
-          i.number +
+        (x: Finding) =>
+          "| " +
+          x.task.ext +
+          " | " +
+          (backend === "fixture" ? "模拟 CLI" : x.task.cli) +
+          " | " +
+          id +
+          " | " +
+          x.status +
+          " · " +
+          x.reason +
+          " |",
+      );
+    const details = [
+      r.review === "recheck"
+        ? "疑似复发，请核对已关闭的 [#" +
+          known +
           "](" +
           upstream +
-          i.number +
-          ") " +
-          i.title,
-      )
-      .join("\n\n");
-    const known = signatureNumber(reason);
-    const title = known ? "参考-" + known : id;
-    const lines = drafts.get(title) ?? [
-      known
-        ? "# 补充证据 · #" +
           known +
-          " " +
-          (index.find((x) => x.number === known)?.title ?? reason)
-        : "# [Bug] " + id + " · " + reason,
-      "仅供人工审核。" +
-        (links
-          ? "请先核对已有问题，已关闭的问题也需要确认是否复发。"
-          : "未匹配到上游标题，仍需核实。"),
-      links,
-    ];
-    lines.push(
-      "## " + id + " · " + backend + " / " + mode,
-      "插件 " +
-        ext +
-        " (" +
-        report.version +
-        ") · " +
-        (backend === "fixture" ? "模拟数据" : "Ruyi " + cli) +
-        " · Ubuntu 24.04 · VS Code " +
-        (report.expectedCode ?? "见报告"),
-      "复现步骤：" +
-        (reason === "已知特征 #304"
-          ? "1. 更新 Ruyi 索引并打开 RuyiSDK Packages。\n2. 展开 emulator 下的 qemu-system-riscv-upstream，悬停未安装版本并记录大小。\n3. 点击安装，在下载过程中观察 VS Code 进度通知，同时核对 CLI 事件。\n4. 下载结束后核对已安装状态。"
-          : (def?.steps ?? test?.steps ?? "见运行记录")),
-      "预期：" + (def?.expected ?? test?.expected ?? "见运行记录"),
-      "实际：" + reason + " " + (r.note ?? ""),
-      "断言摘要 " +
-        JSON.stringify(
-          String(test?.error ?? reason)
-            .split("\n")[0]
-            .slice(0, 300),
+          ")。"
+        : "",
+      r.note,
+      r.repeat ?? "未复测",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    if (prior) {
+      prior.push("### " + ext + " + " + cli + " · " + id, details, shot);
+    } else
+      drafts.set(title, [
+        formatDraft(
+          {
+            ...report,
+            source: ext,
+            backend,
+            platform: "Ubuntu 24.04 x86_64",
+            ruyi: { version: cli },
+          },
+          {
+            ...test,
+            id,
+            steps: test?.steps || def?.steps || id,
+            expected: test?.expected || def?.expected || "待核对",
+            error: test?.error || reason,
+          },
+          url + run,
+          shot,
+          details,
+          comparison,
         ),
-      "复测：" + (r.repeat ?? "未复测"),
-      "[原始记录](" +
-        url +
-        run +
-        ") · " +
-        f.file +
-        " " +
-        (issue?.repeat?.file ?? ""),
-      shot,
-    );
-    drafts.set(title, lines);
+      ]);
     return r;
   });
   const current: Batch = {

@@ -619,3 +619,50 @@ test("notifications are scoped and replay safe", () => {
   );
   assert.equal(events({ ...b, rows: [], full: true }, []).length, 1);
 });
+import { reviewAction } from "./publish";
+import { formatDraft } from "./draft";
+test("open signatures link only, closed signatures require review, weak matches never suppress", () => {
+  const open = { number: 304, title: "下载进度", state: "open" as const };
+  assert.equal(reviewAction("已知特征 #304", [open]), "linked");
+  assert.equal(
+    reviewAction("已知特征 #304", [{ ...open, state: "closed" }]),
+    "recheck",
+  );
+  assert.equal(reviewAction("下载进度异常", [open]), "new");
+});
+test("issue body follows 304 sections and uses recorded evidence", () => {
+  const md = formatDraft(
+    {
+      backend: "real",
+      platform: "linux",
+      expectedCode: "1.149.0",
+      source: "a".repeat(40),
+      mode: "ui",
+      ruyi: { version: "0.55.0" },
+    },
+    {
+      id: "PKG-272",
+      status: "failed",
+      steps: "搜索；展开",
+      expected: "有结果",
+      error: "搜索为空",
+    },
+    "https://example.org",
+    "![截图](test.png)",
+  );
+  assert.deepEqual(
+    md.match(/^## .+$/gm),
+    [
+      "问题描述",
+      "测试环境",
+      "复现步骤",
+      "预期结果",
+      "实际结果",
+      "对照测试与初步分析",
+      "测试截图",
+    ].map((x) => "## " + x),
+  );
+  assert.match(md, /2\. 搜索\n3\. 展开/);
+  assert.match(md, /\| Ruyi \| 0\.55\.0 \|/);
+  assert.match(md, /!\[截图\]\(test.png\)/);
+});

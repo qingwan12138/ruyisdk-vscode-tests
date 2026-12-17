@@ -1,3 +1,5 @@
+import { classify } from "./analyze";
+import { signatureNumber } from "./publish";
 import { limited } from "./limits";
 import { summarize } from "./manual";
 import { draft } from "./draft";
@@ -127,7 +129,7 @@ for (const job of [
                 : ""),
           );
         }
-        if (status === "failed")
+        if (status === "failed" && !signatureNumber(classify(item)))
           draft(dir, r.file, r, item, url + "/actions/runs/" + run);
       } else history[key] = !issues.includes(key);
       const base = r?.file.slice(0, -11);

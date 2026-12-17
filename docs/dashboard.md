@@ -24,7 +24,7 @@ gh workflow run p0.yml --ref codex/p2-automation -f mode=report -f version=49983
 
 下载发布运行的 `p2-review`（保留 14 天）。matches.json 保存每项失败及候选，Markdown 和同目录 PNG 用于人工审核。通过 GitHub API 分页读取上游开启和关闭的 Issue，排除 PR。优先使用已知特征编号，标题关键词仅作为参考。索引读取失败会使发布失败。相同特征的关联失败仍保留逐项记录，环境异常不生成产品缺陷草稿。
 
-提交前应确认版本、日志、截图和复现条件，核对关闭的问题是否确实复发。已有 Issue 优先补充证据。工作流没有向上游写入的步骤。详见[人工审核流程](issue-workflow.md)。
+提交前应确认版本、日志、截图和复现条件，核对关闭的问题是否确实复发。精确匹配已开启问题时仅记录关联，不生成草稿或复制附件。已关闭问题疑似复发时生成复核草稿。新问题和复核草稿均沿用 [#304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304) 的七段格式，缺少对照数据时不推断根因。工作流没有向上游写入的步骤。详见[人工审核流程](issue-workflow.md)。
 
 ## 通知策略
 

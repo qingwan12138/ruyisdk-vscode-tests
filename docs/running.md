@@ -82,4 +82,4 @@ npm run report:matrix -- "reports/cloud-$run"
 
 查看目录下的 matrix.md 和 matrix.json。任务异常、缺失、重复或断言失败会保留非零退出码。Linux 汇总默认将 SDK-13 标为证据不全。可在目录后追加同一提交的三份 Windows report.json 路径，分别来自[命令行、通知和横幅升级](archive/stability.md)。在 Windows 运行这三次测试之前设置 `$env:GITHUB_SHA = git rev-parse HEAD`，结束后移除该环境变量。
 
-普通断言失败时，工具在对应 report.json 旁写入 draft-编号.md，使用本地截图。重新汇总会覆盖草稿，编辑前另存。核对实际步骤、版本、错误内容和截图，脱敏并检索已有问题后再按[预览流程](issue-workflow.md)替换为原生附件地址。不会自动上传或提交。
+本地汇总不查询上游状态，已识别的历史特征交给 P2 发布流程在线复核。其他普通断言失败时，工具在对应 report.json 旁写入 draft-编号.md，使用本地截图。重新汇总会覆盖草稿，编辑前另存。核对实际步骤、版本、错误内容和截图，脱敏并检索已有问题后再按[预览流程](issue-workflow.md)替换为原生附件地址。不会自动上传或提交。
