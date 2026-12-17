@@ -25,6 +25,7 @@ export let pane: CustomTreeSection;
 type State = {
   message: string;
   rows: string[];
+  descriptions: string[];
   levels: number[];
   busy: boolean;
 };
@@ -43,6 +44,7 @@ export async function snapshot(): Promise<State> {
     );
     return {
       message: message && visible(message) ? message.innerText.trim() : "",
+      descriptions: rows.map(r => r.querySelector<HTMLElement>(".label-description")?.innerText.trim() ?? ""),
       rows: rows.map(
         (r) =>
           r.querySelector<HTMLElement>(".label-name")?.innerText.trim() ||

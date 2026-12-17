@@ -41,6 +41,20 @@ suite("Installed VSIX", () => {
       assert.ok(ext.isActive);
       for (const name of ["search", "clearSearch"])
         assert.ok(commands.includes("ruyi.packages." + name));
+      if (config.version === "0.1.9-beta.1") {
+        const menus = ext.packageJSON.contributes.menus;
+        const checks = ["packages.copyPackageId","venv.clean","repo.set-priority","repo.disable","repo.enable","repo.remove"].map(name => {
+          const command = "ruyi." + name;
+          return {
+            command,
+            hidden: menus.commandPalette.some((item: any) => item.command === command && item.when === "false"),
+            context: menus["view/item/context"].some((item: any) => item.command === command),
+          };
+        });
+        console.log("BETA-MENU", JSON.stringify(checks));
+        writeFileSync(join(config.out, "menus.json"), JSON.stringify(checks));
+        assert.ok(checks.every(c => c.hidden && c.context));
+      }
       await vscode.commands.executeCommand("ruyi.packages.clearSearch");
       if (config.backend === "real") {
         const { readFileSync } = await import("node:fs");

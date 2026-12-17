@@ -17,6 +17,7 @@ const host = {
 };
 
 const extra = [
+  ["BETA-COUNT", "explore", "展开 emulator 和 board-util", "英文包数和版本数使用正确单复数", "fixture"],
   [
     "BUILD-DESC",
     "build",
@@ -361,6 +362,7 @@ export function select(
 ) {
   const filtered = catalog.filter(
     (c) =>
+      (c.module !== "explore" || o.module === "explore" || o.case === c.id) &&
       (mode === "baseline"
         ? ["PKG-271", "PKG-272"].includes(c.id)
         : mode === c.kind) &&
