@@ -49,7 +49,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        target: ${{ fromJSON(inputs.mode == 'matrix' && !inputs.history && '["real-cli","real-ui","real-recovery","fixture-setup","fixture-ui","real-offline","real-host","fixture-host"]' || inputs.mode == 'matrix' && '["real-cli","real-ui","real-recovery","fixture-setup","fixture-ui","real-offline","release","control","real-host","fixture-host","upgrade","curl"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
+        target: ${{ fromJSON(inputs.mode == 'matrix' && !inputs.history && '["real-cli","real-ui","real-recovery","fixture-setup","fixture-ui","real-offline-OFFLINE-UPDATE","real-offline-NEWS-06","real-offline-PKG-03","real-host","fixture-host"]' || inputs.mode == 'matrix' && '["real-cli","real-ui","real-recovery","fixture-setup","fixture-ui","real-offline-OFFLINE-UPDATE","real-offline-NEWS-06","real-offline-PKG-03","release","control","real-host","fixture-host","upgrade","curl"]' || (inputs.mode == 'offline' && inputs.module == 'all' && !inputs.case_id && inputs.backend == 'real') && '["real-offline-OFFLINE-UPDATE","real-offline-NEWS-06","real-offline-PKG-03"]' || inputs.mode == 'baseline' && '["release","control"]' || '["regression"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -84,7 +84,12 @@ jobs:
           CASE_ID: ${{ inputs.case_id }}
         run: |
           set -euo pipefail
-          if [[ "$MODE" == matrix ]]; then
+          if [[ "$TARGET" == real-offline-* ]]; then
+            [[ "$MODULE" == all && -z "$CASE_ID" ]] || exit 2
+            MODE=offline
+            BACKEND=real
+            CASE_ID="${TARGET#real-offline-}"
+          elif [[ "$MODE" == matrix ]]; then
             [[ "$MODULE" == all && -z "$CASE_ID" ]] || exit 2
             case "$TARGET" in
               release|control) MODE=baseline; BACKEND=fixture ;;

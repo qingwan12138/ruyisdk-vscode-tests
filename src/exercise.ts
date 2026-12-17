@@ -1,3 +1,4 @@
+import { offlineTarget, verifyOfflineInstall } from "./offline";
 import { verifyProgress } from "./sdk-evidence";
 import { walkthrough } from "./walkthrough";
 import { networkInterfaces } from "node:os";
@@ -65,10 +66,21 @@ async function details(a: any, pattern: RegExp, token: string) {
 
 // ExTester can see the toast while VS Code is still replacing the progress
 // notification. Only click once the actual button is stable and unobstructed.
-async function updateDetails(a: any) {
+async function failureDetails(a: any, op: "install" | "update") {
   const driver = browser.driver;
-  const failure = /Failed to update package index/;
-  await notice(failure, a, undefined, 30000);
+  const failure =
+    op === "update"
+      ? /Failed to update package index/
+      : /Failed to install package/;
+  await notice(
+    op === "install"
+      ? /Failed to install package|Successfully installed/
+      : failure,
+    a,
+    undefined,
+    op === "install" ? 65000 : 30000,
+  );
+  assert.match(a.notices.at(-1), failure);
   let previous = "",
     since = 0;
   a.detailsTarget = [];
@@ -125,11 +137,11 @@ async function updateDetails(a: any) {
   // A WebDriver click response alone does not establish delivery to this button.
   await driver.executeScript((el: HTMLElement) => {
     const w = window as any;
-    w.__updateClick = false;
+    w.__detailsClick = false;
     el.addEventListener(
       "click",
       (e) => {
-        w.__updateClick = e.isTrusted;
+        w.__detailsClick = e.isTrusted;
       },
       { capture: true, once: true },
     );
@@ -137,16 +149,16 @@ async function updateDetails(a: any) {
   try {
     await button.click();
     a.detailsClicked = await driver.executeScript(
-      () => (window as any).__updateClick,
+      () => (window as any).__detailsClick,
     );
     if (!a.detailsClicked)
       throw Error("View Details 未收到 WebDriver 原生点击");
   } finally {
     await driver.executeScript(() => {
-      delete (window as any).__updateClick;
+      delete (window as any).__detailsClick;
     });
   }
-  await compareError(a, "update");
+  await compareError(a, op);
 }
 
 async function compareError(a: any, op: string) {
@@ -164,28 +176,34 @@ async function install(id: string, a: any) {
   const real = cfg.backend === "real",
     transfer = id === "SDK-DOWNLOAD",
     desc = id === "BUILD-DESC" || transfer;
-  const name = transfer
-    ? "qemu-system-riscv-upstream"
-    : desc
-      ? "gnu-plct"
-      : real
-        ? "wlink"
-        : "gcc-upstream";
-  const group = transfer
-    ? "emulator"
-    : name === "wlink"
-      ? "board-util"
-      : "toolchain";
+  const offline = id === "PKG-03" && cfg.mode === "offline";
+  const name =
+    transfer || offline
+      ? "qemu-system-riscv-upstream"
+      : desc
+        ? "gnu-plct"
+        : real
+          ? "wlink"
+          : "gcc-upstream";
+  const group =
+    transfer || offline
+      ? "emulator"
+      : name === "wlink"
+        ? "board-util"
+        : "toolchain";
   const latest = desc
     ? query("list", "--name-contains", name)
         .find((r) => r.name === name)
         ?.vers.find((v: any) => v.remarks.includes("latest"))
     : undefined;
-  const version = desc
-    ? latest?.semver
-    : real
-      ? cfg.expected.versions.at(-1)
-      : "13.2.0";
+  const version = offline
+    ? (a.offlineTarget = offlineTarget(query("list", "--name-contains", name)))
+        .version
+    : desc
+      ? latest?.semver
+      : real
+        ? cfg.expected.versions.at(-1)
+        : "13.2.0";
   if (!version) throw new Blocked("未找到版本 " + name);
   a.search = await search(name);
   assert.ok(a.search.rows.includes(group));
@@ -391,20 +409,30 @@ async function install(id: string, a: any) {
     return;
   }
   if (id === "PKG-03") {
-    await notice(
-      /Failed to install package|Successfully installed/,
-      a,
-      "View Details",
-      65000,
-    );
-    await compareError(a, "install");
+    await failureDetails(a, "install");
     assert.match(
       a.details,
       /resolve|connect|network|curl:|unreachable|failed to fetch|all source URLs have failed/i,
     );
-    a.versions = query("list", "--name-contains", "wlink")
-      .find((r) => r.name === "wlink")
-      .vers.map((v: any) => v.is_installed);
+    const after = query("list", "--name-contains", name).find(
+      (r) => r.name === name && r.category === group,
+    );
+    assert.ok(after, "失败后 CLI 仍应列出目标包");
+    a.versions = after.vers.map((v: any) => v.is_installed);
+    if (offline) {
+      a.installCalls = fs
+        .readFileSync(cfg.calls, "utf8")
+        .trim()
+        .split("\n")
+        .map((s) => JSON.parse(s))
+        .filter((c) => c.args.includes("install"));
+      verifyOfflineInstall(
+        a.offlineTarget,
+        a.installCalls,
+        cfg.binary,
+        after.vers,
+      );
+    }
     assert.ok(a.versions.length && a.versions.every((v: boolean) => !v));
     return;
   }
@@ -560,7 +588,7 @@ export async function exercise(id: string, a: any) {
     }
     case "OFFLINE-UPDATE":
       await action("Update Package Manager Index");
-      return updateDetails(a);
+      return failureDetails(a, "update");
     case "BUILD-DESC":
       return install(id, a);
     case "SDK-09": {

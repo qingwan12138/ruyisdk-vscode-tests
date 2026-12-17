@@ -19,6 +19,16 @@ const reports = readdirSync(dir, { recursive: true })
     job: basename(dirname(dirname(f))).replace(/^results-/, ""),
   }));
 for (const r of reports) {
+  if (r.job.startsWith("real-offline-")) {
+    assert.ok(
+      r.backend === "real" &&
+        r.mode === "offline" &&
+        r.cases.length === 1 &&
+        r.job === "real-offline-" + r.cases[0].id,
+      "离线任务与报告不一致",
+    );
+    r.job = "real-offline";
+  }
   if (!r.job.startsWith("network-")) continue;
   assert.ok(
     r.cases.length === 1 &&

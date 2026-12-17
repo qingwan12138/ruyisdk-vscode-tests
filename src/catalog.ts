@@ -293,7 +293,7 @@ export const catalog = [
     module: "packages",
     kind: "offline",
     backend: "real",
-    steps: "断网安装未缓存的 wlink",
+    steps: "断网安装未缓存的 qemu-system-riscv-upstream，版本取自真实 CLI",
     expected: "安装失败可查看原始网络错误，包未安装",
   },
   {

@@ -62,8 +62,9 @@ async function main() {
           releaseChecks.includes(c.id)
         ),
     );
-  if (mode === "setup") {
-    if (o.backend !== "fixture") throw Error("启动场景需要 fixture");
+  if (mode === "setup" || mode === "offline") {
+    if (mode === "setup" && o.backend !== "fixture")
+      throw Error("启动场景需要 fixture");
     if (!o.case) {
       process.exitCode = Math.max(
         ...selectedCases().map(
@@ -308,7 +309,8 @@ async function main() {
     const alt = join(dir, "alternate", "ruyi");
     if (o.backend === "fixture") {
       if (includes("SDK-07")) {
-        report.fixture = "固定索引，模拟 Ruyi 0.56.0，按实际安装参数输出 JSON 或 curl";
+        report.fixture =
+          "固定索引，模拟 Ruyi 0.56.0，按实际安装参数输出 JSON 或 curl";
         report.ruyi.version = "0.56.0";
         fs.writeFileSync(
           join(dir, "fixtures", "boundary"),

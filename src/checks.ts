@@ -794,3 +794,71 @@ test("SDK-07 checks both events, protocol and exact totals, including ordinary c
     );
   }
 });
+import { offlineTarget, verifyOfflineInstall } from "./offline";
+import { readFileSync } from "node:fs";
+test("offline install requires real CLI target, matching failing call and uninstalled package", () => {
+  const version = {
+    semver: "11.0.0",
+    remarks: ["latest"],
+    is_installed: false,
+    download_size_host_bytes: 128,
+  };
+  const pkg = {
+    category: "emulator",
+    name: "qemu-system-riscv-upstream",
+    vers: [version],
+  };
+  const target = offlineTarget([pkg]);
+  const call = {
+    parent: "/vscode/code",
+    binary: "/tmp/ruyi",
+    outage: false,
+    args: ["install", "emulator/qemu-system-riscv-upstream(==11.0.0)"],
+    exit: 1,
+  };
+  verifyOfflineInstall(target, [call], call.binary, pkg.vers);
+  assert.throws(() => offlineTarget([]));
+  assert.throws(() =>
+    offlineTarget([{ ...pkg, vers: [{ ...version, is_installed: true }] }]),
+  );
+  assert.throws(() =>
+    offlineTarget([
+      { ...pkg, vers: [{ ...version, download_size_host_bytes: 0 }] },
+    ]),
+  );
+  for (const patch of [
+    { exit: 0 },
+    { outage: true },
+    { parent: "/shell" },
+    { binary: "/other" },
+    { args: ["install", "board-util/wlink"] },
+  ])
+    assert.throws(() =>
+      verifyOfflineInstall(
+        target,
+        [{ ...call, ...patch }],
+        call.binary,
+        pkg.vers,
+      ),
+    );
+  for (const versions of [
+    [],
+    [{ ...version, is_installed: true }],
+    [{ ...version, semver: "other" }],
+  ])
+    assert.throws(() =>
+      verifyOfflineInstall(target, [call], call.binary, versions),
+    );
+});
+test("both matrices and direct offline group isolate every catalog case once", () => {
+  const line = readFileSync(".github/workflows/suite.yml", "utf8")
+    .split("\n")
+    .find((s) => s.trimStart().startsWith("target: "))!;
+  const groups = Array.from(line.matchAll(/'(\[[^']+\])'/g), (m) =>
+    (JSON.parse(m[1]) as string[]).filter((t) => t.startsWith("real-offline")),
+  ).filter((g) => g.length);
+  const expected = select("offline", { backend: "real" }).map(
+    (c) => "real-offline-" + c.id,
+  );
+  assert.deepEqual(groups, [expected, expected, expected]);
+});
