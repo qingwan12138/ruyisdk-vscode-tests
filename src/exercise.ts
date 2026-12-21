@@ -1,3 +1,4 @@
+import { TransferWatch, maxTransferMs } from "./transferWatch";
 import { editorText, offlineTarget, verifyOfflineInstall } from "./offline";
 import { verifyProgress } from "./sdk-evidence";
 import { walkthrough } from "./walkthrough";
@@ -275,11 +276,17 @@ async function install(id: string, a: any) {
   }
   const button = await item.getActionButton("Install Package");
   if (!button) throw Error("未定位到安装按钮");
+  const stderrFile = join(cfg.out, "install.stderr");
+  if (transfer && fs.existsSync(stderrFile))
+    fs.renameSync(stderrFile, join(cfg.out, "before-qemu.stderr"));
   await button.click();
   await notice(/Install .*\?/, a, "Install");
   if (transfer) {
     a.progress = [];
     a.messages = [];
+    const watch = new TransferWatch();
+    a.transfer = watch;
+    const started = performance.now();
     const finish = await browser.driver.wait(
       async () => {
         for (const n of await new Workbench().getNotifications()) {
@@ -319,9 +326,10 @@ async function install(id: string, a: any) {
               );
           }
         }
+        watch.poll(stderrFile, Math.round(performance.now() - started));
         return false;
       },
-      265000,
+      maxTransferMs + 5000,
       "等待真实下载完成",
     );
     a.notices.push(finish);

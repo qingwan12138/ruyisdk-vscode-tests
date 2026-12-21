@@ -198,6 +198,7 @@ async function main() {
     args: string[],
     cwd = process.cwd(),
     check = true,
+    suiteTimeout?: number,
   ) {
     const cmd = win && file.endsWith(".cmd");
     if (cmd && [file, ...args].some((a) => /["%\r\n]/.test(a)))
@@ -211,11 +212,12 @@ async function main() {
         encoding: "utf8",
         windowsHide: true,
         timeout:
-          mode === "cli"
+          suiteTimeout ??
+          (mode === "cli"
             ? 1350000
             : mode === "ui" && o.backend === "real"
               ? 900000
-              : 480000,
+              : 480000),
         maxBuffer: 16 * 1024 * 1024,
       },
     );
@@ -609,6 +611,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
       [...launcher.slice(1), ...testArgs],
       process.cwd(),
       false,
+      includes("SDK-DOWNLOAD") && selected.length > 1 ? 1_300_000 : undefined,
     );
     if (ui && fs.existsSync(join(dir, "chromedriver.log")))
       fs.copyFileSync(

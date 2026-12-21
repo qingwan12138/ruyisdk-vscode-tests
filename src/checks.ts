@@ -876,3 +876,54 @@ test("curl carriage returns become editor line breaks without removing evidence"
   ])
     assert.notEqual(editorText(changed), rendered);
 });
+
+import { TransferWatch, idleMs, maxTransferMs } from "./transferWatch";
+import { appendFileSync } from "node:fs";
+const sample = (n: number) =>
+  JSON.stringify({
+    ty: "downloadprogress-v1",
+    progress_bytes: n,
+    total_bytes: 100,
+  });
+test("slow transfer can cross 265 seconds but cannot exceed total limit", () => {
+  const dir = mkdtempSync(join(tmpdir(), "slow-")),
+    file = join(dir, "stderr");
+  try {
+    const watch = new TransferWatch();
+    for (const t of [10000, 200000, 300000, 500000]) {
+      appendFileSync(file, sample(t / 10000) + "\n");
+      watch.poll(file, t);
+    }
+    assert.equal(watch.bytes, 50);
+    appendFileSync(file, sample(90) + "\n");
+    assert.throws(() => watch.poll(file, maxTransferMs), /总时限/);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+test("duplicate, regressing, malformed or incomplete samples cannot extend idle time", () => {
+  const dir = mkdtempSync(join(tmpdir(), "idle-")),
+    file = join(dir, "stderr");
+  try {
+    const watch = new TransferWatch();
+    assert.throws(() => new TransferWatch().poll(file, idleMs), {
+      name: "TimeoutError",
+    });
+    writeFileSync(file, sample(40) + "\n");
+    watch.poll(file, 100);
+    appendFileSync(
+      file,
+      [sample(40), sample(10), "{bad", sample(50)].join("\n"),
+    );
+    watch.poll(file, idleMs);
+    assert.equal(watch.bytes, 40);
+    assert.throws(() => watch.poll(file, 100 + idleMs), /未增长/);
+    appendFileSync(file, "\n");
+    const completed = new TransferWatch();
+    appendFileSync(file, sample(100) + "\n");
+    completed.poll(file, 200);
+    assert.throws(() => completed.poll(file, 200 + idleMs), /未收到安装结果/);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});

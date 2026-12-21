@@ -102,6 +102,7 @@ if capture and op:
     with open(os.path.join(capture, op + '.stderr'), 'wb') as evidence:
         while chunk := os.read(p.stderr.fileno(), 16384):
             evidence.write(chunk)
+            evidence.flush()
             sys.stderr.buffer.write(chunk)
             sys.stderr.buffer.flush()
     p.wait()
