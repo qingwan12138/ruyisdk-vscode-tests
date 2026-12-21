@@ -1,3 +1,4 @@
+import { downloadTarget } from "./downloadTarget";
 import { execFileSync } from "node:child_process";
 import { TransferWatch, maxTransferMs } from "./transferWatch";
 import { editorText, offlineTarget, verifyOfflineInstall } from "./offline";
@@ -182,35 +183,46 @@ async function install(id: string, a: any) {
   const mac = id === "PKG-MAC";
   if (mac && (process.platform !== "darwin" || process.arch !== "arm64"))
     throw new Blocked("需要 macOS ARM64");
-  const name = mac
-    ? "gnu-ruyisdk"
-    : transfer || offline
-      ? "qemu-system-riscv-upstream"
-      : desc
-        ? "gnu-plct"
-        : real
-          ? "wlink"
-          : "gcc-upstream";
+  const selected = transfer
+    ? downloadTarget(
+        ["emulator", "toolchain"].flatMap((category) =>
+          query("list", "--category-is", category),
+        ),
+        process.arch,
+      )
+    : undefined;
+  if (selected) a.downloadTarget = selected;
+  const name =
+    selected?.name ??
+    (mac
+      ? "gnu-ruyisdk"
+      : offline
+        ? "qemu-system-riscv-upstream"
+        : desc
+          ? "gnu-plct"
+          : real
+            ? "wlink"
+            : "gcc-upstream");
   const group =
-    transfer || offline
-      ? "emulator"
-      : name === "wlink"
-        ? "board-util"
-        : "toolchain";
+    selected?.category ??
+    (offline ? "emulator" : name === "wlink" ? "board-util" : "toolchain");
   const latest =
-    mac || desc
+    mac || id === "BUILD-DESC"
       ? query("list", "--name-contains", name)
           .find((r) => r.name === name)
           ?.vers.find((v: any) => v.remarks.includes("latest"))
       : undefined;
-  const version = offline
-    ? (a.offlineTarget = offlineTarget(query("list", "--name-contains", name)))
-        .version
-    : mac || desc
-      ? latest?.semver
-      : real
-        ? cfg.expected.versions.at(-1)
-        : "13.2.0";
+  const version =
+    selected?.version ??
+    (offline
+      ? (a.offlineTarget = offlineTarget(
+          query("list", "--name-contains", name),
+        )).version
+      : mac || desc
+        ? latest?.semver
+        : real
+          ? cfg.expected.versions.at(-1)
+          : "13.2.0");
   if (!version) throw new Blocked("未找到版本 " + name);
   if (mac) {
     a.target = name;
@@ -262,11 +274,11 @@ async function install(id: string, a: any) {
       "未检测到悬浮层",
     );
     if (desc) {
-      a.description = latest.pm?.metadata?.desc;
+      a.description = selected?.description ?? latest.pm?.metadata?.desc;
       if (!a.description) throw new Blocked("真实索引缺少描述");
       assert.ok(a.tip.includes("Description: " + a.description));
       if (!transfer) return;
-      a.indexBytes = latest.download_size_host_bytes;
+      a.indexBytes = selected!.bytes;
       a.expectedTotal = a.tip.match(/Download size: ([0-9.]+ [KMGT]iB)/)?.[1];
       assert.ok(a.expectedTotal && a.indexBytes > 0);
       await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
@@ -291,7 +303,7 @@ async function install(id: string, a: any) {
   if (!button) throw Error("未定位到安装按钮");
   const stderrFile = join(cfg.out, "install.stderr");
   if (transfer && fs.existsSync(stderrFile))
-    fs.renameSync(stderrFile, join(cfg.out, "before-qemu.stderr"));
+    fs.renameSync(stderrFile, join(cfg.out, "before-download.stderr"));
   await button.click();
   await notice(/Install .*\?/, a, "Install");
   if (transfer) {
@@ -348,13 +360,13 @@ async function install(id: string, a: any) {
     a.notices.push(finish);
     fs.copyFileSync(
       join(cfg.out, "install.stderr"),
-      join(cfg.out, "qemu.stderr"),
+      join(cfg.out, "download.stderr"),
     );
     if (!String(finish).includes("Successfully installed"))
-      throw new Blocked("下载失败，检查 qemu.stderr");
+      throw new Blocked("下载失败，检查 download.stderr");
     assert.ok(String(finish).includes(version));
     a.installed = query("list", "--name-contains", name)
-      .find((r) => r.name === name)
+      .find((r) => r.name === name && r.category === group)
       .vers.filter((v: any) => v.is_installed)
       .map((v: any) => v.semver);
     assert.deepEqual(a.installed, [version]);
@@ -362,7 +374,7 @@ async function install(id: string, a: any) {
     a.label = await (await pane.findItem(name))!.getText();
     assert.match(a.label, /1\/\d+ installed/);
     a.rawProgress = fs
-      .readFileSync(join(cfg.out, "qemu.stderr"), "utf8")
+      .readFileSync(join(cfg.out, "download.stderr"), "utf8")
       .split(/\r?\n/)
       .filter((s) => s.includes('"downloadprogress-v1"'))
       .map((s) => JSON.parse(s))
