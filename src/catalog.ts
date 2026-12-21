@@ -18,6 +18,13 @@ const host = {
 
 const extra = [
   [
+    "PKG-MAC",
+    "packages",
+    "在 macOS ARM64 侧栏安装 gnu-ruyisdk，CLI 卸载",
+    "通知、CLI、包树确认安装，卸载后 CLI 无已装版本",
+    "real",
+  ],
+  [
     "BUILD-DESC",
     "build",
     "悬停真实 gnu-plct 最新版本",
@@ -361,6 +368,7 @@ export function select(
 ) {
   const filtered = catalog.filter(
     (c) =>
+      (c.id !== "PKG-MAC" || o.case === c.id) &&
       (mode === "baseline"
         ? ["PKG-271", "PKG-272"].includes(c.id)
         : mode === c.kind) &&

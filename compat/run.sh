@@ -37,7 +37,9 @@ else
   test -r "$XAUTHORITY" && test -n "$DISPLAY" || exit 1
 fi
 cases=(host:HOST ui:PKG-271 cli:CLI-PKG ui:PKG-04)
-if [[ "$PROFILE" == extended ]]; then
+if [[ "$DISTRO" == macos-15-arm64 ]]; then
+  cases=(host:HOST ui:PKG-271 ui:PKG-MAC)
+elif [[ "$PROFILE" == extended ]]; then
   cases+=(ui:SDK-DOWNLOAD ui:VENV-03)
 fi
 if [[ -n "${CASE_ID:-}" ]]; then

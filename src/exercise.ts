@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { TransferWatch, maxTransferMs } from "./transferWatch";
 import { editorText, offlineTarget, verifyOfflineInstall } from "./offline";
 import { verifyProgress } from "./sdk-evidence";
@@ -178,8 +179,12 @@ async function install(id: string, a: any) {
     transfer = id === "SDK-DOWNLOAD",
     desc = id === "BUILD-DESC" || transfer;
   const offline = id === "PKG-03" && cfg.mode === "offline";
-  const name =
-    transfer || offline
+  const mac = id === "PKG-MAC";
+  if (mac && (process.platform !== "darwin" || process.arch !== "arm64"))
+    throw new Blocked("需要 macOS ARM64");
+  const name = mac
+    ? "gnu-ruyisdk"
+    : transfer || offline
       ? "qemu-system-riscv-upstream"
       : desc
         ? "gnu-plct"
@@ -192,20 +197,28 @@ async function install(id: string, a: any) {
       : name === "wlink"
         ? "board-util"
         : "toolchain";
-  const latest = desc
-    ? query("list", "--name-contains", name)
-        .find((r) => r.name === name)
-        ?.vers.find((v: any) => v.remarks.includes("latest"))
-    : undefined;
+  const latest =
+    mac || desc
+      ? query("list", "--name-contains", name)
+          .find((r) => r.name === name)
+          ?.vers.find((v: any) => v.remarks.includes("latest"))
+      : undefined;
   const version = offline
     ? (a.offlineTarget = offlineTarget(query("list", "--name-contains", name)))
         .version
-    : desc
+    : mac || desc
       ? latest?.semver
       : real
         ? cfg.expected.versions.at(-1)
         : "13.2.0";
   if (!version) throw new Blocked("未找到版本 " + name);
+  if (mac) {
+    a.target = name;
+    a.before = query("list", "--name-contains", name)
+      .find((r) => r.name === name)
+      ?.vers.filter((v: any) => v.is_installed);
+    assert.deepEqual(a.before, []);
+  }
   a.search = await search(name);
   assert.ok(a.search.rows.includes(group));
   await expand(group);
@@ -450,19 +463,31 @@ async function install(id: string, a: any) {
     /Successfully installed|Failed to install package/,
     a,
     undefined,
-    70000,
+    mac ? 720000 : 70000,
   );
   if (!a.notices.at(-1).includes("Successfully installed"))
     throw new Blocked("真实安装未成功，检查网络和 stderr");
   assert.ok(a.notices.at(-1).includes(version));
-  a.installed = query("list", "--name-contains", "wlink")
-    .find((x) => x.name === "wlink")
+  a.installed = query("list", "--name-contains", name)
+    .find((x) => x.name === name)
     .vers.filter((v: any) => v.is_installed)
     .map((v: any) => v.semver);
   assert.deepEqual(a.installed, [version]);
   await stable((s) => s.rows.includes(name));
   a.label = await (await pane.findItem(name))!.getText();
   assert.match(a.label, /1\/\d+ installed/);
+  if (mac) {
+    assert.ok(a.notices.at(-1).includes(name));
+    a.uninstall = execFileSync(
+      cfg.binary,
+      ["uninstall", "-y", group + "/" + name],
+      { encoding: "utf8", timeout: 60000 },
+    );
+    a.after = query("list", "--name-contains", name)
+      .find((r) => r.name === name)
+      ?.vers.filter((v: any) => v.is_installed);
+    assert.deepEqual(a.after, []);
+  }
 }
 
 export async function exercise(id: string, a: any) {
@@ -673,6 +698,7 @@ export async function exercise(id: string, a: any) {
     case "BUILD-02":
     case "PKG-03":
     case "SDK-DOWNLOAD":
+    case "PKG-MAC":
     case "PKG-04":
       return install(id, a);
     case "VENV-02":
