@@ -1,16 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p reports
-cp /etc/os-release reports/os-release
 extension_version=$VERSION
-. /etc/os-release
-echo "Testing $ID $VERSION_ID on $(uname -m)"
-[[ "$(uname -m)" == x86_64 ]]
-[[ "${ID,,}-$VERSION_ID" == "$DISTRO" ]]
+if [[ "$DISTRO" == macos-15-arm64 ]]; then
+  sw_vers | tee reports/os-release
+  [[ "$(uname -sm)" == "Darwin arm64" && "$(sw_vers -productVersion)" == 15.* ]]
+else
+  cp /etc/os-release reports/os-release
+  . /etc/os-release
+  echo "Testing $ID ${VERSION_ID:-rolling} on $(uname -m)"
+  case "$DISTRO" in
+    arch) [[ "$ID" == arch && "$(uname -m)" == x86_64 ]] ;;
+    ubuntu-24.04-arm64) [[ "$ID-$VERSION_ID" == ubuntu-24.04 && "$(uname -m)" == aarch64 ]] ;;
+    *) [[ "$(uname -m)" == x86_64 && "${ID,,}-$VERSION_ID" == "$DISTRO" ]] ;;
+  esac
+fi
 export ImageOS="$DISTRO"
 node -v
 export P1_RELEASE_CACHE=1
-if [[ "$DISTRO" != openeuler-* ]]; then
+if [[ "$DISTRO" == macos-* ]]; then
+  echo "Native macOS display"
+elif [[ "$DISTRO" != openeuler-* ]]; then
 display_file=$(mktemp)
 Xvfb -displayfd 3 -screen 0 1600x1000x24 -nolisten tcp 3>"$display_file" 2>reports/xvfb.log &
 pid=$!

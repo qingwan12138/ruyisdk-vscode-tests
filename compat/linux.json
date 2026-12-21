@@ -4,5 +4,8 @@
   {"id":"debian-12","runner":"ubuntu-24.04","image":"debian:12"},
   {"id":"debian-13","runner":"ubuntu-24.04","image":"debian:13"},
   {"id":"fedora-44","runner":"ubuntu-24.04","image":"fedora:44"},
-  {"id":"openeuler-24.03","runner":"ubuntu-24.04","image":"openeuler/openeuler:24.03-lts"}
+  {"id":"openeuler-24.03","runner":"ubuntu-24.04","image":"openeuler/openeuler:24.03-lts"},
+  {"id":"ubuntu-24.04-arm64","runner":"ubuntu-24.04-arm","image":""},
+  {"id":"arch","runner":"ubuntu-24.04","image":"archlinux:base"},
+  {"id":"macos-15-arm64","runner":"macos-15","image":""}
 ]

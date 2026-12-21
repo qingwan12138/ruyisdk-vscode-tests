@@ -1,6 +1,9 @@
 ARG BASE=debian:12
 FROM ${BASE}
-RUN if [ -f /etc/debian_version ]; then \
+RUN if [ -f /etc/arch-release ]; then \
+      pacman -Syu --noconfirm --needed git unzip xz bzip2 python binutils procps-ng which \
+        gtk3 nss libxss mesa libxkbcommon alsa-lib libsecret libnotify xorg-server-xvfb xorg-xauth ttf-dejavu; \
+    elif [ -f /etc/debian_version ]; then \
       apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         ca-certificates curl git unzip xz-utils bzip2 python3 binutils procps dbus-x11 \
         libgtk-3-0 libnss3 libxss1 libgbm1 libxkbcommon0 libxshmfence1 libasound2 \

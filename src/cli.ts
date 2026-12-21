@@ -14,7 +14,7 @@ import {
 
 import { control, validate, prepare, hash, id } from "./target";
 import { select, catalog } from "./catalog";
-import { backend, verifyCalls, isolate } from "./ruyi";
+import { realPlatform, backend, verifyCalls, isolate } from "./ruyi";
 import { finish, Blocked } from "./results";
 const win = process.platform === "win32",
   vscode = "1.149.0",
@@ -260,11 +260,7 @@ async function main() {
   }
   try {
     assert.equal(process.version, "v24.22.1");
-    if (
-      o.backend === "real" &&
-      (process.platform !== "linux" || process.arch !== "x64")
-    )
-      throw new Blocked("真实模式需要 Linux amd64");
+    if (o.backend === "real") realPlatform(process.platform, process.arch);
     const tools = { dir, cache, fetch, run };
     if (mode === "cli") {
       console.log("准备真实 Ruyi CLI，更新索引");
@@ -296,7 +292,8 @@ async function main() {
       workspace = join(dir, "workspace"),
       extensions = join(dir, "extensions");
 
-    if (process.platform === "linux") isolate(dir);
+    if (process.platform === "linux" || process.platform === "darwin")
+      isolate(dir);
     const ctx = backend(tools, report, o["ruyi-version"] ?? "0.55.0");
     const { ruyi, expected } = ctx;
     for (const c of report.cases) {
@@ -498,21 +495,35 @@ echo "$1" >> "$TEST_RESOURCES/opened"
       process.env.PATH = bin + ":" + process.env.PATH;
     }
     if (ui) {
-      const platform = win ? "win64" : "linux64";
-      const zip = join(cache, win ? "driver.zip" : "linux-driver.zip");
+      const armLinux = process.platform === "linux" && process.arch === "arm64";
+      const platform = win
+        ? "win64"
+        : process.platform === "darwin"
+          ? "mac-arm64"
+          : armLinux
+            ? "linux-arm64"
+            : "linux64";
+      const zip = join(cache, "driver-" + platform + "-" + driver + ".zip");
       fetch(
-        "https://storage.googleapis.com/chrome-for-testing-public/" +
-          driver +
-          "/" +
-          platform +
-          "/chromedriver-" +
-          platform +
-          ".zip",
+        armLinux
+          ? "https://github.com/electron/electron/releases/download/v43.0.0/chromedriver-v43.0.0-linux-arm64.zip"
+          : "https://storage.googleapis.com/chrome-for-testing-public/" +
+              driver +
+              "/" +
+              platform +
+              "/chromedriver-" +
+              platform +
+              ".zip",
         zip,
+        armLinux
+          ? "d27138c4de54fa77845596a7f887fad074a96968aad76c94bbf26c6e16713d26"
+          : undefined,
       );
+      const dest = armLinux ? join(dir, "chromedriver-" + platform) : dir;
+      if (armLinux) fs.mkdirSync(dest);
       run(
         win ? "tar" : "unzip",
-        win ? ["-xf", zip, "-C", dir] : ["-q", zip, "-d", dir],
+        win ? ["-xf", zip, "-C", dir] : ["-q", zip, "-d", dest],
       );
       report.driver = run(
         join(
@@ -522,7 +533,8 @@ echo "$1" >> "$TEST_RESOURCES/opened"
         ),
         ["--version"],
       ).stdout.trim();
-      assert.equal(report.driver.split(" ")[1], driver);
+      if (armLinux) assert.match(report.driver, /^ChromeDriver 150\./);
+      else assert.equal(report.driver.split(" ")[1], driver);
       report.extester = json(
         "node_modules/vscode-extension-tester/package.json",
       ).version;

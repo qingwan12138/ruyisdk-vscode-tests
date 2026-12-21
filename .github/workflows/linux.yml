@@ -4,7 +4,7 @@ on:
     inputs:
       distro:
         type: choice
-        options: [all, ubuntu-22.04, ubuntu-24.04, debian-12, debian-13, fedora-44, openeuler-24.03]
+        options: [all, ubuntu-22.04, ubuntu-24.04, debian-12, debian-13, fedora-44, openeuler-24.03, ubuntu-24.04-arm64, arch, macos-15-arm64]
       profile:
         type: choice
         options: [smoke, extended]
@@ -60,6 +60,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.12'
       - run: npm ci --no-audit --no-fund && npm run checks
       - name: Cache release metadata
         env:
@@ -67,7 +71,7 @@ jobs:
           BACKEND: real
           MODE: ui
         run: node dist/prefetch.js
-      - name: Run real Linux checks
+      - name: Run real platform checks
         run: |
           set -eo pipefail
           mkdir -p reports
