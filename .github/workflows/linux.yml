@@ -77,12 +77,16 @@ jobs:
           if [[ -z "$BASE" ]]; then
             bash compat/run.sh 2>&1 | tee reports/compat.log
           else
+            docker pull "$BASE"
             docker build --build-arg BASE="$BASE" --build-arg RUN_UID="$(id -u)" -t compat compat 2>&1 | tee reports/build.log
             docker image inspect "$BASE" --format '{{json .RepoDigests}}' >>reports/target.txt
             docker run --rm --init --shm-size=1g -v "$PWD:/workspace" -v "$(dirname "$(dirname "$(which node)")"):/opt/node:ro" \
               -e DISTRO -e VERSION -e RUYI -e PROFILE -e CASE_ID -e GITHUB_RUN_ID -e GITHUB_SHA \
               compat bash compat/run.sh 2>&1 | tee reports/compat.log
           fi
+      - name: Summarize evidence
+        if: always()
+        run: node compat/summary.cjs >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
         if: always()
         with:

@@ -2,6 +2,7 @@
 set -euo pipefail
 mkdir -p reports
 cp /etc/os-release reports/os-release
+extension_version=$VERSION
 . /etc/os-release
 echo "Testing $ID $VERSION_ID on $(uname -m)"
 [[ "$(uname -m)" == x86_64 ]]
@@ -30,10 +31,11 @@ if [[ -n "${CASE_ID:-}" ]]; then
   [[ ${#found[@]} == 1 ]]
   cases=("${found[@]}")
 fi
+printf '%s\n' "${cases[@]}" > reports/expected.txt
 rc=0
 for entry in "${cases[@]}"; do
   echo "::group::$DISTRO $entry"
-  node dist/cli.js "${entry%:*}" --version "$VERSION" --backend real --ruyi-version "$RUYI" --case "${entry#*:}" || rc=1
+  node dist/cli.js "${entry%:*}" --version "$extension_version" --backend real --ruyi-version "$RUYI" --case "${entry#*:}" || rc=1
   echo '::endgroup::'
 done
 exit "$rc"

@@ -1,4 +1,4 @@
-ARG BASE
+ARG BASE=debian:12
 FROM ${BASE}
 RUN if [ -f /etc/debian_version ]; then \
       apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -8,7 +8,7 @@ RUN if [ -f /etc/debian_version ]; then \
     else \
       dnf -y install --setopt=install_weak_deps=False \
         ca-certificates git unzip xz bzip2 tar gzip python3 binutils procps-ng which shadow-utils \
-        gtk3 nss libXScrnSaver mesa-libgbm libxkbcommon libXshmfence alsa-lib libdrm \
+        gtk3 nss libXScrnSaver mesa-libgbm libxkbcommon libxshmfence alsa-lib libdrm \
         libsecret libnotify xorg-x11-server-Xvfb xorg-x11-xauth dejavu-sans-fonts \
         && (command -v curl || dnf -y install curl); \
     fi
