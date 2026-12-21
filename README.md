@@ -2,7 +2,7 @@
 
 [![回归状态](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml/badge.svg?branch=main)](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml) ![Node.js](https://img.shields.io/badge/Node.js-24.22.1-417e38) · [更新记录](CHANGELOG.md)
 
-状态徽章对应 main 最近一次工作流，可能是单项复跑。P2.7 分支的完整结果见[验收报告](docs/p2-7-final.md)，该次运行只在 Actions 中提供看板预览。
+状态徽章显示 main 最近一次常规回归工作流的结果，可能只包含单项复测。跨发行版测试有[独立运行记录](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/linux.yml)。
 
 [快速开始](#快速开始) · [运行指南](docs/running.md) · [用例清单](docs/cases.md) · [回归报告](docs/p2-7-final.md) · [在线看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/) · [通知与审核](docs/dashboard.md) · [历史报告](docs/archive/) · [Apache-2.0](LICENSE)
 
@@ -33,6 +33,23 @@
 | 运行完整回归矩阵 | `matrix` | `latest` | 由任务指定 | 留空 |
 
 工作流默认模式为 `baseline`。完整矩阵请将 `module` 保持为 `all`。手动 `matrix` 包含 14 个矩阵任务（含历史对照）和 5 个独立联网任务。自动回归 `force` 使用 10 个正式版矩阵任务和 5 个联网任务，另按实际版本安排专项检查。联网任务首轮通过时，对应的重试任务显示为 `skipped`。真实后端默认使用 Ruyi `0.55.0`，下载工具链可能需要数百 MiB 流量。[自动回归指南](docs/automation.md)介绍版本发现、兼容性组合和独立复验。定时触发只对默认分支生效。
+
+### 在六个 Linux 环境中运行
+
+打开 [Linux compatibility](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/linux.yml)，点击 **Run workflow**。选择 `main` 和 `distro=all`，填写同一组插件与 Ruyi 版本，即可比较六个 x86_64 环境。
+
+| 环境 | 运行方式 |
+|---|---|
+| Ubuntu 22.04、24.04 | GitHub 托管的原生 runner |
+| Debian 12、13，Fedora 44，openEuler 24.03 LTS | Ubuntu 主机上的 Docker 容器，验证发行版用户空间 |
+
+基础组 `smoke` 检查插件激活、界面搜索、CLI 安装卸载和界面安装，共 24 项。扩展组 `extended` 另测下载进度和虚拟环境创建，共 36 项。两组均调用真实 Ruyi CLI。
+
+```sh
+gh workflow run linux.yml --ref main -f distro=all -f profile=smoke -f version=0.1.9-beta.1 -f ruyi_version=0.55.0
+```
+
+在 Actions Summary 查看逐项结果，下载对应发行版的产物核对日志与截图。详见[单项复测和兼容性报告](docs/linux.md)。
 
 ### 在本地运行
 
