@@ -1,0 +1,362 @@
+{
+  "run": "50763326750",
+  "revision": "f830d64",
+  "first": [
+    {
+      "target": "debian-12",
+      "container": "debian:12",
+      "prepared": true,
+      "cases": [
+        {
+          "id": "HOST",
+          "mode": "host",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-271",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "CLI-PKG",
+          "mode": "cli",
+          "status": "passed",
+          "extension": null,
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-04",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "SDK-DOWNLOAD",
+          "mode": "ui",
+          "status": "failed",
+          "error": "AssertionError [ERR_ASSERTION]: 无可见下载进度",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "VENV-03",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        }
+      ],
+      "os": "\"Debian GNU/Linux 12 (bookworm)\"",
+      "image": "debian-12 debian:12\n[\"debian@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6\"]",
+      "progressSamples": 101,
+      "notifications": [
+        "Installing qemu-system-riscv-upstream...: Starting installation...",
+        "✓ Successfully installed qemu-system-riscv-upstream 11.0.0-ruyi.20260421"
+      ]
+    },
+    {
+      "target": "debian-13",
+      "container": "debian:13",
+      "prepared": true,
+      "cases": [
+        {
+          "id": "HOST",
+          "mode": "host",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-271",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "CLI-PKG",
+          "mode": "cli",
+          "status": "passed",
+          "extension": null,
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-04",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "SDK-DOWNLOAD",
+          "mode": "ui",
+          "status": "failed",
+          "error": "AssertionError [ERR_ASSERTION]: 无可见下载进度",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "VENV-03",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        }
+      ],
+      "os": "\"Debian GNU/Linux 13 (trixie)\"",
+      "image": "debian-13 debian:13\n[\"debian@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c\"]",
+      "progressSamples": 101,
+      "notifications": [
+        "Installing qemu-system-riscv-upstream...: Starting installation...",
+        "✓ Successfully installed qemu-system-riscv-upstream 11.0.0-ruyi.20260421"
+      ]
+    },
+    {
+      "target": "fedora-44",
+      "container": "fedora:44",
+      "prepared": true,
+      "cases": [
+        {
+          "id": "HOST",
+          "mode": "host",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-271",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "CLI-PKG",
+          "mode": "cli",
+          "status": "passed",
+          "extension": null,
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-04",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "SDK-DOWNLOAD",
+          "mode": "ui",
+          "status": "failed",
+          "error": "AssertionError [ERR_ASSERTION]: 无可见下载进度",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "VENV-03",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        }
+      ],
+      "os": "\"Fedora Linux 44 (Container Image)\"",
+      "image": "fedora-44 fedora:44\n[\"fedora@sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e\"]",
+      "progressSamples": 101,
+      "notifications": [
+        "Installing qemu-system-riscv-upstream...: Starting installation...",
+        "✓ Successfully installed qemu-system-riscv-upstream 11.0.0-ruyi.20260421"
+      ]
+    },
+    {
+      "target": "openeuler-24.03",
+      "container": "openeuler/openeuler:24.03-lts",
+      "prepared": true,
+      "cases": [
+        {
+          "id": "HOST",
+          "mode": "host",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-271",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "CLI-PKG",
+          "mode": "cli",
+          "status": "passed",
+          "extension": null,
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-04",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "SDK-DOWNLOAD",
+          "mode": "ui",
+          "status": "failed",
+          "error": "AssertionError [ERR_ASSERTION]: 无可见下载进度",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "VENV-03",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        }
+      ],
+      "os": "\"openEuler 24.03 (LTS)\"",
+      "image": "openeuler-24.03 openeuler/openeuler:24.03-lts\n[\"openeuler/openeuler@sha256:ace677f48c79ae6bc17046cb8c2940b38f7050afc752c8463e1553b9e7b60974\"]",
+      "progressSamples": 101,
+      "notifications": [
+        "Installing qemu-system-riscv-upstream...: Starting installation...",
+        "✓ Successfully installed qemu-system-riscv-upstream 11.0.0-ruyi.20260421"
+      ]
+    },
+    {
+      "target": "ubuntu-22.04",
+      "container": null,
+      "prepared": true,
+      "cases": [
+        {
+          "id": "HOST",
+          "mode": "host",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-271",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "CLI-PKG",
+          "mode": "cli",
+          "status": "passed",
+          "extension": null,
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-04",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "SDK-DOWNLOAD",
+          "mode": "ui",
+          "status": "failed",
+          "error": "AssertionError [ERR_ASSERTION]: 无可见下载进度",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "VENV-03",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        }
+      ],
+      "os": "\"Ubuntu 22.04.5 LTS\"",
+      "image": "ubuntu-22.04",
+      "progressSamples": 101,
+      "notifications": [
+        "Installing qemu-system-riscv-upstream...: Starting installation...",
+        "✓ Successfully installed qemu-system-riscv-upstream 11.0.0-ruyi.20260421"
+      ]
+    },
+    {
+      "target": "ubuntu-24.04",
+      "container": null,
+      "prepared": true,
+      "cases": [
+        {
+          "id": "HOST",
+          "mode": "host",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-271",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "CLI-PKG",
+          "mode": "cli",
+          "status": "passed",
+          "extension": null,
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "PKG-04",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "SDK-DOWNLOAD",
+          "mode": "ui",
+          "status": "environment",
+          "error": "TimeoutError: 等待真实下载完成\nWait timed out after 265207ms",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        },
+        {
+          "id": "VENV-03",
+          "mode": "ui",
+          "status": "passed",
+          "extension": "0.1.9-beta.1",
+          "ruyi": "0.55.0"
+        }
+      ],
+      "os": "\"Ubuntu 24.04.5 LTS\"",
+      "image": "ubuntu-24.04",
+      "notifications": [
+        "Installing qemu-system-riscv-upstream...: Starting installation..."
+      ]
+    }
+  ],
+  "retest": {
+    "run": "50764797196",
+    "target": "ubuntu-24.04",
+    "container": null,
+    "prepared": true,
+    "cases": [
+      {
+        "id": "SDK-DOWNLOAD",
+        "mode": "ui",
+        "status": "environment",
+        "error": "TimeoutError: 等待真实下载完成\nWait timed out after 265035ms",
+        "extension": "0.1.9-beta.1",
+        "ruyi": "0.55.0"
+      }
+    ]
+  }
+}

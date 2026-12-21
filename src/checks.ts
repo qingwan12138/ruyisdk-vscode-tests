@@ -926,3 +926,127 @@ test("P3 flags clipped source, including multibyte text", () => {
   assert.equal(clipped("测试", 3).truncated, true);
   assert.equal(clipped("abcdef", 2).patch, "ab");
 });
+
+import { TransferWatch, idleMs, maxTransferMs } from "./transferWatch";
+import { appendFileSync } from "node:fs";
+const sample = (n: number) =>
+  JSON.stringify({
+    ty: "downloadprogress-v1",
+    progress_bytes: n,
+    total_bytes: 100,
+  });
+test("slow transfer can cross 265 seconds but cannot exceed total limit", () => {
+  const dir = mkdtempSync(join(tmpdir(), "slow-")),
+    file = join(dir, "stderr");
+  try {
+    const watch = new TransferWatch();
+    for (const t of [10000, 200000, 300000, 500000]) {
+      appendFileSync(file, sample(t / 10000) + "\n");
+      watch.poll(file, t);
+    }
+    assert.equal(watch.bytes, 50);
+    appendFileSync(file, sample(90) + "\n");
+    assert.throws(() => watch.poll(file, maxTransferMs), /总时限/);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+test("duplicate, regressing, malformed or incomplete samples cannot extend idle time", () => {
+  const dir = mkdtempSync(join(tmpdir(), "idle-")),
+    file = join(dir, "stderr");
+  try {
+    const watch = new TransferWatch();
+    assert.throws(() => new TransferWatch().poll(file, idleMs), {
+      name: "TimeoutError",
+    });
+    writeFileSync(file, sample(40) + "\n");
+    watch.poll(file, 100);
+    appendFileSync(
+      file,
+      [sample(40), sample(10), "{bad", sample(50)].join("\n"),
+    );
+    watch.poll(file, idleMs);
+    assert.equal(watch.bytes, 40);
+    assert.throws(() => watch.poll(file, 100 + idleMs), /未增长/);
+    appendFileSync(file, "\n");
+    const completed = new TransferWatch();
+    appendFileSync(file, sample(100) + "\n");
+    completed.poll(file, 200);
+    assert.throws(() => completed.poll(file, 200 + idleMs), /未收到安装结果/);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+import { realPlatform } from "./ruyi";
+test("real CLI assets follow OS and CPU, not CPU alone", () => {
+  assert.equal(realPlatform("linux", "x64"), "amd64");
+  assert.equal(realPlatform("linux", "arm64"), "arm64");
+  assert.equal(realPlatform("darwin", "arm64"), "wheel");
+  for (const [platform, arch] of [
+    ["darwin", "x64"],
+    ["linux", "riscv64"],
+    ["win32", "arm64"],
+  ])
+    assert.throws(() => realPlatform(platform, arch), Blocked);
+});
+
+test("macOS toolchain remains explicit and independent of wlink regressions", () => {
+  assert.ok(!select("ui", { backend: "real" }).some((c) => c.id === "PKG-MAC"));
+  assert.equal(
+    select("ui", { case: "PKG-MAC", backend: "real" })[0].id,
+    "PKG-MAC",
+  );
+  assert.ok(select("ui", { backend: "real" }).some((c) => c.id === "PKG-04"));
+});
+
+import { downloadTarget } from "./downloadTarget";
+function transferRow(name: string, host: string, mb: number) {
+  return {
+    ty: "pkglistoutput-v1",
+    category: "toolchain",
+    name,
+    vers: [
+      {
+        semver: "1.2.3",
+        remarks: ["latest"],
+        is_installed: false,
+        is_downloaded: false,
+        download_size_host_bytes: mb * 1024 * 1024,
+        pm: { metadata: { desc: name }, binary: [{ host }] },
+      },
+    ],
+  };
+}
+test("download choice preserves eligible QEMU and selects a real host binary on ARM", () => {
+  const q = {
+    ...transferRow("qemu-system-riscv-upstream", "x86_64", 92),
+    category: "emulator",
+  };
+  const small = transferRow("small", "aarch64", 41),
+    big = transferRow("big", "linux/aarch64", 190);
+  const list = [big, q, small, transferRow("x64", "x86_64", 38)];
+  assert.equal(downloadTarget(list, "x64").name, q.name);
+  assert.equal(downloadTarget(list, "arm64").name, small.name);
+  assert.equal(downloadTarget([...list].reverse(), "arm64").name, small.name);
+  small.vers[0].is_downloaded = true;
+  assert.equal(downloadTarget(list, "arm64").name, big.name);
+});
+test("missing native artifacts, stale or cached packages cannot satisfy a progress test", () => {
+  const row = () => transferRow("candidate", "aarch64", 40);
+  const invalid = [row(), row(), row(), row(), row(), row(), row(), row()];
+  invalid[0].vers[0].remarks.push("no-binary-for-current-host");
+  invalid[1].vers[0].is_installed = true;
+  invalid[2].vers[0].is_downloaded = true;
+  invalid[3].vers[0].remarks = [];
+  invalid[4].vers[0].pm.metadata.desc = "";
+  invalid[5].vers[0].download_size_host_bytes = 0;
+  invalid[6].category = "source";
+  invalid[7].vers[0].pm.binary = [];
+  invalid.push(
+    transferRow("tiny", "aarch64", 1),
+    transferRow("mac", "darwin/aarch64", 40),
+  );
+  assert.throws(() => downloadTarget(invalid, "arm64"), Blocked);
+  assert.throws(() => downloadTarget([row()], "riscv64"), Blocked);
+});

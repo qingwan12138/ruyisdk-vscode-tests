@@ -1,3 +1,6 @@
+import { downloadTarget } from "./downloadTarget";
+import { execFileSync } from "node:child_process";
+import { TransferWatch, maxTransferMs } from "./transferWatch";
 import { editorText, offlineTarget, verifyOfflineInstall } from "./offline";
 import { verifyProgress } from "./sdk-evidence";
 import { walkthrough } from "./walkthrough";
@@ -177,34 +180,57 @@ async function install(id: string, a: any) {
     transfer = id === "SDK-DOWNLOAD",
     desc = id === "BUILD-DESC" || transfer;
   const offline = id === "PKG-03" && cfg.mode === "offline";
-  const name =
-    transfer || offline
-      ? "qemu-system-riscv-upstream"
-      : desc
-        ? "gnu-plct"
-        : real
-          ? "wlink"
-          : "gcc-upstream";
-  const group =
-    transfer || offline
-      ? "emulator"
-      : name === "wlink"
-        ? "board-util"
-        : "toolchain";
-  const latest = desc
-    ? query("list", "--name-contains", name)
-        .find((r) => r.name === name)
-        ?.vers.find((v: any) => v.remarks.includes("latest"))
+  const mac = id === "PKG-MAC";
+  if (mac && (process.platform !== "darwin" || process.arch !== "arm64"))
+    throw new Blocked("需要 macOS ARM64");
+  const selected = transfer
+    ? downloadTarget(
+        ["emulator", "toolchain"].flatMap((category) =>
+          query("list", "--category-is", category),
+        ),
+        process.arch,
+      )
     : undefined;
-  const version = offline
-    ? (a.offlineTarget = offlineTarget(query("list", "--name-contains", name)))
-        .version
-    : desc
-      ? latest?.semver
-      : real
-        ? cfg.expected.versions.at(-1)
-        : "13.2.0";
+  if (selected) a.downloadTarget = selected;
+  const name =
+    selected?.name ??
+    (mac
+      ? "gnu-ruyisdk"
+      : offline
+        ? "qemu-system-riscv-upstream"
+        : desc
+          ? "gnu-plct"
+          : real
+            ? "wlink"
+            : "gcc-upstream");
+  const group =
+    selected?.category ??
+    (offline ? "emulator" : name === "wlink" ? "board-util" : "toolchain");
+  const latest =
+    mac || id === "BUILD-DESC"
+      ? query("list", "--name-contains", name)
+          .find((r) => r.name === name)
+          ?.vers.find((v: any) => v.remarks.includes("latest"))
+      : undefined;
+  const version =
+    selected?.version ??
+    (offline
+      ? (a.offlineTarget = offlineTarget(
+          query("list", "--name-contains", name),
+        )).version
+      : mac || desc
+        ? latest?.semver
+        : real
+          ? cfg.expected.versions.at(-1)
+          : "13.2.0");
   if (!version) throw new Blocked("未找到版本 " + name);
+  if (mac) {
+    a.target = name;
+    a.before = query("list", "--name-contains", name)
+      .find((r) => r.name === name)
+      ?.vers.filter((v: any) => v.is_installed);
+    assert.deepEqual(a.before, []);
+  }
   a.search = await search(name);
   assert.ok(a.search.rows.includes(group));
   await expand(group);
@@ -248,11 +274,11 @@ async function install(id: string, a: any) {
       "未检测到悬浮层",
     );
     if (desc) {
-      a.description = latest.pm?.metadata?.desc;
+      a.description = selected?.description ?? latest.pm?.metadata?.desc;
       if (!a.description) throw new Blocked("真实索引缺少描述");
       assert.ok(a.tip.includes("Description: " + a.description));
       if (!transfer) return;
-      a.indexBytes = latest.download_size_host_bytes;
+      a.indexBytes = selected!.bytes;
       a.expectedTotal = a.tip.match(/Download size: ([0-9.]+ [KMGT]iB)/)?.[1];
       assert.ok(a.expectedTotal && a.indexBytes > 0);
       await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
@@ -275,6 +301,9 @@ async function install(id: string, a: any) {
   }
   const button = await item.getActionButton("Install Package");
   if (!button) throw Error("未定位到安装按钮");
+  const stderrFile = join(cfg.out, "install.stderr");
+  if (transfer && fs.existsSync(stderrFile))
+    fs.renameSync(stderrFile, join(cfg.out, "before-download.stderr"));
   await button.click();
   await notice(/Install .*\?/, a, "Install");
   if (id === "BETA-CANCEL") {
@@ -297,6 +326,9 @@ async function install(id: string, a: any) {
   if (transfer) {
     a.progress = [];
     a.messages = [];
+    const watch = new TransferWatch();
+    a.transfer = watch;
+    const started = performance.now();
     const finish = await browser.driver.wait(
       async () => {
         for (const n of await new Workbench().getNotifications()) {
@@ -336,21 +368,22 @@ async function install(id: string, a: any) {
               );
           }
         }
+        watch.poll(stderrFile, Math.round(performance.now() - started));
         return false;
       },
-      265000,
+      maxTransferMs + 5000,
       "等待真实下载完成",
     );
     a.notices.push(finish);
     fs.copyFileSync(
       join(cfg.out, "install.stderr"),
-      join(cfg.out, "qemu.stderr"),
+      join(cfg.out, "download.stderr"),
     );
     if (!String(finish).includes("Successfully installed"))
-      throw new Blocked("下载失败，检查 qemu.stderr");
+      throw new Blocked("下载失败，检查 download.stderr");
     assert.ok(String(finish).includes(version));
     a.installed = query("list", "--name-contains", name)
-      .find((r) => r.name === name)
+      .find((r) => r.name === name && r.category === group)
       .vers.filter((v: any) => v.is_installed)
       .map((v: any) => v.semver);
     assert.deepEqual(a.installed, [version]);
@@ -358,7 +391,7 @@ async function install(id: string, a: any) {
     a.label = await (await pane.findItem(name))!.getText();
     assert.match(a.label, /1\/\d+ installed/);
     a.rawProgress = fs
-      .readFileSync(join(cfg.out, "qemu.stderr"), "utf8")
+      .readFileSync(join(cfg.out, "download.stderr"), "utf8")
       .split(/\r?\n/)
       .filter((s) => s.includes('"downloadprogress-v1"'))
       .map((s) => JSON.parse(s))
@@ -459,19 +492,31 @@ async function install(id: string, a: any) {
     /Successfully installed|Failed to install package/,
     a,
     undefined,
-    70000,
+    mac ? 720000 : 70000,
   );
   if (!a.notices.at(-1).includes("Successfully installed"))
     throw new Blocked("真实安装未成功，检查网络和 stderr");
   assert.ok(a.notices.at(-1).includes(version));
-  a.installed = query("list", "--name-contains", "wlink")
-    .find((x) => x.name === "wlink")
+  a.installed = query("list", "--name-contains", name)
+    .find((x) => x.name === name)
     .vers.filter((v: any) => v.is_installed)
     .map((v: any) => v.semver);
   assert.deepEqual(a.installed, [version]);
   await stable((s) => s.rows.includes(name));
   a.label = await (await pane.findItem(name))!.getText();
   assert.match(a.label, /1\/\d+ installed/);
+  if (mac) {
+    assert.ok(a.notices.at(-1).includes(name));
+    a.uninstall = execFileSync(
+      cfg.binary,
+      ["uninstall", "-y", group + "/" + name],
+      { encoding: "utf8", timeout: 60000 },
+    );
+    a.after = query("list", "--name-contains", name)
+      .find((r) => r.name === name)
+      ?.vers.filter((v: any) => v.is_installed);
+    assert.deepEqual(a.after, []);
+  }
 }
 
 export async function exercise(id: string, a: any) {
@@ -712,6 +757,7 @@ export async function exercise(id: string, a: any) {
     case "BUILD-02":
     case "PKG-03":
     case "SDK-DOWNLOAD":
+    case "PKG-MAC":
     case "PKG-04":
       return install(id, a);
     case "VENV-02":

@@ -1,0 +1,104 @@
+name: Platform compatibility
+on:
+  workflow_dispatch:
+    inputs:
+      distro:
+        description: all selects Linux targets. macOS is opt-in.
+        type: choice
+        options: [all, ubuntu-22.04, ubuntu-24.04, debian-12, debian-13, fedora-44, openeuler-24.03, ubuntu-24.04-arm64, arch, macos-15-arm64]
+      profile:
+        type: choice
+        options: [smoke, extended]
+      case_id:
+        description: Optional case ID within the selected profile
+        required: false
+      version:
+        default: latest
+      ruyi_version:
+        default: 0.55.0
+permissions:
+  contents: read
+concurrency:
+  group: linux-${{ github.ref }}-${{ inputs.distro || 'all' }}-${{ inputs.profile || 'smoke' }}-${{ inputs.case_id }}
+  cancel-in-progress: false
+env:
+  VERSION: ${{ inputs.version || 'latest' }}
+  RUYI: ${{ inputs.ruyi_version || '0.55.0' }}
+  PROFILE: ${{ inputs.profile || 'smoke' }}
+  CASE_ID: ${{ inputs.case_id }}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      targets: ${{ steps.matrix.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: matrix
+        env:
+          DISTRO: ${{ inputs.distro || 'all' }}
+        run: |
+          if [[ "$DISTRO" == macos-* && ("$PROFILE" != smoke || "$RUYI" != 0.55.0) ]]; then
+            echo "::error::macOS currently requires smoke and Ruyi 0.55.0"
+            exit 1
+          fi
+          targets=$(jq -ce --arg d "$DISTRO" 'map(select(($d=="all" and (.id | startswith("macos-") | not)) or .id==$d)) | select(length>0)' compat/linux.json)
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
+  test:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        target: ${{ fromJSON(needs.plan.outputs.targets) }}
+    runs-on: ${{ matrix.target.runner }}
+    timeout-minutes: 40
+    env:
+      DISTRO: ${{ matrix.target.id }}
+      BASE: ${{ matrix.target.image }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.12'
+      - run: npm ci --no-audit --no-fund && npm run checks
+      - name: Cache release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKEND: real
+          MODE: ui
+        run: node dist/prefetch.js
+      - name: Run real platform checks
+        run: |
+          set -eo pipefail
+          mkdir -p reports
+          echo "$DISTRO $BASE" >reports/target.txt
+          if [[ -z "$BASE" ]]; then
+            bash compat/run.sh 2>&1 | tee reports/compat.log
+          else
+            docker pull "$BASE"
+            docker build --build-arg BASE="$BASE" --build-arg RUN_UID="$(id -u)" -t compat compat 2>&1 | tee reports/build.log
+            docker image inspect "$BASE" --format '{{json .RepoDigests}}' >>reports/target.txt
+            if [[ "$DISTRO" == openeuler-* ]]; then
+              xvfb-run -a -s "-screen 0 1600x1000x24 -extension MIT-SHM" bash compat/container.sh 2>&1 | tee reports/compat.log
+            else
+              bash compat/container.sh 2>&1 | tee reports/compat.log
+            fi
+          fi
+      - name: Summarize evidence
+        if: always()
+        run: node compat/summary.cjs >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ${{ runner.os == 'macOS' && matrix.target.id || format('linux-{0}', matrix.target.id) }}
+          path: reports/
+          retention-days: 14

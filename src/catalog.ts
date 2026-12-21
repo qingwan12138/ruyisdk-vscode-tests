@@ -21,6 +21,13 @@ const extra = [
   ["BETA-CANCEL", "explore", "安装 gcc 后点击进度通知中的 Cancel", "模拟安装进程提前结束", "fixture"],
   ["BETA-COUNT", "explore", "展开 emulator 和 board-util", "英文包数和版本数使用正确单复数", "fixture"],
   [
+    "PKG-MAC",
+    "packages",
+    "在 macOS ARM64 侧栏安装 gnu-ruyisdk，CLI 卸载",
+    "通知、CLI、包树确认安装，卸载后 CLI 无已装版本",
+    "real",
+  ],
+  [
     "BUILD-DESC",
     "build",
     "悬停真实 gnu-plct 最新版本",
@@ -125,7 +132,7 @@ const extra = [
   [
     "SDK-DOWNLOAD",
     "packages",
-    "悬停真实 QEMU 版本，安装并记录下载进度、通知、CLI 和树状态",
+    "按架构和索引选择真实下载包并悬停最新版本，安装并记录下载进度、通知、CLI 和树状态",
     "进度总量与悬浮提示相同，CLI 与树均显示已安装",
     "real",
   ],
@@ -365,6 +372,7 @@ export function select(
   const filtered = catalog.filter(
     (c) =>
       (c.module !== "explore" || o.module === "explore" || o.case === c.id) &&
+      (c.id !== "PKG-MAC" || o.case === c.id) &&
       (mode === "baseline"
         ? ["PKG-271", "PKG-272"].includes(c.id)
         : mode === c.kind) &&

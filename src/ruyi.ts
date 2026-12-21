@@ -39,6 +39,12 @@ export function expectations(text: string) {
     count: rows.length,
   };
 }
+export function realPlatform(os: string, arch: string) {
+  if (os === "linux" && arch === "x64") return "amd64";
+  if (os === "linux" && arch === "arm64") return "arm64";
+  if (os === "darwin" && arch === "arm64") return "wheel";
+  throw new Blocked("真实模式仅支持 Linux x64/ARM64 和 macOS ARM64");
+}
 export function backend(t: Tools, report: any, version: string) {
   const { dir, cache, run, fetch } = t,
     real = report.backend === "real";
@@ -48,30 +54,58 @@ export function backend(t: Tools, report: any, version: string) {
   const calls = join(folder, "calls.jsonl");
   let binary = ruyi;
   if (real) {
-    if (process.platform !== "linux" || process.arch !== "x64")
-      throw new Blocked("真实模式需要 Linux amd64");
+    const platform = realPlatform(process.platform, process.arch);
     assert.match(version, tag);
-    const name = "ruyi-" + version + ".amd64";
+    if (platform === "wheel" && version !== "0.55.0")
+      throw new Blocked("macOS 目前仅验证 Ruyi 0.55.0 的 PyPI wheel");
+    const name =
+      platform === "wheel"
+        ? "ruyi-0.55.0-py3-none-any.whl"
+        : "ruyi-" + version + "." + platform;
     const digest =
       version === "0.55.0"
-        ? "sha256:27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292"
+        ? {
+            amd64:
+              "sha256:27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+            arm64:
+              "sha256:4965a940ca1de48bbe8b2a469b4e27bcf2004c38585a87bb80b4210cbb887806",
+            wheel:
+              "sha256:cc5a2070d87eb27823bcf2c7e7b21b55d79439e43adb51098dcb0d4bbaf0dad2",
+          }[platform]
         : metadata("ruyisdk/ruyi", version, t).assets.find(
             (a: any) => a.name === name,
           )?.digest;
     assert.match(digest, /^sha256:[a-f0-9]{64}$/);
     const url =
-      "https://github.com/ruyisdk/ruyi/releases/download/" +
-      version +
-      "/" +
-      name;
+      platform === "wheel"
+        ? "https://files.pythonhosted.org/packages/8d/75/3b097aa3f6c0558e82d89b417d1a129f367d89ff371838a93fd4984a801f/ruyi-0.55.0-py3-none-any.whl"
+        : "https://github.com/ruyisdk/ruyi/releases/download/" +
+          version +
+          "/" +
+          name;
     report.ruyi = { version, url, expected: digest };
     fetch(url, join(cache, name), digest.slice(7));
     fs.mkdirSync(folder);
-    fs.mkdirSync(join(dir, "bin"));
-    binary = join(dir, "bin", "ruyi");
-    fs.copyFileSync(join(cache, name), binary);
-    fs.chmodSync(binary, 0o755);
-    report.ruyi.sha256 = hash(binary);
+    if (platform === "wheel") {
+      const env = join(dir, "ruyi-env");
+      run("python3", ["-m", "venv", env]);
+      run(join(env, "bin", "python"), [
+        "-m",
+        "pip",
+        "install",
+        "--disable-pip-version-check",
+        join(cache, name),
+      ]);
+      binary = join(env, "bin", "ruyi");
+      report.ruyi.sha256 = hash(join(cache, name));
+      report.ruyi.entrypointSha256 = hash(binary);
+    } else {
+      fs.mkdirSync(join(dir, "bin"));
+      binary = join(dir, "bin", "ruyi");
+      fs.copyFileSync(join(cache, name), binary);
+      fs.chmodSync(binary, 0o755);
+      report.ruyi.sha256 = hash(binary);
+    }
     assert.equal("sha256:" + report.ruyi.sha256, digest);
     const actual = run(binary, ["--version"]).stdout.trim();
     report.ruyi.actual = actual;
@@ -87,7 +121,13 @@ import os, sys, json, subprocess, time
 exe = ${JSON.stringify(binary)}
 trace = ${JSON.stringify(calls)}
 args = sys.argv[1:]
-parent = os.readlink('/proc/%d/exe' % os.getppid())
+if sys.platform == 'darwin':
+    import ctypes
+    buf = ctypes.create_string_buffer(4096)
+    size = ctypes.CDLL('/usr/lib/libproc.dylib').proc_pidpath(os.getppid(), buf, len(buf))
+    parent = os.fsdecode(buf.value) if size > 0 else ''
+else:
+    parent = os.readlink('/proc/%d/exe' % os.getppid())
 start = time.time()
 capture = ${["ui", "offline", "recovery"].includes(report.mode) ? JSON.stringify(report.out) : "None"}
 op = next((x for x in args if x in ('install', 'update')), None)
@@ -102,6 +142,7 @@ if capture and op:
     with open(os.path.join(capture, op + '.stderr'), 'wb') as evidence:
         while chunk := os.read(p.stderr.fileno(), 16384):
             evidence.write(chunk)
+            evidence.flush()
             sys.stderr.buffer.write(chunk)
             sys.stderr.buffer.flush()
     p.wait()
@@ -169,7 +210,12 @@ export function verifyCalls(
         (real
           ? r.binary === ctx.binary &&
             r.exit === 0 &&
-            r.parent.endsWith("/code")
+            (process.platform === "darwin"
+              ? r.parent.includes("/Visual Studio Code.app/Contents/") &&
+                /\/(Code Helper \(Plugin\)|Electron|Code Helper)$/.test(
+                  r.parent,
+                )
+              : r.parent.endsWith("/code"))
           : r.script === ctx.ruyi.replace(/\.exe$/, "")),
     ),
     "缺少插件调用指定 Ruyi list 的成功记录",

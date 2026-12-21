@@ -1,3 +1,4 @@
+import { maxTransferMs } from "./transferWatch";
 import { releaseChecks } from "./limits";
 import { checkGuide } from "./guide";
 import { upgrade } from "./upgrade";
@@ -375,8 +376,9 @@ describe("RuyiSDK Packages", function () {
           return;
         }
         if (id !== "PKG-271" && id !== "PKG-272") {
-          if (id === "SDK-DOWNLOAD" || cfg.mode === "recovery")
-            this.timeout(320000);
+          if (id === "PKG-MAC") this.timeout(840000);
+          else if (id === "SDK-DOWNLOAD") this.timeout(maxTransferMs + 120_000);
+          else if (cfg.mode === "recovery") this.timeout(320000);
           await exercise(id, actual);
           if (id === "SDK-11") {
             await restart();
