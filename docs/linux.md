@@ -38,3 +38,13 @@ gh workflow run linux.yml --ref codex/p2-8-linux -f distro=debian-13 -f profile=
 ## 结果
 
 在 Actions Summary 查看各目标表格，下载对应 linux-发行版 产物。compatibility.json 记录逐项状态；原始 report.json、report.md、raw.log 和截图提供判定依据。环境准备失败时先查构建日志和 compat.log。缺少预期报告将标为未执行并使任务失败。产物保留 14 天。
+
+## 首次六环境验证
+
+[扩展矩阵](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50763326750) · [逐项摘要](archive/linux-50763326750.json) · [Ubuntu 24.04 单项复验](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50764797196)
+
+测试提交 f830d64，VS Code 1.149.0，插件 0.1.9-beta.1，Ruyi 0.55.0。六个环境的 HOST、PKG-271、CLI-PKG、PKG-04、VENV-03 均通过。共 36 项组合，30 项通过、5 项断言失败、1 项环境超时。完整矩阵未通过。
+
+SDK-DOWNLOAD 在 Ubuntu 22.04、Debian 12 和 13、Fedora 44、openEuler 24.03 均采集到 101 个进度样本并成功安装，但界面未显示实时进度，与 [#304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304) 一致。Ubuntu 24.04 首跑与单独复验均超时，复验结束前最后一条进度为 70,844,416 / 95,720,659 字节，不计入断言失败或通过。复验不重复计数。
+
+验证后移除了开发分支的临时 push 触发器，保留手动入口。未改动原有固定回归、断言或定时任务。
