@@ -9,6 +9,8 @@ echo "Testing $ID $VERSION_ID on $(uname -m)"
 [[ "${ID,,}-$VERSION_ID" == "$DISTRO" ]]
 export ImageOS="$DISTRO"
 node -v
+export P1_RELEASE_CACHE=1
+if [[ "$DISTRO" != openeuler-* ]]; then
 display_file=$(mktemp)
 Xvfb -displayfd 3 -screen 0 1600x1000x24 -nolisten tcp 3>"$display_file" 2>reports/xvfb.log &
 pid=$!
@@ -19,6 +21,9 @@ for i in {1..100}; do
 done
 [[ -s "$display_file" ]]
 export DISPLAY=":$(cat "$display_file")"
+else
+  test -r "$XAUTHORITY" && test -n "$DISPLAY" || exit 1
+fi
 cases=(host:HOST ui:PKG-271 cli:CLI-PKG ui:PKG-04)
 if [[ "$PROFILE" == extended ]]; then
   cases+=(ui:SDK-DOWNLOAD ui:VENV-03)

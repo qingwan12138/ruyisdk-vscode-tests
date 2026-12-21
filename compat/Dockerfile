@@ -5,6 +5,10 @@ RUN if [ -f /etc/debian_version ]; then \
         ca-certificates curl git unzip xz-utils bzip2 python3 binutils procps dbus-x11 \
         libgtk-3-0 libnss3 libxss1 libgbm1 libxkbcommon0 libxshmfence1 libasound2 \
         libx11-xcb1 libdrm2 libsecret-1-0 libnotify4 xvfb xauth fonts-dejavu-core passwd; \
+    elif [ -f /etc/openEuler-release ] || grep -qi openeuler /etc/os-release; then \
+      dnf -y --disablerepo='*' --enablerepo=OS --setopt=max_parallel_downloads=10 --setopt=install_weak_deps=False install \
+        ca-certificates curl git unzip xz bzip2 tar gzip python3 binutils procps-ng which shadow \
+        gtk3 nss libXScrnSaver mesa-libgbm libxkbcommon libxshmfence alsa-lib libdrm libsecret libnotify dejavu-fonts; \
     else \
       dnf -y install --setopt=install_weak_deps=False \
         ca-certificates git unzip xz bzip2 tar gzip python3 binutils procps-ng which shadow-utils \

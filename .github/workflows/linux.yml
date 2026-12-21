@@ -20,12 +20,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: linux-${{ github.ref }}-${{ inputs.distro || 'all' }}-${{ inputs.profile || 'smoke' }}-${{ inputs.case_id }}
+  group: linux-${{ github.ref }}-${{ github.event_name == 'push' && github.sha || 'manual' }}-${{ inputs.distro || 'all' }}-${{ inputs.profile || 'extended' }}-${{ inputs.case_id }}
   cancel-in-progress: false
 env:
   VERSION: ${{ inputs.version || '0.1.9-beta.1' }}
   RUYI: ${{ inputs.ruyi_version || '0.55.0' }}
-  PROFILE: ${{ inputs.profile || 'smoke' }}
+  PROFILE: ${{ inputs.profile || 'extended' }}
   CASE_ID: ${{ inputs.case_id }}
 jobs:
   plan:
@@ -80,9 +80,11 @@ jobs:
             docker pull "$BASE"
             docker build --build-arg BASE="$BASE" --build-arg RUN_UID="$(id -u)" -t compat compat 2>&1 | tee reports/build.log
             docker image inspect "$BASE" --format '{{json .RepoDigests}}' >>reports/target.txt
-            docker run --rm --init --shm-size=1g -v "$PWD:/workspace" -v "$(dirname "$(dirname "$(which node)")"):/opt/node:ro" \
-              -e DISTRO -e VERSION -e RUYI -e PROFILE -e CASE_ID -e GITHUB_RUN_ID -e GITHUB_SHA \
-              compat bash compat/run.sh 2>&1 | tee reports/compat.log
+            if [[ "$DISTRO" == openeuler-* ]]; then
+              xvfb-run -a -s "-screen 0 1600x1000x24 -extension MIT-SHM" bash compat/container.sh 2>&1 | tee reports/compat.log
+            else
+              bash compat/container.sh 2>&1 | tee reports/compat.log
+            fi
           fi
       - name: Summarize evidence
         if: always()

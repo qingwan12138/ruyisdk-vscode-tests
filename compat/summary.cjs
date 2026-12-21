@@ -22,7 +22,7 @@ const cases = expected.map((key) => {
     mode,
     status: item?.status ?? "not-run",
     error: item?.error ?? report?.error,
-    extension: report?.version,
+    extension: mode === "cli" ? null : report?.version,
     ruyi: report?.ruyi?.version,
   };
 });
