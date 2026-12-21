@@ -927,3 +927,16 @@ test("duplicate, regressing, malformed or incomplete samples cannot extend idle 
     rmSync(dir, { recursive: true });
   }
 });
+
+import { realPlatform } from "./ruyi";
+test("real CLI assets follow OS and CPU, not CPU alone", () => {
+  assert.equal(realPlatform("linux", "x64"), "amd64");
+  assert.equal(realPlatform("linux", "arm64"), "arm64");
+  assert.equal(realPlatform("darwin", "arm64"), "wheel");
+  for (const [platform, arch] of [
+    ["darwin", "x64"],
+    ["linux", "riscv64"],
+    ["win32", "arm64"],
+  ])
+    assert.throws(() => realPlatform(platform, arch), Blocked);
+});

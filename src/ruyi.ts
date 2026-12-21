@@ -42,7 +42,7 @@ export function expectations(text: string) {
 export function realPlatform(os: string, arch: string) {
   if (os === "linux" && arch === "x64") return "amd64";
   if (os === "linux" && arch === "arm64") return "arm64";
-  if (os === "darwin" && arch === "arm64") return "tar.gz";
+  if (os === "darwin" && arch === "arm64") return "wheel";
   throw new Blocked("真实模式仅支持 Linux x64/ARM64 和 macOS ARM64");
 }
 export function backend(t: Tools, report: any, version: string) {
@@ -56,7 +56,12 @@ export function backend(t: Tools, report: any, version: string) {
   if (real) {
     const platform = realPlatform(process.platform, process.arch);
     assert.match(version, tag);
-    const name = "ruyi-" + version + "." + platform;
+    if (platform === "wheel" && version !== "0.55.0")
+      throw new Blocked("macOS 目前仅验证 Ruyi 0.55.0 的 PyPI wheel");
+    const name =
+      platform === "wheel"
+        ? "ruyi-0.55.0-py3-none-any.whl"
+        : "ruyi-" + version + "." + platform;
     const digest =
       version === "0.55.0"
         ? {
@@ -64,22 +69,24 @@ export function backend(t: Tools, report: any, version: string) {
               "sha256:27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
             arm64:
               "sha256:4965a940ca1de48bbe8b2a469b4e27bcf2004c38585a87bb80b4210cbb887806",
-            "tar.gz":
-              "sha256:53077e29b0f0b8586a504ffbcbab181d05d18897e5d820279dbc547214a39feb",
+            wheel:
+              "sha256:cc5a2070d87eb27823bcf2c7e7b21b55d79439e43adb51098dcb0d4bbaf0dad2",
           }[platform]
         : metadata("ruyisdk/ruyi", version, t).assets.find(
             (a: any) => a.name === name,
           )?.digest;
     assert.match(digest, /^sha256:[a-f0-9]{64}$/);
     const url =
-      "https://github.com/ruyisdk/ruyi/releases/download/" +
-      version +
-      "/" +
-      name;
+      platform === "wheel"
+        ? "https://files.pythonhosted.org/packages/8d/75/3b097aa3f6c0558e82d89b417d1a129f367d89ff371838a93fd4984a801f/ruyi-0.55.0-py3-none-any.whl"
+        : "https://github.com/ruyisdk/ruyi/releases/download/" +
+          version +
+          "/" +
+          name;
     report.ruyi = { version, url, expected: digest };
     fetch(url, join(cache, name), digest.slice(7));
     fs.mkdirSync(folder);
-    if (platform === "tar.gz") {
+    if (platform === "wheel") {
       const env = join(dir, "ruyi-env");
       run("python3", ["-m", "venv", env]);
       run(join(env, "bin", "python"), [
