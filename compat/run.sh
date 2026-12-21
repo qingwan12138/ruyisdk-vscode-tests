@@ -3,6 +3,8 @@ set -euo pipefail
 mkdir -p reports
 extension_version=$VERSION
 if [[ "$DISTRO" == macos-15-arm64 ]]; then
+  # Keep Electron IPC socket paths below the Darwin limit.
+  export TMPDIR=/tmp
   sw_vers | tee reports/os-release
   [[ "$(uname -sm)" == "Darwin arm64" && "$(sw_vers -productVersion)" == 15.* ]]
 else

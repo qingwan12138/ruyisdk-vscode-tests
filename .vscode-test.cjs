@@ -13,6 +13,7 @@ module.exports = defineConfig({
     "--skip-welcome",
     "--skip-release-notes",
     "--disable-gpu",
+    ...(process.platform === "darwin" ? ["--use-mock-keychain", "--skip-add-to-dock", "--disable-updates"] : []),
   ],
   mocha: { ui: "tdd", timeout: 60000 },
 });
