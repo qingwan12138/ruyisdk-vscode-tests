@@ -1,0 +1,8 @@
+[
+  {"id":"ubuntu-22.04","runner":"ubuntu-22.04","image":""},
+  {"id":"ubuntu-24.04","runner":"ubuntu-24.04","image":""},
+  {"id":"debian-12","runner":"ubuntu-24.04","image":"debian:12"},
+  {"id":"debian-13","runner":"ubuntu-24.04","image":"debian:13"},
+  {"id":"fedora-44","runner":"ubuntu-24.04","image":"fedora:44"},
+  {"id":"openeuler-24.03","runner":"ubuntu-24.04","image":"openeuler/openeuler:24.03-lts"}
+]

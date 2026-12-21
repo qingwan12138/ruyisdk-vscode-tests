@@ -1,0 +1,91 @@
+name: Linux compatibility
+on:
+  push:
+    branches: [codex/p2-8-linux]
+    paths: [.github/workflows/linux.yml, compat/**]
+  workflow_dispatch:
+    inputs:
+      distro:
+        type: choice
+        options: [all, ubuntu-22.04, ubuntu-24.04, debian-12, debian-13, fedora-44, openeuler-24.03]
+      profile:
+        type: choice
+        options: [smoke, extended]
+      case_id:
+        required: false
+      version:
+        default: latest
+      ruyi_version:
+        default: 0.55.0
+permissions:
+  contents: read
+concurrency:
+  group: linux-${{ github.ref }}-${{ inputs.distro || 'all' }}-${{ inputs.profile || 'smoke' }}-${{ inputs.case_id }}
+  cancel-in-progress: false
+env:
+  VERSION: ${{ inputs.version || '0.1.9-beta.1' }}
+  RUYI: ${{ inputs.ruyi_version || '0.55.0' }}
+  PROFILE: ${{ inputs.profile || 'smoke' }}
+  CASE_ID: ${{ inputs.case_id }}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      targets: ${{ steps.matrix.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: matrix
+        env:
+          DISTRO: ${{ inputs.distro || 'all' }}
+        run: |
+          targets=$(jq -ce --arg d "$DISTRO" 'map(select($d=="all" or .id==$d)) | select(length>0)' compat/linux.json)
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
+  test:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        target: ${{ fromJSON(needs.plan.outputs.targets) }}
+    runs-on: ${{ matrix.target.runner }}
+    timeout-minutes: 40
+    env:
+      DISTRO: ${{ matrix.target.id }}
+      BASE: ${{ matrix.target.image }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run checks
+      - name: Cache release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKEND: real
+          MODE: ui
+        run: node dist/prefetch.js
+      - name: Run real Linux checks
+        run: |
+          set -eo pipefail
+          mkdir -p reports
+          echo "$DISTRO $BASE" >reports/target.txt
+          if [[ -z "$BASE" ]]; then
+            bash compat/run.sh 2>&1 | tee reports/compat.log
+          else
+            docker build --build-arg BASE="$BASE" --build-arg RUN_UID="$(id -u)" -t compat compat 2>&1 | tee reports/build.log
+            docker image inspect "$BASE" --format '{{json .RepoDigests}}' >>reports/target.txt
+            docker run --rm --init --shm-size=1g -v "$PWD:/workspace" -v "$(dirname "$(dirname "$(which node)")"):/opt/node:ro" \
+              -e DISTRO -e VERSION -e RUYI -e PROFILE -e CASE_ID -e GITHUB_RUN_ID -e GITHUB_SHA \
+              compat bash compat/run.sh 2>&1 | tee reports/compat.log
+          fi
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: linux-${{ matrix.target.id }}
+          path: reports/
+          retention-days: 14
