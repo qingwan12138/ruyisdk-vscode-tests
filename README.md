@@ -4,7 +4,7 @@
 
 状态徽章显示 main 最近一次常规回归工作流的结果，可能只包含单项复测。跨发行版测试有[独立运行记录](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/linux.yml)。
 
-[快速开始](#快速开始) · [运行指南](docs/running.md) · [用例清单](docs/cases.md) · [回归报告](docs/p2-7-final.md) · [在线看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/) · [通知与审核](docs/dashboard.md) · [历史报告](docs/archive/) · [Apache-2.0](LICENSE)
+[快速开始](#快速开始) · [运行指南](docs/running.md) · [用例清单](docs/cases.md) · [P2.9 验收报告](docs/p2-9-final.md) · [在线看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/) · [通知与审核](docs/dashboard.md) · [历史报告](docs/archive/) · [Apache-2.0](LICENSE)
 
 本项目为 [RuyiSDK VS Code 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)提供独立的回归测试。可以验证发行版、本地 VSIX 或指定源码提交，检查扩展能否正常激活、界面操作是否符合预期，以及侧栏显示是否与 [Ruyi CLI](https://github.com/ruyisdk/ruyi) 的实际结果一致。
 
@@ -36,7 +36,7 @@
 
 ### 运行跨平台兼容性测试
 
-打开 [Platform compatibility](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/linux.yml)，点击 **Run workflow**。选择分支 codex/p2-9-platforms 和 `distro=all`，填写同一组插件与 Ruyi 版本，即可比较七个 Linux x86_64 环境和一个 Linux ARM64 环境。
+打开 [Platform compatibility](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/linux.yml)，点击 **Run workflow**。选择分支 `main` 和 `distro=all`，填写同一组插件与 Ruyi 版本，即可比较七个 Linux x86_64 环境和一个 Linux ARM64 环境。
 
 | 环境 | 运行方式 |
 |---|---|
@@ -46,7 +46,8 @@
 基础组 `smoke` 检查插件激活、界面搜索、CLI 安装卸载和界面安装，共 32 项。扩展组 `extended` 另测下载进度和虚拟环境创建，共 48 项。两组均调用真实 Ruyi CLI。
 
 ```sh
-gh workflow run linux.yml --ref codex/p2-9-platforms -f distro=all -f profile=smoke -f version=0.1.9-beta.1 -f ruyi_version=0.55.0
+gh workflow run linux.yml --ref main -f distro=all -f profile=smoke -f version=0.1.9-beta.1 -f ruyi_version=0.55.0
+gh workflow run linux.yml --ref main -f distro=macos-15-arm64 -f profile=smoke -f version=0.1.9-beta.1 -f ruyi_version=0.55.0
 ```
 
 macOS 15 ARM64 需单独选择 `macos-15-arm64`、`smoke` 和 Ruyi 0.55.0。该平台使用 PyPI wheel 和原生桌面，安装目标为 gnu-ruyisdk。
@@ -105,7 +106,7 @@ PKG-03 按真实索引选择未安装的 QEMU 版本，核对下载失败、错�
 - `blocked` 表示前置条件不满足，例如 GitHub 限流。脚本错误、环境异常和未执行分别记录。
 - 历史对照中的 `matched` 表示符合指定版本的历史表现。已知限制 `known-limit` 单独统计，不计入普通通过数。
 
-[运行指南](docs/running.md) 提供版本选择、完整命令及退出码说明。[最新回归报告](docs/p2-7-final.md) 记录固定版本组合的执行结果、未通过项和对应证据，可用于比较后续版本。
+[运行指南](docs/running.md) 提供版本选择、完整命令及退出码说明。[P2.7 历史回归报告](docs/p2-7-final.md) 记录固定版本组合的执行结果、未通过项和对应证据，可用于比较后续版本。
 
 ## 反馈与贡献
 

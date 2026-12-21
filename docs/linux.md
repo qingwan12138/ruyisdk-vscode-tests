@@ -25,7 +25,7 @@ gh workflow run linux.yml --ref main -f distro=all -f version=0.1.9-beta.1 -f ru
 gh workflow run linux.yml --ref main -f distro=debian-13 -f profile=extended -f case_id=VENV-03 -f version=0.1.9-beta.1
 ```
 
-开发分支验证时将命令中的 main 替换为 codex/p2-9-platforms。兼容性工作流仅手动触发。建议比较不同发行版时明确指定相同的插件标签。latest 选择最新正式版。历史版本的已知失败仍按实际断言记录。
+兼容性工作流仅手动触发。建议比较不同发行版时明确指定相同的插件标签。latest 选择最新正式版。历史版本的已知失败仍按实际断言记录。
 
 以下为 Linux 组的用例。
 
@@ -88,7 +88,7 @@ SDK-DOWNLOAD 在 Ubuntu 22.04、Debian 12 和 13、Fedora 44、openEuler 24.03 �
 
 ## P2.9 新增环境验证
 
-[逐项证据摘要](archive/p2-9-platforms.json) · VS Code 1.149.0、插件 0.1.9-beta.1、Ruyi 0.55.0。以下为分阶段执行的基础检查，不代表九个平台同一提交的完整回归。新增环境未验证 extended 组。
+[逐项证据摘要](archive/p2-9-platforms.json) · VS Code 1.149.0、插件 0.1.9-beta.1、Ruyi 0.55.0。以下为分阶段执行的基础检查，不代表九个平台同一提交的完整回归。后续九环境复验及两组 Linux 扩展测试见 [P2.9 验收报告](p2-9-final.md)。
 
 |平台|实际执行结果|
 |---|---|
