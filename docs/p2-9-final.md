@@ -4,6 +4,15 @@
 
 统一使用 VS Code 1.149.0、插件 0.1.9-beta.1 和真实 Ruyi 0.55.0。Linux 基础组包含宿主激活、UI 搜索、CLI 安装卸载和 UI 安装。macOS 使用独立实验组，验证宿主、UI 搜索和 gnu-ruyisdk 安装卸载。wlink 缺少 Darwin ARM64 二进制包，未将其计为通过。容器结果仅覆盖发行版用户空间。
 
+## 合并后 main 基础回归
+
+2026-12-21，[6c101bb](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/6c101bb) 九环境共 **35/35 通过**，失败、跳过、阻塞均为 0。逐份核对了原始报告中的提交、运行编号、系统架构、真实后端与版本，并检查了宿主和 UI 用例的 CLI 调用记录。
+
+- [Linux 32/32](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50800848223) · Ubuntu 22.04 x64、Ubuntu 24.04 x64 和 ARM64、Debian 12/13、Fedora 44、openEuler 24.03 LTS、Arch Linux 各 4/4。
+- [macOS 15 ARM64 3/3](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50800861438) · 实验组通过。
+
+本轮只执行基础组。下方扩展组的 #304 进度问题仍保留失败记录。
+
 ## 合并前验证
 
 提交 0c55947 的 [八环境 Linux](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50788692350) 和 [macOS](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50788699420) 基础回归共 35/35 通过。
