@@ -15,14 +15,14 @@
 
 ## 运行方式
 
-工作流进入默认分支后，在 Actions 选择 Linux compatibility → Run workflow，选择一个发行版或 all。也可使用 GitHub CLI。
+在 Actions 选择 Linux compatibility → Run workflow，选择一个发行版或 all。也可使用 GitHub CLI。
 
 ```sh
-gh workflow run linux.yml -f distro=all -f version=0.1.9-beta.1 -f ruyi_version=0.55.0 -f profile=smoke
-gh workflow run linux.yml -f distro=debian-13 -f profile=extended -f case_id=VENV-03 -f version=0.1.9-beta.1
+gh workflow run linux.yml --ref codex/p2-8-linux -f distro=all -f version=0.1.9-beta.1 -f ruyi_version=0.55.0 -f profile=smoke
+gh workflow run linux.yml --ref codex/p2-8-linux -f distro=debian-13 -f profile=extended -f case_id=VENV-03 -f version=0.1.9-beta.1
 ```
 
-建议比较不同发行版时明确指定相同的插件标签。latest 选择最新正式版。历史版本的已知失败仍按实际断言记录。
+开发分支验证期间请指定上述 --ref，合并后改用 main。兼容性工作流仅手动触发。建议比较不同发行版时明确指定相同的插件标签。latest 选择最新正式版。历史版本的已知失败仍按实际断言记录。
 
 |组别|用例|检查内容|
 |---|---|---|

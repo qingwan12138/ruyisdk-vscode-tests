@@ -1,8 +1,5 @@
 name: Linux compatibility
 on:
-  push:
-    branches: [codex/p2-8-linux]
-    paths: [.github/workflows/linux.yml, compat/**]
   workflow_dispatch:
     inputs:
       distro:
@@ -12,6 +9,7 @@ on:
         type: choice
         options: [smoke, extended]
       case_id:
+        description: Optional case ID within the selected profile
         required: false
       version:
         default: latest
@@ -20,12 +18,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: linux-${{ github.ref }}-${{ github.event_name == 'push' && github.sha || 'manual' }}-${{ inputs.distro || 'all' }}-${{ inputs.profile || 'extended' }}-${{ inputs.case_id }}
+  group: linux-${{ github.ref }}-${{ inputs.distro || 'all' }}-${{ inputs.profile || 'smoke' }}-${{ inputs.case_id }}
   cancel-in-progress: false
 env:
-  VERSION: ${{ inputs.version || '0.1.9-beta.1' }}
+  VERSION: ${{ inputs.version || 'latest' }}
   RUYI: ${{ inputs.ruyi_version || '0.55.0' }}
-  PROFILE: ${{ inputs.profile || 'extended' }}
+  PROFILE: ${{ inputs.profile || 'smoke' }}
   CASE_ID: ${{ inputs.case_id }}
 jobs:
   plan:
