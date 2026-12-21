@@ -10,6 +10,8 @@
 
 测试覆盖 SDK 管理、软件包、源码提取与编译、新闻和虚拟环境五个模块。用例源自 [42 份手动测试记录](https://github.com/ruyisdk-test/ruyisdk-vscode-extension-test)。项目使用 TypeScript、Mocha、[微软扩展测试工具](https://code.visualstudio.com/api/working-with-extensions/testing-extension) 和 [Red Hat ExTester](https://redhat-developer.github.io/vscode-extension-tester/)。
 
+[Linux 跨发行版兼容性测试](docs/linux.md) · Ubuntu、Debian、Fedora 和 openEuler 的六个 x86_64 环境。
+
 ## 快速开始
 
 ### 在 GitHub 上运行
