@@ -1,8 +1,9 @@
-name: Linux compatibility
+name: Platform compatibility
 on:
   workflow_dispatch:
     inputs:
       distro:
+        description: all selects Linux targets. macOS is opt-in.
         type: choice
         options: [all, ubuntu-22.04, ubuntu-24.04, debian-12, debian-13, fedora-44, openeuler-24.03, ubuntu-24.04-arm64, arch, macos-15-arm64]
       profile:
@@ -38,7 +39,11 @@ jobs:
         env:
           DISTRO: ${{ inputs.distro || 'all' }}
         run: |
-          targets=$(jq -ce --arg d "$DISTRO" 'map(select($d=="all" or .id==$d)) | select(length>0)' compat/linux.json)
+          if [[ "$DISTRO" == macos-* && ("$PROFILE" != smoke || "$RUYI" != 0.55.0) ]]; then
+            echo "::error::macOS currently requires smoke and Ruyi 0.55.0"
+            exit 1
+          fi
+          targets=$(jq -ce --arg d "$DISTRO" 'map(select(($d=="all" and (.id | startswith("macos-") | not)) or .id==$d)) | select(length>0)' compat/linux.json)
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
   test:
     needs: plan
@@ -94,6 +99,6 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: linux-${{ matrix.target.id }}
+          name: ${{ runner.os == 'macOS' && matrix.target.id || format('linux-{0}', matrix.target.id) }}
           path: reports/
           retention-days: 14

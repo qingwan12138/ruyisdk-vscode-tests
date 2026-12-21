@@ -689,6 +689,25 @@ echo "$1" >> "$TEST_RESOURCES/opened"
     report.exitCode = 2;
     console.error(e);
   } finally {
+    if (
+      mode === "host" &&
+      process.platform === "darwin" &&
+      report.exitCode !== 0
+    ) {
+      const logs = join(dir, "profile", "logs");
+      if (fs.existsSync(logs)) {
+        for (const file of fs
+          .readdirSync(logs, { recursive: true })
+          .map(String)) {
+          if (/(?:exthost|renderer|main|RuyiSDK)\.log$/i.test(file)) {
+            fs.copyFileSync(
+              join(logs, file),
+              join(out, file.replaceAll("/", "-")),
+            );
+          }
+        }
+      }
+    }
     // On Windows Electron helpers can still hold the profile after WebDriver quits.
     try {
       await fs.promises.rm(dir, {
