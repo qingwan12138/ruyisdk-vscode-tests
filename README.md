@@ -10,7 +10,7 @@
 
 测试覆盖 SDK 管理、软件包、源码提取与编译、新闻和虚拟环境五个模块。用例源自 [42 份手动测试记录](https://github.com/ruyisdk-test/ruyisdk-vscode-extension-test)。项目使用 TypeScript、Mocha、[微软扩展测试工具](https://code.visualstudio.com/api/working-with-extensions/testing-extension) 和 [Red Hat ExTester](https://redhat-developer.github.io/vscode-extension-tester/)。
 
-[Linux 跨发行版兼容性测试](docs/linux.md) · Ubuntu、Debian、Fedora 和 openEuler 的六个 x86_64 环境。
+[跨平台兼容性测试](docs/linux.md) · 8 个 Linux 环境和 1 个可选的 macOS ARM64 实验环境。
 
 ## 快速开始
 
@@ -34,20 +34,22 @@
 
 工作流默认模式为 `baseline`。完整矩阵请将 `module` 保持为 `all`。手动 `matrix` 包含 14 个矩阵任务（含历史对照）和 5 个独立联网任务。自动回归 `force` 使用 10 个正式版矩阵任务和 5 个联网任务，另按实际版本安排专项检查。联网任务首轮通过时，对应的重试任务显示为 `skipped`。真实后端默认使用 Ruyi `0.55.0`，下载工具链可能需要数百 MiB 流量。[自动回归指南](docs/automation.md)介绍版本发现、兼容性组合和独立复验。定时触发只对默认分支生效。
 
-### 在六个 Linux 环境中运行
+### 运行跨平台兼容性测试
 
-打开 [Linux compatibility](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/linux.yml)，点击 **Run workflow**。选择 `main` 和 `distro=all`，填写同一组插件与 Ruyi 版本，即可比较六个 x86_64 环境。
+打开 [Platform compatibility](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/linux.yml)，点击 **Run workflow**。选择分支 codex/p2-9-platforms 和 `distro=all`，填写同一组插件与 Ruyi 版本，即可比较七个 Linux x86_64 环境和一个 Linux ARM64 环境。
 
 | 环境 | 运行方式 |
 |---|---|
-| Ubuntu 22.04、24.04 | GitHub 托管的原生 runner |
-| Debian 12、13，Fedora 44，openEuler 24.03 LTS | Ubuntu 主机上的 Docker 容器，验证发行版用户空间 |
+| Ubuntu 22.04、24.04 x86_64，Ubuntu 24.04 ARM64 | GitHub 托管的原生 runner |
+| Debian 12、13，Fedora 44，openEuler 24.03 LTS，Arch Linux（均为 x86_64） | Ubuntu 主机上的 Docker 容器，验证发行版用户空间 |
 
-基础组 `smoke` 检查插件激活、界面搜索、CLI 安装卸载和界面安装，共 24 项。扩展组 `extended` 另测下载进度和虚拟环境创建，共 36 项。两组均调用真实 Ruyi CLI。
+基础组 `smoke` 检查插件激活、界面搜索、CLI 安装卸载和界面安装，共 32 项。扩展组 `extended` 另测下载进度和虚拟环境创建，共 48 项。两组均调用真实 Ruyi CLI。
 
 ```sh
-gh workflow run linux.yml --ref main -f distro=all -f profile=smoke -f version=0.1.9-beta.1 -f ruyi_version=0.55.0
+gh workflow run linux.yml --ref codex/p2-9-platforms -f distro=all -f profile=smoke -f version=0.1.9-beta.1 -f ruyi_version=0.55.0
 ```
+
+macOS 15 ARM64 需单独选择 `macos-15-arm64`、`smoke` 和 Ruyi 0.55.0。该平台使用 PyPI wheel 和原生桌面，安装目标为 gnu-ruyisdk。
 
 在 Actions Summary 查看逐项结果，下载对应发行版的产物核对日志与截图。详见[单项复测和兼容性报告](docs/linux.md)。
 
@@ -74,7 +76,7 @@ npm run test:ui -- --version 0.1.8 --case PKG-CLEAR
 npm run test:ui -- --vsix ./extension.vsix --module packages
 ```
 
-桌面测试请串行运行。仅使用可信的 VSIX 和源码提交。真实 CLI、断网测试及部分安装场景需要 Linux，推荐使用上面的 Actions 入口。
+桌面测试请串行运行。仅使用可信的 VSIX 和源码提交。断网测试及部分安装场景需要 Linux，推荐使用上面的 Actions 入口。
 
 ## 如何选择测试方式
 
@@ -87,7 +89,7 @@ npm run test:ui -- --vsix ./extension.vsix --module packages
 
 **`fixture`** 使用固定索引和模拟命令，便于复现特定数据或错误。宿主与 UI 用例仍使用真实 VS Code。商店搜索、在线指南等场景仍需网络。
 
-**`real`** 在 Linux x86-64 上下载官方 Ruyi，校验 SHA-256 和版本，隔离用户目录、缓存和索引。真实后端失败时不会切换到固定样本。
+**`real`** 在 Linux x86_64 和 ARM64 上下载官方 Ruyi 二进制包，在 macOS ARM64 使用独立 Python 环境，校验 SHA-256 和版本，隔离用户目录、缓存和索引。真实后端失败时不会切换到固定样本。
 
 ## 断网测试如何隔离
 

@@ -940,3 +940,12 @@ test("real CLI assets follow OS and CPU, not CPU alone", () => {
   ])
     assert.throws(() => realPlatform(platform, arch), Blocked);
 });
+
+test("macOS toolchain remains explicit and independent of wlink regressions", () => {
+  assert.ok(!select("ui", { backend: "real" }).some((c) => c.id === "PKG-MAC"));
+  assert.equal(
+    select("ui", { case: "PKG-MAC", backend: "real" })[0].id,
+    "PKG-MAC",
+  );
+  assert.ok(select("ui", { backend: "real" }).some((c) => c.id === "PKG-04"));
+});
