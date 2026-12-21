@@ -20,7 +20,13 @@ const cases = expected.map((key) => {
   return {
     id,
     mode,
-    status: item?.status ?? "not-run",
+    status:
+      item?.status === "passed" && report?.exitCode !== 0
+        ? (report?.failureKind ?? "environment")
+        : (item?.status ?? "not-run"),
+    platform: report?.platform,
+    arch: report?.arch,
+    vscode: report?.vscode,
     error: item?.error ?? report?.error,
     extension: mode === "cli" ? null : report?.version,
     ruyi: report?.ruyi?.version,
