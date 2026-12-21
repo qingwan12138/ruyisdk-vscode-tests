@@ -48,3 +48,25 @@ gh workflow run linux.yml --ref codex/p2-8-linux -f distro=debian-13 -f profile=
 SDK-DOWNLOAD 在 Ubuntu 22.04、Debian 12 和 13、Fedora 44、openEuler 24.03 均采集到 101 个进度样本并成功安装，但界面未显示实时进度，与 [#304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304) 一致。Ubuntu 24.04 首跑与单独复验均超时，复验结束前最后一条进度为 70,844,416 / 95,720,659 字节，不计入断言失败或通过。复验不重复计数。
 
 验证后移除了开发分支的临时 push 触发器，保留手动入口。未改动原有固定回归、断言或定时任务。
+
+## Ubuntu 24.04 下载等待修复
+
+[代码与测试](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/6cf440c) · 仅调整 SDK-DOWNLOAD 的等待与诊断。原矩阵结果保留。
+
+读取两次超时的 install.stderr，按首末 downloadprogress-v1 时间戳计算。95,720,659 字节的目标分别传到 67,010,560 和 70,844,416 字节，相邻进度记录最长间隔分别为 11.38 和 11.75 秒。超时后收尾期间仍有输出。两次均持续传输，无法据此归因于 Ubuntu 系统。原 265 秒固定等待会在慢速传输期间提前中止测试。
+
+新逻辑只在当前安装的有效 CLI 字节数创出新高时重置 265 秒无进展计时，等待总上限为 600 秒。独立保留成功通知、安装版本、CLI 和包树状态、界面进度及总量断言。重复、倒退和残缺的进度行不能续时。Mocha 与整组进程超时同步留出空间。
+
+### 真实复测
+
+三次独立 Ubuntu 24.04 任务均使用 0.1.9-beta.1、Ruyi 0.55.0 和同一修复提交。下表时长取自 SDK-DOWNLOAD.json.result 中的 actual.transfer.elapsedMs，为完成通知前最后一次轮询时间。
+
+|Actions|等待时间|下载和安装|实时进度断言|
+|---|---:|---|---|
+|[兼容性工作流](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50768909475)|129.2 秒|完成|失败|
+|[回归工作流](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50768916080)|177.6 秒|完成|失败|
+|[包管理模块单项](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50768922964)|221.3 秒|完成|失败|
+
+三次均有 101 条进度样本，CLI 下载到 95,720,659 字节，UI 仅采到开始和成功通知，复现 [#304](https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304)。三次都未超时，三次用例均未通过。
+
+三次在线传输都快于旧阈值。超过 265 秒的续等逻辑另以两份历史日志按原时间间隔回放和本地单元测试验证。回放到第 270 秒时仍在等待，停止增长满 265 秒时触发超时。回放不计为真实下载。
