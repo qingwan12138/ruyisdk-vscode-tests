@@ -35,3 +35,17 @@ gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=monitor -f version=lates
 ```sh
 gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=report -f version=51582815101
 ```
+
+## 分支验收记录
+
+2026-12-24，使用 Ruyi 0.55.0 在独立分支手动触发 monitor。每批核对 35 份平台原始报告及其来源、架构、版本和后端。核心组和平台组分开计数。
+
+|插件与运行|核心组|九环境基础组|结论|
+|---|---|---|---|
+|[0.1.9-beta.1](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51582815101) · 61bc11a|3/3|35 通过|自动选择领先预发行版，基线 0.1.8|
+|[0.1.8](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51583598290) · f7fd7af|1 通过，2 失败|17 通过，17 失败，1 阻塞|手动指定正式版，基线 0.1.7。首次结果和两次独立用例复验均保留|
+
+- 正式版的 PKG-271 在九环境失败，PKG-04 在八个 Linux 环境失败。核心组命中历史 #271、#272 的特征。17 个失败执行项集中在两条用例上。macOS 的 PKG-MAC 在下载 315 MiB 软件包时阻塞，最后一条记录为 299 秒、306 MiB。与[插件安装超时 300 秒](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/637f0c13f4f08d450726d5787195c47f818fcb01/src/packages/install.command.ts#L57)吻合，尚未独立确认因果。
+- 原始正式版采集缺少 screenshot.png 的二进制补丁。[7e96a18 独立回放](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51584273363)通过完整文件树还原和重复采集去重检查。正式版 39 个文件、20 个新增提交、16 个关联 PR，预发行版分别为 35、29、24。该回放未重跑插件，未改写原始告警。
+- [预发行版看板](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51585179975)及[包含两批数据的看板](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51586237031)均由 b8e46ef 生成，通过 Actions 的 Chrome 离线检查。下载后者的 p2-preview，在批次选择器中切换版本。最新一次看板构建成功仅表示页面可用。
+- 本地构建和 45 项检查通过。分支验证没有触发默认分支定时任务、正式 Pages 部署或通知。未在同一最终提交重跑两套平台测试。
