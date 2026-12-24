@@ -1,6 +1,9 @@
 name: Run isolated release check
 description: Measure anonymous quota and run a single VS Code test
 inputs:
+  prefix:
+    description: batch prefix
+    required: false
   attempt:
     description: attempt
     required: true
@@ -49,7 +52,7 @@ runs:
     - uses: actions/upload-artifact@v6
       if: always()
       with:
-        name: results-network-${{ inputs.case_id }}-${{ inputs.attempt }}
+        name: results-${{ inputs.prefix }}network-${{ inputs.case_id }}-${{ inputs.attempt }}
         path: reports/
         if-no-files-found: error
         retention-days: 7

@@ -2,6 +2,9 @@ name: GitHub Releases integration
 on:
   workflow_call:
     inputs:
+      prefix:
+        type: string
+        default: ''
       case_id:
         type: string
         required: true
@@ -26,6 +29,7 @@ jobs:
       - id: run
         uses: ./.github/actions/releases
         with:
+          prefix: ${{ inputs.prefix }}
           attempt: '1'
           case_id: ${{ inputs.case_id }}
           version: ${{ inputs.version }}
@@ -42,6 +46,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/releases
         with:
+          prefix: ${{ inputs.prefix }}
           attempt: '2'
           case_id: ${{ inputs.case_id }}
           version: ${{ inputs.version }}

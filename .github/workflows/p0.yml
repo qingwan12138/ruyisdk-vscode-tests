@@ -92,7 +92,7 @@ jobs:
           retention-days: 90
   changes:
     needs: discover
-    if: fromJSON(needs.discover.outputs.plan).releases[0].version != ''
+    if: inputs.mode != 'plan' && fromJSON(needs.discover.outputs.plan).releases[0].version != ''
     strategy:
       fail-fast: false
       matrix:
@@ -118,13 +118,13 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: changes-${{ matrix.release.version }}
+          name: changes-${{ matrix.release.version }}_${{ matrix.release.cli }}
           path: reports/p3/*/changes.json
           if-no-files-found: error
           retention-days: 14
   platforms:
     needs: discover
-    if: fromJSON(needs.discover.outputs.plan).releases[0].version != ''
+    if: inputs.mode != 'plan' && fromJSON(needs.discover.outputs.plan).releases[0].version != ''
     strategy:
       fail-fast: false
       matrix:
@@ -132,18 +132,39 @@ jobs:
     uses: ./.github/workflows/linux.yml
     with:
       distro: ${{ matrix.release.cli == '0.55.0' && 'nine' || 'all' }}
-      prefix: platform-${{ matrix.release.version }}-
+      profile: release
+      prefix: platform-${{ matrix.release.version }}_${{ matrix.release.cli }}-
       version: ${{ matrix.release.version }}
       ruyi_version: ${{ matrix.release.cli }}
+  cross:
+    needs: discover
+    if: inputs.mode != 'plan' && fromJSON(needs.discover.outputs.plan).cross[0].version != ''
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        pair: ${{ fromJSON(needs.discover.outputs.plan).cross }}
+    uses: ./.github/workflows/linux.yml
+    with:
+      distro: ubuntu-24.04
+      prefix: platform-cross-${{ matrix.pair.version }}_${{ matrix.pair.cli }}-
+      version: ${{ matrix.pair.version }}
+      ruyi_version: ${{ matrix.pair.cli }}
   full:
     needs: discover
     if: inputs.mode != 'plan' && fromJSON(needs.discover.outputs.plan).full
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        release: ${{ fromJSON(needs.discover.outputs.plan).releases }}
     uses: ./.github/workflows/suite.yml
     with:
       mode: matrix
-      history: false
-      version: ${{ fromJSON(needs.discover.outputs.plan).e.stable }}
-      ruyi_version: ${{ fromJSON(needs.discover.outputs.plan).r.stable }}
+      history: ${{ strategy.job-index == 0 }}
+      label: ${{ matrix.release.version }}_${{ matrix.release.cli }}-
+      version: ${{ matrix.release.version }}
+      ruyi_version: ${{ matrix.release.cli }}
   compatibility:
     needs: discover
     if: inputs.mode != 'plan' && fromJSON(needs.discover.outputs.plan).work[0].name != ''
@@ -204,7 +225,7 @@ jobs:
       case_id: ${{ matrix.task.id }}
       label: ${{ matrix.task.name }}
   conclude:
-    needs: [discover, analyze, verify, changes, platforms]
+    needs: [discover, analyze, verify, changes, platforms, cross]
     if: "!cancelled() && needs.analyze.result == 'success'"
     runs-on: ubuntu-24.04
     timeout-minutes: 10

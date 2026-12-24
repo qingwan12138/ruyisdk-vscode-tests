@@ -5,7 +5,7 @@ import { select } from "./catalog";
 import { limited } from "./limits";
 import { Plan, Probe, probe, output, summary } from "./discover";
 
-export function hasWlink(file: string,folder=root) {
+export function hasWlink(file: string, folder = root) {
   const path = join(folder, dirname(file), "preflight.jsonl");
   if (!fs.existsSync(path)) return false;
   return fs
@@ -236,11 +236,35 @@ function matches(r: any, t: Probe) {
     (t.backend === "fixture" || r.requested["ruyi-version"] === t.cli)
   );
 }
+export function expectedTasks(p: Plan) {
+  const expected = [...p.work];
+  if (p.full)
+    for (const t of p.expanded
+      ? (p.releases ?? [])
+      : [{ version: p.e.stable, cli: p.r.stable }]) {
+      const prefix = p.expanded
+        ? "results-" + t.version + "_" + t.cli + "-"
+        : "results-";
+      for (const [backend, modes] of [
+        ["fixture", ["host", "ui", "setup"]],
+        ["real", ["host", "ui", "cli", "offline", "recovery", "channels"]],
+      ] as const)
+        for (const mode of modes)
+          expected.push(probe(t.version, t.cli, mode, backend, "", prefix));
+    }
+  return expected;
+}
+export function expectedCases(t: Probe) {
+  return select(t.mode, {
+    backend: t.backend,
+    ...(t.id ? { case: t.id } : {}),
+  });
+}
 function scan(p: Plan) {
   const retries: Probe[] = [],
     findings: Finding[] = [],
     errors: string[] = [];
-  const expected = [...p.work];
+  const expected = expectedTasks(p);
   const incomplete = new Set<string>();
   const primary = p.e.stable + "/" + p.r.stable;
   const keyFor = (t: Probe) =>
@@ -248,28 +272,18 @@ function scan(p: Plan) {
       (k) => k === t.ext + "/" + t.cli || k.endsWith("/" + t.ext + "/" + t.cli),
     ) ?? primary;
   const sources = reports();
-  if (p.full) {
-    for (const [backend, modes] of [
-      ["fixture", ["host", "ui", "setup"]],
-      ["real", ["host", "ui", "cli", "offline", "recovery", "channels"]],
-    ] as const)
-      for (const mode of modes)
-        expected.push(
-          probe(p.e.stable, p.r.stable, mode, backend, "", "results-"),
-        );
-  }
   for (const t of expected) {
     const group = sources.filter(
       ({ r, job }) =>
         matches(r, t) &&
-        (t.name === "results-"
-          ? job.startsWith("results-") &&
-            !/^results-(release|control|upgrade|curl)$/.test(job)
+        (t.name.startsWith("results-")
+          ? job.startsWith(t.name) &&
+            !["release", "control", "upgrade", "curl"].includes(
+              job.slice(t.name.length),
+            )
           : job === t.name),
     );
-    for (const c of select(t.mode, { backend: t.backend }).filter(
-      (c) => !t.id || c.id === t.id,
-    )) {
+    for (const c of expectedCases(t)) {
       const hits = group.flatMap((x) =>
         x.r.cases
           .filter((v: any) => v.id === c.id)

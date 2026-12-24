@@ -9,11 +9,15 @@ function read(path: string) {
     : undefined;
 }
 type Target = NonNullable<Plan["releases"]>[number];
-export function platform(t: Target, id: string, data: any) {
+export function platform(t: Target, id: string, data: any, expanded = false) {
   const mac = id.startsWith("macos");
-  const expected = mac
-    ? ["HOST", "PKG-271", "PKG-MAC"]
-    : ["HOST", "PKG-271", "CLI-PKG", "PKG-04"];
+  const expected: string[] = expanded
+    ? read("compat/release.json")[mac ? "mac" : "linux"].map(
+        (item: string) => item.split(":")[1],
+      )
+    : mac
+      ? ["HOST", "PKG-271", "PKG-MAC"]
+      : ["HOST", "PKG-271", "CLI-PKG", "PKG-04"];
   const items: any[] = data?.cases ?? [];
   const cases = expected.map((key) => {
     const found = items.filter((c) => c.id === key);
@@ -54,7 +58,8 @@ export function platform(t: Target, id: string, data: any) {
 }
 export function monitor(root: string, p: Plan) {
   return (p.releases ?? []).map((t) => {
-    const folder = join(root, "changes-" + t.version);
+    const slot = p.expanded ? t.version + "_" + t.cli : t.version;
+    const folder = join(root, "changes-" + slot);
     const files = fs.existsSync(folder)
       ? fs.globSync("**/changes.json", { cwd: folder })
       : [];
@@ -79,11 +84,16 @@ export function monitor(root: string, p: Plan) {
       .map(({ id }) => {
         const dir =
           "platform-" +
-          t.version +
+          slot +
           "-" +
           (id.startsWith("macos") ? "" : "linux-") +
           id;
-        return platform(t, id, read(join(root, dir, "compatibility.json")));
+        return platform(
+          t,
+          id,
+          read(join(root, dir, "compatibility.json")),
+          p.expanded,
+        );
       });
     return {
       ...t,

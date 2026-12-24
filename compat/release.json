@@ -1,0 +1,4 @@
+{
+  "linux": ["host:HOST","ui:PKG-271","cli:CLI-PKG","ui:PKG-04","ui:SDK-DOWNLOAD","ui:VENV-03","ui:SDK-10","ui:BUILD-DESC","ui:NEWS-01","ui:PKG-CLEAR"],
+  "mac": ["host:HOST","ui:PKG-271","ui:PKG-MAC","ui:SDK-10","ui:SDK-15","ui:PKG-CLEAR","ui:PKG-LITERAL","ui:PKG-ABORT","ui:NEWS-01","ui:NEWS-02","ui:NEWS-03","ui:NEWS-07","ui:BUILD-04","ui:VENV-02","ui:SDK-04","ui:SDK-08"]
+}

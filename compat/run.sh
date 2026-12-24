@@ -42,6 +42,11 @@ if [[ "$DISTRO" == macos-15-arm64 ]]; then
 elif [[ "$PROFILE" == extended ]]; then
   cases+=(ui:SDK-DOWNLOAD ui:VENV-03)
 fi
+if [[ "$PROFILE" == release ]]; then
+  cases=()
+  while IFS= read -r entry; do cases+=("$entry"); done < <(node -e 'console.log(require("./compat/release.json")[process.env.DISTRO.startsWith("macos")?"mac":"linux"].join("\n"))')
+  [[ ${#cases[@]} -gt 0 ]]
+fi
 if [[ -n "${CASE_ID:-}" ]]; then
   found=()
   for entry in "${cases[@]}"; do

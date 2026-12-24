@@ -39,6 +39,7 @@ jobs:
         id: [SDK-06, SDK-11, SDK-16, SDK-BOUNDARY, SDK-CHANNELS]
     uses: ./.github/workflows/releases.yml
     with:
+      prefix: ${{ inputs.label }}
       case_id: ${{ matrix.id }}
       version: ${{ inputs.version }}
       ruyi_version: ${{ inputs.ruyi_version }}
@@ -128,7 +129,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: ${{ inputs.label || format('results-{0}', matrix.target) }}
+          name: ${{ inputs.mode == 'matrix' && format('results-{0}{1}', inputs.label, matrix.target) || inputs.label || format('results-{0}', matrix.target) }}
           path: reports/
           if-no-files-found: error
           retention-days: 7

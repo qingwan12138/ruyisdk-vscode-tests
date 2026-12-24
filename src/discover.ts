@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import semver from "semver";
 import { tag } from "./target";
-import { select } from "./catalog";
+import { catalog, select } from "./catalog";
 
 type Release = {
   tag_name: string;
@@ -49,7 +49,19 @@ export function probe(
       tag.test(cli) &&
       ["fixture", "real"].includes(backend),
   );
-  const cases = select(mode, { backend });
+  const cases = select(mode, {
+    backend,
+    ...(id &&
+    catalog.some(
+      (c) =>
+        c.id === id &&
+        c.module === "explore" &&
+        "backend" in c &&
+        c.backend === backend,
+    )
+      ? { module: "explore" }
+      : {}),
+  });
   assert.ok(!id || cases.some((c) => c.id === id), "用例不适用该后端 " + id);
   return { ext, cli, mode, backend, id, name };
 }
@@ -246,7 +258,66 @@ export type Plan = ReturnType<typeof plan> & {
   mode: string;
   seen: Ledger;
   releases?: ReturnType<typeof releasesFor>;
+  cross?: { version: string; cli: string }[];
+  expanded?: boolean;
 };
+export function expand(p: Plan, manual?: string, cli?: string) {
+  if (!["monitor", "auto", "force", "plan"].includes(p.mode)) return;
+  const { e, r } = p;
+  const releases = releasesFor(
+    e,
+    r,
+    p.keys,
+    p.mode === "plan" ? "auto" : p.mode,
+    manual,
+    cli,
+  );
+  if (p.mode !== "monitor" && r.preview) {
+    const key = "ruyi-preview/" + e.stable + "/" + r.preview;
+    if (p.mode === "force" || !p.seen[key]) {
+      releases.push({
+        version: e.stable,
+        baseline: e.previous,
+        cli: r.preview,
+        key,
+      });
+      p.keys.push(key);
+    }
+  }
+  p.releases = releases;
+  p.expanded = true;
+  if (!releases.length) return;
+  p.full = true;
+  p.work = p.work.filter(
+    (w) => !releases.some((t) => w.ext === t.version && w.cli === t.cli),
+  );
+  const cross = new Map<string, { version: string; cli: string }>();
+  for (const t of releases) {
+    for (const c of catalog.filter((c) => c.module === "explore")) {
+      if (!("backend" in c) || !c.backend) throw Error("探索用例缺少后端");
+      p.work.push({
+        ext: t.version,
+        cli: t.cli,
+        mode: c.kind,
+        id: c.id,
+        backend: c.backend,
+        name: "extra-" + p.work.length,
+      });
+    }
+    const alternate = [r.preview, r.stable, r.previous].find(
+      (v) => v && v !== t.cli,
+    );
+    for (const version of [t.version, t.baseline])
+      for (const other of [t.cli, alternate]) {
+        if (
+          other &&
+          !releases.some((x) => x.version === version && x.cli === other)
+        )
+          cross.set(version + "/" + other, { version, cli: other });
+      }
+  }
+  p.cross = [...cross.values()];
+}
 if (require.main === module) {
   const releases = (repo: string) =>
     versions(
@@ -292,14 +363,7 @@ if (require.main === module) {
     mode,
     seen,
   };
-  p.releases = releasesFor(
-    e,
-    r,
-    p.keys,
-    mode,
-    process.env.VERSION,
-    process.env.RUYI,
-  );
+  expand(p, process.env.VERSION, process.env.RUYI);
   if (mode === "plan") summary("仅预览，未触发用例");
   summary(
     "### 版本发现\n\n插件 " +
