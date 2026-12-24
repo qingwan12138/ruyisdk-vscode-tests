@@ -294,7 +294,7 @@ jobs:
             preview=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=p2-preview-history&per_page=100" --jq '[.artifacts[]|select(.expired==false and .workflow_run.head_branch==env.GITHUB_REF_NAME and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
             if [[ -n "$preview" ]]; then gh run download "$preview" -n p2-preview-history -D reports/preview; fi
           fi
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" --jq '[.[].artifacts[]|select(.expired==false)|{name,id}]' > reports/artifacts.json
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" | jq '[.[].artifacts[]|select(.expired==false)|{name,id}]' > reports/artifacts.json
           depth=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=p3-depth-review&per_page=100" --jq '[.artifacts[]|select(.expired==false and .workflow_run.head_branch==env.GITHUB_REF_NAME and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
           if [[ -n "$depth" ]]; then gh run download "$depth" -n p3-depth-review -D reports/depth-input; fi
           node dist/publish.js reports/input "$SOURCE_RUN"
