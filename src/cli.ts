@@ -728,6 +728,14 @@ echo "$1" >> "$TEST_RESOURCES/opened"
       report.matched && !report.cleanupError
         ? 0
         : Math.max(progressExit, report.exitCode);
+    // An aborted Electron download can keep Node alive even after a retry
+    // succeeded. Only guard the idle tail after cleanup and report writes.
+    if (process.env.ImageOS && process.env.GITHUB_ACTIONS === "true") {
+      setTimeout(() => {
+        console.error("Post-report resources:", process.getActiveResourcesInfo());
+        process.exit(process.exitCode ?? 2);
+      }, 15000).unref();
+    }
   }
 }
 main().catch((e) => {
