@@ -163,6 +163,7 @@ function compare(base: string, target: string, warnings: string[]) {
     const patch = git(
       "--literal-pathspecs",
       "diff",
+      "--binary",
       "--no-ext-diff",
       "--no-textconv",
       "--no-renames",
@@ -171,7 +172,8 @@ function compare(base: string, target: string, warnings: string[]) {
       "--",
       path,
     );
-    const part = clipped(patch, Math.min(budget, 256000));
+    const binary = /^GIT binary patch$/m.test(patch);
+    const part = clipped(patch, binary ? budget : Math.min(budget, 256000));
     budget = Math.max(0, budget - Buffer.byteLength(part.patch));
     if (part.truncated || /^Binary files /m.test(patch))
       warnings.push("差异截断或二进制文件 " + path);
@@ -187,6 +189,7 @@ function compare(base: string, target: string, warnings: string[]) {
         encoded,
       module: path.startsWith("src/") ? path.split("/")[1] : "project",
       assessment: "pending",
+      binary,
       ...part,
     };
   });
@@ -243,7 +246,7 @@ function main() {
       prev = previous ? sha(previous) : "";
     const assets = target.assets.filter((a) => a.name.endsWith(".vsix"));
     const digest = assets.length === 1 ? assets[0].digest : null;
-    const id = key(base, head, digest ?? "", cli, "v1", prev);
+    const id = key(base, head, digest ?? "", cli, "v2", prev);
     const dir = join(out, id),
       file = join(dir, "changes.json");
     if (ledger[version] === id && fs.existsSync(file)) {

@@ -2,7 +2,7 @@ name: P3 discovery replay
 on:
   workflow_dispatch:
   push:
-    branches: [codex/p3-1-discovery]
+    branches: [codex/p3-1-discovery, codex/p3-1-monitor]
     paths:
       - src/p3.ts
       - .github/workflows/p3-replay.yml
@@ -30,6 +30,21 @@ jobs:
           jq -e '.complete and .version == "0.1.9-beta.1" and .baseline == "0.1.8" and (.diff.changes | length > 0) and (.diff.pulls | length > 0)' reports/p3/*/changes.json
           npm run p3:discover -- 0.1.8 0.1.9-beta.1 | tee /tmp/replay.log
           grep -q '已去重' /tmp/replay.log
+      - name: Reconstruct the 0.1.8 tree including binary changes in a temporary index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          P3_TARGET_ONLY: '1'
+        run: |
+          set -euo pipefail
+          npm run p3:discover -- 0.1.7 0.1.8
+          jq -s -e 'map(select(.version=="0.1.8" and .complete)) | select(length==1) | .[0].diff' reports/p3/*/changes.json > "$RUNNER_TEMP/diff.json"
+          diff="$RUNNER_TEMP/diff.json"
+          jq -e 'any(.changes[]; .path=="screenshot.png" and .binary and (.truncated|not))' "$diff"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/p3.index"
+          repo=.cache/p3-upstream.git
+          git -C "$repo" read-tree "$(jq -r .base "$diff")"
+          jq -jr '.changes[].patch' "$diff" | git -C "$repo" apply --cached --binary --whitespace=nowarn
+          test "$(git -C "$repo" write-tree)" = "$(git -C "$repo" rev-parse "$(jq -r .target "$diff")^{tree}")"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
