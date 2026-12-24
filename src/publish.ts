@@ -26,7 +26,9 @@ type Row = {
   previousRun?: string;
   previousStatus?: string;
 };
+import { monitor } from "./monitor";
 type Batch = {
+  releases?: ReturnType<typeof monitor>;
   run: string;
   mode: string;
   full: boolean;
@@ -347,6 +349,7 @@ function generate() {
     rows,
     mode: plan.mode,
     full: !!plan.full,
+    releases: monitor(root, plan),
     complete: !!verdict.complete,
   };
   const notes = events(current, history);
@@ -370,7 +373,15 @@ function generate() {
     rows: rows.filter((r) => r.change || r.inclusion || r.status !== "passed"),
   });
   write(site + "/records.json", batches);
-  fs.copyFileSync("web/index.html", site + "/index.html");
+  const template = fs.readFileSync("web/index.html", "utf8");
+  const snapshot = JSON.stringify([batches, catalog]).replaceAll(
+    "<",
+    "\\u003c",
+  );
+  fs.writeFileSync(
+    site + "/index.html",
+    template.replace(/\/\*SNAPSHOT\*\/\s*null/, () => snapshot),
+  );
   write(site + "/cases.json", catalog);
   for (const [id, lines] of drafts)
     fs.writeFileSync(review + "/" + id + ".md", lines.join("\n\n"));

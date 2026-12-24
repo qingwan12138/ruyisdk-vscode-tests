@@ -201,7 +201,6 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - uses: actions/download-artifact@v6
         with:
-          pattern: "!platform-*"
           path: collected
       - run: node dist/analyze.js finish
       - uses: actions/upload-artifact@v6
@@ -242,12 +241,19 @@ jobs:
           SOURCE_RUN: ${{ inputs.mode == 'report' && inputs.version || github.run_id }}
         run: |
           [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq 'select(.event=="workflow_dispatch" or .event=="schedule") | select(.head_branch=="main" or .head_branch=="codex/p2-automation" or .head_branch=="codex/p2-7" or .head_branch=="codex/p3-1-monitor") | .head_repository.full_name + ":" + .path')" == "$GITHUB_REPOSITORY:.github/workflows/p0.yml" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq 'select(.event=="workflow_dispatch" or .event=="schedule") | select(.head_branch=="main" or .head_branch=="codex/p2-automation" or .head_branch=="codex/p2-7" or (.head_branch=="codex/p3-1-monitor" and .head_branch==env.GITHUB_REF_NAME)) | .head_repository.full_name + ":" + .path')" == "$GITHUB_REPOSITORY:.github/workflows/p0.yml" ]]
           gh run download "$SOURCE_RUN" -D reports/input
           gh api --paginate 'repos/ruyisdk/ruyisdk-vscode-extension/issues?state=all&per_page=100' --jq '.[] |select(.pull_request==null)|{number,title,state}' >reports/p2-index.jsonl
           prev=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=p2-history&per_page=100" --jq '[.artifacts[]|select(.expired==false and (.workflow_run.head_branch=="codex/p2-automation" or .workflow_run.head_branch=="main") and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
           if [[ -n "$prev" ]]; then gh run download "$prev" -n p2-history -D reports/previous; fi
           node dist/publish.js reports/input "$SOURCE_RUN"
+      - name: Check offline dashboard in Chrome
+        run: |
+          google-chrome --headless --disable-gpu --no-sandbox --dump-dom "file://$PWD/reports/site/index.html" > "$RUNNER_TEMP/dashboard.html"
+          grep -Fq '<option>专项' "$RUNNER_TEMP/dashboard.html" || grep -Fq '<option>完整矩阵' "$RUNNER_TEMP/dashboard.html"
+          if jq -e '(.releases // []) | length > 0' reports/input/p2-plan/plan.json; then
+            grep -Fq '<div class="platforms">' "$RUNNER_TEMP/dashboard.html"
+          fi
       - uses: actions/upload-artifact@v6
         with:
           name: p2-review

@@ -212,6 +212,7 @@ const read = (f: string) => JSON.parse(fs.readFileSync(f, "utf8"));
 const write = (f: string, o: unknown) =>
   fs.writeFileSync(f, JSON.stringify(o, null, 2) + "\n");
 const root = "collected";
+import { monitor } from "./monitor";
 function reports() {
   return fs
     .readdirSync(root, { recursive: true })
@@ -382,6 +383,20 @@ function finish(p: Plan) {
                 : "复验结果不一致";
       return { ...f, verdict, repeat };
     });
+  const releases = monitor(root, p);
+  for (const t of releases) {
+    if (!t.complete) errors.push(t.version + " 版本差异或平台证据不完整");
+    const cases = t.platforms.flatMap((x) => x.cases);
+    summary(
+      t.version +
+        " · 跨平台基础回归 " +
+        cases.filter((c) => c.status === "passed").length +
+        "/" +
+        cases.length +
+        " · " +
+        (t.change?.complete ? "变更已采集" : "变更不完整"),
+    );
+  }
   const complete =
     errors.length === 0 &&
     findings.every((f) => ["passed", "failed"].includes(f.status));
@@ -389,6 +404,7 @@ function finish(p: Plan) {
   // A comparison never changes the result of a completed primary run.
   const recorded = p.keys.filter(
     (key) =>
+      !releases.some((t) => t.key === key && !t.complete) &&
       !incomplete.includes(key) &&
       findings.some((f) => key.endsWith(f.task.ext + "/" + f.task.cli)) &&
       !issues.some(
@@ -410,6 +426,7 @@ function finish(p: Plan) {
     checks,
     first: findings.length,
     recorded,
+    releases,
   });
   summary(
     [
@@ -434,7 +451,14 @@ function finish(p: Plan) {
       ),
     ].join("\n\n"),
   );
-  if (!complete || issues.length || checks.some((c) => c.status !== "passed"))
+  if (
+    releases.some((t) =>
+      t.platforms.some((x) => x.cases.some((c) => c.status !== "passed")),
+    ) ||
+    !complete ||
+    issues.length ||
+    checks.some((c) => c.status !== "passed")
+  )
     process.exitCode = 1;
 }
 if (require.main === module) {

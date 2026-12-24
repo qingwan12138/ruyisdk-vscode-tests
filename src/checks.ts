@@ -1050,3 +1050,84 @@ test("missing native artifacts, stale or cached packages cannot satisfy a progre
   assert.throws(() => downloadTarget(invalid, "arm64"), Blocked);
   assert.throws(() => downloadTarget([row()], "riscv64"), Blocked);
 });
+import { releasesFor } from "./discover";
+import { platform } from "./monitor";
+const extHistory = {
+  stable: "0.1.8",
+  previous: "0.1.7",
+  preview: "0.1.9-beta.1",
+};
+const cliHistory = {
+  stable: "0.55.0",
+  previous: "0.54.0",
+  preview: undefined,
+};
+test("monitor only dispatches fresh published pairs, never development commits", () => {
+  const keys = plan(extHistory, cliHistory, {}, "auto", "a".repeat(40)).keys;
+  const targets = releasesFor(extHistory, cliHistory, keys, "auto");
+  assert.deepEqual(
+    targets.map((t) => [t.baseline, t.version]),
+    [
+      ["0.1.7", "0.1.8"],
+      ["0.1.8", "0.1.9-beta.1"],
+    ],
+  );
+  const seen = Object.fromEntries(keys.map((k) => [k, "12"]));
+  assert.deepEqual(
+    releasesFor(
+      extHistory,
+      cliHistory,
+      plan(extHistory, cliHistory, seen, "auto").keys,
+      "auto",
+    ),
+    [],
+  );
+  assert.deepEqual(releasesFor(extHistory, cliHistory, keys, "plan"), []);
+  assert.deepEqual(
+    releasesFor(extHistory, cliHistory, ["main/sha/0.55.0"], "auto"),
+    [],
+  );
+});
+test("manual monitor selects leading preview, honors stable and rejects unknown versions", () => {
+  assert.equal(
+    releasesFor(extHistory, cliHistory, [], "monitor")[0].version,
+    extHistory.preview,
+  );
+  assert.equal(
+    releasesFor(extHistory, cliHistory, [], "monitor", "0.1.8")[0].baseline,
+    "0.1.7",
+  );
+  assert.throws(() =>
+    releasesFor(extHistory, cliHistory, [], "monitor", "0.0.0"),
+  );
+});
+test("platform evidence rejects missing, duplicated and mismatched green rows", () => {
+  const t = releasesFor(extHistory, cliHistory, [], "monitor")[0];
+  const id = "macos-15-arm64";
+  const cases = ["HOST", "PKG-271", "PKG-MAC"].map((id) => ({
+    id,
+    mode: id === "HOST" ? "host" : "ui",
+    platform: "darwin",
+    arch: "arm64",
+    extension: t.version,
+    ruyi: t.cli,
+    status: "passed",
+  }));
+  const data = { target: id, cases, prepared: true };
+  assert.ok(platform(t, id, data).complete);
+  assert.equal(platform(t, id, undefined).cases.length, 3);
+  for (const bad of [
+    { arch: "x64" },
+    { extension: "0.1.8" },
+    { ruyi: "0.50.0" },
+    { id: "HOST" },
+    { status: "blocked" },
+  ]) {
+    const result = platform(t, id, {
+      ...data,
+      cases: [cases[0], cases[1], { ...cases[2], ...bad }],
+    });
+    assert.ok(!result.complete);
+    assert.ok(result.cases.some((c) => c.status !== "passed"));
+  }
+});
