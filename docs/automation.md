@@ -21,7 +21,7 @@ gh workflow run p0.yml --ref $ref -f mode=auto
 |compat|锁定上游 main，仅对 case_id 指定的真实 UI 用例比较最新正式 CLI 和领先的预发行 CLI。默认 SDK-DOWNLOAD|否|
 |core|手动指定 version 和 ruyi_version，执行一次核心检查|否|
 
-其余入口沿用 [P1 工作流](../.github/workflows/suite.yml)。自动模式自行解析版本，只有 core 使用手填的版本参数。兼容性选择以本次发现时的快照为准。单条测试仍可用 ui 等模式指定 case_id。
+其余入口沿用 [P1 工作流](../.github/workflows/suite.yml)。自动模式自行解析版本，core、monitor 和 depth 等手动入口使用指定的版本参数。兼容性选择以本次发现时的快照为准。单条测试仍可用 ui 等模式指定 case_id。
 
 ```powershell
 gh workflow run p0.yml --ref $ref -f mode=core -f version=0.1.8-beta.1 -f ruyi_version=0.55.0
@@ -39,15 +39,15 @@ gh workflow run p0.yml --ref $ref -f mode=compat -f case_id=PKG-04
 
 |条件|策略|
 |---|---|
-|首次运行或插件新正式版|当前正式版的全部 61 项普通 Linux 检查|
-|只有 CLI 正式版更新|真实 CLI 组、真实宿主、PKG-04、SDK-DOWNLOAD|
-|旧插件、旧 CLI 及历史缺陷对照|只在手动选择版本或指定 matrix、baseline、curl、upgrade 时运行|
-|插件新预发行版|真实宿主、固定样本 PKG-271、真实 PKG-04|
+|首次运行或插件新正式版|目标正式版全量回归、平台验证和交叉对照|
+|只有 CLI 正式版更新|当前正式插件和领先预发行插件分别与新 CLI 进行全量回归|
+|旧插件、旧 CLI 及历史缺陷对照|每个全量批次一次固定对照。交叉验证在 Ubuntu 上使用共同四项|
+|插件新预发行版|与当前正式 CLI 运行全量回归，与对照 CLI 交叉验证|
 |上游 main 提交或 CLI 正式版变化|固定 main 的完整 SHA，使用真实 CLI 执行 PKG-271、PKG-272、SDK-DOWNLOAD|
-|领先的 CLI 预发行版或上游 main 提交变化|搭配同一 main 提交单独验证 SDK-DOWNLOAD，保留完整版本号|
+|领先的 CLI 预发行版或上游 main 提交变化|新 CLI 预发行版搭配正式插件全量验收，另保留 main 提交的 SDK-DOWNLOAD 专项|
 |没有变化|只更新分支记录和计划，不启动 VS Code|
 
-开发版两个组合分别记录为 main/SHA/CLI 和 cli-preview/SHA/CLI。按检查时的分支快照执行，不逐个补跑间隔内的提交。force 重跑全部当前组合。
+完整版本组合的执行清单和计数规则见[统一看板说明](release-monitor.md)。CLI 预发行版全量记录使用 ruyi-preview/插件正式版/CLI 预发行版，不复用单项测试结果。开发版两个组合分别记录为 main/SHA/CLI 和 cli-preview/SHA/CLI。按检查时的分支快照执行，不逐个补跑间隔内的提交。force 重跑全部当前组合。
 
 分支内串行处理 auto 和 force。p2-ledger 按分支读取最新未过期的同仓库记录，保存 90 天，空跑会续存。删除运行或所有记录过期可能导致再次执行。更换测试代码后可用 force 主动复验。已记录指该组合的主检查执行完毕，断言失败也会保留，不等于通过。主检查缺失、重复、环境阻塞或脚本错误时不登记对应组合。已有记录不会被一次失败的强制复验抹除。
 

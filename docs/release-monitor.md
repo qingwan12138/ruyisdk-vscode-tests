@@ -16,13 +16,13 @@ gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=monitor -f version=lates
 |plan|查看发现结果，不运行测试|不更新|
 |report|version 填历史运行编号，重建看板和审核附件|不重新执行用例|
 
-普通 core、指定用例、开发提交及 CLI 预发行版探测不额外触发平台组。监测覆盖最新正式版和仍领先于正式版的最新预发行版。两次扫描之间若发布多个中间版本，可用 [P3.1 命令](p3.md) 回补差异，中间版本不自动逐一回归。
+普通 core、指定用例和开发提交专项不额外触发平台组。监测覆盖最新正式版和仍领先于正式版的最新预发行版。两次扫描之间若发布多个中间版本，可用 [P3.1 命令](p3.md) 回补差异，中间版本不自动逐一回归。
 
 ## 如何解读一次运行
 
 1. discover 从 GitHub Releases 识别版本。正式版对照上一正式版，预发行版对照当前正式版。changes 在独立任务保存发行说明、VSIX 摘要、标签差异、提交和 PR，连续预发行版还保留增量。缺失基线、缺少摘要或比较不完整均不能视作采集通过。
-2. 原有自动回归保留正式版矩阵、预发行版核心探测和独立复验。monitor 只运行核心三项，分别为真实 HOST、固定数据的 UI 搜索 PKG-271、真实 UI 安装 PKG-04。固定数据只替代 CLI。此处和跨平台基础组有重叠，不合并计算覆盖率。
-3. platforms 复用 [兼容工作流](linux.md)，每个版本同时最多三个环境。八个 Linux 环境各 4 项，CLI 0.55.0 另有实验性 macOS ARM64 三项。其他 CLI 版本只安排 Linux，macOS 不计入分母。仅运行 smoke，不含下载实时进度等扩展项。
+2. monitor 和自动发现的发行组合执行相同的主矩阵。当前每个版本对含 61 项常规检查及 5 项探索和边界检查，覆盖 57 个编号。宿主和界面分别使用真实 CLI 或固定样本，单独标记后端。另有固定 0.1.8 和修复提交的宿主与 #271、#272 对照、SDK-07-CURL 和 SDK-13，共 8 条记录。历史匹配与普通通过分开。
+3. platforms 复用 [兼容工作流](linux.md)，每个版本同时最多三个环境。八个 Linux 环境各 10 项，包括下载进度、虚拟环境、搜索与清除、新闻和软件包描述。Ruyi 0.55.0 加测 macOS ARM64 16 项。其他 CLI 暂不安排 macOS。具体清单见 [release.json](../compat/release.json)。交叉验证使用上一正式插件基线和第二个 CLI，复用主组合的四项，通常只补三个版本对。多个全量组合同时触发时去重。
 4. conclude 检查变更和平台证据。缺失、重复、版本或架构不符不能记为通过，相关组合不写入自动完成记录。已完整执行的断言失败保留失败状态，避免每天重复触发同一已知失败。任务失败时检查原始日志及附件，不能仅凭工作流颜色判断产品缺陷。
 5. publication 使用同一批次数据生成 [回归看板](dashboard.md)，在 Chrome 中检查页面。按批次选择，展开各环境查看用例。可在页面地址末尾加 #运行编号 定位批次。变更统计仅说明采集范围，不代表新增行为都已测试。既有用例的缺陷匹配、复验和审核草稿沿用 P2；平台组独立展示，不自动向上游发帖。
 
@@ -36,7 +36,13 @@ gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=monitor -f version=lates
 gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=report -f version=51582815101
 ```
 
-## 分支验收记录
+## 统一看板的统计规则
+
+- 独立用例按目录编号去重。只有业务通过或断言失败计入已判定，阻塞、缺报告、环境异常、脚本异常和历史专用项均不计入分子。目录分母包括平台专用和历史专用编号。执行覆盖率不表示代码覆盖率或功能穷尽程度。
+- 主环境与专项、平台、补充交叉验证分别列出通过数、计划数及未判定项。比较表中的主组合复用平台数据。独立 depth 运行单独展示，未加入本批分母。旧批次按当时的报告结构展示。
+- 看板中的附件链接指向源运行，可能需要登录并受保留期限限制。公开页面不嵌入未经审核的截图。可下载 p2-review/coverage.json 检查统计来源。
+
+## 早期分支验收记录（基础模式）
 
 2026-12-24，使用 Ruyi 0.55.0 在独立分支手动触发 monitor。每批核对 35 份平台原始报告及其来源、架构、版本和后端。核心组和平台组分开计数。
 
@@ -81,3 +87,15 @@ gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=depth -f version=0.1.9-b
 ```sh
 gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=depth-report -f depth_run=51621823942 -f version=0.1.9-beta.1 -f reference=0.1.8 -f ruyi_version=0.55.0 -f alternate=0.56.0-beta.20261217
 ```
+
+## 中科院镜像与同步延迟
+
+发现阶段同时查看 [ISCAS 正式版目录](https://mirror.iscas.ac.cn/ruyisdk/ruyi/stable/) 和[测试版目录](https://mirror.iscas.ac.cn/ruyisdk/ruyi/testing/)。看板记录检查时间。目录暂缺目标版本可能是同步延迟，目录不可访问则单独提示。发行判定仍依据 GitHub Releases，镜像同步后不会重复触发同一组合。
+
+手动运行可选 `ruyi_source=iscas`，例如
+
+```sh
+gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=host -f backend=real -f version=0.1.9-beta.1 -f ruyi_version=0.55.0 -f ruyi_source=iscas
+```
+
+仅切换 Linux 真实后端的 Ruyi 二进制下载地址。按版本和架构取文件，两种来源分别缓存，使用相同的可信 SHA-256 校验。缺文件或校验失败时保留错误，不换版本。macOS 继续使用 PyPI。获取新版本摘要、插件自身在线检查更新等仍可能需要 GitHub。
