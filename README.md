@@ -4,7 +4,7 @@
 
 状态徽章显示 main 最近一次常规回归工作流的结果，可能只包含单项复测。跨发行版测试有[独立运行记录](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/linux.yml)。
 
-[快速开始](#快速开始) · [运行指南](docs/running.md) · [版本联动与平台看板](docs/release-monitor.md) · [用例清单](docs/cases.md) · [P2.9 验收报告](docs/p2-9-final.md) · [在线看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/) · [通知与审核](docs/dashboard.md) · [历史报告](docs/archive/) · [Apache-2.0](LICENSE)
+[快速开始](#快速开始) · [运行指南](docs/running.md) · [版本联动与平台看板](docs/release-monitor.md) · [用例清单](docs/cases.md) · [跨版本验收](docs/p3-1-final.md) · [平台基线](docs/p2-9-final.md) · [在线看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/) · [通知与审核](docs/dashboard.md) · [历史报告](docs/archive/) · [Apache-2.0](LICENSE)
 
 本项目为 [RuyiSDK VS Code 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)提供独立的回归测试。可以验证发行版、本地 VSIX 或指定源码提交，检查扩展能否正常激活、界面操作是否符合预期，以及侧栏显示是否与 [Ruyi CLI](https://github.com/ruyisdk/ruyi) 的实际结果一致。
 
@@ -18,7 +18,7 @@
 
 无需本地 Linux 环境。拥有仓库写入权限的用户可直接运行 [RuyiSDK regression](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml)。其他用户可先 Fork 本仓库，在自己的仓库中启用 Actions。
 
-1. 打开 **Actions → RuyiSDK regression → Run workflow**，选择默认分支 `main`。
+1. 打开 **Actions → RuyiSDK regression → Run workflow**，选择包含所需工作流的分支。版本联动和深度验收在 `codex/p3-1-monitor` 分支验证。
 2. 按下表选择一种场景。首次使用建议运行第一行，其余参数保留默认值。
 3. 运行结束后，在该次运行的 **Summary** 查看结果，从 **Artifacts** 下载报告和截图。
 
@@ -29,11 +29,34 @@
 | 用真实 Ruyi 安装软件包并核对侧栏 | `ui` | `latest` | `real` | `PKG-04` |
 | 复现历史问题并与修复提交对照 | `baseline` | 固定版本 | `fixture` | 留空 |
 | 独立检查断网更新、离线新闻和安装失败 | `offline` | `0.1.8` | `real` | 留空 |
-| 采集版本差异、核心回归和平台基础测试 | `monitor` | 最新领先预发行版或正式版 | 由任务指定 | 留空 |
+| 采集版本差异、核心回归和平台基础测试 | `monitor` | `latest` 或当前发行标签 | 由任务指定 | 留空 |
+| 扩展测试、版本交叉对照和异常恢复 | `depth` | 明确标签，如 `0.1.9-beta.1` | `real` | 留空 |
 | 重新验证当前正式版、开发版与兼容性组合 | `force` | 自动发现 | 由任务指定 | 留空 |
 | 运行完整回归矩阵 | `matrix` | `latest` | 由任务指定 | 留空 |
 
 工作流默认模式为 `baseline`。完整矩阵请将 `module` 保持为 `all`。手动 `matrix` 包含 14 个矩阵任务（含历史对照）和 5 个独立联网任务。自动回归 `force` 使用 10 个正式版矩阵任务和 5 个联网任务，另按实际版本安排专项检查。联网任务首轮通过时，对应的重试任务显示为 `skipped`。真实后端默认使用 Ruyi `0.55.0`，下载工具链可能需要数百 MiB 流量。[自动回归指南](docs/automation.md)介绍版本发现、兼容性组合和独立复验。定时触发只对默认分支生效。
+
+### 验证一个新版本
+
+**先看发布差异和基础结果。** `monitor` 会采集发行说明、标签差异、提交及 PR，再运行核心组和跨平台基础组。这里的 `latest` 优先选择领先于正式版的最新预发行版。若只需正式版，请填写具体标签。首次使用建议先运行 `plan` 查看自动调度的候选组合。
+
+**需要排查兼容性时运行深度验收。** `depth` 使用真实 CLI，在八个 Linux 环境测试目标组合，并在 Ubuntu 24.04 对照两版插件和两版 CLI。参数 `reference` 指对照插件，`alternate` 指对照 CLI。四个版本都使用明确标签。以下命令可在已登录 GitHub CLI 的仓库目录中运行。
+
+```sh
+gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=monitor -f version=latest -f ruyi_version=0.55.0
+gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=depth -f version=0.1.9-beta.1 -f reference=0.1.8 -f ruyi_version=0.55.0 -f alternate=0.56.0-beta.20261217
+```
+
+一个深度批次包含 48 项 Linux 扩展验证、12 项补充对照和 6 项边界与恢复验证。版本交叉表复用主组合中的 4 项。不同场景会重复运行同一用例，请勿将执行次数当成独立用例数。大文件下载消耗较多流量，深度验收只按需触发。
+
+| 想了解什么 | 查看哪里 |
+| --- | --- |
+| 该版本改了什么 | `changes-版本号` 中的 `changes.json` |
+| 哪个平台失败过 | 解压 `p2-preview`，打开 `index.html`，选择版本并展开环境 |
+| 不同插件和 CLI 组合表现如何 | `p3-depth-review/summary.md` 和 `results.json` |
+| 异常是否有上游记录 | 查看审核项、候选 Issue 及原始运行附件。草稿需人工审核，不会自动提交 |
+
+[运行和回放说明](docs/release-monitor.md) · [实际验收结果与限制](docs/p3-1-final.md)。这些检查使用预先编写的断言，不需要模型密钥。变更采集不会自动生成新功能用例。
 
 ### 运行跨平台兼容性测试
 
@@ -101,7 +124,7 @@ PKG-03 按真实索引选择未安装的 QEMU 版本，核对下载失败、错�
 
 ## 查看结果
 
-本地结果写入 `reports/` 下的独立目录。先看中文 `report.md`，再用 `report.json` 核对测试对象、后端和逐项结果。排查失败时结合 `raw.log`、插件调用记录和界面截图。Actions 产物保留 7 天。
+本地结果写入 `reports/` 下的独立目录。先看中文 `report.md`，再用 `report.json` 核对测试对象、后端和逐项结果。排查失败时结合 `raw.log`、插件调用记录和界面截图。普通单项与异常场景的原始产物保留 7 天，平台报告、深度审核和看板预览保留 14 天。
 
 - `failed` 表示实际结果与断言不符，需结合证据判断原因。
 - `blocked` 表示前置条件不满足，例如 GitHub 限流。脚本错误、环境异常和未执行分别记录。
