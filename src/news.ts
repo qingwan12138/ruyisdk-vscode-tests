@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
-import { Key, By, InputBox } from "vscode-extension-tester";
+import { EditorView, Key, By, InputBox } from "vscode-extension-tester";
 import { browser, cfg, frame, visible } from "./pages";
 import { Blocked } from "./results";
 export function query(...args: string[]) {
@@ -185,14 +185,22 @@ export async function news(id: string, a: any) {
   });
   a.read = cli().find((r) => r.ord === target.ord)?.is_read;
   assert.equal(a.read, true);
-  const modifier = process.platform === "darwin" ? Key.COMMAND : Key.CONTROL;
   for (let i = 0; i < 2; i++) {
-    await browser.driver
-      .actions()
-      .keyDown(modifier)
-      .sendKeys("w")
-      .keyUp(modifier)
-      .perform();
+    if (process.platform === "darwin") {
+      const editors = new EditorView();
+      const tab = await editors.getActiveTab();
+      assert.ok(tab, "没有活动新闻标签页");
+      const title = await tab.getTitle();
+      (a.closedTabs ??= []).push(title);
+      await editors.closeEditor(title);
+    } else {
+      await browser.driver
+        .actions()
+        .keyDown(Key.CONTROL)
+        .sendKeys("w")
+        .keyUp(Key.CONTROL)
+        .perform();
+    }
     if (i === 0) await frame(cards);
   }
   await open();
