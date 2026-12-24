@@ -246,10 +246,15 @@ jobs:
           gh api --paginate 'repos/ruyisdk/ruyisdk-vscode-extension/issues?state=all&per_page=100' --jq '.[] |select(.pull_request==null)|{number,title,state}' >reports/p2-index.jsonl
           prev=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=p2-history&per_page=100" --jq '[.artifacts[]|select(.expired==false and (.workflow_run.head_branch=="codex/p2-automation" or .workflow_run.head_branch=="main") and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
           if [[ -n "$prev" ]]; then gh run download "$prev" -n p2-history -D reports/previous; fi
+          if [[ "$GITHUB_REF_NAME" == codex/p3-1-monitor ]]; then
+            preview=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=p2-preview-history&per_page=100" --jq '[.artifacts[]|select(.expired==false and .workflow_run.head_branch==env.GITHUB_REF_NAME and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
+            if [[ -n "$preview" ]]; then gh run download "$preview" -n p2-preview-history -D reports/preview; fi
+          fi
           node dist/publish.js reports/input "$SOURCE_RUN"
       - name: Check offline dashboard in Chrome
         run: |
-          google-chrome --headless --disable-gpu --no-sandbox --dump-dom "file://$PWD/reports/site/index.html" > "$RUNNER_TEMP/dashboard.html"
+          source_run=$(jq -er '.run' reports/input/p2-verdict/verdict.json)
+          google-chrome --headless --disable-gpu --no-sandbox --dump-dom "file://$PWD/reports/site/index.html#$source_run" > "$RUNNER_TEMP/dashboard.html"
           grep -Fq '<option>专项' "$RUNNER_TEMP/dashboard.html" || grep -Fq '<option>完整矩阵' "$RUNNER_TEMP/dashboard.html"
           if jq -e '(.releases // []) | length > 0' reports/input/p2-plan/plan.json; then
             grep -Fq '<div class="platforms">' "$RUNNER_TEMP/dashboard.html"

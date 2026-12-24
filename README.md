@@ -4,7 +4,7 @@
 
 状态徽章显示 main 最近一次常规回归工作流的结果，可能只包含单项复测。跨发行版测试有[独立运行记录](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/linux.yml)。
 
-[快速开始](#快速开始) · [运行指南](docs/running.md) · [用例清单](docs/cases.md) · [P2.9 验收报告](docs/p2-9-final.md) · [在线看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/) · [通知与审核](docs/dashboard.md) · [历史报告](docs/archive/) · [Apache-2.0](LICENSE)
+[快速开始](#快速开始) · [运行指南](docs/running.md) · [版本联动与平台看板](docs/release-monitor.md) · [用例清单](docs/cases.md) · [P2.9 验收报告](docs/p2-9-final.md) · [在线看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/) · [通知与审核](docs/dashboard.md) · [历史报告](docs/archive/) · [Apache-2.0](LICENSE)
 
 本项目为 [RuyiSDK VS Code 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)提供独立的回归测试。可以验证发行版、本地 VSIX 或指定源码提交，检查扩展能否正常激活、界面操作是否符合预期，以及侧栏显示是否与 [Ruyi CLI](https://github.com/ruyisdk/ruyi) 的实际结果一致。
 
@@ -29,6 +29,7 @@
 | 用真实 Ruyi 安装软件包并核对侧栏 | `ui` | `latest` | `real` | `PKG-04` |
 | 复现历史问题并与修复提交对照 | `baseline` | 固定版本 | `fixture` | 留空 |
 | 独立检查断网更新、离线新闻和安装失败 | `offline` | `0.1.8` | `real` | 留空 |
+| 采集版本差异、核心回归和平台基础测试 | `monitor` | 最新领先预发行版或正式版 | 由任务指定 | 留空 |
 | 重新验证当前正式版、开发版与兼容性组合 | `force` | 自动发现 | 由任务指定 | 留空 |
 | 运行完整回归矩阵 | `matrix` | `latest` | 由任务指定 | 留空 |
 
@@ -106,7 +107,7 @@ PKG-03 按真实索引选择未安装的 QEMU 版本，核对下载失败、错�
 - `blocked` 表示前置条件不满足，例如 GitHub 限流。脚本错误、环境异常和未执行分别记录。
 - 历史对照中的 `matched` 表示符合指定版本的历史表现。已知限制 `known-limit` 单独统计，不计入普通通过数。
 
-[运行指南](docs/running.md) 提供版本选择、完整命令及退出码说明。[P2.7 历史回归报告](docs/p2-7-final.md) 记录固定版本组合的执行结果、未通过项和对应证据，可用于比较后续版本。
+[运行指南](docs/running.md) · [版本联动与平台看板](docs/release-monitor.md) 提供版本选择、完整命令及退出码说明。[P2.7 历史回归报告](docs/p2-7-final.md) 记录固定版本组合的执行结果、未通过项和对应证据，可用于比较后续版本。
 
 ## 反馈与贡献
 

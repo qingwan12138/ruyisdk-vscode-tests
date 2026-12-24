@@ -201,6 +201,16 @@ function generate() {
   const history: Batch[] = fs.existsSync("reports/previous/records.json")
     ? read("reports/previous/records.json")
     : seed();
+  if (
+    process.env.GITHUB_REF_NAME === "codex/p3-1-monitor" &&
+    fs.existsSync("reports/preview/records.json")
+  ) {
+    const preview: Batch[] = read("reports/preview/records.json");
+    for (const b of preview)
+      if (b.releases?.length && !history.some((h) => h.run === b.run))
+        history.push(b);
+    history.sort((a, b) => Number(b.run) - Number(a.run));
+  }
   const earlier = history.filter((b) => +b.run < +run);
   const drafts = new Map<string, string[]>();
   const rows: Row[] = analysis.findings.map((f: Finding, n: number) => {
@@ -352,6 +362,8 @@ function generate() {
     releases: monitor(root, plan),
     complete: !!verdict.complete,
   };
+  if (current.releases?.length)
+    write(review + "/platforms.json", current.releases);
   const notes = events(current, history);
   const batches = [current, ...history.filter((b) => b.run !== run)]
     .sort((a, b) => +b.run - +a.run)

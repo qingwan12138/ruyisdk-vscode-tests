@@ -2,6 +2,8 @@
 
 [打开看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/) · [订阅通知](https://github.com/qingwan12138/ruyisdk-vscode-tests/issues/3) · [Actions](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml)
 
+[版本联动与跨平台基础组](release-monitor.md) · 开发分支的 p2-preview 可解压后直接打开 index.html。
+
 ## 读懂结果
 
 看板展示有 P2 分析和最终判定产物的运行。专项检查与完整矩阵分开标注。选择批次后，模块、版本表和详情同步切换。通过率以首次执行记录为分母，复测不覆盖首次结果。未选中的模块显示短横线。模拟数据、真实 CLI 和不同插件构建分别统计。历史完整矩阵只导入普通检查，不把历史预期失败计作正常回归通过。

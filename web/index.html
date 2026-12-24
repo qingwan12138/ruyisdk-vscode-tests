@@ -220,6 +220,7 @@
       display: block;
     }
     .platforms summary b {
+      min-width: 0;
       float: right;
     }
     .platforms details div {
@@ -308,6 +309,7 @@
       environment: "环境异常",
       script: "脚本异常",
       skipped: "跳过",
+      unverified: "证据不匹配",
       "not-run": "未执行",
     };
     function releasePanel(b) {
@@ -369,10 +371,20 @@
         const def = (r) => cases.find((c) => c.id === r.id) || {},
           mod = (r) => labels[def(r).module] || "其他";
         const label = (b) =>
-          (b.full ? "完整矩阵 · " : "专项 · ") + b.mode + " #" + b.run;
+          (b.full ? "完整矩阵 · " : "专项 · ") +
+          b.mode +
+          (b.releases?.length
+            ? " · " + b.releases.map((t) => t.version).join(" / ")
+            : "") +
+          " #" +
+          b.run;
         el("batch").innerHTML = data
           .map((b) => "<option>" + esc(label(b)) + "</option>")
           .join("");
+        const selected = data.findIndex(
+          (b) => b.run === location.hash.slice(1),
+        );
+        if (selected >= 0) el("batch").selectedIndex = selected;
         function render() {
           const i = el("batch").selectedIndex,
             b = data[i],
