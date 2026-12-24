@@ -44,6 +44,7 @@ export function platform(t: Target, id: string, data: any, expanded = false) {
     return {
       id: key,
       status: String(status),
+      reason: undefined as string | undefined,
       verified: !!valid,
       stability: undefined as ReturnType<typeof trend> | undefined,
     };

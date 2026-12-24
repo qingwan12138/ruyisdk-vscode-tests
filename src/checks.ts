@@ -1204,3 +1204,100 @@ test("closed progress issue is historical before PR 306 and requires review if i
   assert.equal(reviewAction("已知特征 #304", index, "included"), "recheck");
   assert.equal(reviewAction("已知特征 #304", index, "unknown"), "unknown");
 });
+
+import { expand, type Plan } from "./discover";
+import { expectedCases, expectedTasks } from "./analyze";
+import { missingCases } from "./unified";
+const releasePair = { ...cliHistory, preview: "0.56.0-beta.20261217" };
+function expandedPlan(seen: Record<string, string>, mode = "auto") {
+  const e = extHistory,
+    r = releasePair;
+  const p: Plan = { ...plan(e, r, seen, mode), e, r, mode, seen };
+  expand(p);
+  return p;
+}
+test("a preview alone gets all main cases without mixing pinned controls or comparison pairs", () => {
+  const p = expandedPlan({
+    "0.1.8/0.55.0": "1",
+    "ruyi-preview/0.1.8/0.56.0-beta.20261217": "2",
+  });
+  assert.ok(p.full);
+  assert.deepEqual(
+    p.releases?.map((t) => t.version),
+    ["0.1.9-beta.1"],
+  );
+  const cases = expectedTasks(p).flatMap(expectedCases);
+  assert.equal(cases.length, 66);
+  assert.equal(new Set(cases.map((c) => c.id)).size, 57);
+  assert.equal(p.cross?.length, 3);
+  assert.ok(cases.some((c) => c.id === "PKG-ABORT"));
+  assert.ok(
+    !cases.some(
+      (c) => c.kind === "upgrade" || c.kind === "curl" || c.id === "PKG-MAC",
+    ),
+  );
+  assert.equal(missingCases(p, []).length, cases.length);
+});
+test("new CLI alone schedules a real full target independently of development probes", () => {
+  const p = expandedPlan({
+    "0.1.8/0.55.0": "1",
+    "preview/0.1.9-beta.1/0.55.0": "2",
+  });
+  assert.ok(p.full);
+  assert.deepEqual(
+    p.releases?.map((t) => t.cli),
+    [releasePair.preview],
+  );
+  assert.equal(expectedTasks(p).flatMap(expectedCases).length, 66);
+  const q = expandedPlan(
+    Object.fromEntries(
+      [...Object.keys(p.seen), ...p.keys].map((k) => [k, "3"]),
+    ),
+  );
+  assert.deepEqual(q.releases, []);
+  assert.equal(q.work.length, 0);
+  assert.equal(q.full, false);
+  const stable = expandedPlan({
+    "0.1.8/0.54.0": "1",
+    "preview/0.1.9-beta.1/0.54.0": "2",
+  });
+  assert.ok(stable.releases?.some((t) => t.cli === "0.55.0"));
+});
+test("concurrent release jobs cannot share an artifact or an execution key", () => {
+  const p = expandedPlan({});
+  assert.equal(p.releases?.length, 3);
+  const tasks = expectedTasks(p);
+  const ids = tasks.flatMap((t) =>
+    expectedCases(t).map((c) => [t.name, t.backend, t.mode, c.id].join("/")),
+  );
+  assert.equal(ids.length, 198);
+  assert.equal(new Set(ids).size, ids.length);
+  const pairs = [...p.releases!, ...p.cross!].map(
+    (t) => t.version + "/" + t.cli,
+  );
+  assert.equal(new Set(pairs).size, pairs.length);
+});
+test("release platform profile requires all cases even when a green smoke subset is present", () => {
+  const data = {
+    target: "ubuntu-24.04",
+    prepared: true,
+    cases: ["HOST", "PKG-271", "CLI-PKG", "PKG-04"].map((id) => ({
+      id,
+      status: "passed",
+      arch: "x64",
+      platform: "linux",
+      mode: id === "HOST" ? "host" : id === "CLI-PKG" ? "cli" : "ui",
+      extension: extHistory.preview,
+      ruyi: cliHistory.stable,
+    })),
+  };
+  const t = releasesFor(extHistory, cliHistory, [], "monitor")[0];
+  assert.equal(platform(t, data.target, data).complete, true);
+  assert.equal(platform(t, data.target, data, true).complete, false);
+  assert.equal(
+    platform(t, data.target, data, true).cases.filter(
+      (c) => c.status === "not-run",
+    ).length,
+    6,
+  );
+});

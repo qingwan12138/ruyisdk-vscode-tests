@@ -6,7 +6,9 @@ import { dirname, join, basename, resolve, sep } from "node:path";
 import { catalog } from "./catalog";
 import type { Finding } from "./analyze";
 type Issue = { number: number; state: "open" | "closed"; title: string };
+import { scope } from "./unified";
 type Row = {
+  artifact?: string;
   id: string;
   ext: string;
   cli: string;
@@ -29,6 +31,7 @@ type Row = {
 import { trend } from "./trend";
 import { monitor } from "./monitor";
 type Batch = {
+  scope?: ReturnType<typeof scope>;
   releases?: ReturnType<typeof monitor>;
   run: string;
   mode: string;
@@ -220,6 +223,7 @@ function generate() {
     if (![id, ext, cli, backend, mode].every((x) => /^[\w.+-]+$/.test(x)))
       throw Error("无效版本或用例");
     const r: Row = {
+      artifact: f.file.split(/[\\/]/)[0],
       id,
       ext,
       cli,
@@ -363,8 +367,25 @@ function generate() {
     releases: monitor(root, plan),
     complete: !!verdict.complete,
   };
-  if (current.releases?.length)
+  if (current.releases?.length) {
     write(review + "/platforms.json", current.releases);
+    if (plan.expanded) {
+      current.scope = scope(
+        root,
+        plan,
+        run,
+        analysis.findings,
+        current.releases,
+      );
+      current.complete =
+        current.complete &&
+        !current.scope.missing.length &&
+        current.scope.cross.every((x) => x.complete) &&
+        current.scope.history.every((x) => x.matched) &&
+        current.releases.every((x) => x.complete);
+      write(review + "/coverage.json", current.scope);
+    }
+  }
   const notes = events(current, history);
   const batches = [current, ...history.filter((b) => b.run !== run)]
     .sort((a, b) => +b.run - +a.run)

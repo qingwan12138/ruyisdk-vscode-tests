@@ -364,6 +364,22 @@ if (require.main === module) {
     seen,
   };
   expand(p, process.env.VERSION, process.env.RUYI);
+  summary(
+    [
+      "### 发行通道与调度范围",
+      "|组件|正式版|预发行版|",
+      "|---|---|---|",
+      "|VS Code 扩展|" + e.stable + "|" + (e.preview ?? "—") + "|",
+      "|Ruyi CLI|" + r.stable + "|" + (r.preview ?? "—") + "|",
+      "",
+      ...(p.releases ?? []).map(
+        (t) => "- 全量回归 " + t.version + " × " + t.cli + " · " + t.key,
+      ),
+      ...(p.cross ?? []).map(
+        (t) => "- Ubuntu 交叉核验 " + t.version + " × " + t.cli,
+      ),
+    ].join("\n"),
+  );
   if (mode === "plan") summary("仅预览，未触发用例");
   summary(
     "### 版本发现\n\n插件 " +

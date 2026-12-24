@@ -236,6 +236,82 @@
       color: #99381d;
       background: #fff5ec;
     }
+    .scroll {
+      overflow: auto;
+      margin-bottom: 20px;
+    }
+    .coverage-table {
+      border-collapse: collapse;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .coverage-table th,
+    .coverage-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e1ebf3;
+    }
+    .coverage-table th {
+      background: #edf4fa;
+      color: #37546b;
+    }
+    .coverage-table tbody tr:hover {
+      background: #f6fafa;
+    }
+    .positive {
+      color: #006e57;
+      font-weight: 600;
+    }
+    .attention {
+      color: #a43c13;
+      font-weight: 600;
+    }
+    .muted {
+      color: #7c91a5;
+    }
+    #trend button {
+      gap: 10px;
+      text-align: left;
+    }
+    #trend b {
+      white-space: nowrap;
+    }
+    .channels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 40px;
+      color: #45627a;
+    }
+    .channels b {
+      display: block;
+      color: #102b43;
+    }
+    #overview .metrics div {
+      padding: 12px;
+      font-size: 14px;
+    }
+    #overview meter {
+      width: 100%;
+    }
+    .row {
+      flex-wrap: wrap;
+    }
+    #score strong {
+      font-size: 32px;
+    }
+    .bar b {
+      min-width: 58px;
+    }
+    #modules .bar span {
+      min-width: 76px;
+    }
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
   <header>
     <div>
@@ -245,17 +321,19 @@
   </header>
   <main>
     <section>
-      <h1>自动化回归看板</h1>
+      <h1>版本与回归看板</h1>
       <select id="batch" aria-label="运行批次"></select>
     </section>
+    <article id="overview" hidden></article>
     <article id="releases" hidden></article>
     <div class="grid">
       <article id="score">正在加载…</article>
       <article id="modules"></article>
       <article id="trend"></article>
     </div>
+    <article id="comparisons" hidden></article>
     <article>
-      <h2>分版本通过率</h2>
+      <h2>主环境与专项 · 分版本通过率</h2>
       <div id="tracks"></div>
       <h2>缺陷与异常</h2>
       <div id="changes"></div>
@@ -264,7 +342,7 @@
     </article>
     <article>
       <div class="row">
-        <h2>用例详情</h2>
+        <h2>主环境与专项 · 用例详情</h2>
         <input
           type="search"
           placeholder="搜索用例、模块或原因"
@@ -301,8 +379,10 @@
       news: "新闻",
       venv: "虚拟环境",
       host: "扩展宿主",
+      explore: "探索与边界",
     };
     const states = {
+      "known-limit": "上游已知限制",
       passed: "通过",
       failed: "断言失败",
       blocked: "阻塞",
@@ -312,6 +392,262 @@
       unverified: "证据不匹配",
       "not-run": "未执行",
     };
+    const evidence = (b, name, title = "日志与截图") => {
+      const id = b.scope?.artifacts?.[name];
+      const suffix = id && /^\d+$/.test(id) ? "/artifacts/" + id : "";
+      return (
+        '<a href="https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/' +
+        encodeURIComponent(b.run) +
+        suffix +
+        '">' +
+        esc(title) +
+        " ↗</a>"
+      );
+    };
+    function unified(b, cases) {
+      const s = b.scope,
+        header = el("overview"),
+        extra = el("comparisons");
+      header.hidden = extra.hidden = !s;
+      if (!s) return;
+      const all = b.rows.concat(s.missing);
+      const platforms = b.releases.flatMap((t) =>
+        t.platforms.flatMap((p) => p.cases),
+      );
+      const cross = s.cross.flatMap((x) => x.cases);
+      const done = (a) =>
+        a.filter((x) => ["passed", "failed"].includes(x.status));
+      const note = (a) =>
+        done(a).length +
+        " 已判定 · " +
+        a.filter((c) => c.status === "failed").length +
+        " 失败<br>" +
+        a.filter((c) => c.status === "blocked").length +
+        " 阻塞 · " +
+        a.filter((c) => c.status === "not-run").length +
+        " 未执行 · " +
+        a.filter(
+          (c) => !["passed", "failed", "blocked", "not-run"].includes(c.status),
+        ).length +
+        " 其他";
+      const meter = (n, m) =>
+        '<meter min="0" value="' + n + '" max="' + (m || 1) + '"></meter>';
+      const cell = (a) =>
+        a.length
+          ? '<span class="' +
+            (count(a) === a.length ? "positive" : "attention") +
+            '">' +
+            esc(ratio(a)) +
+            "</span>"
+          : '<span class="muted">—</span>';
+      const table = (heads, rows) =>
+        '<div class="scroll"><table class="coverage-table"><thead><tr>' +
+        heads.map((h) => "<th>" + esc(h) + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (r) =>
+              "<tr>" + r.map((v) => "<td>" + v + "</td>").join("") + "</tr>",
+          )
+          .join("") +
+        "</tbody></table></div>";
+      const versions = (title, o, base) =>
+        "<div><b>" +
+        title +
+        '</b>正式版 <a href="' +
+        base +
+        encodeURIComponent(o.stable) +
+        '">' +
+        esc(o.stable) +
+        "</a> · 预发行版 " +
+        (o.preview
+          ? '<a href="' +
+            base +
+            encodeURIComponent(o.preview) +
+            '">' +
+            esc(o.preview) +
+            "</a>"
+          : "暂无领先版本") +
+        "</div>";
+      const best = s.judged + "/" + s.total;
+      const links = (c) => {
+        const issue = c.reason?.match(/#(271|272|304)\b/);
+        return issue
+          ? '<a href="https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/' +
+              issue[1] +
+              '">' +
+              esc(c.reason) +
+              "</a>"
+          : esc(c.reason || states[c.status] || c.status);
+      };
+      header.innerHTML =
+        '<div class="row"><h2>本批次 · ' +
+        esc(s.triggers.join("，")) +
+        "</h2>" +
+        evidence(b, "p2-plan", "调度清单") +
+        '</div><div class="channels">' +
+        versions(
+          "VS Code 插件",
+          s.e,
+          "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/tag/",
+        ) +
+        versions(
+          "Ruyi CLI",
+          s.r,
+          "https://github.com/ruyisdk/ruyi/releases/tag/",
+        ) +
+        "</div>" +
+        '<div class="metrics"><div><b>' +
+        best +
+        "</b>独立用例有业务判定 " +
+        ((100 * s.judged) / s.total).toFixed(1) +
+        "%<br>" +
+        meter(s.judged, s.total) +
+        "</div>" +
+        [
+          ["主环境与专项", all],
+          ["跨平台", platforms],
+          ["补充版本对照", cross],
+        ]
+          .map(
+            ([k, a]) =>
+              "<div><b>" +
+              ratio(a) +
+              "</b>" +
+              k +
+              "通过 / 计划<br><small>" +
+              note(a) +
+              "</small></div>",
+          )
+          .join("") +
+        "<div><b>" +
+        s.history.filter((h) => h.matched).length +
+        " / " +
+        s.history.length +
+        "</b>历史对照符合预期<br><small>与业务结果分开</small></div></div>" +
+        "<p>按用例编号去重，只有通过或断言失败才计入独立判定。分组统计执行次数，复验不替代首轮。固定历史专用用例保留在目录分母中。</p>" +
+        "<details><summary>未获业务判定的目录用例（" +
+        s.pending.length +
+        "）</summary>" +
+        s.pending
+          .map((x) => "<p>" + esc(x.id) + " · " + esc(x.reason) + "</p>")
+          .join("") +
+        "</details>";
+      const common = ["HOST", "PKG-271", "CLI-PKG", "PKG-04"];
+      const rows = b.releases
+        .map((t) => ({
+          ...t,
+          ...t.platforms.find((p) => p.id === "ubuntu-24.04"),
+          artifact:
+            "platform-" + t.version + "_" + t.cli + "-linux-ubuntu-24.04",
+        }))
+        .concat(s.cross);
+      const results = rows.map((t) => [
+        esc(t.version),
+        esc(t.cli),
+        ...common.map((id) => {
+          const x = t.cases.find((c) => c.id === id);
+          return (
+            '<span class="' +
+            (x?.status === "passed" ? "positive" : "attention") +
+            '">' +
+            esc(states[x?.status] || x?.status || "缺失") +
+            "</span>"
+          );
+        }),
+        evidence(b, t.artifact, "附件"),
+      ]);
+      const groups = Object.keys(labels);
+      const breakdown = b.releases
+        .map(
+          (t) =>
+            "<h2>" +
+            esc(t.version) +
+            " × " +
+            esc(t.cli) +
+            " · 平台与功能模块</h2>" +
+            table(
+              ["环境", ...groups.map((g) => labels[g]), "证据"],
+              t.platforms.map((p) => [
+                esc(p.id),
+                ...groups.map((g) =>
+                  cell(
+                    p.cases.filter(
+                      (c) => cases.find((d) => d.id === c.id)?.module === g,
+                    ),
+                  ),
+                ),
+                evidence(
+                  b,
+                  "platform-" +
+                    t.version +
+                    "_" +
+                    t.cli +
+                    "-" +
+                    (p.id.startsWith("macos") ? "" : "linux-") +
+                    p.id,
+                  "附件",
+                ),
+              ]),
+            ),
+        )
+        .join("");
+      const errors = rows.flatMap((t) =>
+        t.cases
+          .filter((x) => x.status !== "passed")
+          .map((x) => [
+            esc(t.version),
+            esc(t.cli),
+            esc(x.id),
+            links(x),
+            evidence(b, t.artifact, "附件"),
+          ]),
+      );
+      const previous = s.depth;
+      const separate = previous
+        ? "<details><summary>独立深度回归 #" +
+          esc(previous.run) +
+          " · " +
+          ratio(previous.rows) +
+          " 通过（不计入本批）</summary><p>" +
+          evidence({ run: previous.run }, "", "查看源运行") +
+          "</p>" +
+          table(
+            ["平台", "插件", "CLI", "用例", "结果", "判定"],
+            previous.rows.map((r) => [
+              esc(r.platform),
+              esc(r.ext),
+              esc(r.cli),
+              esc(r.id),
+              esc(states[r.status] || r.status),
+              links(r),
+            ]),
+          ) +
+          "</details>"
+        : "";
+      extra.innerHTML =
+        breakdown +
+        "<p>每格为通过 / 计划。横线表示未安排，点击上方环境查看具体结果。</p><h2>Ubuntu 24.04 · 插件与 Ruyi 交叉验证</h2>" +
+        table(["插件", "Ruyi", ...common, "证据"], results) +
+        "<p>主组合复用平台结果，不重复计数。CLI-PKG 单独检查包管理器。</p>" +
+        (errors.length
+          ? table(["插件", "Ruyi", "异常项", "原因", "证据"], errors)
+          : "") +
+        separate +
+        "<h2>固定历史对照</h2>" +
+        table(
+          ["对照组", "用例", "版本或提交", "原始结果", "判定", "证据"],
+          s.history.map((h) => [
+            esc(h.kind),
+            esc(h.id),
+            esc((h.source || "—").slice(0, 14)),
+            esc(states[h.status] || h.status),
+            h.matched ? "符合预期" : "需核查",
+            evidence(b, h.artifact, "附件"),
+          ]),
+        );
+    }
+
     function releasePanel(b) {
       const panel = el("releases");
       panel.hidden = !b.releases?.length;
@@ -350,10 +686,10 @@
    .map((p) => {
      const ok = p.complete && count(p.cases) === p.cases.length;
      return `<details class="${ok ? "ok" : "alert"}"><summary>${esc(p.id)} <b>${ratio(p.cases)}</b></summary>
- ${p.cases.map((c) => `<div>${esc(c.id)} · ${esc(states[c.status] || c.status)}${c.verified ? "" : "（证据不足）"}${c.stability ? "<br><small>" + esc(c.stability.label) + " · " + esc(c.stability.passes) + "/" + esc(c.stability.samples) + " 通过</small>" : ""}</div>`).join("")}</details>`;
+ ${p.cases.map((c) => `<div>${esc(c.id)} · ${esc(states[c.status] || c.status)}${c.verified ? "" : "（证据不足）"}${c.reason ? " · " + esc(c.reason) : ""}${c.stability ? "<br><small>" + esc(c.stability.label) + " · " + esc(c.stability.passes) + "/" + esc(c.stability.samples) + " 通过</small>" : ""}</div>`).join("")}</details>`;
    })
    .join("")}</div>
- <p>点击环境查看用例及同组合最近十批的通过次数。平台基础组与下方常规回归分开统计。${t.cli === "0.55.0" ? "macOS 为实验组。" : "当前 CLI 不在 macOS 已验证范围，未安排该组。"}</p></div>`;
+ <p>点击环境查看用例及同组合最近十批的通过次数。平台组与主环境分开统计。${t.cli === "0.55.0" ? "macOS 为实验组。" : "当前 CLI 不在 macOS 已验证范围，未安排该组。"}</p></div>`;
         })
         .join("");
     }
@@ -374,7 +710,8 @@
           (b.full ? "完整矩阵 · " : "专项 · ") +
           b.mode +
           (b.releases?.length
-            ? " · " + b.releases.map((t) => t.version).join(" / ")
+            ? " · " +
+              b.releases.map((t) => t.version + " × " + t.cli).join(" / ")
             : "") +
           " #" +
           b.run;
@@ -388,7 +725,8 @@
         function render() {
           const i = el("batch").selectedIndex,
             b = data[i],
-            a = b.rows;
+            a = b.rows.concat(b.scope?.missing || []);
+          unified(b, cases);
           releasePanel(b);
 
           const track = (r) =>
@@ -481,8 +819,10 @@
               )
               .join("");
           el("score").innerHTML =
-            "<h2>首次通过率 " +
-            (b.complete ? "" : "· 数据不完整") +
+            "<h2>" +
+            (b.scope ? "主环境与专项" : "当前批次") +
+            " · 首轮通过 / 计划 " +
+            (b.complete ? "" : "· 含未判定项") +
             "</h2><strong>" +
             (a.length ? ((100 * count(a)) / a.length).toFixed(1) + "%" : "—") +
             "</strong>" +
@@ -493,7 +833,7 @@
             esc(b.run) +
             '">原始日志与附件 ↗</a></p>';
           el("modules").innerHTML =
-            "<h2>模块通过数</h2>" +
+            "<h2>主环境与专项 · 模块通过数</h2>" +
             Object.values(labels)
               .map((m) => {
                 const arr = a.filter((r) => mod(r) === m);
@@ -511,7 +851,7 @@
               })
               .join("");
           el("trend").innerHTML =
-            "<h2>近期通过率趋势</h2>" +
+            "<h2>近期批次 · 各自范围</h2>" +
             data
               .slice(0, 5)
               .map(
@@ -619,6 +959,7 @@
                         " ↗</a><br>",
                     )
                     .join("") +
+                  (r.artifact ? evidence(b, r.artifact) + "<br>" : "") +
                   (r.image
                     ? '<img alt="失败现场" src="' + esc(r.image) + '">'
                     : "") +
