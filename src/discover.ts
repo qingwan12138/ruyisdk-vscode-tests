@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import semver from "semver";
 import { tag } from "./target";
+import { inspectMirror } from "./iscas";
 import { catalog, select } from "./catalog";
 
 type Release = {
@@ -260,6 +261,7 @@ export type Plan = ReturnType<typeof plan> & {
   releases?: ReturnType<typeof releasesFor>;
   cross?: { version: string; cli: string }[];
   expanded?: boolean;
+  mirrors?: ReturnType<typeof inspectMirror>;
 };
 export function expand(p: Plan, manual?: string, cli?: string) {
   if (!["monitor", "auto", "force", "plan"].includes(p.mode)) return;
@@ -364,6 +366,15 @@ if (require.main === module) {
     seen,
   };
   expand(p, process.env.VERSION, process.env.RUYI);
+  p.mirrors = inspectMirror(r.stable, r.preview);
+  summary(
+    p.mirrors
+      .map(
+        (m) =>
+          "ISCAS " + m.channel + " · " + (m.version ?? "—") + " · " + m.status,
+      )
+      .join("\n\n"),
+  );
   summary(
     [
       "### 发行通道与调度范围",

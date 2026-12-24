@@ -16,6 +16,8 @@ on:
         required: true
 permissions:
   contents: read
+env:
+  RUYI_SOURCE: ${{ github.event.inputs.ruyi_source || 'github' }}
 jobs:
   first:
     runs-on: ubuntu-24.04

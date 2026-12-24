@@ -29,6 +29,8 @@ on:
 permissions:
   contents: read
 
+env:
+  RUYI_SOURCE: ${{ github.event.inputs.ruyi_source || 'github' }}
 jobs:
   releases:
     if: inputs.mode == 'matrix' && inputs.module == 'all' && !inputs.case_id

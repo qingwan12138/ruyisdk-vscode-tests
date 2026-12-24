@@ -497,6 +497,25 @@
           "https://github.com/ruyisdk/ruyi/releases/tag/",
         ) +
         "</div>" +
+        (s.mirrors?.length
+          ? "<p>ISCAS 镜像目录 · " +
+            esc(s.mirrors[0].observed.slice(0, 16).replace("T", " ")) +
+            " UTC<br>" +
+            s.mirrors
+              .map(
+                (m) =>
+                  '<a href="https://mirror.iscas.ac.cn/ruyisdk/ruyi/' +
+                  (m.channel === "stable" ? "stable" : "testing") +
+                  '/">' +
+                  esc(m.channel) +
+                  "</a> " +
+                  esc(m.version || "—") +
+                  " · " +
+                  esc(m.status),
+              )
+              .join("　") +
+            "</p>"
+          : "") +
         '<div class="metrics"><div><b>' +
         best +
         "</b>独立用例有业务判定 " +

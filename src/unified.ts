@@ -1,3 +1,4 @@
+import { inspectMirror } from "./iscas";
 import fs from "node:fs";
 import { join } from "node:path";
 import type { Plan } from "./discover";
@@ -214,6 +215,7 @@ export function scope(
     pending,
     artifacts,
     triggers,
+    mirrors: p.mirrors ?? inspectMirror(p.r.stable, p.r.preview),
     e: p.e,
     r: p.r,
     total: catalog.length,

@@ -9,6 +9,11 @@ on:
       version:
         description: Extension tag, latest or full upstream SHA or report run ID
         default: latest
+      ruyi_source:
+        description: Linux Ruyi binary source (verified against the same SHA-256)
+        type: choice
+        options: [github, iscas]
+        default: github
       depth_run:
         description: Original depth run ID for depth-report only
         required: false

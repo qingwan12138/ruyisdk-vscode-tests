@@ -1301,3 +1301,19 @@ test("release platform profile requires all cases even when a green smoke subset
     6,
   );
 });
+import { directory, mirrorURL } from "./iscas";
+test("ISCAS uses explicit tags and semantic order, not latest aliases or lexical order", () => {
+  assert.deepEqual(
+    directory(
+      '<a href="latest/"><a href="0.9.0/"><a href="0.55.0/"><a href="0.55.0/">',
+    ),
+    ["0.55.0", "0.9.0"],
+  );
+  assert.throws(() => directory("<html>unavailable</html>"));
+  assert.throws(() => mirrorURL("../latest", "amd64"));
+  assert.throws(() => mirrorURL("0.55.0", "wheel"));
+  assert.equal(
+    mirrorURL("0.56.0-beta.20261217", "arm64"),
+    "https://mirror.iscas.ac.cn/ruyisdk/ruyi/tags/0.56.0-beta.20261217/ruyi-0.56.0-beta.20261217.arm64",
+  );
+});

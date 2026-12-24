@@ -44,6 +44,7 @@ env:
   RUYI: ${{ inputs.ruyi_version || '0.55.0' }}
   PROFILE: ${{ inputs.profile || 'smoke' }}
   CASE_ID: ${{ inputs.case_id }}
+  RUYI_SOURCE: ${{ github.event.inputs.ruyi_source || 'github' }}
 jobs:
   plan:
     runs-on: ubuntu-24.04

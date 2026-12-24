@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
+import { mirrorURL } from "./iscas";
 import { Blocked } from "./results";
 import { Tools, metadata, hash, tag } from "./target";
 export function isolate(dir: string) {
@@ -76,15 +77,24 @@ export function backend(t: Tools, report: any, version: string) {
             (a: any) => a.name === name,
           )?.digest;
     assert.match(digest, /^sha256:[a-f0-9]{64}$/);
-    const url =
-      platform === "wheel"
+    const mirror = platform !== "wheel" && process.env.RUYI_SOURCE === "iscas";
+    const url = mirror
+      ? mirrorURL(version, platform)
+      : platform === "wheel"
         ? "https://files.pythonhosted.org/packages/8d/75/3b097aa3f6c0558e82d89b417d1a129f367d89ff371838a93fd4984a801f/ruyi-0.55.0-py3-none-any.whl"
         : "https://github.com/ruyisdk/ruyi/releases/download/" +
           version +
           "/" +
           name;
-    report.ruyi = { version, url, expected: digest };
-    fetch(url, join(cache, name), digest.slice(7));
+    const asset = join(cache, mirror ? "iscas-" + name : name);
+    report.ruyi = {
+      version,
+      url,
+      expected: digest,
+      source: platform === "wheel" ? "pypi" : mirror ? "iscas" : "github",
+      cacheHit: fs.existsSync(asset),
+    };
+    fetch(url, asset, digest.slice(7));
     fs.mkdirSync(folder);
     if (platform === "wheel") {
       const env = join(dir, "ruyi-env");
@@ -102,7 +112,7 @@ export function backend(t: Tools, report: any, version: string) {
     } else {
       fs.mkdirSync(join(dir, "bin"));
       binary = join(dir, "bin", "ruyi");
-      fs.copyFileSync(join(cache, name), binary);
+      fs.copyFileSync(asset, binary);
       fs.chmodSync(binary, 0o755);
       report.ruyi.sha256 = hash(binary);
     }
