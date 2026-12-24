@@ -205,11 +205,47 @@ function load(): Ledger {
   );
   return state;
 }
+export function releasesFor(
+  e: Versions,
+  r: Versions,
+  keys: string[],
+  mode: string,
+  requested?: string,
+  cli?: string,
+) {
+  const result: {
+    version: string;
+    baseline: string;
+    cli: string;
+    key: string;
+  }[] = [];
+  if (!["auto", "force", "monitor"].includes(mode)) return result;
+  const manual = mode === "monitor";
+  const target =
+    requested && requested !== "latest" ? requested : e.preview || e.stable;
+  for (const version of [e.stable, e.preview]) {
+    if (!version) continue;
+    const stable = version === e.stable;
+    const key = (stable ? "" : "preview/") + version + "/" + r.stable;
+    if (manual ? target !== version : !keys.includes(key)) continue;
+    const baseline = stable ? e.previous : e.stable;
+    assert.ok(baseline, "缺少上一正式版");
+    result.push({
+      version,
+      baseline,
+      cli: manual && cli ? cli : r.stable,
+      key,
+    });
+  }
+  assert.ok(!manual || result.length, "monitor 仅支持当前正式版或领先预发行版");
+  return result;
+}
 export type Plan = ReturnType<typeof plan> & {
   e: Versions;
   r: Versions;
   mode: string;
   seen: Ledger;
+  releases?: ReturnType<typeof releasesFor>;
 };
 if (require.main === module) {
   const releases = (repo: string) =>
@@ -226,23 +262,44 @@ if (require.main === module) {
   const mode = process.env.MODE || "plan";
   const e = releases("ruyisdk-vscode-extension"),
     r = releases("ruyi");
-  const dev =
-    mode !== "core"
-      ? gh(
-          "api",
-          "repos/ruyisdk/ruyisdk-vscode-extension/commits/main",
-          "--jq",
-          ".sha",
-        ).trim()
-      : undefined;
-  const seen = ["compat", "core", "dev"].includes(mode) ? {} : load();
+  const dev = !["core", "monitor"].includes(mode)
+    ? gh(
+        "api",
+        "repos/ruyisdk/ruyisdk-vscode-extension/commits/main",
+        "--jq",
+        ".sha",
+      ).trim()
+    : undefined;
+  const seen = ["compat", "core", "dev", "monitor"].includes(mode)
+    ? {}
+    : load();
+  if (
+    mode === "monitor" &&
+    (!process.env.VERSION || process.env.VERSION === "latest")
+  )
+    process.env.VERSION = e.preview || e.stable;
   const p: Plan = {
-    ...plan(e, r, seen, mode, dev, process.env.CASE_ID),
+    ...plan(
+      e,
+      r,
+      seen,
+      mode === "monitor" ? "core" : mode,
+      dev,
+      process.env.CASE_ID,
+    ),
     e,
     r,
     mode,
     seen,
   };
+  p.releases = releasesFor(
+    e,
+    r,
+    p.keys,
+    mode,
+    process.env.VERSION,
+    process.env.RUYI,
+  );
   if (mode === "plan") summary("仅预览，未触发用例");
   summary(
     "### 版本发现\n\n插件 " +

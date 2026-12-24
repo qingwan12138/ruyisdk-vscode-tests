@@ -233,7 +233,10 @@ function main() {
     ? JSON.parse(fs.readFileSync(cursor, "utf8")).completed
     : {};
   let incomplete = false;
+  if (process.env.P3_TARGET_ONLY)
+    assert(pairs.some((p) => p.target.tag_name === to));
   for (const { stable, target, previous } of pairs) {
+    if (process.env.P3_TARGET_ONLY && target.tag_name !== to) continue;
     const version = target.tag_name,
       base = sha(stable),
       head = sha(target),

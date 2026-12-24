@@ -1,5 +1,23 @@
 name: Platform compatibility
 on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      ruyi_version:
+        required: true
+        type: string
+      distro:
+        required: true
+        type: string
+      profile:
+        type: string
+        default: smoke
+      case_id:
+        type: string
+      prefix:
+        type: string
   workflow_dispatch:
     inputs:
       distro:
@@ -19,7 +37,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: linux-${{ github.ref }}-${{ inputs.distro || 'all' }}-${{ inputs.profile || 'smoke' }}-${{ inputs.case_id }}
+  group: linux-${{ inputs.prefix }}-${{ github.ref }}-${{ inputs.distro || 'all' }}-${{ inputs.profile || 'smoke' }}-${{ inputs.case_id }}
   cancel-in-progress: false
 env:
   VERSION: ${{ inputs.version || 'latest' }}
@@ -43,7 +61,7 @@ jobs:
             echo "::error::macOS currently requires smoke and Ruyi 0.55.0"
             exit 1
           fi
-          targets=$(jq -ce --arg d "$DISTRO" 'map(select(($d=="all" and (.id | startswith("macos-") | not)) or .id==$d)) | select(length>0)' compat/linux.json)
+          targets=$(jq -ce --arg d "$DISTRO" 'map(select($d=="nine" or ($d=="all" and (.id | startswith("macos-") | not)) or .id==$d)) | select(length>0)' compat/linux.json)
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
   test:
     needs: plan
@@ -99,6 +117,6 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: ${{ runner.os == 'macOS' && matrix.target.id || format('linux-{0}', matrix.target.id) }}
+          name: ${{ inputs.prefix }}${{ runner.os == 'macOS' && matrix.target.id || format('linux-{0}', matrix.target.id) }}
           path: reports/
           retention-days: 14

@@ -216,7 +216,7 @@ function reports() {
   return fs
     .readdirSync(root, { recursive: true })
     .map(String)
-    .filter((f) => basename(f) === "report.json")
+    .filter((f) => !f.startsWith("platform-") && basename(f) === "report.json")
     .map((file) => {
       const r = read(join(root, file));
       assert.ok(

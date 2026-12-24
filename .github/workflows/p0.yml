@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core, report]
+        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core, monitor, report]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA or report run ID
@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   manual:
-    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'report' && !contains(fromJSON('["auto","force","plan","dev","compat","core"]'), inputs.mode)
+    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'report' && !contains(fromJSON('["auto","force","plan","dev","compat","core","monitor"]'), inputs.mode)
     uses: ./.github/workflows/suite.yml
     with:
       mode: ${{ inputs.mode }}
@@ -39,7 +39,7 @@ jobs:
       case_id: ${{ inputs.case_id }}
       ruyi_version: ${{ inputs.ruyi_version }}
   discover:
-    if: github.event_name == 'schedule' || contains(fromJSON('["auto","force","plan","dev","compat","core"]'), inputs.mode)
+    if: github.event_name == 'schedule' || contains(fromJSON('["auto","force","plan","dev","compat","core","monitor"]'), inputs.mode)
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     outputs:
@@ -72,6 +72,51 @@ jobs:
           name: p2-ledger
           path: ledger.json
           retention-days: 90
+  changes:
+    needs: discover
+    if: fromJSON(needs.discover.outputs.plan).releases[0].version != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.discover.outputs.plan).releases }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          P3_TARGET_ONLY: '1'
+          BASE: ${{ matrix.release.baseline }}
+          TARGET: ${{ matrix.release.version }}
+          CLI: ${{ matrix.release.cli }}
+        run: node dist/p3.js "$BASE" "$TARGET" "$CLI"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: changes-${{ matrix.release.version }}
+          path: reports/p3/*/changes.json
+          if-no-files-found: error
+          retention-days: 14
+  platforms:
+    needs: discover
+    if: fromJSON(needs.discover.outputs.plan).releases[0].version != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.discover.outputs.plan).releases }}
+    uses: ./.github/workflows/linux.yml
+    with:
+      distro: ${{ matrix.release.cli == '0.55.0' && 'nine' || 'all' }}
+      prefix: platform-${{ matrix.release.version }}-
+      version: ${{ matrix.release.version }}
+      ruyi_version: ${{ matrix.release.cli }}
   full:
     needs: discover
     if: inputs.mode != 'plan' && fromJSON(needs.discover.outputs.plan).full
@@ -115,6 +160,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - uses: actions/download-artifact@v6
         with:
+          pattern: "!platform-*"
           path: collected
       - id: scan
         run: node dist/analyze.js
@@ -140,7 +186,7 @@ jobs:
       case_id: ${{ matrix.task.id }}
       label: ${{ matrix.task.name }}
   conclude:
-    needs: [discover, analyze, verify]
+    needs: [discover, analyze, verify, changes, platforms]
     if: "!cancelled() && needs.analyze.result == 'success'"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -155,6 +201,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - uses: actions/download-artifact@v6
         with:
+          pattern: "!platform-*"
           path: collected
       - run: node dist/analyze.js finish
       - uses: actions/upload-artifact@v6
@@ -173,7 +220,7 @@ jobs:
 
   publication:
     needs: conclude
-    if: "!cancelled() && github.repository == 'qingwan12138/ruyisdk-vscode-tests' && (github.ref_name == 'main' || github.ref_name == 'codex/p2-7') && (inputs.mode == 'report' || contains(fromJSON('[\"success\",\"failure\"]'), needs.conclude.result))"
+    if: "!cancelled() && github.repository == 'qingwan12138/ruyisdk-vscode-tests' && (github.ref_name == 'main' || github.ref_name == 'codex/p2-7' || github.ref_name == 'codex/p3-1-monitor') && (inputs.mode == 'report' || contains(fromJSON('[\"success\",\"failure\"]'), needs.conclude.result))"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency: p2-render-${{ github.ref_name }}
@@ -195,7 +242,7 @@ jobs:
           SOURCE_RUN: ${{ inputs.mode == 'report' && inputs.version || github.run_id }}
         run: |
           [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq 'select(.event=="workflow_dispatch" or .event=="schedule") | select(.head_branch=="main" or .head_branch=="codex/p2-automation" or .head_branch=="codex/p2-7") | .head_repository.full_name + ":" + .path')" == "$GITHUB_REPOSITORY:.github/workflows/p0.yml" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq 'select(.event=="workflow_dispatch" or .event=="schedule") | select(.head_branch=="main" or .head_branch=="codex/p2-automation" or .head_branch=="codex/p2-7" or .head_branch=="codex/p3-1-monitor") | .head_repository.full_name + ":" + .path')" == "$GITHUB_REPOSITORY:.github/workflows/p0.yml" ]]
           gh run download "$SOURCE_RUN" -D reports/input
           gh api --paginate 'repos/ruyisdk/ruyisdk-vscode-extension/issues?state=all&per_page=100' --jq '.[] |select(.pull_request==null)|{number,title,state}' >reports/p2-index.jsonl
           prev=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=p2-history&per_page=100" --jq '[.artifacts[]|select(.expired==false and (.workflow_run.head_branch=="codex/p2-automation" or .workflow_run.head_branch=="main") and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
