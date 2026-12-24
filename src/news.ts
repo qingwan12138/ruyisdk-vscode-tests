@@ -185,12 +185,13 @@ export async function news(id: string, a: any) {
   });
   a.read = cli().find((r) => r.ord === target.ord)?.is_read;
   assert.equal(a.read, true);
+  const modifier = process.platform === "darwin" ? Key.COMMAND : Key.CONTROL;
   for (let i = 0; i < 2; i++) {
     await browser.driver
       .actions()
-      .keyDown(Key.CONTROL)
+      .keyDown(modifier)
       .sendKeys("w")
-      .keyUp(Key.CONTROL)
+      .keyUp(modifier)
       .perform();
     if (i === 0) await frame(cards);
   }

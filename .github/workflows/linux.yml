@@ -26,7 +26,7 @@ on:
         options: [all, ubuntu-22.04, ubuntu-24.04, debian-12, debian-13, fedora-44, openeuler-24.03, ubuntu-24.04-arm64, arch, macos-15-arm64]
       profile:
         type: choice
-        options: [smoke, extended]
+        options: [smoke, extended, release]
       case_id:
         description: Optional case ID within the selected profile
         required: false
@@ -58,8 +58,8 @@ jobs:
         env:
           DISTRO: ${{ inputs.distro || 'all' }}
         run: |
-          if [[ "$DISTRO" == macos-* && ("$PROFILE" != smoke || "$RUYI" != 0.55.0) ]]; then
-            echo "::error::macOS currently requires smoke and Ruyi 0.55.0"
+          if [[ "$DISTRO" == macos-* && ("$PROFILE" == extended || "$RUYI" != 0.55.0) ]]; then
+            echo "::error::macOS currently requires smoke or release with Ruyi 0.55.0"
             exit 1
           fi
           targets=$(jq -ce --arg d "$DISTRO" 'map(select($d=="nine" or ($d=="all" and (.id | startswith("macos-") | not)) or .id==$d)) | select(length>0)' compat/linux.json)
