@@ -26,6 +26,7 @@ type Row = {
   previousRun?: string;
   previousStatus?: string;
 };
+import { trend } from "./trend";
 import { monitor } from "./monitor";
 type Batch = {
   releases?: ReturnType<typeof monitor>;
@@ -368,6 +369,24 @@ function generate() {
   const batches = [current, ...history.filter((b) => b.run !== run)]
     .sort((a, b) => +b.run - +a.run)
     .slice(0, 40);
+  for (const [i, b] of batches.entries()) {
+    for (const t of b.releases ?? [])
+      for (const platform of t.platforms)
+        for (const c of platform.cases) {
+          const past = batches
+            .slice(i + 1)
+            .flatMap((old) => old.releases ?? [])
+            .filter((old) => old.version === t.version && old.cli === t.cli)
+            .map(
+              (old) =>
+                old.platforms
+                  .find((p) => p.id === platform.id)
+                  ?.cases.find((item) => item.id === c.id)?.status,
+            )
+            .filter((s): s is string => !!s);
+          c.stability = trend([c.status, ...past]);
+        }
+  }
   for (const b of batches)
     for (const r of b.rows)
       if (r.image && /^\d+-[\w-]+\.png$/.test(r.image))

@@ -2,6 +2,7 @@ name: Release depth
 on:
   workflow_call:
     inputs:
+      source: {type: string, default: ''}
       version: {type: string, required: true}
       reference: {type: string, required: true}
       cli: {type: string, required: true}
@@ -33,6 +34,7 @@ jobs:
         run: node dist/depthPlan.js "$VERSION" "$REF_VERSION" "$CLI" "$ALT"
   pairs:
     needs: plan
+    if: inputs.source == ''
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -47,6 +49,7 @@ jobs:
       prefix: ${{ matrix.item.prefix }}
   edge:
     needs: plan
+    if: inputs.source == ''
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -60,3 +63,51 @@ jobs:
       case_id: ${{ matrix.item.id }}
       backend: real
       label: edge-${{ matrix.item.id }}
+  review:
+    needs: [plan, pairs, edge]
+    if: "!cancelled() && needs.plan.result == 'success'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency: depth-render-${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run checks
+      - name: Validate source and collect evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.source || github.run_id }}
+          VERSION: ${{ inputs.version }}
+          REF_VERSION: ${{ inputs.reference }}
+          CLI: ${{ inputs.cli }}
+          ALT: ${{ inputs.alternate }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          meta=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN")
+          sha=$(jq -er 'select(.head_repository.full_name==env.GITHUB_REPOSITORY and .head_branch==env.GITHUB_REF_NAME and .event=="workflow_dispatch" and .path==".github/workflows/p0.yml")|.head_sha' <<<"$meta")
+          gh run download "$RUN" -D collected -p 'depth-*-linux-*' -p 'edge-*'
+          mkdir -p reports
+          prev=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=p3-depth-history&per_page=100" --jq '[.artifacts[]|select(.expired==false and .workflow_run.head_branch==env.GITHUB_REF_NAME and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
+          if [[ -n "$prev" ]]; then gh run download "$prev" -n p3-depth-history -D prior; fi
+          if ! gh api --paginate 'repos/ruyisdk/ruyisdk-vscode-extension/issues?state=all&per_page=100' --jq '.[]|select(.pull_request==null)|{number,title,state}' >reports/issues.jsonl; then
+            : >reports/issues.jsonl
+          fi
+          node dist/depthReview.js "$RUN" "$sha" "$VERSION" "$REF_VERSION" "$CLI" "$ALT"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: p3-depth-review
+          path: reports/depth/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v6
+        with:
+          name: p3-depth-history
+          path: reports/depth/history.json
+          retention-days: 90

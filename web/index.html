@@ -350,10 +350,10 @@
    .map((p) => {
      const ok = p.complete && count(p.cases) === p.cases.length;
      return `<details class="${ok ? "ok" : "alert"}"><summary>${esc(p.id)} <b>${ratio(p.cases)}</b></summary>
- ${p.cases.map((c) => `<div>${esc(c.id)} · ${esc(states[c.status] || c.status)}${c.verified ? "" : "（证据不足）"}</div>`).join("")}</details>`;
+ ${p.cases.map((c) => `<div>${esc(c.id)} · ${esc(states[c.status] || c.status)}${c.verified ? "" : "（证据不足）"}${c.stability ? "<br><small>" + esc(c.stability.label) + " · " + esc(c.stability.passes) + "/" + esc(c.stability.samples) + " 通过</small>" : ""}</div>`).join("")}</details>`;
    })
    .join("")}</div>
- <p>点击环境查看用例。平台基础组与下方常规回归分开统计。${t.cli === "0.55.0" ? "macOS 为实验组。" : "当前 CLI 不在 macOS 已验证范围，未安排该组。"}</p></div>`;
+ <p>点击环境查看用例及同组合最近十批的通过次数。平台基础组与下方常规回归分开统计。${t.cli === "0.55.0" ? "macOS 为实验组。" : "当前 CLI 不在 macOS 已验证范围，未安排该组。"}</p></div>`;
         })
         .join("");
     }

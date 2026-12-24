@@ -1131,3 +1131,67 @@ test("platform evidence rejects missing, duplicated and mismatched green rows", 
     assert.ok(result.cases.some((c) => c.status !== "passed"));
   }
 });
+
+import { depthPlan } from "./depthPlan";
+import { schedule, historyFor, verified } from "./depthReview";
+import { trend } from "./trend";
+const depth = depthPlan(
+  "0.1.9-beta.1",
+  "0.1.8",
+  "0.55.0",
+  "0.56.0-beta.20261217",
+);
+test("2x2 version matrix uses extended Linux only once and isolates offline cases", () => {
+  const tasks = schedule(depth, [
+    "ubuntu-24.04",
+    "ubuntu-24.04-arm64",
+    "macos-15-arm64",
+  ]);
+  assert.equal(tasks.length, 30);
+  assert.equal(tasks.filter((t) => t.id === "VENV-03").length, 2);
+  assert.equal(tasks.filter((t) => t.mode === "offline").length, 3);
+  assert.equal(
+    new Set(tasks.map((t) => t.artifact + "/" + t.id)).size,
+    tasks.length,
+  );
+  assert.throws(() => depthPlan("latest", "0.1.8", "0.55.0", "0.56.0"));
+  assert.throws(() => depthPlan("0.1.8", "0.1.8", "0.55.0", "0.56.0"));
+  assert.throws(() => depthPlan("0.1.8", "0.1.7", "0.55.0", "0.55.0"));
+});
+test("reject cross-run, cross-platform, simulated and mislabeled version evidence", () => {
+  const t = schedule(depth, ["ubuntu-24.04"])[0];
+  const r = {
+    run: "12",
+    revision: "abc",
+    platform: "linux",
+    arch: "x64",
+    mode: t.mode,
+    backend: "real",
+    version: t.ext,
+    requested: { version: t.ext },
+    ruyi: { version: t.cli },
+    cases: [{ id: t.id }],
+  };
+  assert.ok(verified(t, r, "12", "abc"));
+  for (const bad of [
+    { run: "11" },
+    { revision: "def" },
+    { arch: "arm64" },
+    { backend: "fixture" },
+    { version: "0.1.8" },
+    { ruyi: { version: "0.54.0" } },
+    { cases: [] },
+  ])
+    assert.ok(!verified(t, { ...r, ...bad }, "12", "abc"));
+});
+test("history excludes current, later, duplicated and unrelated keys", () => {
+  const rows = ["1", "2", "2", "3", "4"].map((run) => ({
+    run,
+    states: { a: run === "1" ? "failed" : "passed" },
+  }));
+  assert.deepEqual(historyFor("3", rows, "a"), ["passed", "failed"]);
+  assert.deepEqual(historyFor("3", rows, "b"), []);
+  assert.equal(trend(["failed", "passed"]).changes, 1);
+  assert.equal(trend(["blocked", "passed"]).label, "含非业务结果");
+  assert.equal(trend(Array(13).fill("passed")).samples, 10);
+});

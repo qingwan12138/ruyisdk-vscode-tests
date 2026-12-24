@@ -5,8 +5,8 @@ import { select } from "./catalog";
 import { limited } from "./limits";
 import { Plan, Probe, probe, output, summary } from "./discover";
 
-export function hasWlink(file: string) {
-  const path = join(root, dirname(file), "preflight.jsonl");
+export function hasWlink(file: string,folder=root) {
+  const path = join(folder, dirname(file), "preflight.jsonl");
   if (!fs.existsSync(path)) return false;
   return fs
     .readFileSync(path, "utf8")

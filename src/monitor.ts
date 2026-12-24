@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { join } from "node:path";
+import { trend } from "./trend";
 import type { Plan } from "./discover";
 
 function read(path: string) {
@@ -36,7 +37,12 @@ export function platform(t: Target, id: string, data: any) {
         : c.status === "passed"
           ? "unverified"
           : c.status || "unknown";
-    return { id: key, status, verified: !!valid };
+    return {
+      id: key,
+      status: String(status),
+      verified: !!valid,
+      stability: undefined as ReturnType<typeof trend> | undefined,
+    };
   });
   return {
     id,

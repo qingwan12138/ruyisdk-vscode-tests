@@ -4,11 +4,14 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core, monitor, depth, report]
+        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core, monitor, depth, depth-report, report]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA or report run ID
         default: latest
+      depth_run:
+        description: Original depth run ID for depth-report only
+        required: false
       reference:
         description: Comparison extension tag for depth
         default: '0.1.8'
@@ -35,15 +38,19 @@ concurrency:
   cancel-in-progress: false
 jobs:
   depth:
-    if: inputs.mode == 'depth'
+    if: inputs.mode == 'depth' || inputs.mode == 'depth-report'
     uses: ./.github/workflows/depth.yml
     with:
       version: ${{ inputs.version }}
+      depth_run:
+        description: Original depth run ID for depth-report only
+        required: false
+      source: ${{ inputs.mode == 'depth-report' && (inputs.depth_run || 'missing') || '' }}
       reference: ${{ inputs.reference }}
       cli: ${{ inputs.ruyi_version }}
       alternate: ${{ inputs.alternate }}
   manual:
-    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'depth' && inputs.mode != 'report' && !contains(fromJSON('["auto","force","plan","dev","compat","core","monitor"]'), inputs.mode)
+    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'depth' && inputs.mode != 'depth-report' && inputs.mode != 'report' && !contains(fromJSON('["auto","force","plan","dev","compat","core","monitor"]'), inputs.mode)
     uses: ./.github/workflows/suite.yml
     with:
       mode: ${{ inputs.mode }}
