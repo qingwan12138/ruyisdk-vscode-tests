@@ -310,17 +310,28 @@ async function install(id: string, a: any) {
     const dir = dirname(cfg.ruyi);
     const pidFile = join(dir, "install.pid");
     await browser.driver.wait(() => fs.existsSync(pidFile), 10000);
-    a.pid = Number(fs.readFileSync(pidFile,"utf8"));
+    a.pid = Number(fs.readFileSync(pidFile, "utf8"));
     const alive = () => fs.existsSync("/proc/" + a.pid);
     assert.ok(alive());
-    fs.writeFileSync(join(cfg.out, "before-cancel.png"), await browser.driver.takeScreenshot(), "base64");
+    fs.writeFileSync(
+      join(cfg.out, "before-cancel.png"),
+      await browser.driver.takeScreenshot(),
+      "base64",
+    );
     await notice(/Installing|Starting installation/i, a, "Cancel", 8000);
     const start = Date.now();
-    while (alive() && Date.now() - start < 10000) await browser.driver.sleep(200);
+    while (alive() && Date.now() - start < 10000)
+      await browser.driver.sleep(200);
     a.elapsedMs = Date.now() - start;
     a.stopped = !alive();
-    console.log("BETA-CANCEL", JSON.stringify({pid:a.pid,stopped:a.stopped,ms:a.elapsedMs}));
-    assert.ok(a.stopped && !fs.existsSync(join(dir,"expired")), "安装进程未在取消后退出");
+    console.log(
+      "BETA-CANCEL",
+      JSON.stringify({ pid: a.pid, stopped: a.stopped, ms: a.elapsedMs }),
+    );
+    assert.ok(
+      a.stopped && !fs.existsSync(join(dir, "expired")),
+      "安装进程未在取消后退出",
+    );
     return;
   }
   if (transfer) {
@@ -537,11 +548,38 @@ export async function exercise(id: string, a: any) {
       return repository(id, a);
     case "BUILD-05":
       return extract(a);
+    case "PKG-ABORT": {
+      a.search = await search("qemu");
+      assert.ok(a.search.rows.includes("emulator"));
+      await action("Search Packages");
+      const box = await InputBox.create(10000);
+      await box.setText("not-the-original");
+      assert.equal(await box.getText(), "not-the-original");
+      await box.cancel();
+      a.after = await stable((s) => !s.busy);
+      assert.deepEqual(a.after.rows, a.search.rows);
+      assert.equal(a.after.message, a.search.message);
+      await action("Search Packages");
+      const reopened = await InputBox.create(10000);
+      try {
+        a.prefill = await reopened.getText();
+      } finally {
+        await reopened.cancel();
+      }
+      assert.equal(a.prefill, "qemu");
+      return;
+    }
+    case "PKG-LITERAL":
     case "SDK-10":
     case "PKG-CLEAR": {
-      const clear = id === "PKG-CLEAR";
-      const q = clear ? "zz-no-such-package-449231" : "ABC";
-      a.search = await search(q);
+      const literal = id === "PKG-LITERAL";
+      const clear = literal || id === "PKG-CLEAR";
+      const q = literal
+        ? "QeMu.*[X]"
+        : clear
+          ? "zz-no-such-package-449231"
+          : "ABC";
+      a.search = await search(literal ? "  " + q + "  " : q);
       if (clear) {
         assert.deepEqual(a.search.rows, []);
         assert.equal(
@@ -679,11 +717,16 @@ export async function exercise(id: string, a: any) {
         await profile.setText("generic");
         await profile.confirm();
         await notice(/No toolchains|Failed to create venv/, a);
-        a.query = JSON.parse(fs.readFileSync(join(dir,"empty-result"),"utf8"));
-        assert.equal(a.notices.at(-1), "No toolchains are available on the current host.");
-        assert.doesNotMatch(fs.readFileSync(cfg.calls,"utf8"), /"venv"/);
+        a.query = JSON.parse(
+          fs.readFileSync(join(dir, "empty-result"), "utf8"),
+        );
+        assert.equal(
+          a.notices.at(-1),
+          "No toolchains are available on the current host.",
+        );
+        assert.doesNotMatch(fs.readFileSync(cfg.calls, "utf8"), /"venv"/);
       } finally {
-        fs.rmSync(marker, {force:true});
+        fs.rmSync(marker, { force: true });
       }
       return;
     }
@@ -694,7 +737,7 @@ export async function exercise(id: string, a: any) {
       try {
         await install(id, a);
       } finally {
-        fs.rmSync(marker, {force:true});
+        fs.rmSync(marker, { force: true });
       }
       return;
     }

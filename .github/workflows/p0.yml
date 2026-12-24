@@ -4,11 +4,17 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core, monitor, report]
+        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core, monitor, depth, report]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA or report run ID
         default: latest
+      reference:
+        description: Comparison extension tag for depth
+        default: '0.1.8'
+      alternate:
+        description: Second Ruyi tag for depth
+        default: '0.56.0-beta.20261217'
       module:
         default: all
       backend:
@@ -28,8 +34,16 @@ concurrency:
   group: regression-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.mode == 'auto' || inputs.mode == 'force') && 'auto' || format('{0}-{1}-{2}-{3}-{4}-{5}', inputs.mode, inputs.backend, inputs.version, inputs.module, inputs.case_id, inputs.ruyi_version) }}
   cancel-in-progress: false
 jobs:
+  depth:
+    if: inputs.mode == 'depth'
+    uses: ./.github/workflows/depth.yml
+    with:
+      version: ${{ inputs.version }}
+      reference: ${{ inputs.reference }}
+      cli: ${{ inputs.ruyi_version }}
+      alternate: ${{ inputs.alternate }}
   manual:
-    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'report' && !contains(fromJSON('["auto","force","plan","dev","compat","core","monitor"]'), inputs.mode)
+    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'depth' && inputs.mode != 'report' && !contains(fromJSON('["auto","force","plan","dev","compat","core","monitor"]'), inputs.mode)
     uses: ./.github/workflows/suite.yml
     with:
       mode: ${{ inputs.mode }}

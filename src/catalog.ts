@@ -17,6 +17,8 @@ const host = {
 };
 
 const extra = [
+  ["PKG-ABORT", "explore", "搜索 qemu 后改写搜索框并取消，再次打开", "列表、提示和预填值保持原搜索", "real"],
+  ["PKG-LITERAL", "explore", "搜索含空格、大小写和通配符的不存在包名，然后清空", "按字面匹配且去掉首尾空白，清空后恢复分类", "real"],
   ["BETA-EMPTY", "explore", "创建虚拟环境并选择 generic，无可用工具链", "显示无工具链错误并停止创建", "fixture"],
   ["BETA-CANCEL", "explore", "安装 gcc 后点击进度通知中的 Cancel", "模拟安装进程提前结束", "fixture"],
   ["BETA-COUNT", "explore", "展开 emulator 和 board-util", "英文包数和版本数使用正确单复数", "fixture"],

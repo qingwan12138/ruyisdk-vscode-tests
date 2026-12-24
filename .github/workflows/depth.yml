@@ -1,0 +1,62 @@
+name: Release depth
+on:
+  workflow_call:
+    inputs:
+      version: {type: string, required: true}
+      reference: {type: string, required: true}
+      cli: {type: string, required: true}
+      alternate: {type: string, required: true}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    outputs:
+      depth: ${{ steps.plan.outputs.depth }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run checks
+      - id: plan
+        env:
+          VERSION: ${{ inputs.version }}
+          REF_VERSION: ${{ inputs.reference }}
+          CLI: ${{ inputs.cli }}
+          ALT: ${{ inputs.alternate }}
+        run: node dist/depthPlan.js "$VERSION" "$REF_VERSION" "$CLI" "$ALT"
+  pairs:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        item: ${{ fromJSON(needs.plan.outputs.depth).pairs }}
+    uses: ./.github/workflows/linux.yml
+    with:
+      version: ${{ matrix.item.ext }}
+      ruyi_version: ${{ matrix.item.ruyi }}
+      distro: ${{ matrix.item.distro }}
+      profile: ${{ matrix.item.profile }}
+      prefix: ${{ matrix.item.prefix }}
+  edge:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        item: ${{ fromJSON(needs.plan.outputs.depth).edge }}
+    uses: ./.github/workflows/suite.yml
+    with:
+      version: ${{ inputs.version }}
+      ruyi_version: ${{ inputs.cli }}
+      mode: ${{ matrix.item.mode }}
+      case_id: ${{ matrix.item.id }}
+      backend: real
+      label: edge-${{ matrix.item.id }}
