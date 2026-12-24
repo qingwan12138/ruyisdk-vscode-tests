@@ -135,20 +135,17 @@ function main() {
       status === "failed"
         ? matchIssues(reason, issues).map((i) => i.number)
         : [];
+    const fix = n ? fixes[n] : undefined;
+    const inclusion =
+      fix && issues.find((i) => i.number === n)?.state === "closed"
+        ? ancestry(fix, t.ext)
+        : "unknown";
     const action =
       status !== "failed"
         ? ""
         : !issues.length || (n && !issues.some((i) => i.number === n))
           ? "unknown"
-          : reviewAction(
-              reason,
-              issues,
-              n &&
-                fixes[n] &&
-                issues.find((i) => i.number === n)?.state === "closed"
-                ? ancestry(fixes[n], t.ext)
-                : "unknown",
-            );
+          : reviewAction(reason, issues, inclusion);
     let draft = "";
     if (action === "new" || action === "recheck") {
       draft = (n ? "check-" + n : t.id) + "-" + t.ext + "-" + t.cli + ".md";
@@ -186,6 +183,8 @@ function main() {
       stability,
       action,
       candidates,
+      fix,
+      inclusion,
       draft,
       issue: n ? upstream + n : "",
     };

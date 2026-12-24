@@ -1195,3 +1195,12 @@ test("history excludes current, later, duplicated and unrelated keys", () => {
   assert.equal(trend(["blocked", "passed"]).label, "含非业务结果");
   assert.equal(trend(Array(13).fill("passed")).samples, 10);
 });
+
+import { fixes } from "./fixes";
+test("closed progress issue is historical before PR 306 and requires review if it recurs", () => {
+  const index = [{ number: 304, title: "progress", state: "closed" as const }];
+  assert.equal(fixes[304], "e4ead036d214189c9dfc2987320b1b0157c4736f");
+  assert.equal(reviewAction("已知特征 #304", index, "absent"), "historical");
+  assert.equal(reviewAction("已知特征 #304", index, "included"), "recheck");
+  assert.equal(reviewAction("已知特征 #304", index, "unknown"), "unknown");
+});

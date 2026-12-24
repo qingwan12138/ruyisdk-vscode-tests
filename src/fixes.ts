@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import semver from "semver";
 // Upstream merge commits. Match the symptom independently before consulting ancestry.
 export const fixes: Record<number, string> = {
+  304: "e4ead036d214189c9dfc2987320b1b0157c4736f", // PR #306
   270: "d70a13a71717de68e0d236df04e8178f034a1d7b",
   271: "e8ef7a6a607ea32b88e24bb9d7c03c7acd8ffe60",
   272: "f6a0d171d8e02524bd99d13b9fbf9147e2cabe3e",
