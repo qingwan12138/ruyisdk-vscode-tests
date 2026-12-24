@@ -5,6 +5,7 @@ import { classify, hasWlink } from "./analyze";
 import { reviewAction, signatureNumber, matchIssues } from "./publish";
 import { ancestry, fixes } from "./fixes";
 import { formatDraft } from "./draft";
+import { trend } from "./trend";
 import { depthPlan } from "./depthPlan";
 
 type Plan = ReturnType<typeof depthPlan>;
@@ -65,7 +66,6 @@ export function verified(t: Target, r: any, run: string, revision: string) {
     r.cases[0].id === t.id
   );
 }
-import { trend } from "./trend";
 type Snapshot = { run: string; states: Record<string, string> };
 const key = (t: Target) => [t.platform, t.ext, t.cli, t.mode, t.id].join("/");
 export function historyFor(run: string, history: Snapshot[], k: string) {
@@ -212,6 +212,9 @@ function main() {
     new: "审核草稿",
     recheck: "疑似复发",
   };
+  const common = ["HOST", "PKG-271", "CLI-PKG", "PKG-04"];
+  const ratio = (items: typeof rows) =>
+    items.filter((i) => i.status === "passed").length + "/" + items.length;
   const md = [
     "# 跨平台与版本交叉验收",
     "[原始运行](" + actions + run + ") · " + sha + "\n",
@@ -227,6 +230,67 @@ function main() {
       ? "已读取上游 Issue，匹配结果仅供审核。"
       : "上游索引缺失，停止生成新草稿。",
     "稳定性按同平台、插件、CLI、模式和用例的最近十个独立批次计算。变化不等于脚本不稳定。CLI-PKG 仅测试 CLI。",
+
+    "",
+    "## Ubuntu 24.04 相同四项对照",
+    "仅比较共同用例，主组合的数据来自扩展组。下表不重复计入总数。",
+    "",
+    "|插件|Ruyi|" + common.join("|") + "|通过|",
+    "|---|---|---|---|---|---|---|",
+    ...plan.pairs.map((p) => {
+      const items = rows.filter(
+        (r) =>
+          r.platform === "ubuntu-24.04" &&
+          r.artifact.startsWith(p.prefix) &&
+          common.includes(r.id),
+      );
+      assert.equal(items.length, 4);
+      return (
+        "|" +
+        [
+          p.ext,
+          p.ruyi,
+          ...common.map((id) => items.find((r) => r.id === id)!.status),
+          ratio(items),
+        ].join("|") +
+        "|"
+      );
+    }),
+    "",
+    "## 主组合各环境",
+    "",
+    "|环境|通过|未通过项|",
+    "|---|---|---|",
+    ...[
+      ...new Set(
+        rows
+          .filter((r) => r.artifact.startsWith(plan.pairs[0].prefix))
+          .map((r) => r.platform),
+      ),
+    ].map((name) => {
+      const items = rows.filter(
+        (r) =>
+          r.platform === name && r.artifact.startsWith(plan.pairs[0].prefix),
+      );
+      return (
+        "|" +
+        [
+          name,
+          ratio(items),
+          items
+            .filter((r) => r.status !== "passed")
+            .map((r) => r.id + " " + r.status)
+            .join("、") || "—",
+        ].join("|") +
+        "|"
+      );
+    }),
+    "",
+    "## 异常和边界用例通过 " +
+      ratio(rows.filter((r) => r.artifact.startsWith("edge-"))),
+    "",
+    "## 逐项证据",
+    "",
     "|环境|插件|Ruyi|用例|结果|原因|通过/样本|趋势|审核|",
     "|---|---|---|---|---|---|---|---|---|",
     ...rows.map(
