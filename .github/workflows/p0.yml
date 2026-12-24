@@ -42,9 +42,6 @@ jobs:
     uses: ./.github/workflows/depth.yml
     with:
       version: ${{ inputs.version }}
-      depth_run:
-        description: Original depth run ID for depth-report only
-        required: false
       source: ${{ inputs.mode == 'depth-report' && (inputs.depth_run || 'missing') || '' }}
       reference: ${{ inputs.reference }}
       cli: ${{ inputs.ruyi_version }}
