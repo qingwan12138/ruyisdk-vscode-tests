@@ -42,7 +42,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: linux-${{ inputs.prefix }}-${{ github.ref }}-${{ inputs.distro || 'all' }}-${{ inputs.profile || 'smoke' }}-${{ inputs.case_id }}
+  group: linux-${{ inputs.prefix }}-${{ inputs.version }}-${{ inputs.ruyi_version }}-${{ github.ref }}-${{ inputs.distro || 'all' }}-${{ inputs.profile || 'smoke' }}-${{ inputs.case_id }}
   cancel-in-progress: false
 env:
   VERSION: ${{ inputs.version || 'latest' }}

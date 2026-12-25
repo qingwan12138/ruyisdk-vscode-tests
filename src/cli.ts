@@ -155,7 +155,13 @@ async function main() {
   fs.mkdirSync(cache, { recursive: true });
   fs.mkdirSync("reports", { recursive: true });
   const out = fs.mkdtempSync(resolve("reports", "p1-" + mode + "-"));
-  const dir = fs.mkdtempSync(join(tmpdir(), "p0-"));
+  // macOS /tmp is a symlink. Keep plugin host and Ruyi's resolved index under the same real root.
+  const dir = fs.mkdtempSync(
+    join(
+      process.platform === "darwin" ? fs.realpathSync(tmpdir()) : tmpdir(),
+      "p0-",
+    ),
+  );
   const log = join(out, "raw.log");
   fs.writeFileSync(log, "");
   const started = Date.now();
@@ -408,7 +414,10 @@ async function main() {
       "chat.disableAIFeatures": true,
     };
     fs.mkdirSync(workspace);
-    const compiler = "gnu-plct-rv64ilp32-elf";
+    const compiler =
+      process.platform === "darwin" && includes("VENV-02")
+        ? "gnu-ruyisdk"
+        : "gnu-plct-rv64ilp32-elf";
     let setupError: string | undefined;
     if (includes("VENV-309")) {
       try {

@@ -251,12 +251,13 @@ async function install(id: string, a: any) {
       })
       .perform();
     await item.click();
+    const modifier = process.platform === "darwin" ? Key.META : Key.CONTROL;
     await browser.driver
       .actions()
-      .keyDown(Key.CONTROL)
+      .keyDown(modifier)
       .sendKeys("k")
       .sendKeys("i")
-      .keyUp(Key.CONTROL)
+      .keyUp(modifier)
       .perform();
     a.tip = await browser.driver.wait(
       async () => {
