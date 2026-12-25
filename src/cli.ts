@@ -400,6 +400,20 @@ async function main() {
     fs.mkdirSync(workspace);
     const compiler = "gnu-plct-rv64ilp32-elf";
     let setupError: string | undefined;
+    if (includes("VENV-309")) {
+      try {
+        for (const name of ["gnu-upstream", "gnu-milkv-milkv-duo-bin"])
+          run(
+            ctx.binary,
+            ["install", "toolchain/" + name],
+            workspace,
+            true,
+            720000,
+          );
+      } catch (error) {
+        setupError = String(error);
+      }
+    }
     if (
       o.backend === "real" &&
       selected.some((c) =>

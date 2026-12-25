@@ -112,10 +112,7 @@ export async function conflict(a: any) {
   const names = ["gnu-upstream", "gnu-milkv-milkv-duo-bin"];
   const cmd = (args: string[]) =>
     spawnSync(cfg.binary, args, { encoding: "utf8", timeout: 300000 });
-  for (const n of names) {
-    const p = cmd(["install", "toolchain/" + n]);
-    if (p.status !== 0) throw new Blocked(n + " " + p.stderr?.slice(-500));
-  }
+  if (cfg.setupError) throw new Blocked(cfg.setupError);
   const trial = cmd([
     "venv",
     "--without-sysroot",
@@ -126,7 +123,7 @@ export async function conflict(a: any) {
     "generic",
     join(cfg.workspace, "conflict"),
   ]);
-  a.control = trial.stderr;
+  a.control = trial.stderr + trial.stdout;
   if (
     !trial.status ||
     !(
@@ -162,6 +159,8 @@ export async function conflict(a: any) {
   a.prompt = await (
     await visible(".quick-input-widget input")
   ).getAttribute("placeholder");
+  if (/emulator/i.test(a.prompt) && !/2 Selected/i.test(a.selection))
+    throw Error("未确认两条工具链均被选中");
   assert.ok(
     !/emulator/i.test(a.prompt) &&
       (/conflict|same target|target tuple/i.test(a.after) ||
