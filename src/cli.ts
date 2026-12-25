@@ -310,6 +310,16 @@ async function main() {
 
     if (process.platform === "linux" || process.platform === "darwin")
       isolate(dir);
+    if (o.backend === "real" && selected.some((c) => c.id === "NEWS-06")) {
+      process.env.XDG_CACHE_HOME = join(dir, "home", "isolated-news-cache");
+      fs.mkdirSync(process.env.XDG_CACHE_HOME, { recursive: true });
+    }
+    if (
+      process.platform === "darwin" &&
+      o.backend === "real" &&
+      selected.some((c) => c.id === "NEWS-02")
+    )
+      delete process.env.XDG_CACHE_HOME;
     const ctx = backend(tools, report, o["ruyi-version"] ?? "0.55.0");
     const { ruyi, expected } = ctx;
     for (const c of report.cases) {

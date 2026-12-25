@@ -1,4 +1,7 @@
 import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import { join, dirname, relative, isAbsolute } from "node:path";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { EditorView, Key, By, InputBox } from "vscode-extension-tester";
 import { browser, cfg, frame, visible } from "./pages";
@@ -149,6 +152,32 @@ export async function news(id: string, a: any) {
   );
   if (!target) throw new Blocked("缺少未读双语文章");
   a.ord = target.ord;
+  // Mark only the temporary index copy. A network fallback cannot know this nonce.
+  if (id === "NEWS-06" || (process.platform === "darwin" && id === "NEWS-02")) {
+    const home = join(dirname(cfg.workspace), "home");
+    const base =
+      process.platform === "darwin"
+        ? join(home, "Library", "Caches")
+        : join(home, "isolated-news-cache");
+    const folder = join(base, "ruyi", "repos", "ruyisdk", "news");
+    if (!fs.existsSync(folder))
+      throw new Blocked("隔离缓存缺少新闻目录 " + folder);
+    assert.match(target.id, /^[a-zA-Z0-9_.-]+$/);
+    a.cacheProbe = { path: relative(home, folder), markers: {} };
+    for (const locale of ["zh_CN", "en_US"]) {
+      const file = join(folder, target.id + "." + locale + ".md");
+      if (!fs.existsSync(file)) throw new Blocked("缺少缓存原文 " + locale);
+      const rel = relative(fs.realpathSync(home), fs.realpathSync(file));
+      assert.ok(
+        !rel.startsWith("..") &&
+          !isAbsolute(rel) &&
+          fs.statSync(file).nlink === 1,
+      );
+      const marker = randomUUID().replaceAll("-", "");
+      a.cacheProbe.markers[locale] = marker;
+      fs.appendFileSync(file, "\n\n" + marker + "\n");
+    }
+  }
   await frame(async () => {
     const sel = '.card[data-no="' + target.ord + '"]';
     // Observe the synchronous post-click state before VS Code changes editors.
@@ -178,9 +207,18 @@ export async function news(id: string, a: any) {
       await click('.lang-btn[data-locale="' + locale + '"]');
       await visible('.lang-btn.active[data-locale="' + locale + '"]');
       a[locale] = await (await visible("#content")).getText();
-      assert.ok(a[locale].length > 20);
+      const marker = a.cacheProbe?.markers[locale];
+      if (marker)
+        assert.ok(
+          a[locale].includes(marker),
+          "#294 未读到隔离缓存中的 " + locale + " 原文",
+        );
+      assert.ok(a[locale].replace(marker ?? "", "").trim().length > 20);
     }
-    assert.notEqual(a.zh_CN, a.en_US);
+    assert.notEqual(
+      a.zh_CN.replace(a.cacheProbe?.markers.zh_CN ?? "", "").trim(),
+      a.en_US.replace(a.cacheProbe?.markers.en_US ?? "", "").trim(),
+    );
     assert.match(a.zh_CN, /[\u4e00-\u9fff]/);
   });
   a.read = cli().find((r) => r.ord === target.ord)?.is_read;

@@ -18,6 +18,7 @@ const mapped: Record<number, string> = {
   271: "PKG-271",
   272: "PKG-272",
   273: "SDK-16",
+  294: "NEWS-06",
   295: "VENV-05",
   297: "BETA-COUNT",
   304: "SDK-DOWNLOAD",
@@ -167,7 +168,7 @@ function pages(path: string) {
 }
 export function rechecks(rows: Ticket[], history: Receipt[], manual?: number) {
   return rows.flatMap((x) => {
-    if (!x.target || x.target.mode !== "ui") return [];
+    if (!x.target || !["ui", "offline"].includes(x.target.mode)) return [];
     if (
       manual
         ? manual !== x.number

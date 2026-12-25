@@ -69,6 +69,9 @@ export function receipt(
         /^[a-f0-9]{64}$/.test(r.ruyi.sha256))) &&
     (c.status !== "passed" ||
       (r.exitCode === 0 &&
+        (check.number !== 294 ||
+          (!!c.actual?.cacheProbe?.markers?.zh_CN &&
+            !!c.actual?.cacheProbe?.markers?.en_US)) &&
         (check.number !== 295 || c.actual?.multi?.length === 2)));
   const status = valid ? c.status : "unverified";
   const key = check.backend === "fixture" ? "fixture" : cli;
