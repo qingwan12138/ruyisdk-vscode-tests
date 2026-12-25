@@ -408,6 +408,7 @@ jobs:
       - name: Check offline dashboard in Chrome
         run: |
           source_run=$(jq -er '.run' reports/input/p2-verdict/verdict.json)
+          node web/check.cjs reports/site/index.html "$source_run"
           google-chrome --headless --disable-gpu --no-sandbox --dump-dom "file://$PWD/reports/site/index.html#$source_run" > "$RUNNER_TEMP/dashboard.html"
           grep -Fq '<option>专项' "$RUNNER_TEMP/dashboard.html" || grep -Fq '<option>完整矩阵' "$RUNNER_TEMP/dashboard.html"
           if jq -e '(.releases // []) | length > 0' reports/input/p2-plan/plan.json; then

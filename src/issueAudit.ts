@@ -102,16 +102,16 @@ if (require.main === module) {
     receipt(
       check,
       fs
-        .globSync(
-          "reports/checks/issue-check-" + check.number + "/**/report.json",
-        )
-        .map((p) => JSON.parse(fs.readFileSync(p, "utf8"))),
+        .globSync("reports/checks/**/report.json")
+        .map((p) => JSON.parse(fs.readFileSync(p, "utf8")))
+        .filter((r) => r.requested?.case === check.id),
       history,
       process.env.GITHUB_RUN_ID!,
       process.env.VERSION!,
       process.env.CLI!,
     ),
   );
+  console.log(rows);
   const seen = new Map<number, number>();
   fs.writeFileSync(
     file,
