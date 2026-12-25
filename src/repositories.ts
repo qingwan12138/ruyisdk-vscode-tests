@@ -202,22 +202,10 @@ export async function mirrorInstall(a: any) {
       }
     }, 5000);
     const spec = "board-util/wlink(==" + cfg.expected.versions.at(-1) + ")";
-    async function install(key: string, repo: string) {
-      const stage = (a[key] = { sources: active() } as any);
-      assert.deepEqual(
-        stage.sources.map((s: any) => s.id),
-        [repo],
-      );
-      stage.output = cli("install", spec);
-      stage.installed = query("list", "--name-contains", "wlink")
-        .find((p) => p.name === "wlink")
-        .vers.filter((v: any) => v.is_installed)
-        .map((v: any) => v.semver);
-      assert.deepEqual(stage.installed, [cfg.expected.versions.at(-1)]);
-      // An external install does not invalidate the extension's package cache.
+    async function refreshIndex() {
       const start = fs.readFileSync(cfg.calls, "utf8").length;
       await action("Update Package Manager Index");
-      stage.refresh = await browser.driver.wait(
+      return await browser.driver.wait(
         () => {
           const calls = fs
             .readFileSync(cfg.calls, "utf8")
@@ -239,6 +227,21 @@ export async function mirrorInstall(a: any) {
         45000,
         "外部安装后未观察到插件成功更新索引并重新列包",
       );
+    }
+    async function install(key: string, repo: string) {
+      const stage = (a[key] = { sources: active() } as any);
+      assert.deepEqual(
+        stage.sources.map((s: any) => s.id),
+        [repo],
+      );
+      stage.output = cli("install", spec);
+      stage.installed = query("list", "--name-contains", "wlink")
+        .find((p) => p.name === "wlink")
+        .vers.filter((v: any) => v.is_installed)
+        .map((v: any) => v.semver);
+      assert.deepEqual(stage.installed, [cfg.expected.versions.at(-1)]);
+      // An external install does not invalidate the extension's package cache.
+      stage.refresh = await refreshIndex();
       await action("Clear Package Search");
       await stable((s) => !s.message && s.rows.length > 0);
       stage.search = await search("wlink");
@@ -270,7 +273,7 @@ export async function mirrorInstall(a: any) {
     cli("repo", "add", "mirror", url, "--branch", "main", "--priority", "11");
     try {
       cli("repo", "disable", "ruyisdk");
-      await action("Update Package Manager Index");
+      a.switchRefresh = await refreshIndex();
       await notice(
         /Package index updated successfully|Failed to update package index/,
         a,

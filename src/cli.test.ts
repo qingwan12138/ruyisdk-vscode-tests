@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { downloadTarget } from "./downloadTarget";
 import { spawnSync } from "node:child_process";
 import { install, notify } from "./progress";
@@ -98,12 +99,30 @@ const operations: Record<string, (e: any) => Promise<void>> = {
     if (p.status !== 0)
       throw new Blocked("curl 安装失败 " + p.stderr.slice(-300));
     const cache = join(process.env.XDG_CACHE_HOME!, "ruyi/distfiles");
-    const file = fs
-      .readdirSync(cache)
-      .find(
-        (f) =>
-          f.startsWith(name) && fs.statSync(join(cache, f)).size === e.bytes,
-      );
+    const files = fs.readdirSync(cache);
+    const file = target
+      ? files.find(
+          (f) =>
+            pkg.pm.binary.some(
+              (b: any) =>
+                (b.host === target.host || b.host === "linux/" + target.host) &&
+                b.distfiles.includes(f),
+            ) && fs.statSync(join(cache, f)).size === e.bytes,
+        )
+      : files.find(
+          (f) =>
+            f.startsWith(name) && fs.statSync(join(cache, f)).size === e.bytes,
+        );
+    e.cacheFiles = files;
+    if (target && file) {
+      const sha = pkg.pm.distfiles.find((d: any) => d.name === file)?.checksums
+        ?.sha256;
+      assert.ok(sha, "索引缺少选定文件摘要");
+      e.sha256 = createHash("sha256")
+        .update(fs.readFileSync(join(cache, file)))
+        .digest("hex");
+      assert.equal(e.sha256, sha);
+    }
     assert.ok(file);
     e.file = file;
     e.actualBytes = fs.statSync(join(cache, file)).size;
