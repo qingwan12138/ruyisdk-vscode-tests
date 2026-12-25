@@ -13,11 +13,15 @@ RUN if [ -f /etc/arch-release ]; then \
         ca-certificates curl git unzip xz bzip2 tar gzip python3 binutils procps-ng which shadow \
         gtk3 nss libXScrnSaver mesa-libgbm libxkbcommon libxshmfence alsa-lib libdrm libsecret libnotify dejavu-fonts; \
     else \
+      for attempt in 1 2 3; do \
       dnf -y install --setopt=install_weak_deps=False \
         ca-certificates git unzip xz bzip2 tar gzip python3 binutils procps-ng which shadow-utils \
         gtk3 nss libXScrnSaver mesa-libgbm libxkbcommon libxshmfence alsa-lib libdrm \
         libsecret libnotify xorg-x11-server-Xvfb xorg-x11-xauth dejavu-sans-fonts \
-        && (command -v curl || dnf -y install curl); \
+        && (command -v curl || dnf -y install curl) && break; \
+      [ "$attempt" -lt 3 ] || exit 1; \
+      echo "Retry Fedora dependencies after dnf failure ($attempt/3)"; sleep $((attempt * 15)); \
+      done; \
     fi
 ARG RUN_UID
 RUN useradd -m -o -u "$RUN_UID" -s /bin/bash tester
