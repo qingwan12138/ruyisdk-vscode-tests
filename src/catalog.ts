@@ -17,6 +17,13 @@ const host = {
 };
 
 const extra = [
+  ["BUILD-307","explore","隔离 Bash 后激活真实环境构建 C 项目","sh 生成 RISC-V 产物或明确提示依赖 Bash","real"],
+  ["SDK-308","explore","搜索激活和停用虚拟环境命令","侧栏操作不出现在命令面板","real"],
+  ["VENV-309","explore","选择两种目标元组相同的已安装工具链","在选择阶段拒绝冲突","real"],
+  ["PKG-310","explore","CLI 对照后在添加仓库向导留空 URL","成功注册仅本地路径的仓库","real"],
+  ["SDK-311","explore","在开发板文档选择正文并右键复制","Copy 可见且粘贴结果与选区一致","real"],
+  ["PKG-312","explore","取消真实软件包安装","明确反馈取消且未安装","real"],
+  ["PKG-313","explore","对比安装前、安装中及安装后版本行","下载期间显示忙状态，结束后 CLI 和树均已安装","real"],
   ["PKG-ABORT", "explore", "搜索 qemu 后改写搜索框并取消，再次打开", "列表、提示和预填值保持原搜索", "real"],
   ["PKG-LITERAL", "explore", "搜索含空格、大小写和通配符的不存在包名，然后清空", "按字面匹配且去掉首尾空白，清空后恢复分类", "real"],
   ["BETA-EMPTY", "explore", "创建虚拟环境并选择 generic，无可用工具链", "显示无工具链错误并停止创建", "fixture"],

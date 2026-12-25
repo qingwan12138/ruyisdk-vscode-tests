@@ -33,6 +33,8 @@ export function classify(c: any, raw = "", cliHasWlink = false) {
   if (limited(c.id, c.status, msg, c.actual?.upstream ?? ""))
     return "GitHub 限流";
   if (c.status === "failed") {
+    const issue=c.id?.match(/-(30[789]|31[0-3])$/)?.[1];
+    if(issue && msg.includes("#"+issue+" "))return "已知特征 #"+issue;
     if (
       (c.id === "SDK-DOWNLOAD" ||
         (c.id === "SDK-07" &&
@@ -114,7 +116,7 @@ export type Finding = {
 // Only merge explicit, shared signatures in the same environment.
 function signature(f: Finding) {
   const issue = f.reason.match(
-    /^(?:历史特征|已知特征) (#271|#272|#304)(?:（|$)/,
+    /^(?:历史特征|已知特征) (#271|#272|#304|#30[789]|#31[0-3])(?:（|$)/,
   )?.[1];
   return issue ?? (f.reason === "版本提示重复 Ruyi" ? f.reason : undefined);
 }

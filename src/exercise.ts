@@ -1,3 +1,4 @@
+import { palette, localRepo, conflict, board } from "./betaIssues";
 import { downloadTarget } from "./downloadTarget";
 import { execFileSync } from "node:child_process";
 import { TransferWatch, maxTransferMs } from "./transferWatch";
@@ -177,7 +178,7 @@ async function compareError(a: any, op: string) {
 
 async function install(id: string, a: any) {
   const real = cfg.backend === "real",
-    transfer = id === "SDK-DOWNLOAD",
+    transfer = ["SDK-DOWNLOAD","PKG-312","PKG-313"].includes(id),
     desc = id === "BUILD-DESC" || transfer;
   const offline = id === "PKG-03" && cfg.mode === "offline";
   const mac = id === "PKG-MAC";
@@ -304,8 +305,40 @@ async function install(id: string, a: any) {
   const stderrFile = join(cfg.out, "install.stderr");
   if (transfer && fs.existsSync(stderrFile))
     fs.renameSync(stderrFile, join(cfg.out, "before-download.stderr"));
+  if(id==="PKG-313")a.beforeButton=await button.getAttribute("outerHTML");
   await button.click();
   await notice(/Install .*\?/, a, "Install");
+  if(id==="PKG-312"){
+    await notice(/Installing|Starting installation/i,a,"Cancel",12000);
+    await notice(/Failed to install package|Successfully installed|cancell?ed/i,a);
+    const outcome=a.notices.at(-1);
+    await fs.promises.writeFile(join(cfg.out,"cancel.png"),await browser.driver.takeScreenshot(),"base64");
+    if(/Failed to install/.test(outcome)){
+      await details(a,/Failed to install package/,"Command cancelled");
+      assert.fail("#312 主动取消显示安装失败");
+    }
+    assert.match(outcome,/cancell?ed/i);
+    a.after=query("list","--name-contains",name).find(r=>r.name===name)?.vers.filter((v:any)=>v.is_installed);
+    assert.deepEqual(a.after,[]);
+    return;
+  }
+  if(id==="PKG-313"){
+    await notice(/Installing|Starting installation/i,a);
+    const row=await pane.findItem(version);
+    if(!row)throw new Blocked("安装中未定位版本行");
+    await browser.driver.actions().move({origin:row}).perform();
+    a.during=await row.getAttribute("outerHTML");
+    fs.writeFileSync(join(cfg.out,"during.png"),await browser.driver.takeScreenshot(),"base64");
+    if(!fs.existsSync(stderrFile)||!fs.readFileSync(stderrFile,"utf8").length) a.early=true;
+    const installAction=await row.getActionButton("Install Package");
+    a.action=await installAction?.getAttribute("outerHTML");
+    a.busy=!installAction||/installing|codicon-loading|codicon-modifier-spin|aria-busy="true"/i.test(a.during)||/aria-disabled="true"/.test(a.action??"");
+    a.stillRunning=false;
+    for(const n of await new Workbench().getNotifications()){
+      const text=await n.getMessage();
+      if(text.includes(name)&&/Installing|Starting installation|Downloaded/i.test(text))a.stillRunning=true;
+    }
+  }
   if (id === "BETA-CANCEL") {
     const dir = dirname(cfg.ruyi);
     const pidFile = join(dir, "install.pid");
@@ -401,6 +434,11 @@ async function install(id: string, a: any) {
     await stable((s) => s.rows.includes(name));
     a.label = await (await pane.findItem(name))!.getText();
     assert.match(a.label, /1\/\d+ installed/);
+    if(id==="PKG-313"){
+      if(!a.stillRunning)throw new Blocked("没有观测到安装中通知");
+      assert.ok(a.busy,"#313 安装中仍显示可用安装按钮");
+      return;
+    }
     a.rawProgress = fs
       .readFileSync(join(cfg.out, "download.stderr"), "utf8")
       .split(/\r?\n/)
@@ -825,6 +863,13 @@ export async function exercise(id: string, a: any) {
     case "BUILD-01":
     case "BUILD-02":
     case "PKG-03":
+    case "SDK-308":return palette(a);
+    case "SDK-311":return board(a);
+    case "PKG-310":return localRepo(a);
+    case "VENV-309":return conflict(a);
+    case "BUILD-307":return venv(id,a);
+    case "PKG-312":
+    case "PKG-313":
     case "SDK-DOWNLOAD":
     case "PKG-MAC":
     case "PKG-04":

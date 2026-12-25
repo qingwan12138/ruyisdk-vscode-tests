@@ -1227,8 +1227,8 @@ test("a preview alone gets all main cases without mixing pinned controls or comp
     ["0.1.9-beta.1"],
   );
   const cases = expectedTasks(p).flatMap(expectedCases);
-  assert.equal(cases.length, 66);
-  assert.equal(new Set(cases.map((c) => c.id)).size, 57);
+  assert.equal(cases.length, 73);
+  assert.equal(new Set(cases.map((c) => c.id)).size, 64);
   assert.equal(p.cross?.length, 3);
   assert.ok(cases.some((c) => c.id === "PKG-ABORT"));
   assert.ok(
@@ -1248,7 +1248,7 @@ test("new CLI alone schedules a real full target independently of development pr
     p.releases?.map((t) => t.cli),
     [releasePair.preview],
   );
-  assert.equal(expectedTasks(p).flatMap(expectedCases).length, 66);
+  assert.equal(expectedTasks(p).flatMap(expectedCases).length, 73);
   const q = expandedPlan(
     Object.fromEntries(
       [...Object.keys(p.seen), ...p.keys].map((k) => [k, "3"]),
@@ -1270,7 +1270,7 @@ test("concurrent release jobs cannot share an artifact or an execution key", () 
   const ids = tasks.flatMap((t) =>
     expectedCases(t).map((c) => [t.name, t.backend, t.mode, c.id].join("/")),
   );
-  assert.equal(ids.length, 198);
+  assert.equal(ids.length, 219);
   assert.equal(new Set(ids).size, ids.length);
   const pairs = [...p.releases!, ...p.cross!].map(
     (t) => t.version + "/" + t.cli,

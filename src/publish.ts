@@ -49,7 +49,7 @@ const write = (file: string, obj: unknown) =>
 const key = (r: Row) => [r.id, r.mode, r.backend].join("/");
 export function signatureNumber(reason: string) {
   const number =
-    Number(reason.match(/^(?:已知|历史)特征 #(271|272|304)\b/)?.[1]) ||
+    Number(reason.match(/^(?:已知|历史)特征 #(271|272|304|30[789]|31[0-3])\b/)?.[1]) ||
     (
       { "版本提示重复 Ruyi": 273, 下载总量与悬浮提示不一致: 270 } as Record<
         string,
