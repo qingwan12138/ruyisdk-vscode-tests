@@ -186,15 +186,17 @@ async function install(id: string, a: any) {
   const mac = id === "PKG-MAC";
   if (mac && (process.platform !== "darwin" || process.arch !== "arm64"))
     throw new Blocked("需要 macOS ARM64");
-  const selected = transfer
-    ? downloadTarget(
-        ["emulator", "toolchain"].flatMap((category) =>
-          query("list", "--category-is", category),
-        ),
-        process.arch,
-      )
-    : undefined;
+  const selected =
+    transfer || (offline && process.arch === "arm64")
+      ? downloadTarget(
+          ["emulator", "toolchain"].flatMap((category) =>
+            query("list", "--category-is", category),
+          ),
+          process.arch,
+        )
+      : undefined;
   if (selected) a.downloadTarget = selected;
+  if (offline && selected) a.offlineTarget = selected;
   const name =
     selected?.name ??
     (mac

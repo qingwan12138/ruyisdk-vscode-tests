@@ -624,7 +624,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
           "node_modules/mocha/bin/mocha.js",
           "--fail-zero",
           "--timeout",
-          "120000",
+          includes("NEWS-02") || includes("SDK-05") ? "210000" : "120000",
           "dist/ui.test.js",
         ]
       : ["node_modules/@vscode/test-cli/out/bin.mjs", "--fail-zero"];

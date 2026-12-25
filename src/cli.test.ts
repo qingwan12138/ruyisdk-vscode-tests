@@ -1,3 +1,4 @@
+import { downloadTarget } from "./downloadTarget";
 import { spawnSync } from "node:child_process";
 import { install, notify } from "./progress";
 import fs from "node:fs";
@@ -68,7 +69,17 @@ const operations: Record<string, (e: any) => Promise<void>> = {
     }
   },
   async "CLI-CURL"(e) {
-    const name = "qemu-system-riscv-upstream";
+    const target =
+      process.arch === "arm64"
+        ? downloadTarget(
+            ["emulator", "toolchain"].flatMap((category) =>
+              rows("list", "--category-is", category),
+            ),
+            process.arch,
+          )
+        : undefined;
+    if (target) e.downloadTarget = target;
+    const name = target?.name ?? "qemu-system-riscv-upstream";
     const pkg = rows("list", "--name-contains", name)
       .find((r) => r.name === name)
       ?.vers.find((v: any) => v.remarks.includes("latest"));
@@ -79,7 +90,7 @@ const operations: Record<string, (e: any) => Promise<void>> = {
     const p = await install(
       binary,
       workspace,
-      "emulator/" + name + "(==" + pkg.semver + ")",
+      (target?.category ?? "emulator") + "/" + name + "(==" + pkg.semver + ")",
       true,
     );
     fs.writeFileSync(join(out, "curl.stderr"), p.stderr || "");

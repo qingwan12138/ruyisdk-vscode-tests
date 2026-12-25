@@ -214,6 +214,31 @@ export async function mirrorInstall(a: any) {
         .vers.filter((v: any) => v.is_installed)
         .map((v: any) => v.semver);
       assert.deepEqual(stage.installed, [cfg.expected.versions.at(-1)]);
+      // An external install does not invalidate the extension's package cache.
+      const start = fs.readFileSync(cfg.calls, "utf8").length;
+      await action("Update Package Manager Index");
+      stage.refresh = await browser.driver.wait(
+        () => {
+          const calls = fs
+            .readFileSync(cfg.calls, "utf8")
+            .slice(start)
+            .split("\n")
+            .slice(0, -1)
+            .filter(Boolean)
+            .map((x) => JSON.parse(x));
+          const i = calls.findIndex(
+            (x) => x.args.includes("update") && x.exit === 0,
+          );
+          return i >= 0 &&
+            calls
+              .slice(i + 1)
+              .some((x) => x.args.includes("list") && x.exit === 0)
+            ? calls.map((x) => x.args)
+            : false;
+        },
+        45000,
+        "外部安装后未观察到插件成功更新索引并重新列包",
+      );
       await action("Clear Package Search");
       await stable((s) => !s.message && s.rows.length > 0);
       stage.search = await search("wlink");
