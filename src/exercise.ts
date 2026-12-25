@@ -610,7 +610,10 @@ export async function exercise(id: string, a: any) {
       // On macOS extension Home may win startup before VS Code opens its
       // welcome editor. Establish the manual case's starting page, without
       // selecting the extension guide or repeating a failed Home click.
-      if (process.platform === "darwin" && cfg.welcomeStartup) {
+      if (
+        process.platform === "darwin" &&
+        (cfg.welcomeStartup || process.env.SDK08_PREPARE_WELCOME === "1")
+      ) {
         await wb.executeCommand("Help: Welcome");
         await visible(".gettingStarted.showDetails,.gettingStarted.showCategories");
         a.welcomeTabs = await editors.getOpenEditorTitles();

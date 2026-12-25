@@ -20,6 +20,11 @@ on:
         type: string
   workflow_dispatch:
     inputs:
+      sdk08_start:
+        description: macOS SDK-08 only, compare startup without an automatic welcome editor
+        type: choice
+        options: [normal, no-welcome-direct, no-welcome-prepared]
+        default: normal
       distro:
         description: all selects Linux targets. macOS is opt-in.
         type: choice
@@ -44,6 +49,8 @@ env:
   RUYI: ${{ inputs.ruyi_version || '0.55.0' }}
   PROFILE: ${{ inputs.profile || 'smoke' }}
   CASE_ID: ${{ inputs.case_id }}
+  SDK08_SKIP_WELCOME: ${{ (inputs.distro == 'macos-15-arm64' && inputs.case_id == 'SDK-08' && startsWith(inputs.sdk08_start, 'no-welcome-')) && '1' || '0' }}
+  SDK08_PREPARE_WELCOME: ${{ inputs.sdk08_start == 'no-welcome-prepared' && '1' || '0' }}
   RUYI_SOURCE: ${{ github.event.inputs.ruyi_source || 'github' }}
 jobs:
   plan:
