@@ -14,6 +14,7 @@ import {
   InputBox,
   Workbench,
 } from "vscode-extension-tester";
+import { multiVersionToolchain } from "./ruyi";
 import { issueRoute } from "./issueRoute";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -932,14 +933,15 @@ export async function exercise(id: string, a: any) {
     case "VENV-07":
       return venv(id, a);
     case "VENV-05": {
-      const versions = query("list", "--name-contains", "gnu-plct").find(
-        (x) => x.name === "gnu-plct",
-      )?.vers;
-      a.latest = versions?.find((v: any) =>
-        v.remarks.includes("latest"),
-      )?.semver;
-      if (!a.latest || versions.length < 2)
-        throw new Blocked("需要多个版本并标记 latest");
+      const tool = multiVersionToolchain(
+        query("list", "--category-is", "toolchain"),
+        process.platform,
+      );
+      a.latest = tool.latest;
+      a.tool = tool.name;
+      const matches = (text: string) =>
+        text.startsWith(tool.name) &&
+        /^\s*v/.test(text.slice(tool.name.length));
       await wb.executeCommand("RuyiSDK: Create a New Venv");
       const box = await InputBox.create(18000);
       await box.setText("generic");
@@ -950,7 +952,7 @@ export async function exercise(id: string, a: any) {
       );
       const tools = await InputBox.create(5000);
       try {
-        await tools.setText("gnu-plct");
+        await tools.setText(tool.name);
         await browser.driver.wait(async () => {
           a.rows = await Promise.all(
             (
@@ -959,15 +961,9 @@ export async function exercise(id: string, a: any) {
               )
             ).map((el) => el.getText()),
           );
-          return (
-            a.rows.filter((r: string) => /^gnu-plct\s*v/.test(r)).length >= 2
-          );
+          return a.rows.filter(matches).length >= 2;
         }, 6000);
-        assert.ok(
-          a.rows
-            .find((r: string) => /^gnu-plct\s*v/.test(r))
-            .includes("v" + a.latest),
-        );
+        assert.ok(a.rows.find(matches).includes("v" + a.latest));
         const list = async () => {
           const rows = await browser.driver.findElements(
             By.css(".quick-input-widget .monaco-list-row"),
@@ -975,13 +971,13 @@ export async function exercise(id: string, a: any) {
           const items = [];
           for (const row of rows) {
             const text = await row.getText();
-            if (/^gnu-plct\s*v/.test(text)) items.push({ row, text });
+            if (matches(text)) items.push({ row, text });
           }
           return items;
         };
         const options = (await list()).slice(0, 2);
         if (options.length !== 2 || options[0].text === options[1].text)
-          throw new Blocked("缺少两个不同的 gnu-plct 版本");
+          throw new Blocked("缺少两个不同的工具链版本");
         a.multi = [];
         for (const option of options) {
           const current = (await list()).find((x) => x.text === option.text);

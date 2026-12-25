@@ -1522,3 +1522,29 @@ test("both schedules independent full plans, without duplicating the two baselin
   assert.equal(p.cross?.length, 2);
   assert.ok(p.cross?.every((x) => x.version === e.stable));
 });
+
+import { multiVersionToolchain } from "./ruyi";
+test("pick two host-compatible toolchain releases with a latest label", () => {
+  const ok = {
+    name: "gnu-ruyisdk",
+    category: "toolchain",
+    vers: [
+      { semver: "2", remarks: ["latest"] },
+      { semver: "1", remarks: [] },
+    ],
+  };
+  const bad = {
+    ...ok,
+    name: "gnu-plct",
+    vers: [
+      ok.vers[0],
+      { semver: "1", remarks: ["no-binary-for-current-host"] },
+    ],
+  };
+  assert.throws(() => multiVersionToolchain([bad], "darwin"));
+  assert.deepEqual(multiVersionToolchain([bad, ok], "darwin"), {
+    name: ok.name,
+    latest: "2",
+  });
+  assert.throws(() => multiVersionToolchain([bad, ok], "linux"));
+});

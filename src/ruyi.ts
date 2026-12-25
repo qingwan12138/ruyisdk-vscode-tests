@@ -239,3 +239,31 @@ export function verifyCalls(
     "缺少插件调用指定 Ruyi list 的成功记录",
   );
 }
+
+export function multiVersionToolchain(rows: any[], platform: string) {
+  const available = rows
+    .filter((x) => x.category === "toolchain" && Array.isArray(x.vers))
+    .map((x) => ({
+      name: x.name,
+      versions: x.vers.filter(
+        (v: any) => !v.remarks.includes("no-binary-for-current-host"),
+      ),
+    }));
+  const valid = available.filter(
+    (x) =>
+      new Set(x.versions.map((v: any) => v.semver)).size >= 2 &&
+      x.versions.some((v: any) => v.remarks.includes("latest")),
+  );
+  const target =
+    valid.find((x) => x.name === "gnu-plct") ??
+    (platform === "darwin"
+      ? (valid.find((x) => x.name === "gnu-ruyisdk") ?? valid[0])
+      : undefined);
+  if (!target)
+    throw new Blocked("当前主机没有满足多版本和 latest 条件的目标工具链");
+  return {
+    name: target.name as string,
+    latest: target.versions.find((v: any) => v.remarks.includes("latest"))
+      .semver as string,
+  };
+}
