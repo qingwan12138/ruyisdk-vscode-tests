@@ -266,7 +266,15 @@ export async function venv(id: string, a: any) {
       ["-c", '. "$1"', "probe", join(cfg.workspace, "seed/bin/ruyi-activate")],
       { encoding: "utf8" },
     );
-    a.activation = { exit: check.status, stderr: check.stderr };
+    const line = Number(check.stderr?.match(/ruyi-activate: (\d+):/)?.[1]);
+    a.activation = {
+      exit: check.status,
+      stderr: check.stderr,
+      sourceLine: fs
+        .readFileSync(join(cfg.workspace, "seed/bin/ruyi-activate"), "utf8")
+        .split("\n")[line - 1],
+    };
+
     if (
       !a.shell?.includes("missing") ||
       !a.shell.includes("/sh") ||
@@ -317,7 +325,11 @@ export async function venv(id: string, a: any) {
           )
         )
           return;
-        if (!/ruyi-deactivate.*valid identifier/.test(a.activation.stderr))
+        if (!(
+          /ruyi-deactivate.*valid identifier/.test(a.activation.stderr) ||
+          (/Bad function name/.test(a.activation.stderr) &&
+            /ruyi-deactivate/.test(a.activation.sourceLine))
+        ))
           assert.fail("构建失败，请检查实际激活日志");
         assert.fail("#307 无 Bash 时带 venv 构建失败且未明确提示 Bash 依赖");
       }
