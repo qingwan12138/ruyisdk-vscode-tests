@@ -33,8 +33,8 @@ export function classify(c: any, raw = "", cliHasWlink = false) {
   if (limited(c.id, c.status, msg, c.actual?.upstream ?? ""))
     return "GitHub 限流";
   if (c.status === "failed") {
-    const issue=c.id?.match(/-(30[789]|31[0-3])$/)?.[1];
-    if(issue && msg.includes("#"+issue+" "))return "已知特征 #"+issue;
+    const issue = c.id?.match(/-(30[789]|31[0-3])$/)?.[1];
+    if (issue && msg.includes("#" + issue + " ")) return "已知特征 #" + issue;
     if (
       (c.id === "SDK-DOWNLOAD" ||
         (c.id === "SDK-07" &&

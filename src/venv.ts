@@ -254,12 +254,25 @@ export async function venv(id: string, a: any) {
     }, 10000);
     (a.transitions ??= []).push(a.status);
   };
-  if(id==="BUILD-307"){
-    const {spawnSync}=await import("node:child_process");
-    a.shell=spawnSync("sh",["-c","command -v bash || echo missing; command -v sh"],{encoding:"utf8"}).stdout;
-    const check=spawnSync("/bin/sh",["-c",'. "$1"', "probe",join(cfg.workspace,"seed/bin/ruyi-activate")],{encoding:"utf8"});
-    a.activation={exit:check.status,stderr:check.stderr};
-    if(!a.shell?.includes("missing")||!a.shell.includes("/sh")||spawnSync("/bin/bash",["--version"]).status===0)throw new Blocked("未能隔离 Bash");
+  if (id === "BUILD-307") {
+    const { spawnSync } = await import("node:child_process");
+    a.shell = spawnSync(
+      "sh",
+      ["-c", "command -v bash || echo missing; command -v sh"],
+      { encoding: "utf8" },
+    ).stdout;
+    const check = spawnSync(
+      "/bin/sh",
+      ["-c", '. "$1"', "probe", join(cfg.workspace, "seed/bin/ruyi-activate")],
+      { encoding: "utf8" },
+    );
+    a.activation = { exit: check.status, stderr: check.stderr };
+    if (
+      !a.shell?.includes("missing") ||
+      !a.shell.includes("/sh") ||
+      spawnSync("/bin/bash", ["--version"]).status === 0
+    )
+      throw new Blocked("未能隔离 Bash");
   }
   await action("seed", "Activate Venv", true);
   let name = "seed";
@@ -297,9 +310,15 @@ export async function venv(id: string, a: any) {
       );
       await new Workbench().executeCommand("RuyiSDK: Build Project");
       await notice(/Build succeeded|Build failed/, a);
-      if(id==="BUILD-307" && !/Build succeeded/.test(a.notices.at(-1))){
-        if(/bash.*(required|not found|needed|missing)|require.*bash/i.test(a.notices.at(-1)))return;
-        if(!/ruyi-deactivate.*valid identifier/.test(a.activation.stderr))assert.fail("构建失败，请检查实际激活日志");
+      if (id === "BUILD-307" && !/Build succeeded/.test(a.notices.at(-1))) {
+        if (
+          /bash.*(required|not found|needed|missing)|require.*bash/i.test(
+            a.notices.at(-1),
+          )
+        )
+          return;
+        if (!/ruyi-deactivate.*valid identifier/.test(a.activation.stderr))
+          assert.fail("构建失败，请检查实际激活日志");
         assert.fail("#307 无 Bash 时带 venv 构建失败且未明确提示 Bash 依赖");
       }
       assert.match(a.notices.at(-1), /Build succeeded/);

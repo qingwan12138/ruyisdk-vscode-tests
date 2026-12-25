@@ -1216,6 +1216,39 @@ function expandedPlan(seen: Record<string, string>, mode = "auto") {
   expand(p);
   return p;
 }
+test("beta.1 reported issues are scheduled exactly once and require explicit failure evidence", () => {
+  const p = expandedPlan({
+    "0.1.8/0.55.0": "1",
+    "ruyi-preview/0.1.8/0.56.0-beta.20261217": "2",
+  });
+  for (const id of [
+    "BUILD-307",
+    "SDK-308",
+    "VENV-309",
+    "PKG-310",
+    "SDK-311",
+    "PKG-312",
+    "PKG-313",
+  ]) {
+    const rows = expectedTasks(p).filter((t) => t.id === id);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].backend, "real");
+    assert.equal(rows[0].mode, "ui");
+    const marker = "#" + id.split("-")[1];
+    assert.equal(
+      classify({ id, status: "failed", error: marker + " reproduced" }),
+      "已知特征 " + marker,
+    );
+    assert.notEqual(
+      classify({ id, status: "failed", error: "unrelated" }),
+      "已知特征 " + marker,
+    );
+    assert.notEqual(
+      classify({ id, status: "blocked", error: marker + " unavailable" }),
+      "已知特征 " + marker,
+    );
+  }
+});
 test("a preview alone gets all main cases without mixing pinned controls or comparison pairs", () => {
   const p = expandedPlan({
     "0.1.8/0.55.0": "1",

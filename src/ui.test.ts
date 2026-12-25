@@ -360,10 +360,13 @@ describe("RuyiSDK Packages", function () {
         if (id === "BETA-COUNT") {
           if (cfg.backend !== "fixture") throw new Blocked("需要固定包数量");
           actual.labels = {};
-          for (const [category, pkg] of [["emulator", "qemu-user-riscv-upstream"], ["board-util", "wlink"]]) {
+          for (const [category, pkg] of [
+            ["emulator", "qemu-user-riscv-upstream"],
+            ["board-util", "wlink"],
+          ]) {
             assert.ok(actual.before.rows.includes(category), category);
             await expand(category);
-            const state = await stable(s => s.rows.includes(category));
+            const state = await stable((s) => s.rows.includes(category));
             for (const key of [category, pkg]) {
               const i = state.rows.indexOf(key);
               assert.ok(i >= 0, key);
@@ -371,12 +374,18 @@ describe("RuyiSDK Packages", function () {
             }
           }
           console.log("BETA-COUNT", JSON.stringify(actual.labels));
-          assert.deepEqual(actual.labels, { emulator: "1 package", "qemu-user-riscv-upstream": "(1 version)", "board-util": "1 package", wlink: "(2 versions)" });
+          assert.deepEqual(actual.labels, {
+            emulator: "1 package",
+            "qemu-user-riscv-upstream": "(1 version)",
+            "board-util": "1 package",
+            wlink: "(2 versions)",
+          });
           result.status = "passed";
           return;
         }
         if (id !== "PKG-271" && id !== "PKG-272") {
-          if (["PKG-MAC","VENV-309","PKG-313","PKG-312"].includes(id)) this.timeout(840000);
+          if (["PKG-MAC", "VENV-309", "PKG-313", "PKG-312"].includes(id))
+            this.timeout(840000);
           else if (id === "SDK-DOWNLOAD") this.timeout(maxTransferMs + 120_000);
           else if (cfg.mode === "recovery") this.timeout(320000);
           await exercise(id, actual);

@@ -113,10 +113,19 @@ async function main() {
   if (mode === "curl" && (o.commit !== control || o.backend !== "fixture"))
     throw Error("curl 历史对照仅允许固定提交和 fixture");
   let selected = selectedCases();
-  if(mode==="ui" && selected.some(c=>/-(30[789]|31[0-3])$/.test(c.id))){
-    if(o.backend!=="real")throw Error("新增 Issue 用例要求真实后端");
-    if(selected.length>1){
-      process.exitCode=Math.max(...selected.map(c=>spawnSync(process.execPath,[__filename,mode,...args,"--case",c.id],{stdio:"inherit",windowsHide:true}).status??2));
+  if (mode === "ui" && selected.some((c) => /-(30[789]|31[0-3])$/.test(c.id))) {
+    if (o.backend !== "real") throw Error("新增 Issue 用例要求真实后端");
+    if (selected.length > 1) {
+      process.exitCode = Math.max(
+        ...selected.map(
+          (c) =>
+            spawnSync(
+              process.execPath,
+              [__filename, mode, ...args, "--case", c.id],
+              { stdio: "inherit", windowsHide: true },
+            ).status ?? 2,
+        ),
+      );
       return;
     }
   }
@@ -590,7 +599,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
     if (mode === "offline" || includes("BUILD-307")) {
       if (process.env.GITHUB_ACTIONS !== "true" || !process.getuid?.())
         throw new Blocked(
-          "离线 E2E 需要标准 Ubuntu Actions runner 的 systemd 网络隔离",
+          "此用例需要标准 Ubuntu Actions runner 的 systemd 隔离",
         );
       // Only create the ephemeral unit with elevated rights. Mocha, Code,
       // the VSIX and CLI run as the original unprivileged runner account.
@@ -616,7 +625,12 @@ echo "$1" >> "$TEST_RESOURCES/opened"
         "--wait",
         "--pipe",
         "--collect",
-        ...(includes("BUILD-307") ? ["--property=InaccessiblePaths=/usr/bin/bash","--setenv=SHELL=/bin/sh"] : ["--property=PrivateNetwork=yes"]),
+        ...(includes("BUILD-307")
+          ? [
+              "--property=InaccessiblePaths=/usr/bin/bash",
+              "--setenv=SHELL=/bin/sh",
+            ]
+          : ["--property=PrivateNetwork=yes"]),
         "--property=RuntimeMaxSec=350",
         "--uid=" + process.getuid(),
         "--working-directory=" + process.cwd(),
@@ -740,7 +754,10 @@ echo "$1" >> "$TEST_RESOURCES/opened"
     // succeeded. Only guard the idle tail after cleanup and report writes.
     if (process.env.ImageOS && process.env.GITHUB_ACTIONS === "true") {
       setTimeout(() => {
-        console.error("Post-report resources:", process.getActiveResourcesInfo());
+        console.error(
+          "Post-report resources:",
+          process.getActiveResourcesInfo(),
+        );
         process.exit(process.exitCode ?? 2);
       }, 15000).unref();
     }
