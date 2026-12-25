@@ -168,8 +168,8 @@ export function scope(
       id: c.id,
       reason: ["curl", "upgrade"].includes(c.kind)
         ? "固定历史对照，另列判定"
-        : c.id === "PKG-MAC" && !releases.some((t) => t.cli === "0.55.0")
-          ? "macOS 仅验证 Ruyi 0.55.0"
+        : c.id === "PKG-MAC" && !releases.some((t) => t.platforms.some(p=>p.id.startsWith("macos")))
+          ? "当前组合无已校验的 macOS wheel"
           : "未获得业务判定，查看对应阻塞或未执行记录",
     }));
   const manifest = "reports/artifacts.json";

@@ -99,7 +99,7 @@ export function plan(
       process.env.VERSION && process.env.VERSION !== "latest"
         ? process.env.VERSION
         : e.stable,
-      process.env.RUYI || r.stable,
+      process.env.RUYI==="both" ? r.stable : process.env.RUYI || r.stable,
     );
     return { full: false, work, keys };
   }
