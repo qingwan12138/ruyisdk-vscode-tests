@@ -480,6 +480,9 @@
        .map(([k, title]) => filter(k, title, [...new Set(all.map((r) => r[k]))]))
        .join("")}<button id="xp-reset">清空筛选</button></div>
      <div id="xp-data"></div><details><summary>平台不适用项及原因（${exclusions.length}）</summary>${exclusions.map((x) => "<p>" + esc(x) + "</p>").join("")}</details></details>
+     ${b.supplemental?.length?`<details id="supplements"><summary>独立补测 · ${ratio(b.supplemental)} 通过（不计入首轮）</summary>
+     <p>单独运行的同版本检查。补测使用的测试代码可能与首轮不同。</p>
+     ${table(["系统","插件 / CLI","用例","补测结果","测试提交","证据"],b.supplemental.map(x=>[esc(x.os),esc(x.ext+" / "+x.cli),esc(x.id),esc(states[x.status]||x.status),esc(x.revision?.slice(0,7)),evidence(x,null,"#"+x.run)]))}</details>`:""}
      <details id="issue-tracking"><summary>Issue 追踪 · ${tickets.filter((x) => x.target).length} 条已关联 / ${tickets.length} 条上游记录</summary>
      <p>上游状态取自生成看板时。独立复验单列，关闭不计通过。未关联项含非缺陷讨论。</p>
      <div class="xp-filters"><input id="xp-search" placeholder="编号、标题或用例" aria-label="搜索 Issue">${filter("state", "状态", ["open", "closed"])}${filter("binding", "关联", ["已关联", "未关联"])}</div><div id="xp-issues"></div></details>

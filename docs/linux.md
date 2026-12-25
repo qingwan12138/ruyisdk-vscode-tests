@@ -42,7 +42,7 @@ gh workflow run linux.yml --ref main -f distro=debian-13 -f profile=extended -f 
 
 ## macOS 15 ARM64 实验组
 
-仅允许 smoke 与 Ruyi 0.55.0。使用 Python 3.12 独立环境，校验 PyPI wheel 的 SHA-256 和 CLI 版本，通过 macOS 进程路径验证 Code Helper (Plugin) 调用 Ruyi。测试结束后清理临时环境。用例为 HOST、PKG-271 和 PKG-MAC。该组不参与 Linux all。
+支持 smoke、release 和 full，已登记 0.55.0 与 0.56.0-beta.20261217。使用 Python 3.12 独立环境，校验 PyPI wheel 的 SHA-256 和 CLI 版本，通过 macOS 进程路径验证 Code Helper (Plugin) 调用 Ruyi。测试结束后清理临时环境。基础组用例为 HOST、PKG-271 和 PKG-MAC。全量平台组按 [适用性规则](../src/platformPlan.ts) 选择真实 CLI、扩展宿主和 UI 用例。该组不参与 Linux all。
 
 ```sh
 gh workflow run linux.yml --ref main -f distro=macos-15-arm64 -f profile=smoke -f version=0.1.9-beta.1 -f ruyi_version=0.55.0

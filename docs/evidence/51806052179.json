@@ -1,0 +1,90 @@
+[
+  {
+    "run": "51806757867",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "macos-15-arm64",
+    "id": "NEWS-02",
+    "artifact": "macos-15-arm64"
+  },
+  {
+    "run": "51807480450",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "macos-15-arm64",
+    "id": "NEWS-02",
+    "artifact": "macos-15-arm64"
+  },
+  {
+    "run": "51806763194",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "ubuntu-24.04",
+    "id": "NEWS-06",
+    "artifact": "issue-check-294"
+  },
+  {
+    "run": "51807486684",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "ubuntu-24.04",
+    "id": "NEWS-06",
+    "artifact": "issue-check-294"
+  },
+  {
+    "run": "51809459852",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "macos-15-arm64",
+    "id": "BUILD-DESC",
+    "artifact": "macos-15-arm64"
+  },
+  {
+    "run": "51809502239",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "macos-15-arm64",
+    "id": "BUILD-DESC",
+    "artifact": "macos-15-arm64"
+  },
+  {
+    "run": "51809464779",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "macos-15-arm64",
+    "id": "VENV-02",
+    "artifact": "macos-15-arm64"
+  },
+  {
+    "run": "51809506899",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "macos-15-arm64",
+    "id": "VENV-02",
+    "artifact": "macos-15-arm64"
+  },
+  {
+    "run": "51810161851",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "macos-15-arm64",
+    "id": "VENV-05",
+    "artifact": "macos-15-arm64"
+  },
+  {
+    "run": "51810135693",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "macos-15-arm64",
+    "id": "VENV-05",
+    "artifact": "macos-15-arm64"
+  },
+  {
+    "run": "51807335845",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "fedora-44",
+    "id": "full",
+    "artifact": "linux-fedora-44"
+  }
+]

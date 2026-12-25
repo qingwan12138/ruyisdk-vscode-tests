@@ -51,6 +51,13 @@ function exercise() {
     get("reset").click();
     check(visible() === total);
   }
+  if (b.supplemental?.length) {
+    check(
+      document.querySelectorAll("#supplements tbody tr").length ===
+        b.supplemental.length,
+    );
+    check(b.supplemental.every((x) => x.status !== "passed" || x.revision));
+  }
   if (b.tracking?.length) {
     const x = b.tracking.find((t) => t.target) || b.tracking[0];
     get("search").value = "#" + x.number;

@@ -8,9 +8,21 @@
 
 本项目为 [RuyiSDK VS Code 扩展](https://github.com/ruyisdk/ruyisdk-vscode-extension)提供独立的回归测试。可以验证发行版、本地 VSIX 或指定源码提交，检查扩展能否正常激活、界面操作是否符合预期，以及侧栏显示是否与 [Ruyi CLI](https://github.com/ruyisdk/ruyi) 的实际结果一致。
 
-测试覆盖 SDK 管理、软件包、源码提取与编译、新闻和虚拟环境五个模块。用例源自 [42 份手动测试记录](https://github.com/ruyisdk-test/ruyisdk-vscode-extension-test)。项目使用 TypeScript、Mocha、[微软扩展测试工具](https://code.visualstudio.com/api/working-with-extensions/testing-extension) 和 [Red Hat ExTester](https://redhat-developer.github.io/vscode-extension-tester/)。
+测试覆盖 SDK 管理、软件包、源码提取与编译、新闻和虚拟环境五个模块。用例源自 [52 份手动测试记录](docs/manual52.md)。项目使用 TypeScript、Mocha、[微软扩展测试工具](https://code.visualstudio.com/api/working-with-extensions/testing-extension) 和 [Red Hat ExTester](https://redhat-developer.github.io/vscode-extension-tester/)。
 
 [跨平台兼容性测试](docs/linux.md) · 8 个 Linux 环境和 1 个可选的 macOS ARM64 实验环境。
+
+## 双版本验收与看板
+
+在 `codex/beta1-issues` 分支选择 `monitor`，将 `ruyi_version` 填为 `both`。下列命令同时核验 Ruyi 正式版和领先的预发行版。没有领先版本时会明确报错。
+
+```sh
+gh workflow run p0.yml --ref codex/beta1-issues -f mode=monitor -f version=0.1.9-beta.1 -f ruyi_version=both
+```
+
+每个组合在主环境计划 73 项。独立的平台组只执行适用的真实后端用例。三种原生 Ubuntu 环境各 49 项，五种 Linux 容器各 45 项，macOS ARM64 实验组 26 项。两个组合合计 796 次平台检查。同一用例跨平台会重复执行，独立用例按编号另计。详见[本轮验收与证据](docs/p3-1-11.md)。
+
+下载分支产物 `p2-preview`，解压打开 `index.html`。按插件、CLI、系统、架构、模块、结果和执行范围交叉筛选，展开匹配明细查看日志。Issue 追踪支持按编号、标题、用例和开关状态查询。手测映射按版本组合列出每项证据。独立补测按源批次列出，保留原始失败和环境异常。公开看板只在 main 发布。
 
 ## 快速开始
 
@@ -38,7 +50,7 @@
 
 ### 从上游 Issue 找测试
 
-在 RuyiSDK regression 工作流中选择 `issues` 查看缺少对应测试的上游记录，或选择 `issue-test`，在 `case_id` 填入上游编号，例如 `312`，执行已关联的固定测试。查看 [Issue 清单、触发方式与限制](docs/issue-queue.md)。尚未启用模型生成代码。
+在 RuyiSDK regression 工作流中选择 `issues` 查看缺少对应测试的上游记录，或选择 `issue-test`，在 `case_id` 填入上游编号，例如 `312`，执行已关联的固定测试。查看 [Issue 清单、触发方式与限制](docs/issue-queue.md)。选择 `issue-audit` 可复验已关联的 UI 用例并保存独立记录。未映射的报告进入待补清单，当前不调用模型。
 
 ### 验证一个新版本
 
@@ -80,7 +92,7 @@ gh workflow run linux.yml --ref main -f distro=all -f profile=smoke -f version=0
 gh workflow run linux.yml --ref main -f distro=macos-15-arm64 -f profile=smoke -f version=0.1.9-beta.1 -f ruyi_version=0.55.0
 ```
 
-macOS 15 ARM64 需单独选择 `macos-15-arm64`、`smoke` 和 Ruyi 0.55.0。该平台使用 PyPI wheel 和原生桌面，安装目标为 gnu-ruyisdk。
+单独运行 macOS 15 ARM64 时选择 `macos-15-arm64`，支持 `smoke`、`release` 和 `full`。已配置 Ruyi 0.55.0 和 0.56.0-beta.20261217 的 wheel 校验。该平台使用 PyPI wheel 和原生桌面，安装目标为 gnu-ruyisdk。
 
 在 Actions Summary 查看逐项结果，下载对应发行版的产物核对日志与截图。详见[单项复测和兼容性报告](docs/linux.md)。
 

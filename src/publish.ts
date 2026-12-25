@@ -37,7 +37,9 @@ import {
   type Receipt,
 } from "./issueAudit";
 import { summarize } from "./manual";
+import { supplements } from "./supplements";
 type Batch = {
+  supplemental?: ReturnType<typeof supplements>;
   tracking?: (Issue & { target?: string; checks: string[]; audit?: Receipt })[];
   manuals?: {
     version: string;
@@ -466,6 +468,8 @@ function generate() {
   });
   write(review + "/issues.json", current.tracking);
   write(review + "/manual.json", current.manuals);
+  current.supplemental = supplements(run);
+  write(review + "/supplements.json", current.supplemental);
   const notes = events(current, history);
   const batches = [current, ...history.filter((b) => b.run !== run)]
     .sort((a, b) => +b.run - +a.run)

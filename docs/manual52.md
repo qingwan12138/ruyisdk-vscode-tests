@@ -1,6 +1,6 @@
 # 0.1.9-beta.1 手测记录与自动检查
 
-[来源快照](https://github.com/qingwan12138/ruyisdk-vscode-extension-test/tree/83e1fe16c4c22bdc078abe17ed00c5a85986c951)。共 52 项，手测成功 44 项、失败 8 项。原有 42 项保留编号。手测结果独立于 Actions，关联检查不保证覆盖文档的全部情景。macos: 限 macOS 实机 UI 证据，selection: 需同时具备两次勾选记录。SDK-13 另需 Windows 证据。
+[来源快照](https://github.com/qingwan12138/ruyisdk-vscode-extension-test/tree/83e1fe16c4c22bdc078abe17ed00c5a85986c951)。共 52 项，手测成功 44 项、失败 8 项。原有 42 项保留编号。手测结果独立于 Actions，关联检查不保证覆盖文档的全部情景。macos: 限 macOS 原生 UI 读取 Library/Caches 下两种语言的专属标记，selection: 需同时具备两次勾选记录。SDK-13 另需 Windows 证据。
 
 |编号|原文与操作步骤|原始手测|关联检查|
 |---|---|---|---|
