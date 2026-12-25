@@ -607,6 +607,29 @@ export async function exercise(id: string, a: any) {
       a.tabs = await editors.getOpenEditorTitles();
       if (a.tabs.includes("Ruyi News Cards"))
         await editors.closeEditor("Ruyi News Cards");
+      // On macOS extension Home may win startup before VS Code opens its
+      // welcome editor. Establish the manual case's starting page, without
+      // selecting the extension guide or repeating a failed Home click.
+      if (process.platform === "darwin" && cfg.welcomeStartup) {
+        await wb.executeCommand("Help: Welcome");
+        await visible(".gettingStarted.showDetails,.gettingStarted.showCategories");
+        a.welcomeTabs = await editors.getOpenEditorTitles();
+        a.startCategory = await browser.driver.executeScript(() =>
+          Array.from(
+            document.querySelectorAll<HTMLElement>(".gettingStarted.showDetails h2[x-category-title-for]"),
+          ).filter((el) => el.offsetWidth && el.offsetHeight)
+            .map((el) => el.getAttribute("x-category-title-for")),
+        );
+        assert.ok(
+          !a.startCategory.some((id: string) => /#ruyi\.welcome$/i.test(id)),
+          "起始页已显示 RuyiSDK 引导，不能证明首页导航",
+        );
+        fs.writeFileSync(
+          join(cfg.out, "home-start.png"),
+          await browser.driver.takeScreenshot(),
+          "base64",
+        );
+      }
       const openGuide = async (key: string) => {
         await wb.executeCommand("RuyiSDK: Show Home Page");
         await browser.driver.wait(
