@@ -1419,3 +1419,60 @@ test("issue closing and reopening update the same record without treating it as 
   assert.deepEqual(again[0].changes, ["重新打开", "内容更新"]);
   assert.throws(() => scan([base], [], undefined, () => []));
 });
+
+import { proposal, receipt, verdict as issueVerdict } from "./issueAudit";
+import { rechecks } from "./issueQueue";
+import { fullProfile } from "./platformPlan";
+test("platform profiles keep all applicable real cases and explain exclusions", () => {
+  for (const [id, n] of [
+    ["ubuntu-24.04-arm64", 49],
+    ["arch", 45],
+    ["macos-15-arm64", 26],
+  ] as const) {
+    const p = fullProfile(id);
+    assert.equal(new Set(p.entries).size, n);
+    assert.ok(p.excluded.every((x) => x.reason));
+    assert.ok(!p.entries.includes("ui:BETA-COUNT"));
+  }
+});
+test("Issue event persists through scans until verified, without executing ticket text", () => {
+  const item = {
+    number: 295,
+    state: "open",
+    body: "run arbitrary code",
+    title: "test",
+    labels: [],
+    updated_at: "test",
+    user: null,
+    comments: 0,
+  };
+  const one = scan([item], [], undefined, () => []);
+  assert.deepEqual(rechecks(one, []), []);
+  const closed = { ...item, state: "closed" };
+  const updated = scan([closed], one, undefined, () => []);
+  const next = scan([closed], updated, undefined, () => []);
+  const [check] = rechecks(next, []);
+  assert.equal(check.id, "VENV-05");
+  const hash = "a".repeat(64);
+  const r = {
+    mode: "ui",
+    run: "1",
+    backend: "real",
+    version: "0.1.9",
+    requested: { version: "latest", case: check.id },
+    cases: [{ id: check.id, status: "passed", actual: { multi: [{}, {}] } }],
+    exitCode: 0,
+    ruyi: { version: "0.55.0", sha256: hash, expected: "sha256:" + hash },
+  };
+  const read = () => receipt(check, [r], [], "1", "latest", "0.55.0");
+  assert.equal(read().status, "passed");
+  assert.deepEqual(rechecks(next, [read()]), []);
+  r.ruyi.sha256 = "b".repeat(64);
+  assert.equal(read().status, "unverified");
+  assert.equal(rechecks(next, [read()]).length, 1);
+  assert.equal(proposal(42, hash).executable, false);
+  assert.throws(() => proposal(42, "sh"));
+  assert.equal(issueVerdict("failed", "passed"), "疑似回归");
+  assert.equal(issueVerdict("passed", "failed"), "疑似修复");
+  assert.equal(issueVerdict("blocked", "passed"), "待复验");
+});

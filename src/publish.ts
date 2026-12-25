@@ -30,7 +30,16 @@ type Row = {
 };
 import { trend } from "./trend";
 import { monitor } from "./monitor";
+import { issueTarget } from "./issueQueue";
+import { verdict as auditVerdict, type Receipt } from "./issueAudit";
+import { summarize } from "./manual";
 type Batch = {
+  tracking?: (Issue & { target?: string; checks: string[]; audit?: Receipt })[];
+  manuals?: {
+    version: string;
+    cli: string;
+    summary: ReturnType<typeof summarize>;
+  }[];
   scope?: ReturnType<typeof scope>;
   releases?: ReturnType<typeof monitor>;
   run: string;
@@ -50,7 +59,9 @@ const key = (r: Row) => [r.id, r.mode, r.backend].join("/");
 export function signatureNumber(reason: string) {
   const number =
     Number(
-      reason.match(/^(?:已知|历史)特征 #(271|272|295|304|30[789]|31[0-3])\b/)?.[1],
+      reason.match(
+        /^(?:已知|历史)特征 #(271|272|295|304|30[789]|31[0-3])\b/,
+      )?.[1],
     ) ||
     (
       { "版本提示重复 Ruyi": 273, 下载总量与悬浮提示不一致: 270 } as Record<
@@ -388,6 +399,63 @@ function generate() {
       write(review + "/coverage.json", current.scope);
     }
   }
+  const receipts: Receipt[] = fs.existsSync("reports/audit/history.json")
+    ? read("reports/audit/history.json")
+    : [];
+  const selected = new Set<string>();
+  for (const f of analysis.findings as Finding[]) {
+    if (
+      f.task.id !== "VENV-05" ||
+      !f.file ||
+      !fs.existsSync(join(root, f.file))
+    )
+      continue;
+    const c = read(join(root, f.file)).cases.find(
+      (x: any) => x.id === "VENV-05",
+    );
+    if (c?.actual?.multi?.length === 2)
+      selected.add(f.task.ext + "/" + f.task.cli);
+  }
+  current.manuals = current.releases?.map(({ version, cli, platforms }) => {
+    const results: Record<string, string> = {};
+    for (const row of [...rows, ...(current.scope?.missing ?? [])]) {
+      if (row.ext !== version || row.cli !== cli) continue;
+      const key = row.backend + "/" + row.mode + "/";
+      results[key + row.id] = row.status;
+      if (row.id === "VENV-05" && selected.has(version + "/" + cli))
+        results[key + "selection:VENV-05"] = row.status;
+    }
+    for (const p of platforms)
+      if (p.id.startsWith("macos")) {
+        const c = p.cases.find((x) => x.id === "NEWS-02");
+        if (c?.verified) results[p.id + "/macos:NEWS-02"] = c.status;
+      }
+    return { version, cli, summary: summarize(results) };
+  });
+  current.tracking = index.map((x) => {
+    const t = issueTarget(x.number);
+    const checks = rows
+      .filter(
+        (r) => r.id === t?.id && r.backend === t.backend && r.mode === t.mode,
+      )
+      .map((r) => {
+        const result =
+          x.number === 295 && !selected.has(r.ext + "/" + r.cli)
+            ? "缺少多选证据"
+            : r.group
+              ? "关联失败，待核查"
+              : auditVerdict(r.status, r.previousStatus);
+        return r.ext + " × " + r.cli + " · " + result;
+      });
+    return {
+      ...x,
+      target: t?.id,
+      checks,
+      audit: receipts.find((a) => a.number === x.number),
+    };
+  });
+  write(review + "/issues.json", current.tracking);
+  write(review + "/manual.json", current.manuals);
   const notes = events(current, history);
   const batches = [current, ...history.filter((b) => b.run !== run)]
     .sort((a, b) => +b.run - +a.run)

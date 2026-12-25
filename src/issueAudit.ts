@@ -65,8 +65,8 @@ export function receipt(
     !r.failureKind &&
     (check.backend === "fixture" ||
       (r.ruyi?.version === cli &&
-        r.ruyi.sha256 === r.ruyi.expected &&
-        !!r.ruyi.sha256)) &&
+        r.ruyi.sha256 === r.ruyi.expected?.replace(/^sha256:/, "") &&
+        /^[a-f0-9]{64}$/.test(r.ruyi.sha256))) &&
     (c.status !== "passed" ||
       (r.exitCode === 0 &&
         (check.number !== 295 || c.actual?.multi?.length === 2)));

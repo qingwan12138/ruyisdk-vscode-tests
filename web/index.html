@@ -312,6 +312,14 @@
         grid-template-columns: 1fr;
       }
     }
+    #explorer > details {padding:12px 0;border-bottom:1px solid #dbe5f0}
+    #explorer > details:last-child {border:0}
+    #explorer summary {cursor:pointer;font-weight:650;color:#08766f}
+    .xp-filters {display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+    .xp-filters select,.xp-filters input,.xp-filters button {width:auto;max-width:100%;padding:7px;border-radius:6px;background:white;color:#17314b;border:1px solid #b6c8da}
+    #explorer .scroll {max-height:420px;overflow:auto}
+    #explorer td {white-space:normal;overflow-wrap:anywhere;min-width:90px}
+    #explorer th {position:sticky;top:0;background:#edf4fa}
   </style>
   <header>
     <div>
@@ -324,6 +332,7 @@
       <h1>版本与回归看板</h1>
       <select id="batch" aria-label="运行批次"></select>
     </section>
+    <article id="explorer"></article>
     <article id="overview" hidden></article>
     <article id="releases" hidden></article>
     <div class="grid">
@@ -404,6 +413,195 @@
         " ↗</a>"
       );
     };
+    function explorer(b, cases) {
+      const host = el("explorer");
+      const all = [...b.rows, ...(b.scope?.missing || [])].map((r) => ({
+        ...r,
+        os: "ubuntu-24.04",
+        area: "主环境 / " + r.backend,
+      }));
+      const add = (t, p, area, artifact) =>
+        p.cases.forEach((c) =>
+          all.push({ ...c, os: p.id, ext: t.version, cli: t.cli, area, artifact }),
+        );
+      const exclusions = [];
+      for (const t of b.releases || [])
+        for (const p of t.platforms) {
+          add(
+            t,
+            p,
+            "跨平台",
+            "platform-" +
+              t.version +
+              "_" +
+              t.cli +
+              "-" +
+              (p.id.startsWith("macos") ? "" : "linux-") +
+              p.id,
+          );
+          for (const x of p.excluded || [])
+            exclusions.push(p.id + " · " + t.cli + " · " + x.id + " · " + x.reason);
+        }
+      for (const p of b.scope?.cross || []) add(p, p, "版本对照", p.artifact);
+      const modules = new Map(
+        cases.map((c) => [c.id, labels[c.module] || c.module]),
+      );
+      for (const r of all) {
+        r.arch = r.os.endsWith("arm64") ? "ARM64" : "x86_64";
+        r.mod = modules.get(r.id) || "其他";
+        r.outcome = states[r.status] || r.status;
+      }
+      const table = (headers, rows) =>
+        `<div class="scroll"><table class="coverage-table"><thead><tr>` +
+        headers.map((h) => "<th>" + esc(h) + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (cells) =>
+              "<tr>" + cells.map((c) => "<td>" + c + "</td>").join("") + "</tr>",
+          )
+          .join("") +
+        "</tbody></table></div>";
+      const fields = {
+        ext: "插件",
+        cli: "Ruyi",
+        os: "系统",
+        arch: "架构",
+        mod: "模块",
+        outcome: "结果",
+        area: "范围",
+      };
+      const filter = (key, title, options) =>
+        `<label>${esc(title)} <select id="xp-${key}"><option value="">全部</option>${options.map((s) => "<option>" + esc(s) + "</option>").join("")}</select></label>`;
+      const tickets = b.tracking || [];
+      host.innerHTML = `<details><summary>按版本、系统和模块查看结果 · ${all.length} 次计划</summary>
+     <p>按执行次数统计，包含主环境、跨平台和版本对照。固定历史对照另列。fixture 仅标注所属批次。</p>
+     <div class="xp-filters">${Object.entries(fields)
+       .map(([k, title]) => filter(k, title, [...new Set(all.map((r) => r[k]))]))
+       .join("")}<button id="xp-reset">清空筛选</button></div>
+     <div id="xp-data"></div><details><summary>平台不适用项及原因（${exclusions.length}）</summary>${exclusions.map((x) => "<p>" + esc(x) + "</p>").join("")}</details></details>
+     <details id="issue-tracking"><summary>Issue 追踪 · ${tickets.filter((x) => x.target).length} 条已关联 / ${tickets.length} 条上游记录</summary>
+     <p>上游状态取自生成看板时。独立复验单列，关闭不计通过。未关联项含非缺陷讨论。</p>
+     <div class="xp-filters"><input id="xp-search" placeholder="编号、标题或用例" aria-label="搜索 Issue">${filter("state", "状态", ["open", "closed"])}${filter("binding", "关联", ["已关联", "未关联"])}</div><div id="xp-issues"></div></details>
+     <details><summary>手测映射 · 按版本核对证据</summary>${
+       (b.manuals || [])
+         .map(
+           (t) =>
+             "<h3>" +
+             esc(t.version + " × " + t.cli) +
+             "</h3>" +
+             esc(
+               Object.entries(t.summary.counts)
+                 .map((x) => x.join(" "))
+                 .join(" · "),
+             ) +
+             table(
+               ["编号", "结果", "检查项"],
+               t.summary.rows.map((x) => [
+                 esc(x.id),
+                 esc(x.result),
+                 esc(x.sources.join(" · ")),
+               ]),
+             ),
+         )
+         .join("") || "本批次无映射快照"
+     }</details>`;
+      const keys = Object.keys(fields);
+      function refresh() {
+        const rows = all.filter((r) =>
+          keys.every((k) => !el("xp-" + k).value || el("xp-" + k).value === r[k]),
+        );
+        const mods = [...new Set(rows.map((r) => r.mod))];
+        const grouped = new Map(),
+          diff = new Map();
+        for (const r of rows) {
+          const key = [r.ext, r.cli, r.area, r.os].join(" · ");
+          if (!grouped.has(key)) grouped.set(key, []);
+          grouped.get(key).push(r);
+          if (
+            r.area === "跨平台" &&
+            r.verified &&
+            ["passed", "failed"].includes(r.status)
+          ) {
+            const id = [r.ext, r.cli, r.id].join(" · ");
+            if (!diff.has(id)) diff.set(id, new Set());
+            diff.get(id).add(r.status);
+          }
+        }
+        const mixed = [...diff].filter(([, s]) => s.size === 2).map(([k]) => k);
+        el("xp-data").innerHTML =
+          "<h3>筛选后通过 " +
+          ratio(rows) +
+          "</h3>" +
+          table(
+            ["版本组合 · 范围 · 系统", ...mods],
+            [...grouped].map(([key, a]) => [
+              esc(key),
+              ...mods.map((m) => {
+                const s = a.filter((r) => r.mod === m);
+                return s.length ? ratio(s) : "—";
+              }),
+            ]),
+          ) +
+          "<p>筛选内同版本跨平台判定不一致 · " +
+          esc(mixed.join("，") || "无") +
+          "</p><details><summary>查看匹配明细及原始证据</summary>" +
+          table(
+            ["用例", "插件 / Ruyi", "范围 / 系统", "结果", "说明", "证据"],
+            rows.map((r) => [
+              esc(r.id),
+              esc(r.ext + " / " + r.cli),
+              esc(r.area + " / " + r.os),
+              esc(r.outcome),
+              esc(r.reason),
+              evidence(b, r.artifact, "查看"),
+            ]),
+          ) +
+          "</details>";
+      }
+      function issues() {
+        const query = el("xp-search").value.trim().toLowerCase(),
+          state = el("xp-state").value,
+          binding = el("xp-binding").value;
+        const hits = tickets.filter(
+          (x) =>
+            (!state || state === x.state) &&
+            (!binding || binding === (x.target ? "已关联" : "未关联")) &&
+            ("#" + x.number + " " + x.title + " " + (x.target || ""))
+              .toLowerCase()
+              .includes(query),
+        );
+        el("xp-issues").innerHTML =
+          "<p>匹配 " +
+          hits.length +
+          " 条</p>" +
+          table(
+            ["上游 Issue", "状态", "用例", "本批主环境", "最近独立复验"],
+            hits.map((x) => [
+              `<a href="https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/${Number(x.number)}">#${Number(x.number)} ${esc(x.title)}</a>`,
+              esc(x.state),
+              esc(x.target || "—"),
+              x.checks.map(esc).join("<br>") || "—",
+              x.audit
+                ? evidence(
+                    x.audit,
+                    null,
+                    x.audit.version + " × " + x.audit.cli + " · " + x.audit.result,
+                  )
+                : "—",
+            ]),
+          );
+      }
+      for (const k of keys) el("xp-" + k).onchange = refresh;
+      el("xp-reset").onclick = () => {
+        for (const k of keys) el("xp-" + k).value = "";
+        refresh();
+      };
+      for (const k of ["search", "binding", "state"])
+        el("xp-" + k).oninput = issues;
+      refresh();
+      issues();
+    }
     function unified(b, cases) {
       const s = b.scope,
         header = el("overview"),
@@ -746,6 +944,7 @@
             b = data[i],
             a = b.rows.concat(b.scope?.missing || []);
           unified(b, cases);
+          explorer(b,cases);
           releasePanel(b);
 
           const track = (r) =>
