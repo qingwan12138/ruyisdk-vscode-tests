@@ -17,6 +17,7 @@ const mapped: Record<number, string> = {
   271: "PKG-271",
   272: "PKG-272",
   273: "SDK-16",
+  295: "VENV-05",
   297: "BETA-COUNT",
   304: "SDK-DOWNLOAD",
   307: "BUILD-307",

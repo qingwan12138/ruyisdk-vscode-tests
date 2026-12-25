@@ -40,6 +40,16 @@ export const manual: Record<string, string[]> = {
   "VENV-05": ["VENV-05"],
   "VENV-06": ["VENV-06"],
   "VENV-07": ["VENV-07"],
+  "SDK-17": ["SDK-308"],
+  "SDK-18": ["SDK-311"],
+  "PKG-06": ["BETA-COUNT"],
+  "PKG-07": ["PKG-310"],
+  "PKG-08": ["PKG-312"],
+  "PKG-09": ["PKG-313"],
+  "BUILD-06": ["BUILD-307"],
+  "NEWS-09": ["macos:NEWS-02"],
+  "VENV-09": ["selection:VENV-05"],
+  "VENV-10": ["VENV-309"],
   "VENV-08": ["VENV-SYSROOT", "CLI-SYSROOT", "VENV-03"],
 };
 

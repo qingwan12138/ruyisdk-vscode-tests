@@ -77,7 +77,7 @@ const extra = [
     "VENV-05",
     "venv",
     "新建环境，选择 generic 筛选 gnu-plct",
-    "首个版本是 CLI 标记的 latest",
+    "首个版本是 CLI 标记的 latest，同名工具链只能保留一个版本",
     "real",
   ],
   [

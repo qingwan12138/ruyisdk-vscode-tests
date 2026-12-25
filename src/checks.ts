@@ -286,7 +286,7 @@ import { readdirSync } from "node:fs";
 
 import { draft } from "./draft";
 
-test("42 manual mappings require every backend and separate Windows evidence", () => {
+test("52 manual mappings require every backend and separate Windows evidence", () => {
   const results: Record<string, string> = {};
   for (const [job, backend] of [
     ["fixture", "fixture"],
@@ -299,7 +299,7 @@ test("42 manual mappings require every backend and separate Windows evidence", (
         results[job + "/" + mode + "/" + c.id] = "passed";
     }
   }
-  assert.equal(Object.keys(manual).length, 42);
+  assert.equal(Object.keys(manual).length, 52);
   assert.equal(summarize(results).counts["通过"], 41);
   assert.equal(
     summarize(results, ["passed", "known-limit", "known-limit"]).counts[
@@ -314,7 +314,7 @@ test("42 manual mappings require every backend and separate Windows evidence", (
     通过: 37,
     断言失败: 2,
     阻塞或异常: 1,
-    证据不全: 2,
+    证据不全: 12,
   });
 });
 test("draft only for failed assertions with a safe ID", () => {

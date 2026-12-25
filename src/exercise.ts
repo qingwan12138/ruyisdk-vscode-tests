@@ -967,6 +967,44 @@ export async function exercise(id: string, a: any) {
             .find((r: string) => /^gnu-plct\s*v/.test(r))
             .includes("v" + a.latest),
         );
+        const list = async () => {
+          const rows = await browser.driver.findElements(
+            By.css(".quick-input-widget .monaco-list-row"),
+          );
+          const items = [];
+          for (const row of rows) {
+            const text = await row.getText();
+            if (/^gnu-plct\s*v/.test(text)) items.push({ row, text });
+          }
+          return items;
+        };
+        const options = (await list()).slice(0, 2);
+        if (options.length !== 2 || options[0].text === options[1].text)
+          throw new Blocked("缺少两个不同的 gnu-plct 版本");
+        a.multi = [];
+        for (const option of options) {
+          const current = (await list()).find((x) => x.text === option.text);
+          if (!current) throw Error("工具链版本行已变化");
+          await (
+            await current.row.findElement(By.css(".monaco-checkbox"))
+          ).click();
+          await browser.driver.sleep(600);
+          const picked = [];
+          for (const item of await list()) {
+            const check = await item.row.findElement(
+              By.css(".monaco-checkbox"),
+            );
+            if ((await check.getAttribute("aria-checked")) === "true")
+              picked.push(item.text);
+          }
+          a.multi.push({ clicked: option.text, picked });
+          if (!picked.length) throw Error("未确认工具链选中状态");
+          assert.deepEqual(
+            picked,
+            [option.text],
+            "#295 同名工具链应只保留新选择的版本",
+          );
+        }
       } finally {
         await tools.cancel();
       }
