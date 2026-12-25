@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core, monitor, depth, depth-report, report]
+        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core, monitor, depth, depth-report, report, issues, issue-test]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA or report run ID
@@ -32,6 +32,7 @@ on:
       ruyi_version:
         default: 0.55.0
       case_id:
+        description: Case ID or upstream issue number for issues / issue-test
         required: false
   schedule:
     - cron: '17 2 * * *'
@@ -42,6 +43,45 @@ concurrency:
   group: regression-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.mode == 'auto' || inputs.mode == 'force') && 'auto' || format('{0}-{1}-{2}-{3}-{4}-{5}', inputs.mode, inputs.backend, inputs.version, inputs.module, inputs.case_id, inputs.ruyi_version) }}
   cancel-in-progress: false
 jobs:
+  issue-queue:
+    if: github.event_name == 'schedule' || inputs.mode == 'issues' || inputs.mode == 'issue-test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency: issue-queue-${{ github.ref }}
+    outputs:
+      target: ${{ steps.scan.outputs.target }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run checks
+      - id: scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ inputs.case_id }}
+        run: node dist/issueQueue.js "$NUMBER"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: issue-queue
+          path: reports/issue-queue/
+          retention-days: 30
+          if-no-files-found: error
+      - if: inputs.mode == 'issue-test' && steps.scan.outputs.target == 'null'
+        run: echo "::error::缺少编号或对应固定用例，未执行测试，请查看清单。" && exit 1
+  issue-test:
+    needs: issue-queue
+    if: inputs.mode == 'issue-test' && needs.issue-queue.outputs.target != 'null'
+    uses: ./.github/workflows/suite.yml
+    with:
+      mode: ${{ fromJSON(needs.issue-queue.outputs.target).mode }}
+      case_id: ${{ fromJSON(needs.issue-queue.outputs.target).id }}
+      backend: ${{ fromJSON(needs.issue-queue.outputs.target).backend }}
+      version: ${{ inputs.version }}
+      ruyi_version: ${{ inputs.ruyi_version }}
   depth:
     if: inputs.mode == 'depth' || inputs.mode == 'depth-report'
     uses: ./.github/workflows/depth.yml
@@ -52,7 +92,7 @@ jobs:
       cli: ${{ inputs.ruyi_version }}
       alternate: ${{ inputs.alternate }}
   manual:
-    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'depth' && inputs.mode != 'depth-report' && inputs.mode != 'report' && !contains(fromJSON('["auto","force","plan","dev","compat","core","monitor"]'), inputs.mode)
+    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'issues' && inputs.mode != 'issue-test' && inputs.mode != 'depth' && inputs.mode != 'depth-report' && inputs.mode != 'report' && !contains(fromJSON('["auto","force","plan","dev","compat","core","monitor"]'), inputs.mode)
     uses: ./.github/workflows/suite.yml
     with:
       mode: ${{ inputs.mode }}

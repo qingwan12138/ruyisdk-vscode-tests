@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "tsc",
+    "issues": "node dist/issueQueue.js",
     "issue:prepare": "node dist/issue.js",
     "cases": "node dist/cli.js cases",
     "test:host": "node dist/cli.js host",

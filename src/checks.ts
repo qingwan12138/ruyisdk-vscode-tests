@@ -1356,3 +1356,66 @@ test("ISCAS uses explicit tags and semantic order, not latest aliases or lexical
     "https://mirror.iscas.ac.cn/ruyisdk/ruyi/tags/0.56.0-beta.20261217/ruyi-0.56.0-beta.20261217.arm64",
   );
 });
+import { scan, issueNumber, issueTarget } from "./issueQueue";
+test("issue queue handles unlabelled author bugs, labels, pins, PRs and repeats", () => {
+  const issue = {
+    number: 313,
+    title: "包树",
+    body: "https://github.com/user-attachments/assets/example",
+    state: "open",
+    user: { login: "other" },
+    labels: [],
+    comments: 0,
+    updated_at: "t",
+  };
+  const items = [
+    issue,
+    { ...issue, number: 600, user: { login: "qingwan12138" } },
+    { ...issue, number: 601, labels: [{ name: "Bug" }] },
+    { ...issue, number: 602 },
+    { ...issue, number: 603, pull_request: {} },
+    { ...issue, number: 604 },
+    issue,
+  ];
+  const first = scan(items, [], 602, () => []);
+  assert.deepEqual(
+    first.map((r) => r.number),
+    [602, 601, 600, 313],
+  );
+  assert.equal(first.at(-1)?.target?.id, "PKG-313");
+  assert.equal(first.at(-1)?.attachments.length, 1);
+  assert.ok(
+    scan(items, first, undefined, () => []).every((x) => !x.changes.length),
+  );
+  assert.throws(() => scan(items, [], 603, () => []));
+  assert.throws(() => issueNumber("312; exit 1"));
+  assert.equal(issueNumber("#312"), 312);
+  assert.equal(issueTarget(312)?.backend, "real");
+  assert.equal(issueTarget(888), undefined);
+});
+test("issue closing and reopening update the same record without treating it as a pass", () => {
+  const base = {
+    number: 308,
+    title: "标题",
+    body: "",
+    state: "open",
+    user: null,
+    labels: [],
+    comments: 1,
+    updated_at: "t",
+  };
+  const notes = () => [{ id: 1, body: "comment", user: null, updated_at: "t" }];
+  const one = scan([base], [], undefined, notes);
+  const closed = scan([{ ...base, state: "closed" }], one, undefined, () => {
+    throw Error("unchanged");
+  });
+  assert.deepEqual(closed[0].changes, ["已关闭"]);
+  const again = scan(
+    [{ ...base, body: "new", updated_at: "u" }],
+    closed,
+    undefined,
+    notes,
+  );
+  assert.deepEqual(again[0].changes, ["重新打开", "内容更新"]);
+  assert.throws(() => scan([base], [], undefined, () => []));
+});
