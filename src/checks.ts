@@ -1476,3 +1476,11 @@ test("Issue event persists through scans until verified, without executing ticke
   assert.equal(issueVerdict("passed", "failed"), "疑似修复");
   assert.equal(issueVerdict("blocked", "passed"), "待复验");
 });
+
+import { issueRoute } from "./issueRoute";
+test("only SDK-308 enters the palette probe, including during offline and fixture suites", () => {
+  for (const id of ["BUILD-01", "BUILD-02", "PKG-03"])
+    assert.equal(issueRoute(id), "install");
+  assert.equal(issueRoute("SDK-308"), "palette");
+  assert.equal(issueRoute("SDK-311"), undefined);
+});

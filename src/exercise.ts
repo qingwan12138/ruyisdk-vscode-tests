@@ -14,6 +14,7 @@ import {
   InputBox,
   Workbench,
 } from "vscode-extension-tester";
+import { issueRoute } from "./issueRoute";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { dirname, join } from "node:path";
@@ -618,6 +619,9 @@ export async function exercise(id: string, a: any) {
   }
   const wb = new Workbench();
   if (id.startsWith("NEWS-")) return news(id, a);
+  const route = issueRoute(id);
+  if (route === "palette") return palette(a);
+  if (route === "install") return install(id, a);
   switch (id) {
     case "PKG-02":
     case "SDK-03":
@@ -903,11 +907,7 @@ export async function exercise(id: string, a: any) {
       assert.match(a.choices, /Outdated/);
       return;
     }
-    case "BUILD-01":
-    case "BUILD-02":
-    case "PKG-03":
-    case "SDK-308":
-      return palette(a);
+
     case "SDK-311":
       return board(a);
     case "PKG-310":
