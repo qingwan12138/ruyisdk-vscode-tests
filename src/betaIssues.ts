@@ -65,7 +65,7 @@ export async function localRepo(a:any){
  }
  if(a.prompts.some((t:string)=>/local path/i.test(t)))await notice(/Repository testlocal added|Failed to add repository/,a);
  a.repo=repo();
- assert.ok(a.repo && JSON.stringify(a.repo).includes(dir),"#310 URL 留空后未能添加本地仓库");
+ assert.ok(a.repo?.local_path===dir && !a.repo.remote && a.repo.active,"#310 URL 留空后未能添加本地仓库");
 }
 
 export async function conflict(a:any){
@@ -118,16 +118,25 @@ export async function board(a:any){
  }catch{throw new Blocked("Board Docs 外部页面不可用")}
  if(!/RISC-V|RuyiSDK|开发板/i.test(a.text)||/ERR_|Bad Gateway/.test(a.text))throw new Blocked("未加载开发板文档");
  const target=await d.executeScript<any>(()=>{
- const el=Array.from(document.querySelectorAll<HTMLElement>("h1,h2,p")).find(n=>n.offsetWidth&&n.innerText.trim().length>4);
- if(!el)return null;
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let n:Node|null;
+ while((n=walker.nextNode())){
+ const el=n.parentElement!;
+ if(!el.offsetWidth||!el.offsetHeight||!n.textContent?.trim().match(/RuyiSDK Board Docs|RISC-V|Milk-V/))continue;
  el.scrollIntoView({block:"center"});
- const range=document.createRange();range.selectNodeContents(el);
+ const range=document.createRange();range.selectNodeContents(n);
+ const rect=range.getClientRects()[0];if(!rect||rect.width<10)continue;
  const s=getSelection()!;s.removeAllRanges();s.addRange(range);
- return {el,text:s.toString()};
+ const box=el.getBoundingClientRect();
+ return {el,text:s.toString(),x:Math.round(rect.left+rect.width/2-(box.left+box.width/2)),y:Math.round(rect.top+rect.height/2-(box.top+box.height/2))};
+ }
+ return null;
  });
  if(!target?.text)throw new Blocked("未找到文档正文");
  a.selected=target.text;
- await d.actions().contextClick(target.el).perform();
+ await d.actions().move({origin:target.el,x:target.x,y:target.y}).contextClick().perform();
+ a.retained=await d.executeScript("return getSelection().toString()");
+ if(a.retained!==a.selected)throw new Blocked("右击后选区丢失");
  });
  await d.sleep(1000); await shot("board-menu");
  const items=await d.findElements(By.css(".context-view .action-label"));
