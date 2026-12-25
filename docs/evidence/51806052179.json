@@ -8,20 +8,28 @@
     "artifact": "macos-15-arm64"
   },
   {
-    "run": "51807480450",
-    "ext": "0.1.9-beta.1",
-    "cli": "0.56.0-beta.20261217",
-    "os": "macos-15-arm64",
-    "id": "NEWS-02",
-    "artifact": "macos-15-arm64"
-  },
-  {
     "run": "51806763194",
     "ext": "0.1.9-beta.1",
     "cli": "0.55.0",
     "os": "ubuntu-24.04",
     "id": "NEWS-06",
     "artifact": "issue-check-294"
+  },
+  {
+    "run": "51807335845",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "fedora-44",
+    "id": "full",
+    "artifact": "linux-fedora-44"
+  },
+  {
+    "run": "51807480450",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "macos-15-arm64",
+    "id": "NEWS-02",
+    "artifact": "macos-15-arm64"
   },
   {
     "run": "51807486684",
@@ -32,17 +40,25 @@
     "artifact": "issue-check-294"
   },
   {
-    "run": "51809459852",
+    "run": "51809455227",
     "ext": "0.1.9-beta.1",
     "cli": "0.55.0",
     "os": "macos-15-arm64",
-    "id": "BUILD-DESC",
+    "id": "VENV-05",
     "artifact": "macos-15-arm64"
   },
   {
-    "run": "51809502239",
+    "run": "51809457457",
     "ext": "0.1.9-beta.1",
     "cli": "0.56.0-beta.20261217",
+    "os": "macos-15-arm64",
+    "id": "VENV-05",
+    "artifact": "macos-15-arm64"
+  },
+  {
+    "run": "51809459852",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
     "os": "macos-15-arm64",
     "id": "BUILD-DESC",
     "artifact": "macos-15-arm64"
@@ -56,19 +72,19 @@
     "artifact": "macos-15-arm64"
   },
   {
+    "run": "51809502239",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "macos-15-arm64",
+    "id": "BUILD-DESC",
+    "artifact": "macos-15-arm64"
+  },
+  {
     "run": "51809506899",
     "ext": "0.1.9-beta.1",
     "cli": "0.56.0-beta.20261217",
     "os": "macos-15-arm64",
     "id": "VENV-02",
-    "artifact": "macos-15-arm64"
-  },
-  {
-    "run": "51810161851",
-    "ext": "0.1.9-beta.1",
-    "cli": "0.55.0",
-    "os": "macos-15-arm64",
-    "id": "VENV-05",
     "artifact": "macos-15-arm64"
   },
   {
@@ -80,11 +96,147 @@
     "artifact": "macos-15-arm64"
   },
   {
-    "run": "51807335845",
+    "run": "51810161851",
     "ext": "0.1.9-beta.1",
     "cli": "0.55.0",
+    "os": "macos-15-arm64",
+    "id": "VENV-05",
+    "artifact": "macos-15-arm64"
+  },
+  {
+    "run": "51812173011",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "ubuntu-24.04-arm64",
+    "id": "PKG-03",
+    "artifact": "linux-ubuntu-24.04-arm64"
+  },
+  {
+    "run": "51812174923",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "ubuntu-24.04-arm64",
+    "id": "CLI-CURL",
+    "artifact": "linux-ubuntu-24.04-arm64"
+  },
+  {
+    "run": "51812178961",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "ubuntu-24.04-arm64",
+    "id": "OFFLINE-UPDATE",
+    "artifact": "linux-ubuntu-24.04-arm64"
+  },
+  {
+    "run": "51812179314",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "ubuntu-24.04-arm64",
+    "id": "PKG-03",
+    "artifact": "linux-ubuntu-24.04-arm64"
+  },
+  {
+    "run": "51812179577",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "ubuntu-24.04",
+    "id": "SDK-05",
+    "artifact": "linux-ubuntu-24.04"
+  },
+  {
+    "run": "51812181912",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "ubuntu-24.04-arm64",
+    "id": "PKG-RETRY",
+    "artifact": "linux-ubuntu-24.04-arm64"
+  },
+  {
+    "run": "51812183461",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "ubuntu-24.04-arm64",
+    "id": "OFFLINE-UPDATE",
+    "artifact": "linux-ubuntu-24.04-arm64"
+  },
+  {
+    "run": "51812184184",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "ubuntu-24.04",
+    "id": "SDK-05",
+    "artifact": "linux-ubuntu-24.04"
+  },
+  {
+    "run": "51812185575",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "ubuntu-24.04-arm64",
+    "id": "CLI-CURL",
+    "artifact": "linux-ubuntu-24.04-arm64"
+  },
+  {
+    "run": "51812186155",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
     "os": "fedora-44",
-    "id": "full",
+    "id": "NEWS-02",
     "artifact": "linux-fedora-44"
+  },
+  {
+    "run": "51812187777",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "debian-12",
+    "id": "SDK-05",
+    "artifact": "linux-debian-12"
+  },
+  {
+    "run": "51812233007",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "ubuntu-24.04-arm64",
+    "id": "PKG-RETRY",
+    "artifact": "linux-ubuntu-24.04-arm64"
+  },
+  {
+    "run": "51812538915",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "ubuntu-24.04-arm64",
+    "id": "CLI-CURL",
+    "artifact": "linux-ubuntu-24.04-arm64"
+  },
+  {
+    "run": "51812539012",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "ubuntu-24.04-arm64",
+    "id": "CLI-CURL",
+    "artifact": "linux-ubuntu-24.04-arm64"
+  },
+  {
+    "run": "51812539019",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "debian-12",
+    "id": "SDK-05",
+    "artifact": "linux-debian-12"
+  },
+  {
+    "run": "51812539047",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.56.0-beta.20261217",
+    "os": "ubuntu-24.04",
+    "id": "SDK-05",
+    "artifact": "linux-ubuntu-24.04"
+  },
+  {
+    "run": "51812619400",
+    "ext": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "os": "ubuntu-24.04",
+    "id": "SDK-05",
+    "artifact": "linux-ubuntu-24.04"
   }
 ]

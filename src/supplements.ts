@@ -67,7 +67,10 @@ export function supplements(sourceRun: string): Extra[] {
             r.exitCode === 0 &&
             (id !== "VENV-05" || c.actual?.multi?.length === 2) &&
             (j.id === "full" ||
-              !["NEWS-06", "NEWS-02"].includes(id) ||
+              !(
+                id === "NEWS-06" ||
+                (id === "NEWS-02" && j.os.startsWith("macos"))
+              ) ||
               markerEvidence(
                 c.actual,
                 id === "NEWS-02" ? "Library/Caches" : "isolated-news-cache",
