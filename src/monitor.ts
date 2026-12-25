@@ -63,6 +63,7 @@ export function platform(
       status: String(status),
       reason: undefined as string | undefined,
       verified: !!valid,
+      cacheVerified: undefined as boolean | undefined,
       stability: undefined as ReturnType<typeof trend> | undefined,
     };
   });

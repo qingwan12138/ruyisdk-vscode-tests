@@ -1484,3 +1484,41 @@ test("only SDK-308 enters the palette probe, including during offline and fixtur
   assert.equal(issueRoute("SDK-308"), "palette");
   assert.equal(issueRoute("SDK-311"), undefined);
 });
+
+import { markerEvidence } from "./issueAudit";
+test("news cache proof requires the intended path and both distinct local markers", () => {
+  const markers = { zh_CN: "c".repeat(32), en_US: "e".repeat(32) };
+  const a = {
+    ...markers,
+    cacheProbe: { path: "Library/Caches/ruyi/repos/ruyisdk/news", markers },
+  };
+  assert.ok(markerEvidence(a, "Library/Caches"));
+  assert.ok(!markerEvidence(a, "isolated-news-cache"));
+  assert.ok(!markerEvidence({ ...a, en_US: a.zh_CN }, "Library/Caches"));
+  assert.ok(!markerEvidence(undefined, "Library/Caches"));
+});
+
+test("both schedules independent full plans, without duplicating the two baseline pairs", () => {
+  const e = extHistory,
+    r = releasePair,
+    mode = "monitor",
+    seen = {};
+  const p: Plan = { ...plan(e, r, seen, mode), e, r, mode, seen };
+  expand(p, e.preview, "both");
+  assert.equal(p.fullPlatforms, true);
+  assert.deepEqual(
+    p.releases?.map((t) => t.cli),
+    [r.stable, r.preview],
+  );
+  for (const cli of [r.stable, r.preview]) {
+    const work = expectedTasks(p)
+      .filter((t) => t.ext === e.preview && t.cli === cli)
+      .flatMap((t) =>
+        expectedCases(t).map((c) => t.backend + "/" + t.mode + "/" + c.id),
+      );
+    assert.equal(work.length, 73);
+    assert.equal(new Set(work).size, 73);
+  }
+  assert.equal(p.cross?.length, 2);
+  assert.ok(p.cross?.every((x) => x.version === e.stable));
+});

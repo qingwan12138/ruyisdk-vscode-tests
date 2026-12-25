@@ -1,3 +1,4 @@
+import { markerEvidence } from "./issueAudit";
 import { inspectMirror } from "./iscas";
 import fs from "node:fs";
 import { join } from "node:path";
@@ -125,6 +126,8 @@ function explain(t: ReturnType<typeof platform>, folder: string, run: string) {
       c.verified = false;
       t.complete = false;
     }
+    if (c.id === "NEWS-02" && c.verified && t.id.startsWith("macos"))
+      c.cacheVerified = markerEvidence(row.actual, "Library/Caches");
     if (c.status !== "passed")
       c.reason = classify(
         { ...row, status: c.status },
@@ -168,7 +171,10 @@ export function scope(
       id: c.id,
       reason: ["curl", "upgrade"].includes(c.kind)
         ? "固定历史对照，另列判定"
-        : c.id === "PKG-MAC" && !releases.some((t) => t.platforms.some(p=>p.id.startsWith("macos")))
+        : c.id === "PKG-MAC" &&
+            !releases.some((t) =>
+              t.platforms.some((p) => p.id.startsWith("macos")),
+            )
           ? "当前组合无已校验的 macOS wheel"
           : "未获得业务判定，查看对应阻塞或未执行记录",
     }));

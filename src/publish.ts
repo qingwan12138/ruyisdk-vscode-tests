@@ -31,7 +31,11 @@ type Row = {
 import { trend } from "./trend";
 import { monitor } from "./monitor";
 import { issueTarget } from "./issueQueue";
-import { verdict as auditVerdict, type Receipt } from "./issueAudit";
+import {
+  markerEvidence,
+  verdict as auditVerdict,
+  type Receipt,
+} from "./issueAudit";
 import { summarize } from "./manual";
 type Batch = {
   tracking?: (Issue & { target?: string; checks: string[]; audit?: Receipt })[];
@@ -402,17 +406,20 @@ function generate() {
   const receipts: Receipt[] = fs.existsSync("reports/audit/history.json")
     ? read("reports/audit/history.json")
     : [];
-  const selected = new Set<string>();
+  const selected = new Set<string>(),
+    cached = new Set<string>();
   for (const f of analysis.findings as Finding[]) {
     if (
-      f.task.id !== "VENV-05" ||
+      !["NEWS-06", "VENV-05"].includes(f.task.id) ||
       !f.file ||
       !fs.existsSync(join(root, f.file))
     )
       continue;
     const c = read(join(root, f.file)).cases.find(
-      (x: any) => x.id === "VENV-05",
+      (x: any) => x.id === f.task.id,
     );
+    if (markerEvidence(c?.actual, "isolated-news-cache"))
+      cached.add(f.task.ext + "/" + f.task.cli);
     if (c?.actual?.multi?.length === 2)
       selected.add(f.task.ext + "/" + f.task.cli);
   }
@@ -428,7 +435,8 @@ function generate() {
     for (const p of platforms)
       if (p.id.startsWith("macos")) {
         const c = p.cases.find((x) => x.id === "NEWS-02");
-        if (c?.verified) results[p.id + "/macos:NEWS-02"] = c.status;
+        if (c?.verified && c.cacheVerified)
+          results[p.id + "/macos:NEWS-02"] = c.status;
       }
     return { version, cli, summary: summarize(results) };
   });
@@ -440,11 +448,13 @@ function generate() {
       )
       .map((r) => {
         const result =
-          x.number === 295 && !selected.has(r.ext + "/" + r.cli)
-            ? "缺少多选证据"
-            : r.group
-              ? "关联失败，待核查"
-              : auditVerdict(r.status, r.previousStatus);
+          x.number === 294 && !cached.has(r.ext + "/" + r.cli)
+            ? "缺少自定义缓存证据"
+            : x.number === 295 && !selected.has(r.ext + "/" + r.cli)
+              ? "缺少多选证据"
+              : r.group
+                ? "关联失败，待核查"
+                : auditVerdict(r.status, r.previousStatus);
         return r.ext + " × " + r.cli + " · " + result;
       });
     return {

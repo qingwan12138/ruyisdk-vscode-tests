@@ -40,6 +40,17 @@ export function proposal(number: number, digest: string) {
     fields: ["preconditions", "steps", "expected", "evidence", "limitations"],
   };
 }
+export function markerEvidence(actual: any, base: string) {
+  const probe = actual?.cacheProbe;
+  return (
+    probe?.path === base + "/ruyi/repos/ruyisdk/news" &&
+    ["zh_CN", "en_US"].every((locale) => {
+      const mark = probe?.markers?.[locale];
+      return /^[a-f0-9]{32}$/.test(mark) && actual[locale]?.includes(mark);
+    }) &&
+    probe.markers.zh_CN !== probe.markers.en_US
+  );
+}
 export function receipt(
   check: Check,
   reports: any[],
@@ -70,8 +81,7 @@ export function receipt(
     (c.status !== "passed" ||
       (r.exitCode === 0 &&
         (check.number !== 294 ||
-          (!!c.actual?.cacheProbe?.markers?.zh_CN &&
-            !!c.actual?.cacheProbe?.markers?.en_US)) &&
+          markerEvidence(c.actual, "isolated-news-cache")) &&
         (check.number !== 295 || c.actual?.multi?.length === 2)));
   const status = valid ? c.status : "unverified";
   const key = check.backend === "fixture" ? "fixture" : cli;
