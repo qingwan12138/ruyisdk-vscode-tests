@@ -2,10 +2,10 @@
 
 ## 选择运行方式
 
-在 RuyiSDK regression 工作流中选择分支。下例从开发分支运行，合并后改用 main。
+在 RuyiSDK regression 工作流中选择 main。
 
 ```sh
-gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=monitor -f version=latest -f ruyi_version=0.55.0
+gh workflow run p0.yml --ref main -f mode=monitor -f version=latest -f ruyi_version=0.55.0
 ```
 
 |模式|触发范围|自动记录|
@@ -28,12 +28,12 @@ gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=monitor -f version=lates
 
 ## 获取证据
 
-- 分支运行下载 p2-preview 并解压，直接打开 index.html。快照嵌入数据，审核过的图片需与页面同目录。开发分支不部署 Pages、不发通知。历史记录从主线快照和本分支最近的版本预览读取，独立预览不会污染主线。
+- 主线运行完成后打开[公开看板](https://qingwan12138.github.io/ruyisdk-vscode-tests/)，通过运行号核对批次。历史开发分支运行可下载 p2-preview 并解压，直接打开 index.html。快照嵌入数据，审核过的图片需与页面同目录。开发分支不部署 Pages、不发通知。历史记录从主线快照和本分支最近的版本预览读取，独立预览不会污染主线。
 - changes-版本号 含 changes.json，platform-版本号-环境 含 compatibility.json、逐项报告及日志。原始报告和预览保留 14 天，p2-verdict 保留 30 天。超期后可能无法重建完整批次。
-- 若需要重新生成尚在保留期内的预览，可执行下列命令，替换运行编号。回放不会将旧结果标成新测试。
+- 若需要重新发布尚在保留期内的主线报告，可执行下列命令，替换运行编号。此操作会更新公开看板。回放不会将旧结果标成新测试。
 
 ```sh
-gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=report -f version=51582815101
+gh workflow run p0.yml --ref main -f mode=report -f version=51733416994
 ```
 
 ## 统一看板的统计规则
@@ -61,7 +61,7 @@ gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=report -f version=515828
 `depth` 只手动执行。指定版本后，工作流使用同一测试提交和四个固定发行标签。输入不允许使用 latest、重复的插件标签或重复的 CLI 标签。先确认两个 CLI 版本具有对应 Linux 架构的官方发行资产和摘要。
 
 ```sh
-gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=depth -f version=0.1.9-beta.1 -f reference=0.1.8 -f ruyi_version=0.55.0 -f alternate=0.56.0-beta.20261217
+gh workflow run p0.yml --ref main -f mode=depth -f version=0.1.9-beta.1 -f reference=0.1.8 -f ruyi_version=0.55.0 -f alternate=0.56.0-beta.20261217
 ```
 
 |分组|场景|计数|
@@ -85,7 +85,7 @@ gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=depth -f version=0.1.9-b
 在原始附件有效期内可指定同一分支、同一组版本和原始运行号重新生成报告。原始边界任务保留 7 天，平台附件 14 天。仅回放报告时，工作流成功表示证据处理成功，原用例判定仍需读取 summary.md。
 
 ```sh
-gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=depth-report -f depth_run=51621823942 -f version=0.1.9-beta.1 -f reference=0.1.8 -f ruyi_version=0.55.0 -f alternate=0.56.0-beta.20261217
+gh workflow run p0.yml --ref main -f mode=depth-report -f depth_run=51733502152 -f version=0.1.9-beta.1 -f reference=0.1.8 -f ruyi_version=0.55.0 -f alternate=0.56.0-beta.20261217
 ```
 
 ## 中科院镜像与同步延迟
@@ -95,7 +95,7 @@ gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=depth-report -f depth_ru
 手动运行可选 `ruyi_source=iscas`，例如
 
 ```sh
-gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=host -f backend=real -f version=0.1.9-beta.1 -f ruyi_version=0.55.0 -f ruyi_source=iscas
+gh workflow run p0.yml --ref main -f mode=host -f backend=real -f version=0.1.9-beta.1 -f ruyi_version=0.55.0 -f ruyi_source=iscas
 ```
 
 仅切换 Linux 真实后端的 Ruyi 二进制下载地址。按版本和架构取文件，两种来源分别缓存，使用相同的可信 SHA-256 校验。缺文件或校验失败时保留错误，不换版本。macOS 继续使用 PyPI。获取新版本摘要、插件自身在线检查更新等仍可能需要 GitHub。

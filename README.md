@@ -18,7 +18,7 @@
 
 无需本地 Linux 环境。拥有仓库写入权限的用户可直接运行 [RuyiSDK regression](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/workflows/p0.yml)。其他用户可先 Fork 本仓库，在自己的仓库中启用 Actions。
 
-1. 打开 **Actions → RuyiSDK regression → Run workflow**，选择包含所需工作流的分支。版本联动和深度验收在 `codex/p3-1-monitor` 分支验证。
+1. 打开 **Actions → RuyiSDK regression → Run workflow**，选择 `main` 分支。
 2. 按下表选择一种场景。首次使用建议运行第一行，其余参数保留默认值。
 3. 运行结束后，在该次运行的 **Summary** 查看结果，从 **Artifacts** 下载报告和截图。
 
@@ -45,8 +45,8 @@
 **需要排查兼容性时运行深度验收。** `depth` 使用真实 CLI，在八个 Linux 环境测试目标组合，并在 Ubuntu 24.04 对照两版插件和两版 CLI。参数 `reference` 指对照插件，`alternate` 指对照 CLI。四个版本都使用明确标签。以下命令可在已登录 GitHub CLI 的仓库目录中运行。
 
 ```sh
-gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=monitor -f version=latest -f ruyi_version=0.55.0
-gh workflow run p0.yml --ref codex/p3-1-monitor -f mode=depth -f version=0.1.9-beta.1 -f reference=0.1.8 -f ruyi_version=0.55.0 -f alternate=0.56.0-beta.20261217
+gh workflow run p0.yml --ref main -f mode=monitor -f version=latest -f ruyi_version=0.55.0
+gh workflow run p0.yml --ref main -f mode=depth -f version=0.1.9-beta.1 -f reference=0.1.8 -f ruyi_version=0.55.0 -f alternate=0.56.0-beta.20261217
 ```
 
 这里的 `depth` 是独立专项入口。一个深度批次包含 48 项 Linux 扩展验证、12 项补充对照和 6 项边界与恢复验证。版本交叉表复用主组合中的 4 项。不同场景会重复运行同一用例，请勿将执行次数当成独立用例数。大文件下载消耗较多流量，深度验收只按需触发。
