@@ -57,11 +57,15 @@ export function backend(t: Tools, report: any, version: string) {
   if (real) {
     const platform = realPlatform(process.platform, process.arch);
     assert.match(version, tag);
-    if (platform === "wheel" && version !== "0.55.0")
-      throw new Blocked("macOS 目前仅验证 Ruyi 0.55.0 的 PyPI wheel");
+    const betaWheel =
+      platform === "wheel" && version === "0.56.0-beta.20261217";
+    if (platform === "wheel" && version !== "0.55.0" && !betaWheel)
+      throw new Blocked("macOS 无该版本已锁定的 PyPI wheel");
     const name =
       platform === "wheel"
-        ? "ruyi-0.55.0-py3-none-any.whl"
+        ? betaWheel
+          ? "ruyi-0.56.0b20261217-py3-none-any.whl"
+          : "ruyi-0.55.0-py3-none-any.whl"
         : "ruyi-" + version + "." + platform;
     const digest =
       version === "0.55.0"
@@ -73,15 +77,19 @@ export function backend(t: Tools, report: any, version: string) {
             wheel:
               "sha256:cc5a2070d87eb27823bcf2c7e7b21b55d79439e43adb51098dcb0d4bbaf0dad2",
           }[platform]
-        : metadata("ruyisdk/ruyi", version, t).assets.find(
-            (a: any) => a.name === name,
-          )?.digest;
+        : betaWheel
+          ? "sha256:0278f1afd85a2e530ca8de18a3c73eb017e1afa48f27c97609d0a22519bddef5"
+          : metadata("ruyisdk/ruyi", version, t).assets.find(
+              (a: any) => a.name === name,
+            )?.digest;
     assert.match(digest, /^sha256:[a-f0-9]{64}$/);
     const mirror = platform !== "wheel" && process.env.RUYI_SOURCE === "iscas";
     const url = mirror
       ? mirrorURL(version, platform)
       : platform === "wheel"
-        ? "https://files.pythonhosted.org/packages/8d/75/3b097aa3f6c0558e82d89b417d1a129f367d89ff371838a93fd4984a801f/ruyi-0.55.0-py3-none-any.whl"
+        ? betaWheel
+          ? "https://files.pythonhosted.org/packages/51/6f/fac3de24d46ceb22da50fd3a26c78309a2e6037a137163f88a2210691410/ruyi-0.56.0b20261217-py3-none-any.whl"
+          : "https://files.pythonhosted.org/packages/8d/75/3b097aa3f6c0558e82d89b417d1a129f367d89ff371838a93fd4984a801f/ruyi-0.55.0-py3-none-any.whl"
         : "https://github.com/ruyisdk/ruyi/releases/download/" +
           version +
           "/" +

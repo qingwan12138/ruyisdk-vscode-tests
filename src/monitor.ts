@@ -1,3 +1,4 @@
+import { fullProfile, macVersions } from "./platformPlan";
 import fs from "node:fs";
 import { join } from "node:path";
 import { trend } from "./trend";
@@ -9,15 +10,24 @@ function read(path: string) {
     : undefined;
 }
 type Target = NonNullable<Plan["releases"]>[number];
-export function platform(t: Target, id: string, data: any, expanded = false) {
+export function platform(
+  t: Target,
+  id: string,
+  data: any,
+  expanded = false,
+  full = false,
+) {
   const mac = id.startsWith("macos");
-  const expected: string[] = expanded
-    ? read("compat/release.json")[mac ? "mac" : "linux"].map(
-        (item: string) => item.split(":")[1],
-      )
-    : mac
-      ? ["HOST", "PKG-271", "PKG-MAC"]
-      : ["HOST", "PKG-271", "CLI-PKG", "PKG-04"];
+  const profile = full ? fullProfile(id) : undefined;
+  const expected: string[] = profile
+    ? profile.entries.map((e) => e.split(":")[1])
+    : expanded
+      ? read("compat/release.json")[mac ? "mac" : "linux"].map(
+          (item: string) => item.split(":")[1],
+        )
+      : mac
+        ? ["HOST", "PKG-271", "PKG-MAC"]
+        : ["HOST", "PKG-271", "CLI-PKG", "PKG-04"];
   const items: any[] = data?.cases ?? [];
   const cases = expected.map((key) => {
     const found = items.filter((c) => c.id === key);
@@ -30,10 +40,17 @@ export function platform(t: Target, id: string, data: any, expanded = false) {
       c.platform === (mac ? "darwin" : "linux") &&
       c.arch === (id.endsWith("arm64") ? "arm64" : "x64") &&
       c.ruyi === t.cli &&
-      (key === "CLI-PKG"
+      (key.startsWith("CLI-")
         ? c.mode === "cli"
         : c.extension === t.version &&
-          c.mode === (key === "HOST" ? "host" : "ui"));
+          c.mode ===
+            (profile
+              ? profile.entries
+                  .find((e) => e.endsWith(":" + key))
+                  ?.split(":")[0]
+              : key === "HOST"
+                ? "host"
+                : "ui"));
     const status = !c
       ? "not-run"
       : valid
@@ -51,6 +68,7 @@ export function platform(t: Target, id: string, data: any, expanded = false) {
   });
   return {
     id,
+    excluded: profile?.excluded,
     cases,
     complete: cases.every(
       (c) => c.verified && ["passed", "failed"].includes(c.status),
@@ -81,7 +99,12 @@ export function monitor(root: string, p: Plan) {
       : null;
     const targets: { id: string }[] = read("compat/linux.json");
     const platforms = targets
-      .filter(({ id }) => !id.startsWith("macos") || t.cli === "0.55.0")
+      .filter(
+        ({ id }) =>
+          !id.startsWith("macos") ||
+          t.cli === "0.55.0" ||
+          (p.fullPlatforms && macVersions.includes(t.cli)),
+      )
       .map(({ id }) => {
         const dir =
           "platform-" +
@@ -94,6 +117,7 @@ export function monitor(root: string, p: Plan) {
           id,
           read(join(root, dir, "compatibility.json")),
           p.expanded,
+          p.fullPlatforms,
         );
       });
     return {

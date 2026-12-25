@@ -5,7 +5,7 @@ RUN if [ -f /etc/arch-release ]; then \
         gtk3 nss libxss mesa libxkbcommon alsa-lib libsecret libnotify xorg-server-xvfb xorg-xauth ttf-dejavu; \
     elif [ -f /etc/debian_version ]; then \
       apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        ca-certificates curl git unzip xz-utils bzip2 python3 binutils procps dbus-x11 \
+        ca-certificates curl git unzip xz-utils bzip2 python3 python3-venv binutils procps dbus-x11 \
         libgtk-3-0 libnss3 libxss1 libgbm1 libxkbcommon0 libxshmfence1 libasound2 \
         libx11-xcb1 libdrm2 libsecret-1-0 libnotify4 xvfb xauth fonts-dejavu-core passwd; \
     elif [ -f /etc/openEuler-release ] || grep -qi openeuler /etc/os-release; then \

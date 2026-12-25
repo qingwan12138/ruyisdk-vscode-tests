@@ -30,6 +30,7 @@ on:
         options: [fixture, real]
         default: fixture
       ruyi_version:
+        description: Ruyi tag or both for stable and preview in monitor
         default: 0.55.0
       case_id:
         description: Case ID or upstream issue number for issues / issue-test
@@ -143,7 +144,7 @@ jobs:
       matrix:
         release: ${{ fromJSON(needs.discover.outputs.plan).releases }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
@@ -176,8 +177,8 @@ jobs:
         release: ${{ fromJSON(needs.discover.outputs.plan).releases }}
     uses: ./.github/workflows/linux.yml
     with:
-      distro: ${{ matrix.release.cli == '0.55.0' && 'nine' || 'all' }}
-      profile: release
+      distro: ${{ (matrix.release.cli == '0.55.0' || matrix.release.cli == '0.56.0-beta.20261217') && 'nine' || 'all' }}
+      profile: full
       prefix: platform-${{ matrix.release.version }}_${{ matrix.release.cli }}-
       version: ${{ matrix.release.version }}
       ruyi_version: ${{ matrix.release.cli }}
@@ -273,7 +274,7 @@ jobs:
     needs: [discover, analyze, verify, changes, platforms, cross]
     if: "!cancelled() && needs.analyze.result == 'success'"
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
@@ -303,7 +304,7 @@ jobs:
 
   publication:
     needs: conclude
-    if: "!cancelled() && github.repository == 'qingwan12138/ruyisdk-vscode-tests' && (github.ref_name == 'main' || github.ref_name == 'codex/p2-7' || github.ref_name == 'codex/p3-1-monitor') && (inputs.mode == 'report' || contains(fromJSON('[\"success\",\"failure\"]'), needs.conclude.result))"
+    if: "!cancelled() && github.repository == 'qingwan12138/ruyisdk-vscode-tests' && (github.ref_name == 'main' || github.ref_name == 'codex/p2-7' || github.ref_name == 'codex/beta1-issues') && (inputs.mode == 'report' || contains(fromJSON('[\"success\",\"failure\"]'), needs.conclude.result))"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency: p2-render-${{ github.ref_name }}
@@ -325,7 +326,7 @@ jobs:
           SOURCE_RUN: ${{ inputs.mode == 'report' && inputs.version || github.run_id }}
         run: |
           [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq 'select(.event=="workflow_dispatch" or .event=="schedule") | select(.head_branch=="main" or .head_branch=="codex/p2-automation" or .head_branch=="codex/p2-7" or (.head_branch=="codex/p3-1-monitor" and .head_branch==env.GITHUB_REF_NAME)) | .head_repository.full_name + ":" + .path')" == "$GITHUB_REPOSITORY:.github/workflows/p0.yml" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq 'select(.event=="workflow_dispatch" or .event=="schedule") | select(.head_branch=="main" or .head_branch=="codex/p2-automation" or .head_branch=="codex/p2-7" or (.head_branch=="codex/beta1-issues" and .head_branch==env.GITHUB_REF_NAME)) | .head_repository.full_name + ":" + .path')" == "$GITHUB_REPOSITORY:.github/workflows/p0.yml" ]]
           gh run download "$SOURCE_RUN" -D reports/input
           gh api --paginate 'repos/ruyisdk/ruyisdk-vscode-extension/issues?state=all&per_page=100' --jq '.[] |select(.pull_request==null)|{number,title,state}' >reports/p2-index.jsonl
           prev=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=p2-history&per_page=100" --jq '[.artifacts[]|select(.expired==false and (.workflow_run.head_branch=="codex/p2-automation" or .workflow_run.head_branch=="main") and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')

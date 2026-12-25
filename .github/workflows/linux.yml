@@ -31,7 +31,7 @@ on:
         options: [all, ubuntu-22.04, ubuntu-24.04, debian-12, debian-13, fedora-44, openeuler-24.03, ubuntu-24.04-arm64, arch, macos-15-arm64]
       profile:
         type: choice
-        options: [smoke, extended, release]
+        options: [smoke, extended, release, full]
       case_id:
         description: Optional case ID within the selected profile
         required: false
@@ -65,8 +65,8 @@ jobs:
         env:
           DISTRO: ${{ inputs.distro || 'all' }}
         run: |
-          if [[ "$DISTRO" == macos-* && ("$PROFILE" == extended || "$RUYI" != 0.55.0) ]]; then
-            echo "::error::macOS currently requires smoke or release with Ruyi 0.55.0"
+          if [[ "$DISTRO" == macos-* && ("$PROFILE" == extended || ( "$RUYI" != 0.55.0 && "$RUYI" != 0.56.0-beta.20261217 )) ]]; then
+            echo "::error::macOS currently requires a supported Ruyi wheel and smoke, release or full"
             exit 1
           fi
           targets=$(jq -ce --arg d "$DISTRO" 'map(select($d=="nine" or ($d=="all" and (.id | startswith("macos-") | not)) or .id==$d)) | select(length>0)' compat/linux.json)
@@ -75,11 +75,11 @@ jobs:
     needs: plan
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 9
       matrix:
         target: ${{ fromJSON(needs.plan.outputs.targets) }}
     runs-on: ${{ matrix.target.runner }}
-    timeout-minutes: 40
+    timeout-minutes: ${{ inputs.profile == 'full' && 120 || 40 }}
     env:
       DISTRO: ${{ matrix.target.id }}
       BASE: ${{ matrix.target.image }}

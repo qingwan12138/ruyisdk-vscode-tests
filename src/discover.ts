@@ -261,6 +261,7 @@ export type Plan = ReturnType<typeof plan> & {
   releases?: ReturnType<typeof releasesFor>;
   cross?: { version: string; cli: string }[];
   expanded?: boolean;
+  fullPlatforms?: boolean;
   mirrors?: ReturnType<typeof inspectMirror>;
 };
 export function expand(p: Plan, manual?: string, cli?: string) {
@@ -274,6 +275,17 @@ export function expand(p: Plan, manual?: string, cli?: string) {
     manual,
     cli,
   );
+  p.fullPlatforms = true;
+  if (p.mode === "monitor" && cli === "both") {
+    assert.ok(r.preview, "需要领先的 Ruyi 测试版");
+    const first = releases[0];
+    first.cli = r.stable;
+    releases.push({
+      ...first,
+      cli: r.preview,
+      key: "ruyi-preview/" + first.version + "/" + r.preview,
+    });
+  }
   if (p.mode !== "monitor" && r.preview) {
     const key = "ruyi-preview/" + e.stable + "/" + r.preview;
     if (p.mode === "force" || !p.seen[key]) {

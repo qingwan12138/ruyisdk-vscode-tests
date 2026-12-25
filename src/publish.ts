@@ -208,7 +208,7 @@ function generate() {
     ? read("reports/previous/records.json")
     : seed();
   if (
-    process.env.GITHUB_REF_NAME === "codex/p3-1-monitor" &&
+    process.env.GITHUB_REF_NAME === "codex/beta1-issues" &&
     fs.existsSync("reports/preview/records.json")
   ) {
     const preview: Batch[] = read("reports/preview/records.json");

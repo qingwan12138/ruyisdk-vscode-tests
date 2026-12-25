@@ -42,7 +42,12 @@ if [[ "$DISTRO" == macos-15-arm64 ]]; then
 elif [[ "$PROFILE" == extended ]]; then
   cases+=(ui:SDK-DOWNLOAD ui:VENV-03)
 fi
-if [[ "$PROFILE" == release ]]; then
+if [[ "$PROFILE" == full ]]; then
+  node dist/platformPlan.js >reports/full.txt
+  cases=()
+  while IFS= read -r entry; do cases+=("$entry"); done <reports/full.txt
+  [[ ${#cases[@]} -gt 0 ]]
+elif [[ "$PROFILE" == release ]]; then
   cases=()
   while IFS= read -r entry; do cases+=("$entry"); done < <(node -e 'console.log(require("./compat/release.json")[process.env.DISTRO.startsWith("macos")?"mac":"linux"].join("\n"))')
   [[ ${#cases[@]} -gt 0 ]]
