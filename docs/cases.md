@@ -1,5 +1,7 @@
 # 手测迁移清单（首轮冻结）
 
+新版报告的失败用例另见 [0.1.9-beta.1 专项对照](beta1-issues.md)。
+
 [最新回归结果](latest-report.md)单独更新。该表的状态属于 d90ce41 首轮。后续结果见[回归索引](archive/regression.md)和[收尾说明](archive/stability.md)，最终统计以同一提交的矩阵为准。
 
 来源为 b59a10112ecbac22c0ebb5cf283c0fdb905c59d8 的 42 份独立记录。最近结果仅限自动化子项。部分覆盖不计为完整通过。
