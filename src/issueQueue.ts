@@ -1,3 +1,4 @@
+import { proposal, type Receipt } from "./issueAudit";
 import fs from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -72,6 +73,7 @@ type Ticket = {
   target?: ReturnType<typeof issueTarget>;
   digest: string;
   changes: string[];
+  event?: string;
 };
 export function scan(
   items: Raw[],
@@ -140,6 +142,12 @@ export function scan(
       target,
       digest,
       changes,
+      event:
+        old &&
+        (old.state !== x.state ||
+          (target && !old.target && x.state === "closed"))
+          ? x.state + "-" + x.updated_at
+          : old?.event,
     });
   }
   if (manual && !tickets.has(manual))
@@ -156,6 +164,24 @@ function gh(...args: string[]) {
 }
 function pages(path: string) {
   return JSON.parse(gh("api", "--paginate", "--slurp", path));
+}
+export function rechecks(rows: Ticket[], history: Receipt[], manual?: number) {
+  return rows.flatMap((x) => {
+    if (!x.target || x.target.mode !== "ui") return [];
+    if (
+      manual
+        ? manual !== x.number
+        : !x.event ||
+          history.some(
+            (a) =>
+              a.number === x.number &&
+              a.event === x.event &&
+              ["passed", "failed"].includes(a.status),
+          )
+    )
+      return [];
+    return [{ number: x.number, event: x.event ?? "manual", ...x.target }];
+  });
 }
 function main() {
   const manual = issueNumber(process.argv[2] ?? "");
@@ -195,11 +221,25 @@ function main() {
         updated_at,
       })),
   );
-  const pending = rows.filter((x) => !x.target && x.state === "open");
+  const pending = rows.filter((x) => !x.target);
+  const history: Receipt[] = fs.existsSync("reports/audit/history.json")
+    ? JSON.parse(fs.readFileSync("reports/audit/history.json", "utf8"))
+    : [];
+  const checks = env.AUDIT === "true" ? rechecks(rows, history, manual) : [];
+  if (manual && env.AUDIT === "true" && !checks.length)
+    throw Error("没有可调度的 UI 复验");
+  fs.writeFileSync(
+    join(dir, "candidates.json"),
+    JSON.stringify(
+      pending.map((x) => proposal(x.number, x.digest)),
+      null,
+      2,
+    ),
+  );
   const lines = [
     "## 上游 Issue 测试清单",
     "",
-    `跟踪 ${rows.length} 条，关联用例 ${rows.filter((x) => x.target).length} 条，开放且待补 ${pending.length} 条。关联和关闭均不代表测试通过。`,
+    `跟踪 ${rows.length} 条，关联用例 ${rows.filter((x) => x.target).length} 条，含已关闭待补 ${pending.length} 条。关联和关闭均不代表测试通过。`,
     "",
     "|Issue|状态|用例|本轮变化|",
     "|---|---|---|---|",
@@ -222,7 +262,9 @@ function main() {
   if (env.GITHUB_OUTPUT)
     fs.appendFileSync(
       env.GITHUB_OUTPUT,
-      "target=" +
+      "checks=" +
+        JSON.stringify(checks) +
+        "\ntarget=" +
         JSON.stringify(manual ? (issueTarget(manual) ?? null) : null) +
         "\n",
     );

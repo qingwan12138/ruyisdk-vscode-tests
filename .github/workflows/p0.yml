@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core, monitor, depth, depth-report, report, issues, issue-test]
+        options: [baseline, curl, upgrade, host, ui, cli, offline, recovery, channels, setup, all, matrix, plan, auto, force, dev, compat, core, monitor, depth, depth-report, report, issues, issue-test, issue-audit]
         default: baseline
       version:
         description: Extension tag, latest or full upstream SHA or report run ID
@@ -45,11 +45,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   issue-queue:
-    if: github.event_name == 'schedule' || inputs.mode == 'issues' || inputs.mode == 'issue-test'
+    if: github.event_name == 'schedule' || inputs.mode == 'issues' || inputs.mode == 'issue-test' || inputs.mode == 'issue-audit'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency: issue-queue-${{ github.ref }}
     outputs:
+      checks: ${{ steps.scan.outputs.checks }}
       target: ${{ steps.scan.outputs.target }}
     steps:
       - uses: actions/checkout@v6
@@ -60,16 +61,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund && npm run checks
+      - name: Restore branch audit receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=issue-lifecycle&per_page=100" --jq '[.artifacts[]|select(.expired==false and .workflow_run.head_branch==env.GITHUB_REF_NAME and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
+          if [[ -n "$last" ]]; then gh run download "$last" -n issue-lifecycle -D reports/audit; fi
       - id: scan
         env:
           GH_TOKEN: ${{ github.token }}
+          AUDIT: ${{ github.event_name == 'schedule' || inputs.mode == 'issue-audit' }}
           NUMBER: ${{ inputs.case_id }}
         run: node dist/issueQueue.js "$NUMBER"
       - uses: actions/upload-artifact@v6
         with:
           name: issue-queue
           path: reports/issue-queue/
-          retention-days: 30
+          retention-days: 90
           if-no-files-found: error
       - if: inputs.mode == 'issue-test' && steps.scan.outputs.target == 'null'
         run: echo "::error::缺少编号或对应固定用例，未执行测试，请查看清单。" && exit 1
@@ -83,6 +91,58 @@ jobs:
       backend: ${{ fromJSON(needs.issue-queue.outputs.target).backend }}
       version: ${{ inputs.version }}
       ruyi_version: ${{ inputs.ruyi_version }}
+  issue-recheck:
+    needs: issue-queue
+    if: needs.issue-queue.outputs.checks != '[]' && needs.issue-queue.outputs.checks != ''
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        item: ${{ fromJSON(needs.issue-queue.outputs.checks) }}
+    uses: ./.github/workflows/suite.yml
+    with:
+      label: issue-check-${{ matrix.item.number }}
+      mode: ${{ matrix.item.mode }}
+      backend: ${{ matrix.item.backend }}
+      case_id: ${{ matrix.item.id }}
+      version: ${{ inputs.version || 'latest' }}
+      ruyi_version: ${{ inputs.ruyi_version || '0.55.0' }}
+  issue-receipts:
+    needs: [issue-queue, issue-recheck]
+    if: "!cancelled() && needs.issue-queue.outputs.checks != '[]' && needs.issue-queue.outputs.checks != ''"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency: issue-receipts-${{ github.ref }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run checks
+      - name: Restore branch audit receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=issue-lifecycle&per_page=100" --jq '[.artifacts[]|select(.expired==false and .workflow_run.head_branch==env.GITHUB_REF_NAME and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
+          if [[ -n "$last" ]]; then gh run download "$last" -n issue-lifecycle -D reports/audit; fi
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: issue-check-*
+          path: reports/checks
+      - run: node dist/issueAudit.js
+        env:
+          CHECKS: ${{ needs.issue-queue.outputs.checks }}
+          VERSION: ${{ inputs.version || 'latest' }}
+          CLI: ${{ inputs.ruyi_version || '0.55.0' }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: issue-lifecycle
+          path: reports/audit
+          retention-days: 90
   depth:
     if: inputs.mode == 'depth' || inputs.mode == 'depth-report'
     uses: ./.github/workflows/depth.yml
@@ -93,7 +153,7 @@ jobs:
       cli: ${{ inputs.ruyi_version }}
       alternate: ${{ inputs.alternate }}
   manual:
-    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'issues' && inputs.mode != 'issue-test' && inputs.mode != 'depth' && inputs.mode != 'depth-report' && inputs.mode != 'report' && !contains(fromJSON('["auto","force","plan","dev","compat","core","monitor"]'), inputs.mode)
+    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'issues' && inputs.mode != 'issue-test' && inputs.mode != 'issue-audit' && inputs.mode != 'depth' && inputs.mode != 'depth-report' && inputs.mode != 'report' && !contains(fromJSON('["auto","force","plan","dev","compat","core","monitor"]'), inputs.mode)
     uses: ./.github/workflows/suite.yml
     with:
       mode: ${{ inputs.mode }}
@@ -320,6 +380,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund && npm run checks
+      - name: Restore branch audit receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=issue-lifecycle&per_page=100" --jq '[.artifacts[]|select(.expired==false and .workflow_run.head_branch==env.GITHUB_REF_NAME and .workflow_run.head_repository_id==.workflow_run.repository_id)]|sort_by(.created_at)|last.workflow_run.id // empty')
+          if [[ -n "$last" ]]; then gh run download "$last" -n issue-lifecycle -D reports/audit; fi
       - name: Read verdict and upstream issue index
         env:
           GH_TOKEN: ${{ github.token }}
