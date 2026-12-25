@@ -1235,6 +1235,12 @@ test("beta.1 reported issues are scheduled exactly once and require explicit fai
     assert.equal(rows[0].backend, "real");
     assert.equal(rows[0].mode, "ui");
     const marker = "#" + id.split("-")[1];
+    const issue = {
+      number: Number(marker.slice(1)),
+      title: id,
+      state: "open" as const,
+    };
+    assert.deepEqual(matchIssues("已知特征 " + marker, [issue]), [issue]);
     assert.equal(
       classify({ id, status: "failed", error: marker + " reproduced" }),
       "已知特征 " + marker,

@@ -159,6 +159,13 @@ export function describe(rows: Finding[]) {
     "PKG-271": "#271",
     "PKG-272": "#272",
     "SDK-DOWNLOAD": "#304",
+    "BUILD-307": "#307",
+    "SDK-308": "#308",
+    "VENV-309": "#309",
+    "PKG-310": "#310",
+    "SDK-311": "#311",
+    "PKG-312": "#312",
+    "PKG-313": "#313",
   };
   for (const f of rows) {
     if (f.status === "passed") continue;
