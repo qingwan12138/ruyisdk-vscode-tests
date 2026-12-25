@@ -266,7 +266,7 @@ export async function venv(id: string, a: any) {
       ["-c", '. "$1"', "probe", join(cfg.workspace, "seed/bin/ruyi-activate")],
       { encoding: "utf8" },
     );
-    const line = Number(check.stderr?.match(/ruyi-activate: (\d+):/)?.[1]);
+    const line = Number(check.stderr?.match(/(?:probe|ruyi-activate): (\d+):/)?.[1]);
     a.activation = {
       exit: check.status,
       stderr: check.stderr,
