@@ -99,7 +99,7 @@ async function notifications() {
 
 // Locate the actual notification button. DOM reads only test visibility,
 // overlap and geometry; the action itself is always a native WebDriver click.
-async function notificationButton(
+export async function notificationButton(
   pattern: RegExp,
   title: "Cancel" | "View Details",
   samples: any[],

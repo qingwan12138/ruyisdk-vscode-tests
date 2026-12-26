@@ -27,7 +27,7 @@ function installs(): Exec[] {
     .filter((t) => t.event === "exec" && t.args.includes("install"));
 }
 // Only read the marker we put on this isolated process tree. Never persist /proc/*/environ.
-function live(mark: Exec): Proc[] {
+export function live(mark: Exec): Proc[] {
   const active: Proc[] = [];
   for (const id of fs.readdirSync("/proc").filter((id) => /^\d+$/.test(id))) {
     try {

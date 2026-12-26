@@ -171,6 +171,60 @@ jobs:
           path: reports/
           retention-days: 30
           if-no-files-found: error
+  lab:
+    if: inputs.scope == 'verify' && (inputs.refs == 'lab' || inputs.refs == 'vision')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    permissions:
+      contents: read
+    env:
+      LANE: ${{ inputs.refs }}
+      TEST: ${{ inputs.spec }}
+    steps:
+      - env:
+          TICKET: ${{ inputs.ticket }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/codex/* && "$TICKET" =~ ^[0-9a-f]{16}-$GITHUB_SHA$ ]]
+          [[ "$LANE:$TEST" =~ ^(lab:S018|vision:capture|vision:act)$ ]]
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk xdotool
+      - if: inputs.refs == 'lab'
+        name: Transfer controlled messages to the real host
+        run: |
+          npm ci --prefix tools/source-check --ignore-scripts --no-audit --no-fund
+          git init --bare .cache/p3-upstream.git
+          git -C .cache/p3-upstream.git -c fetch.fsckObjects=true fetch --no-tags --depth=1 \
+            https://github.com/ruyisdk/ruyisdk-vscode-extension.git \
+            637f0c13f4f08d450726d5787195c47f818fcb01 b4c2e41986f11ec2824f10dd62154e07a3a31f66
+          git -C .cache/p3-upstream.git fsck --full
+          xvfb-run -a -s "-screen 0 1440x1000x24" node dist/frontier/content-host.js
+      - if: inputs.refs == 'vision'
+        name: Isolated Webview study with no model or token on the runner
+        run: |
+          if [[ "$TEST" == capture ]]; then
+            xvfb-run -a -s "-screen 0 1440x1000x24" node dist/vision/lab.js capture
+          else
+            mkdir -p reports/p3-vision
+            cp docs/p3-6/vision/{capture.json,v??.png} reports/p3-vision/
+            xvfb-run -a -s "-screen 0 1440x1000x24" node dist/vision/lab.js act < docs/p3-6/vision/candidates.json
+          fi
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: p3-${{ inputs.refs }}-${{ inputs.spec }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 21
   front-plan:
     if: inputs.scope == 'verify' && inputs.refs == 'frontier'
     permissions:
@@ -208,6 +262,7 @@ jobs:
     env:
       KEYS: ${{ matrix.keys }}
       VIDEO: ${{ matrix.video }}
+      P1_RELEASE_CACHE: '1'
     steps:
       - uses: actions/checkout@v6
         with:

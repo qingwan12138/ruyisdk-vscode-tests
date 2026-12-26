@@ -34,6 +34,7 @@ async function fixture(
   entry: Entry,
   locale: Language = "en",
   denyFirst = false,
+  notify?: (message: string) => void,
 ) {
   const bundle =
     "l10n/bundle.l10n" + (locale === "en" ? "" : ".zh-cn") + ".json";
@@ -65,7 +66,10 @@ async function fixture(
       },
     },
     window: {
-      showErrorMessage: (msg: string) => errors.push(msg),
+      showErrorMessage: (msg: string) => {
+        errors.push(msg);
+        notify?.(msg);
+      },
       createWebviewPanel: (type: string) => {
         const webview = {
           html: "",
@@ -239,6 +243,34 @@ function element() {
   };
   return item;
 }
+// The real test-electron host can relay the received text before the retry.
+// No relay is installed by the standalone controlled-source test.
+export async function clipboardTrial(
+  entry: Entry,
+  locale: Language,
+  relay?: { notify(message: string): void; beforeRetry(): Promise<void> },
+) {
+  const f = await fixture(entry, locale, true, relay?.notify);
+  const menus = [await f.select("first")];
+  await f.click();
+  const saved = f.read(),
+    firstErrors = f.errors.length;
+  await relay?.beforeRetry();
+  menus.push(await f.select("second"));
+  await f.click();
+  return {
+    locale,
+    entry,
+    saved,
+    restored: f.read(),
+    firstErrors,
+    writes: f.writes,
+    errors: f.errors,
+    menus,
+    proof: f.sourceProof,
+  };
+}
+
 export async function contentControl(id: string, a: any) {
   a.source = revisions.target;
   a.scope = "controlled-source-webview";
@@ -248,24 +280,7 @@ export async function contentControl(id: string, a: any) {
     const faults: string[] = [];
     for (const locale of ["en", "zh-cn"] as const)
       for (const entry of ["board", "home", "news"] as const) {
-        const f = await fixture(entry, locale, true);
-        const menus = [await f.select("first")];
-        await f.click();
-        const saved = f.read(),
-          firstErrors = f.errors.length;
-        menus.push(await f.select("second"));
-        await f.click();
-        const row = {
-          locale,
-          entry,
-          saved,
-          restored: f.read(),
-          firstErrors,
-          writes: f.writes,
-          errors: f.errors,
-          menus,
-          proof: f.sourceProof,
-        };
+        const row = await clipboardTrial(entry, locale);
         a.samples.push(row);
         faults.push(...recoveryFaults(row));
       }
