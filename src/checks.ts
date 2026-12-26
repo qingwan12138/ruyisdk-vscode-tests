@@ -1570,3 +1570,79 @@ test("pick two host-compatible toolchain releases with a latest label", () => {
   });
   assert.throws(() => multiVersionToolchain([bad, ok], "linux"));
 });
+
+import { resolveHost, networkCodes, type HostAttempt } from "./hostDownload";
+test("VS Code resolution retries the same binary once and keeps individual transport errors", async () => {
+  const attempt: HostAttempt[] = [];
+  const requested: string[] = [];
+  const failure = Object.assign(
+    new AggregateError([
+      Object.assign(Error("user:password@example"), { code: "ETIMEDOUT" }),
+      Object.assign(Error("IPv6"), { code: "ENETUNREACH" }),
+    ]),
+    { code: "ETIMEDOUT" },
+  );
+  const got = await resolveHost(
+    "1.149.0",
+    (r) => attempt.push(r),
+    async (version) => {
+      requested.push(version);
+      if (requested.length === 1) throw failure;
+      return "code";
+    },
+    async () => {},
+  );
+  assert.equal(got, "code");
+  assert.deepEqual(requested, ["1.149.0", "1.149.0"]);
+  assert.deepEqual(
+    attempt.map((t) => t.state),
+    ["retry", "resolved"],
+  );
+  assert.deepEqual(attempt[0].codes, ["ETIMEDOUT", "ENETUNREACH"]);
+  assert.doesNotMatch(JSON.stringify(attempt), /password|@example/);
+  const cycle: any = { cause: failure };
+  cycle.errors = [cycle];
+  assert.deepEqual(networkCodes(cycle), attempt[0].codes);
+  const failed: HostAttempt[] = [];
+  await assert.rejects(
+    resolveHost(
+      "1.149.0",
+      (r) => failed.push(r),
+      async () => {
+        throw failure;
+      },
+      async () => {},
+    ),
+    /ETIMEDOUT.*ENETUNREACH/,
+  );
+  assert.deepEqual(
+    failed.map((t) => t.state),
+    ["retry", "failed"],
+  );
+});
+test("invalid versions, checksums, authorization errors and UI timeouts never trigger a host retry", async () => {
+  for (const x of [
+    Error("checksum mismatch"),
+    Error("401 unauthorized"),
+    Error("timeout"),
+    Error("unsupported version"),
+    new AggregateError([
+      Object.assign(Error(), { code: "ETIMEDOUT" }),
+      Object.assign(Error(), { code: "EACCES" }),
+    ]),
+  ]) {
+    let n = 0;
+    await assert.rejects(
+      resolveHost(
+        "1.149.0",
+        () => {},
+        async () => {
+          n++;
+          throw x;
+        },
+        async () => {},
+      ),
+    );
+    assert.equal(n, 1);
+  }
+});

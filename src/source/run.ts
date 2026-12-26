@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import { join, resolve } from "node:path";
 import { runTests } from "@vscode/test-electron";
+import { resolveHost } from "../hostDownload";
 import {
   blobs,
   revisions,
@@ -31,8 +32,12 @@ async function inHost() {
         engines: { vscode: "^1.88.0" },
       }),
     );
+    const vscodeExecutablePath = await resolveHost(host, (attempt) =>
+      console.log("vscode-host", JSON.stringify(attempt)),
+    );
     const status = await runTests({
       version: host,
+      vscodeExecutablePath,
       extensionDevelopmentPath: ext,
       extensionTestsPath: join(__dirname, "host.js"),
       extensionTestsEnv: { P3_FIXTURE_OUTPUT: file },

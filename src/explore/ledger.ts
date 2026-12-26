@@ -198,6 +198,10 @@ export function observe(
     if (!["passed", "failed"].includes(out.status)) {
       out.retryable =
         out.status === "environment" &&
+        !(
+          r.hostAttempts?.length >= 2 &&
+          r.hostAttempts.at(-1)?.state === "failed"
+        ) &&
         /ECONNRESET|ETIMEDOUT|HTTP 50[234]|curl: \(28\)|connection reset/i.test(
           out.detail,
         );
