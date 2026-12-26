@@ -30,6 +30,7 @@
     "p3:plan": "node dist/planner/cli.js",
     "p3:bundle": "node dist/explore/bundle.js",
     "p3:review": "node dist/explore/review.js",
+    "p3:cycle": "node dist/explore/cycle.js discover",
     "p3:author": "node dist/author/controller.js"
   },
   "devDependencies": {

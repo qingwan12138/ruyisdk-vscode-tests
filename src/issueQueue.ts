@@ -184,6 +184,28 @@ export function rechecks(rows: Ticket[], history: Receipt[], manual?: number) {
     return [{ number: x.number, event: x.event ?? "manual", ...x.target }];
   });
 }
+export function ticketsFromUpstream(
+  previous: Ticket[],
+  manual?: number,
+  since?: string,
+) {
+  const items: Raw[] = pages(
+    root +
+      "?state=all&per_page=100" +
+      (since ? "&since=" + encodeURIComponent(since) : ""),
+  ).flat();
+  return scan(items, previous, manual, (n) =>
+    pages(root + "/" + n + "/comments?per_page=100")
+      .flat()
+      .map(({ id, user, body, updated_at }: Comment) => ({
+        id,
+        user: user && { login: user.login },
+        body,
+        updated_at,
+      })),
+  );
+}
+
 function main() {
   const manual = issueNumber(process.argv[2] ?? "");
   const dir = "reports/issue-queue",
@@ -211,17 +233,7 @@ function main() {
   const previous: Ticket[] = fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file, "utf8"))
     : [];
-  const items: Raw[] = pages(root + "?state=all&per_page=100").flat();
-  const rows = scan(items, previous, manual, (n) =>
-    pages(root + "/" + n + "/comments?per_page=100")
-      .flat()
-      .map(({ id, user, body, updated_at }: Comment) => ({
-        id,
-        user: user && { login: user.login },
-        body,
-        updated_at,
-      })),
-  );
+  const rows = ticketsFromUpstream(previous, manual);
   const pending = rows.filter((x) => !x.target);
   const history: Receipt[] = fs.existsSync("reports/audit/history.json")
     ? JSON.parse(fs.readFileSync("reports/audit/history.json", "utf8"))

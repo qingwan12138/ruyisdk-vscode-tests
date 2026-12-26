@@ -4,8 +4,19 @@ on:
     inputs:
       scope:
         type: choice
-        options: [replay, probe, all, release, issues, generated]
+        options: [replay, probe, all, release, issues, generated, cycle]
         default: replay
+      until:
+        description: Optional UTC end for historical event catch-up (cycle only)
+        type: string
+      previous:
+        description: Prior cursor on this commit (auto, new, or run ID)
+        type: string
+        default: auto
+      outage:
+        description: Local model outage drill with separate real fixed tests
+        type: boolean
+        default: false
       spec:
         description: Controller-only signed-off candidate identifiers for generated runs
         type: string
@@ -27,7 +38,94 @@ on:
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: ${{ inputs.scope == 'cycle' && format('p3-cycle-{0}', github.ref) || format('p3-run-{0}', github.run_id) }}
+  cancel-in-progress: false
 jobs:
+  feed:
+    if: inputs.scope == 'cycle'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      refs: ${{ steps.events.outputs.refs }}
+      count: ${{ steps.events.outputs.count }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm run checks
+      - name: Read release tags, asset digests and Issue revisions
+        id: events
+        env:
+          GH_TOKEN: ${{ github.token }}
+          P3_UNTIL: ${{ inputs.until }}
+          P3_PREVIOUS: ${{ inputs.previous }}
+          P3_OUTAGE: ${{ inputs.outage }}
+        run: npm run p3:cycle
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: p3-selection
+          path: feed/
+          retention-days: 30
+          if-no-files-found: error
+  independent:
+    if: inputs.scope == 'cycle' && inputs.outage
+    strategy:
+      fail-fast: false
+      matrix:
+        id: [PKG-271, PKG-272]
+    uses: ./.github/workflows/suite.yml
+    with:
+      mode: ui
+      backend: real
+      version: 0.1.9-beta.1
+      ruyi_version: 0.55.0
+      case_id: ${{ matrix.id }}
+      label: p3-independent-${{ matrix.id }}
+  checkpoint:
+    needs: [feed, report]
+    if: always() && !cancelled() && needs.feed.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund --ignore-scripts && npm run build
+      - uses: actions/download-artifact@v7
+        with:
+          name: p3-selection
+          path: feed/
+      - uses: actions/download-artifact@v7
+        if: needs.feed.outputs.count > 0
+        with:
+          name: p3-round-3
+          path: round/
+      - uses: actions/download-artifact@v7
+        if: needs.feed.outputs.count > 0
+        with:
+          pattern: p3-raw-*
+          path: evidence/
+      - name: Recalculate decisions from original reports
+        env:
+          P3_LIMIT: ${{ inputs.limit }}
+        run: node dist/explore/cycle.js complete
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: p3-cursor
+          path: cursor/
+          retention-days: 30
+          if-no-files-found: error
   candidate:
     if: inputs.scope == 'generated' && startsWith(github.ref_name, 'codex/p3-s042-')
     runs-on: ubuntu-24.04
@@ -70,14 +168,15 @@ jobs:
           retention-days: 30
           if-no-files-found: error
   prepare:
-    if: inputs.scope && inputs.scope != 'replay' && inputs.scope != 'generated'
+    needs: feed
+    if: always() && !cancelled() && inputs.scope && inputs.scope != 'replay' && inputs.scope != 'generated' && (inputs.scope != 'cycle' || (needs.feed.result == 'success' && needs.feed.outputs.count > 0))
     uses: ./.github/workflows/p3-phase.yml
     with:
-      scope: ${{ inputs.scope }}
+      scope: ${{ inputs.scope == 'cycle' && 'all' || inputs.scope }}
       phase: 0
       limit: ${{ inputs.limit }}
-      resume: ${{ inputs.resume }}
-      refs: ${{ inputs.refs }}
+      resume: ${{ inputs.scope != 'cycle' && inputs.resume || '' }}
+      refs: ${{ inputs.scope == 'cycle' && needs.feed.outputs.refs || inputs.refs }}
   initial:
     needs: prepare
     if: always() && !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.count > 0
@@ -85,15 +184,15 @@ jobs:
     with:
       matrix: ${{ needs.prepare.outputs.matrix }}
   inspect:
-    needs: [prepare, initial]
+    needs: [feed, prepare, initial]
     if: always() && !cancelled() && needs.prepare.result == 'success'
     uses: ./.github/workflows/p3-phase.yml
     with:
-      scope: ${{ inputs.scope }}
+      scope: ${{ inputs.scope == 'cycle' && 'all' || inputs.scope }}
       phase: 1
       limit: ${{ inputs.limit }}
-      resume: ${{ inputs.resume }}
-      refs: ${{ inputs.refs }}
+      resume: ${{ inputs.scope != 'cycle' && inputs.resume || '' }}
+      refs: ${{ inputs.scope == 'cycle' && needs.feed.outputs.refs || inputs.refs }}
   supplement:
     needs: inspect
     if: always() && !cancelled() && needs.inspect.result == 'success' && needs.inspect.outputs.count > 0
@@ -101,15 +200,15 @@ jobs:
     with:
       matrix: ${{ needs.inspect.outputs.matrix }}
   confirm:
-    needs: [inspect, supplement]
+    needs: [feed, inspect, supplement]
     if: always() && !cancelled() && needs.inspect.result == 'success'
     uses: ./.github/workflows/p3-phase.yml
     with:
-      scope: ${{ inputs.scope }}
+      scope: ${{ inputs.scope == 'cycle' && 'all' || inputs.scope }}
       phase: 2
       limit: ${{ inputs.limit }}
-      resume: ${{ inputs.resume }}
-      refs: ${{ inputs.refs }}
+      resume: ${{ inputs.scope != 'cycle' && inputs.resume || '' }}
+      refs: ${{ inputs.scope == 'cycle' && needs.feed.outputs.refs || inputs.refs }}
   repeat:
     needs: confirm
     if: always() && !cancelled() && needs.confirm.result == 'success' && needs.confirm.outputs.count > 0
@@ -117,15 +216,15 @@ jobs:
     with:
       matrix: ${{ needs.confirm.outputs.matrix }}
   report:
-    needs: [confirm, repeat]
+    needs: [feed, confirm, repeat]
     if: always() && !cancelled() && needs.confirm.result == 'success'
     uses: ./.github/workflows/p3-phase.yml
     with:
-      scope: ${{ inputs.scope }}
+      scope: ${{ inputs.scope == 'cycle' && 'all' || inputs.scope }}
       phase: 3
       limit: ${{ inputs.limit }}
-      resume: ${{ inputs.resume }}
-      refs: ${{ inputs.refs }}
+      resume: ${{ inputs.scope != 'cycle' && inputs.resume || '' }}
+      refs: ${{ inputs.scope == 'cycle' && needs.feed.outputs.refs || inputs.refs }}
   replay:
     if: "!inputs.scope || inputs.scope == 'replay'"
     runs-on: ubuntu-24.04
