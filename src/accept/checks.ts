@@ -180,3 +180,27 @@ test("the backlog never executes unreviewed actions or silently discards unteste
       ),
     );
 });
+
+import { judgeIndex } from "../controls/contract";
+test("S043 distinguishes a failed refresh from a successful empty search and checks recovery", () => {
+  const opts = { backend: "fixture", case: "P3-S043", version: "0.1.9-beta.1" };
+  assert.equal(identifyControl("ui", opts, false)?.id, opts.case);
+  assert.throws(() =>
+    identifyControl("ui", { ...opts, backend: "real" }, false),
+  );
+  const good = {
+    empty: "Searching 'Forge': No results found.",
+    failed: "Failed to load packages.",
+    recovered: "Searching 'Forge'",
+    rows: ["toolchain", "raven-forge-17"],
+  };
+  judgeIndex(good);
+  for (const change of [
+    { empty: good.failed },
+    { failed: good.empty },
+    { recovered: good.failed },
+    { rows: ["toolchain"] },
+    { rows: ["unrelated", "raven-forge-17"] },
+  ])
+    assert.throws(() => judgeIndex({ ...good, ...change }));
+});

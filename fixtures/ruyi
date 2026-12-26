@@ -60,7 +60,16 @@ if (args.includes('install') || (args.includes('update') && require('node:fs').e
 } else if (args.includes('list') && !args.includes('news') && !args.includes('entity') && !args.includes('repo')) {
   const index = args.indexOf('--name-contains');
   const term = index < 0 ? '' : args[index + 1];
-  for (const row of rows.filter(row => row.name.includes(term))) {
+  const fs = require('node:fs');
+  let packages=rows;
+  if(fs.existsSync(__dirname+'/p3-index')){
+    const mode=fs.readFileSync(__dirname+'/p3-index','utf8');
+    fs.appendFileSync(__dirname+'/p3-index.jsonl',JSON.stringify({mode,args})+'\n');
+    if(mode==='unavailable'){console.error('P3_INDEX_UNAVAILABLE');process.exit(1)}
+    if(!['cached','recovered'].includes(mode)) throw Error('Invalid test index');
+    packages=[{category:'toolchain', name:mode==='cached'?'cedar-mill-24':'raven-forge-17',versions:['1.0.0']}];
+  }
+  for (const row of packages.filter(row => row.name.includes(term))) {
     if (args.includes('--porcelain')) {
       console.log(JSON.stringify({
         ty: 'pkglistoutput-v1', category: row.category, name: row.name,

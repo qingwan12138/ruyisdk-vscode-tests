@@ -193,7 +193,7 @@ jobs:
           VERSION: 0.1.9-beta.1
           GH_TOKEN: ${{ github.token }}
         run: node dist/prefetch.js
-      - name: Real VSIX and real wizard, simulated CLI
+      - name: Real VSIX and user controls, simulated CLI
         env:
           P1_RELEASE_CACHE: "1"
           GROUP: ${{ matrix.group }}
@@ -205,7 +205,7 @@ jobs:
             query) ids=(S069 S070 S071);;
             create) ids=(S072 S073);;
             focus)
-              [[ "$FOCUS" =~ ^S0(6[4-9]|7[0-3])(,S0(6[4-9]|7[0-3]))*$ ]] || exit 2
+              [[ "$FOCUS" == S043 || "$FOCUS" =~ ^S0(6[4-9]|7[0-3])(,S0(6[4-9]|7[0-3]))*$ ]] || exit 2
               IFS=, read -ra ids <<< "$FOCUS"
               test "${#ids[@]}" -le 10
               ;;

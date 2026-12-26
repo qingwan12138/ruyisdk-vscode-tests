@@ -398,8 +398,13 @@ describe("RuyiSDK Packages", function () {
           else if (cfg.mode === "recovery") this.timeout(320000);
           if (/^P3-S\d{3}$/.test(id)) {
             this.timeout(210000);
-            const { wizardProbe } = await import("./controls/wizard.js");
-            await wizardProbe(id.slice(3), actual);
+            if (id === "P3-S043") {
+              const { indexProbe } = await import("./controls/indexProbe.js");
+              await indexProbe(actual);
+            } else {
+              const { wizardProbe } = await import("./controls/wizard.js");
+              await wizardProbe(id.slice(3), actual);
+            }
           } else await exercise(id, actual);
           if (id === "SDK-11") {
             await restart();

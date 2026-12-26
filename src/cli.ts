@@ -77,7 +77,7 @@ async function main() {
     !!(exploration || authored || process.env.P0_CODE),
   );
   if (sample && (process.platform !== "linux" || process.arch !== "x64"))
-    throw Error("受控向导专项仅支持 Linux x64");
+    throw Error("受控 UI 专项仅支持 Linux x64");
   const chain = authored
     ? {
         id: "P3-AUTO-S042",
@@ -415,7 +415,7 @@ async function main() {
     if (o.backend === "fixture") {
       if (sample) {
         report.fixture =
-          "模拟 Ruyi 0.55.0 和受控向导响应，真实 VSIX 与 VS Code";
+          "模拟 Ruyi 0.55.0 和受控 CLI 响应，真实 VSIX 与 VS Code";
         report.ruyi.version = "0.55.0";
         fs.writeFileSync(
           join(dir, "fixtures", "boundary"),

@@ -26,7 +26,7 @@ export function identifyControl(
   if (!opts.case?.startsWith("P3-S")) return;
   const key = opts.case.slice(3);
   if (
-    !Object.hasOwn(controls, key) ||
+    (!Object.hasOwn(controls, key) && key !== "S043") ||
     mode !== "ui" ||
     conflict ||
     opts.backend !== "fixture" ||
@@ -38,8 +38,19 @@ export function identifyControl(
     throw Error("增量受控输入仅支持目标 VSIX、单项 UI 和独立 fixture");
   return {
     id: opts.case,
-    steps: ["打开真实创建向导", "核对控件、通知及模拟命令记录"],
-    checks: controls[key],
+    ...(key === "S043"
+      ? {
+          steps: [
+            "搜索已知不匹配项",
+            "让刷新后的 list 失败",
+            "恢复索引并核对原搜索",
+          ],
+          checks: "区分无结果与加载失败，恢复后显示新包",
+        }
+      : {
+          steps: ["打开真实创建向导", "核对控件、通知及模拟命令记录"],
+          checks: controls[key],
+        }),
   };
 }
 export function validateQueryFailure(
@@ -79,4 +90,20 @@ export function visibleVersion(label: string) {
   const m = /^(gnu|llvm|partial)\s*v(\d+\.0\.0)(?=\s|$)/.exec(label);
   if (!m) throw Error("无法区分界面名称与版本 " + label);
   return m[1] + "@" + m[2];
+}
+
+export function judgeIndex(o: {
+  empty: string;
+  failed: string;
+  recovered: string;
+  rows: string[];
+}) {
+  assert.equal(o.empty, "Searching 'Forge': No results found.");
+  assert.equal(o.recovered, "Searching 'Forge'");
+  assert.deepEqual(o.rows, ["toolchain", "raven-forge-17"]);
+  assert.equal(
+    o.failed,
+    "Failed to load packages.",
+    "刷新后的 list 明确失败，不能将旧索引中的未命中报告为无结果",
+  );
 }
