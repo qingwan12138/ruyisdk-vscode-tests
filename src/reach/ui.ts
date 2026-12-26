@@ -1,0 +1,447 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { dirname, join } from "node:path";
+import { By, InputBox, Workbench } from "vscode-extension-tester";
+import {
+  browser,
+  cfg,
+  action,
+  expand,
+  notice,
+  pane,
+  search,
+  stable,
+  visible,
+} from "../pages";
+import { query } from "../news";
+import { Blocked } from "../results";
+import { sha } from "../planner/input";
+import { program } from "./plan";
+import { executions, judge, need } from "./judge";
+import { hash } from "../target";
+import { stableDigest } from "./environment";
+const now = () => Date.now() / 1000;
+const root = dirname(cfg.ruyi);
+const evidence = (file: string) => join(cfg.out, file);
+const get = (file: string) =>
+  fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+const events = (): any[] =>
+  get(evidence("timing.jsonl"))
+    .split("\n")
+    .slice(0, -1)
+    .filter(Boolean)
+    .map((l) => JSON.parse(l));
+const byOp = (event: string) => events().filter((t) => t.event === event);
+const messages = async () =>
+  Promise.all(
+    (await new Workbench().getNotifications()).map((n) => n.getMessage()),
+  );
+const running = /Installing wlink|Starting installation/i;
+const cliState = (v: string) => {
+  const pkg = query("list", "--name-contains", "wlink").find(
+    (x) => x.category === "board-util" && x.name === "wlink",
+  );
+  const row = pkg?.vers.find((x: any) => x.semver === v);
+  need(
+    typeof row?.is_installed === "boolean" &&
+      typeof row?.is_downloaded === "boolean",
+    "CLI 无法确认所选版本的安装和缓存状态",
+  );
+  return { installed: row.is_installed, downloaded: row.is_downloaded };
+};
+async function reveal(v: string) {
+  const current = await stable((s) => s.rows.length > 0 || !!s.message);
+  need(current.rows.includes("board-util"), "缺少 wlink 所在分类");
+  if (!current.rows.includes("wlink")) await expand("board-util");
+  let tree = await stable((s) => s.rows.includes("wlink"));
+  if (!tree.rows.includes(v)) {
+    await expand("wlink");
+    tree = await stable((s) => s.rows.includes("wlink"));
+  }
+  need(tree.rows.includes(v), "未看到用户选择的版本");
+  return tree;
+}
+async function rowState(v: string) {
+  const row = await pane.findItem(v);
+  if (!row || !(await row.isDisplayed()))
+    throw Error("未定位到可见的同一版本行 " + v);
+  await browser.driver.actions().move({ origin: row }).perform();
+  const html = (await row.getAttribute("outerHTML")) ?? "";
+  if (!html.includes(v)) throw Error("取证时版本行已被替换");
+  const button = await row.getActionButton("Install Package");
+  const enabled =
+    !!button &&
+    (await button.isDisplayed()) &&
+    (await button.isEnabled()) &&
+    (await button.getAttribute("aria-disabled")) !== "true";
+  const busy =
+    /codicon-loading|codicon-modifier-spin|aria-busy="true"|installing/i.test(
+      html,
+    );
+  return { button, meta: { html, busy, enabled } };
+}
+async function confirm(v: string, a: any) {
+  const { button, meta } = await rowState(v);
+  need(button && meta.enabled, "安装按钮不可用");
+  await button.click();
+  await notice(/Install wlink .*\?/, a, "Install", 10000);
+  if (!a.notices.at(-1).includes(v)) throw Error("安装版本与确认框不一致");
+}
+async function installedTree(v: string) {
+  const tree = await reveal(v);
+  const { meta } = await rowState(v);
+  const label = await (await pane.findItem("wlink"))!.getText();
+  const installed =
+    /\b1\/\d+ installed/.test(label) || /codicon-check\b/.test(meta.html);
+  return { tree, meta, label, installed };
+}
+function pluginLog() {
+  const folder = join(cfg.profile, "logs");
+  if (!fs.existsSync(folder)) return "";
+  return fs
+    .readdirSync(folder, { recursive: true })
+    .map(String)
+    .filter((f) => f.endsWith("RuyiSDK.log"))
+    .map((f) => get(join(folder, f)))
+    .join("\n");
+}
+function canReadRelease() {
+  const log = pluginLog();
+  need(
+    !/Failed to fetch GitHub releases/.test(log),
+    "插件访问 GitHub Releases 失败，不能比较两次建议",
+  );
+  return log;
+}
+async function manage() {
+  const status = await visibleStatus();
+  if (!status) throw Error("找不到状态栏");
+  await status.click();
+}
+async function visibleStatus() {
+  return await browser.driver.wait(
+    async () => {
+      for (const bar of await browser.driver.findElements(
+        By.css(".part.statusbar .statusbar-item"),
+      ))
+        if (
+          (await bar.isDisplayed()) &&
+          /Ruyi 0\.54\.0/.test(await bar.getText())
+        )
+          return bar;
+      return false;
+    },
+    19000,
+    "找不到当前 0.54.0 状态栏",
+  );
+}
+async function choices() {
+  const box =
+    ".quick-input-widget input[placeholder*='Select Ruyi installation']";
+  const text = await browser.driver.wait(
+    async () => {
+      canReadRelease();
+      for (const el of await browser.driver.findElements(By.css(box)))
+        if (await el.isDisplayed()) {
+          const list = await visible(".quick-input-widget .monaco-list");
+          const s = await list.getText();
+          if (s.includes("0.54.0")) return s;
+        }
+      return false;
+    },
+    48000,
+    "没有得到真实安装管理列表",
+  );
+  const rows = String(text);
+  const matches = rows.match(/Update Ruyi to \S+/g) ?? [];
+  need(
+    matches.every((s) => s === "Update Ruyi to 0.55.0"),
+    "最新稳定版不再是该实验的目标",
+  );
+  return {
+    text: rows,
+    old: /Version: 0\.54\.0|ruyi\s*\(0\.54\.0\)/.test(rows),
+    new: /Version: 0\.55\.0|ruyi\s*\(0\.55\.0\)/.test(rows),
+    offer: matches.length > 0,
+  };
+}
+async function closeList() {
+  const b = await InputBox.create(5000);
+  await b.cancel();
+  await browser.driver.wait(
+    async () =>
+      !(
+        await Promise.all(
+          (
+            await browser.driver.findElements(By.css(".quick-input-widget"))
+          ).map((x) => x.isDisplayed()),
+        )
+      ).some(Boolean),
+    5000,
+    "安装选择器未关闭",
+  );
+}
+export async function verifyUI(key: string, a: any) {
+  const candidate = program().find((x) => x.id === key);
+  if (!candidate || cfg.backend !== "real") throw Error("未经审核的复验");
+  const { id } = candidate;
+  const d = browser.driver,
+    gate = join(root, "gate"),
+    resume = join(root, "resume");
+  const v = String(cfg.expected.versions.at(-1));
+  const arm = () => fs.writeFileSync(gate, "0", { flag: "wx" });
+  const release = () => fs.writeFileSync(resume, "ok", { flag: "wx" });
+  const hold = async (ms: number) => {
+    a.gate = await d.wait(
+      () => {
+        if (id === "S061") canReadRelease();
+        return byOp("held")[0] ?? false;
+      },
+      ms,
+      "未捕捉到真实操作窗口",
+      80,
+    );
+    need(
+      a.gate.parent.endsWith("/code") && a.gate.binary === cfg.binary,
+      "被延迟的进程不属于插件",
+    );
+  };
+  async function resumeGate() {
+    need(!byOp("expired").length, "延迟窗口已过期");
+    release();
+    a.released = await d.wait(
+      () => byOp("released")[0] ?? false,
+      3000,
+      "没有收到释放事件",
+      50,
+    );
+    need(a.released.pid === a.gate.pid, "时序控制进程不匹配");
+  }
+  let stage = "start";
+  a.actions = [];
+  a.screens = [];
+  a.proposal = sha(candidate.typescript);
+  const snap = async () => {
+    const file = id + "-" + (a.screens.length + 1) + "-" + stage + ".png";
+    fs.writeFileSync(evidence(file), await d.takeScreenshot(), "base64");
+    a.screens.push({ stage, at: now(), file });
+  };
+  const handlers: Record<string, () => Promise<void>> = {
+    capture: snap,
+    selectPackage: async () => {
+      need(/^\d+\.\d+\.\d+$/.test(v), "索引中缺少 wlink");
+      a.version = v;
+      a.before = cliState(v);
+      need(
+        !a.before.installed && !a.before.downloaded,
+        "wlink 必须未安装且无缓存",
+      );
+      await search("wlink");
+      a.rowBefore = await reveal(v);
+      a.original = (await rowState(v)).meta;
+      need(a.original.enabled && !a.original.busy, "缺少初始可见安装入口");
+    },
+    holdVersion: async () => arm(),
+    holdInstall: async () => arm(),
+    install: async () => confirm(v, a),
+    pendingVersion: async () => {
+      await hold(6000);
+      need(
+        a.gate.n === 1 && a.gate.value.includes("0.55.0"),
+        "未观测到真实 CLI 的版本结果",
+      );
+      await notice(running, a, undefined, 5000);
+    },
+    cancel: async () => {
+      await notice(running, a, "Cancel", 4500);
+      a.cancelAt = now();
+      await d.sleep(330);
+    },
+    releaseVersion: resumeGate,
+    observeStop: async () => {
+      await notice(
+        /Failed to install package|Successfully installed|cancell?ed/i,
+        a,
+        undefined,
+        18000,
+      );
+      a.cancelNotice = a.notices.at(-1);
+      await d.sleep(1350);
+      a.stopped = !(await messages()).some((m) => running.test(m));
+      a.afterCancel = cliState(v);
+      a.auditBeforeRetry = get(evidence("launches.log"))
+        .split("\n")
+        .filter((s) => s.includes('"install"'));
+      a.retryAt = now();
+    },
+    retry: async () => {
+      if (!a.afterCancel.installed) await confirm(v, a);
+    },
+    observeRetry: async () => {
+      if (!a.afterCancel.installed)
+        await notice(/Successfully installed wlink/i, a, undefined, 150000);
+      await d.sleep(1250);
+      a.retryState = cliState(v);
+      a.retryTree = await installedTree(v);
+      a.retry =
+        !a.afterCancel.installed &&
+        a.retryTree.installed &&
+        a.retryState.installed;
+      const log = get(evidence("launches.log"));
+      a.launches = executions(log, cfg.ruyi, v);
+      a.realStarts = executions(log, cfg.binary, v);
+      a.lateLaunch = a.launches.filter(
+        (time: number) => time >= a.released.at && time < a.retryAt,
+      ).length;
+      a.retryLaunch = a.launches.filter(
+        (time: number) => time >= a.retryAt,
+      ).length;
+      a.binaryBeforeRetry = a.realStarts.filter(
+        (time: number) => time < a.retryAt,
+      ).length;
+    },
+    observeBusy: async () => {
+      await hold(15000);
+      need(
+        a.gate.state === "stopped" && a.gate.program === cfg.binary,
+        "未观测到首次真实 CLI 处于等待中",
+      );
+      await notice(running, a, undefined, 10000);
+      await d.sleep(450);
+      await reveal(v);
+      a.during = (await rowState(v)).meta;
+      a.busy = a.during.busy;
+    },
+    repeatIfEnabled: async () => {
+      need(!byOp("expired").length, "第一次安装已失去控制");
+      a.repeatAvailable = (await rowState(v)).meta.enabled;
+      if (a.repeatAvailable) {
+        await confirm(v, a);
+        a.secondConfirmAt = now();
+        const until = Date.now() + 4200;
+        while (!byOp("concurrent-exec").length && Date.now() < until)
+          await d.sleep(100);
+      }
+      a.firstStillHeld = /\nState:\s*T/.test(
+        get("/proc/" + a.gate.child + "/status"),
+      );
+      need(a.firstStillHeld, "首次 CLI 已退出，无法确认并发");
+    },
+    releaseInstall: resumeGate,
+    observeFinish: async () => {
+      await d.wait(
+        () =>
+          byOp("exit").length > 0 &&
+          byOp("exit").length === byOp("requested").length,
+        165000,
+        "安装进程未退出",
+      );
+      await d.sleep(1850);
+      a.terminal = await messages();
+      a.afterInstall = cliState(v);
+      a.starts = byOp("requested").length;
+      a.concurrentAt = byOp("concurrent-exec").map((t) => t.at);
+      a.exitCodes = byOp("exit").map((t) => t.code);
+      a.attempts = byOp("requested").map((t) => t.args);
+      need(
+        a.attempts.every((args: string[]) =>
+          args.some((s) => s.endsWith("wlink(==" + v + ")")),
+        ),
+        "同一版本的安装参数无法确认",
+      );
+      need(
+        a.starts === 1 ||
+          a.concurrentAt.some(
+            (t: number) => a.gate.at < t && t < a.released.at,
+          ),
+        "缺少并发启动证据",
+      );
+      if (
+        !a.afterInstall.installed &&
+        a.exitCodes.every((n: number) => n !== 0)
+      )
+        throw new Blocked("两次安装都未能完成，需复核 stderr 和下载状态");
+    },
+    refreshAndCheck: async () => {
+      await action("Update Package Manager Index");
+      await notice(/Package index updated successfully/i, a, undefined, 45000);
+      await d.sleep(1250);
+      a.afterRefresh = await installedTree(v);
+      a.finalBusy = a.afterRefresh.meta.busy;
+      a.finish = a.afterInstall.installed && a.afterRefresh.installed;
+    },
+    observeOld: async () => {
+      await manage();
+      a.initial = await choices();
+      need(
+        a.initial.old && !a.initial.new && a.initial.offer,
+        "初始状态未展示完整旧版与升级建议",
+      );
+    },
+    holdScan: async () => {
+      await closeList();
+      arm();
+    },
+    openFirst: async () => {
+      await manage();
+      await hold(44000);
+      need(
+        a.gate.n === 3 && a.gate.value.includes("0.54.0"),
+        "未暂停旧安装扫描",
+      );
+    },
+    publishInstalled: async () => {
+      const bin = join(process.env.HOME!, ".local", "bin");
+      fs.mkdirSync(bin, { recursive: true });
+      const dest = join(bin, "ruyi");
+      fs.copyFileSync(join(root, "staged"), dest, fs.constants.COPYFILE_EXCL);
+      fs.chmodSync(dest, 0o755);
+      a.newHash = hash(dest);
+      assert.equal(a.newHash, stableDigest);
+      a.availableAt = now();
+    },
+    openSecond: manage,
+    readNew: async () => {
+      a.newer = await choices();
+      a.secondAt = now();
+    },
+    releaseScan: async () => {
+      await closeList();
+      await resumeGate();
+    },
+    readLate: async () => {
+      a.late = await choices();
+      a.lateAt = now();
+    },
+    confirmLatest: async () => {
+      await closeList();
+      await manage();
+      a.final = await choices();
+      a.scans = canReadRelease()
+        .split(/\r?\n/)
+        .filter((l) =>
+          /Scanning for Ruyi|Found \d+ Ruyi installation|Fetched \d+ releases/.test(
+            l,
+          ),
+        );
+      need(
+        a.scans.filter((l: string) => l.includes("Fetched ")).length >= 8,
+        "缺少每一次检查对应的真实发行信息",
+      );
+    },
+    verify: async () => {
+      a.faults = judge(id, a);
+      assert.deepEqual(a.faults, [], a.faults.join("；"));
+    },
+  };
+  try {
+    for (const op of candidate.ops) {
+      if (op !== "capture") stage = op;
+      a.actions.push({ op, at: now() });
+      await handlers[op]();
+    }
+  } finally {
+    if (fs.existsSync(gate) && !fs.existsSync(resume)) release();
+    a.trace = events();
+  }
+}

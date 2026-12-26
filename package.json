@@ -35,6 +35,7 @@
     "p3:accept": "node dist/accept/run.js",
     "p3:sources": "node dist/source/run.js",
     "p3:archive": "node dist/author/archive.js",
+    "p3:reach": "node dist/reach/plan.js",
     "p3:author": "node dist/author/controller.js"
   },
   "devDependencies": {

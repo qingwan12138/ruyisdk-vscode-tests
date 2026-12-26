@@ -4,7 +4,7 @@ on:
     inputs:
       scope:
         type: choice
-        options: [replay, probe, all, release, issues, generated, cycle, sources, gaps, edges, controls]
+        options: [replay, probe, all, release, issues, generated, cycle, sources, gaps, edges, controls, verify]
         default: replay
       until:
         description: Optional UTC end for historical event catch-up (cycle only)
@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       spec:
-        description: Controller-only signed-off candidate identifiers for generated runs
+        description: Signed-off generated case or S038 control version for verify
         type: string
       limit:
         description: Total unique assignments including controls (0-64)
@@ -167,6 +167,63 @@ jobs:
           path: reports/
           retention-days: 30
           if-no-files-found: error
+  verify:
+    if: inputs.scope == 'verify'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: ${{ inputs.refs == 'S035' && fromJSON('["S035"]') || inputs.refs == 'S038' && fromJSON('["S038"]') || inputs.refs == 'S061' && fromJSON('["S061"]') || fromJSON('["S035","S038","S061"]') }}
+    env:
+      CASE: ${{ matrix.scenario }}
+      VERSION: ${{ inputs.spec == '0.1.8' && '0.1.8' || '0.1.9-beta.1' }}
+      RUYI: ${{ matrix.scenario == 'S061' && '0.54.0' || '0.55.0' }}
+      BACKEND: real
+      MODE: ui
+    steps:
+      - name: Validate scope
+        env:
+          REQUEST: ${{ inputs.refs }}
+          CONTROL: ${{ inputs.spec }}
+        run: |
+          [[ "$REQUEST" == S035,S038,S061 || "$REQUEST" == "$CASE" ]]
+          [[ -z "$CONTROL" || ( "$REQUEST" == S038 && "$CONTROL" == 0.1.8 ) ]]
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Build trusted UI probes
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          node dist/reach/plan.js
+          if [[ "$CASE" == S035 ]] && ! command -v strace; then
+            sudo apt-get update -qq
+            sudo apt-get install --no-install-recommends -y strace
+          fi
+      - name: Fetch official metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node dist/prefetch.js
+      - name: Verify user-visible behavior with the official VSIX and CLI
+        env:
+          P1_RELEASE_CACHE: "1"
+        run: |
+          test -z "$GH_TOKEN" && test -z "$GITHUB_TOKEN"
+          xvfb-run -a node dist/cli.js ui --version "$VERSION" --backend real --ruyi-version "$RUYI" --case "P3-VERIFY-$CASE"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: p3-verify-${{ matrix.scenario }}
+          path: reports/p1-ui-*/
+          if-no-files-found: error
+          retention-days: 21
   controls:
     if: inputs.scope == 'controls'
     runs-on: ubuntu-24.04
@@ -277,7 +334,7 @@ jobs:
           if-no-files-found: error
   prepare:
     needs: feed
-    if: always() && !cancelled() && inputs.scope && inputs.scope != 'replay' && inputs.scope != 'generated' && inputs.scope != 'sources' && inputs.scope != 'gaps' && inputs.scope != 'edges' && inputs.scope != 'controls' && (inputs.scope != 'cycle' || (needs.feed.result == 'success' && needs.feed.outputs.count > 0))
+    if: always() && !cancelled() && inputs.scope && inputs.scope != 'replay' && inputs.scope != 'generated' && inputs.scope != 'sources' && inputs.scope != 'gaps' && inputs.scope != 'edges' && inputs.scope != 'verify' && inputs.scope != 'controls' && (inputs.scope != 'cycle' || (needs.feed.result == 'success' && needs.feed.outputs.count > 0))
     uses: ./.github/workflows/p3-phase.yml
     with:
       scope: ${{ inputs.scope == 'cycle' && 'all' || inputs.scope }}

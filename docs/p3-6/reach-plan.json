@@ -1,0 +1,110 @@
+{
+  "format": 1,
+  "stage": "author",
+  "provider": "codex-cli",
+  "template": "v1",
+  "promptHash": "a5a6a61eec24c9f88d6122234ca8b85320e747bb8e138bc9d069f7cfdec6af99",
+  "schemaHash": "3a111e26c14c956ecb6ef7217f57b3d665bf7719ed4aaafa6f5dc7b1d6d29f33",
+  "inputBytes": 23782,
+  "executable": false,
+  "reviewRequired": true,
+  "testsExecuted": 0,
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "model": null,
+  "usage": {
+    "input_tokens": 15027,
+    "cached_input_tokens": 0,
+    "output_tokens": 952
+  },
+  "started": "2026-12-26T04:39:49.778Z",
+  "finished": "2026-12-26T04:40:16.158Z",
+  "target": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+  "contract": "d4e9998ed087c6e262322546a31524605358ddc9ebc60c40211a7a45ac64b3e3",
+  "tests": [
+    {
+      "id": "S035",
+      "typescript": "export async function S035(ui: Driver): Promise<void> {\n  await ui.selectPackage();\n  await ui.holdVersion();\n  await ui.install();\n  await ui.pendingVersion();\n  await ui.capture();\n  await ui.cancel();\n  await ui.capture();\n  await ui.releaseVersion();\n  await ui.observeStop();\n  await ui.capture();\n  await ui.retry();\n  await ui.capture();\n  await ui.observeRetry();\n  await ui.capture();\n  await ui.verify();\n}",
+      "hypothesis": "版本探测期间取消后，初始化流程仍可能继续调用安装逻辑。由于子进程启动早于取消监听注册，真实 install 进程可能在取消后启动并随即被终止。",
+      "counterexample": "确认取消发生在版本响应交还之前，释放响应后至重试前没有目标版本的 install 子进程启动记录，也没有安装写入，进度通知关闭且同版本可正常重试。",
+      "limitation": "截图只能反映通知和可见状态。安装命令调用、子进程启动和实际落盘需要分别核对记录。进程被终止不能证明此前没有写入，重试产生的写入须与首次操作区分。",
+      "ops": [
+        "selectPackage",
+        "holdVersion",
+        "install",
+        "pendingVersion",
+        "capture",
+        "cancel",
+        "capture",
+        "releaseVersion",
+        "observeStop",
+        "capture",
+        "retry",
+        "capture",
+        "observeRetry",
+        "capture",
+        "verify"
+      ]
+    },
+    {
+      "id": "S038",
+      "typescript": "export async function S038(ui: Driver): Promise<void> {\n  await ui.selectPackage();\n  await ui.capture();\n  await ui.holdInstall();\n  await ui.install();\n  await ui.observeBusy();\n  await ui.capture();\n  await ui.repeatIfEnabled();\n  await ui.capture();\n  await ui.releaseInstall();\n  await ui.observeFinish();\n  await ui.capture();\n  await ui.refreshAndCheck();\n  await ui.capture();\n  await ui.verify();\n}",
+      "hypothesis": "安装命令路径可能缺少按包名和版本设置的进行中标记及重复发起保护。首次真实安装进程暂停时，同一可见版本项可能仍允许再次确认并启动第二个 install 进程。",
+      "counterexample": "首次进程暂停期间，界面能辨识该版本正在安装，重复入口不可用或重复请求被合并，整个操作期间只有一个目标版本的 install 进程且没有重复写入，刷新后版本状态正确并清除进行中标记。",
+      "limitation": "仅覆盖同一可见版本项的重复操作。两次确认或命令调用不能证明启动了两个进程，两个进程也可能受 CLI 锁保护而未重复写入。刷新后的安装状态无法单独说明写入次数。",
+      "ops": [
+        "selectPackage",
+        "capture",
+        "holdInstall",
+        "install",
+        "observeBusy",
+        "capture",
+        "repeatIfEnabled",
+        "capture",
+        "releaseInstall",
+        "observeFinish",
+        "capture",
+        "refreshAndCheck",
+        "capture",
+        "verify"
+      ]
+    },
+    {
+      "id": "S061",
+      "typescript": "export async function S061(ui: Driver): Promise<void> {\n  await ui.observeOld();\n  await ui.capture();\n  await ui.holdScan();\n  await ui.openFirst();\n  await ui.capture();\n  await ui.publishInstalled();\n  await ui.openSecond();\n  await ui.readNew();\n  await ui.capture();\n  await ui.releaseScan();\n  await ui.readLate();\n  await ui.capture();\n  await ui.confirmLatest();\n  await ui.capture();\n  await ui.verify();\n}",
+      "hypothesis": "两次普通管理入口检查可能共享同一 updateGeneration。第二次检查识别隔离 PATH 中的真实新版并清除更新建议后，首次检查迟到的旧安装扫描结果仍可能写回缓存，使已满足的更新建议重新出现在管理列表中。",
+      "counterexample": "旧版基线存在更新建议，两次检查取得相同的稳定发布版本，第二次检查识别新版后建议消失。确认首次扫描随后返回旧安装集合，其管理列表仍未恢复该建议，最终确认新版依然可见且无更新建议。",
+      "limitation": "实验通过隔离 PATH 改变本机可见安装集合，复用真实 GitHub 服务，仅覆盖普通检查乱序，不覆盖插件主动升级路径。远程发布变化或请求失败会干扰判断。首次管理列表中的旧安装项可能来自先前快照，不能单凭该项认定更新建议已恢复。",
+      "ops": [
+        "observeOld",
+        "capture",
+        "holdScan",
+        "openFirst",
+        "capture",
+        "publishInstalled",
+        "openSecond",
+        "readNew",
+        "capture",
+        "releaseScan",
+        "readLate",
+        "capture",
+        "confirmLatest",
+        "capture",
+        "verify"
+      ]
+    }
+  ],
+  "origins": [
+    {
+      "id": "S035",
+      "run": "51888164589"
+    },
+    {
+      "id": "S038",
+      "run": "51895817758"
+    },
+    {
+      "id": "S061",
+      "run": "51891793051"
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import { realPlatform, backend, verifyCalls, isolate } from "./ruyi";
 import { finish, Blocked } from "./results";
 import { resolveHost } from "./hostDownload";
 import { identifyControl } from "./controls/contract";
+import { focus } from "./reach/contract";
 import { decodeJob, recipes, originalHost, host } from "./explore/protocol";
 const win = process.platform === "win32";
 const read = (file: string) => fs.readFileSync(file, "utf8");
@@ -71,6 +72,18 @@ async function main() {
       !/^VERSION_ID="24\.04"$/m.test(read("/etc/os-release")))
   )
     throw Error("隔离补丁仅允许指定版本和真实 Ubuntu 后端");
+  const reach = focus(
+    mode,
+    o,
+    !!(exploration || authored || process.env.P0_CODE),
+  );
+  if (
+    reach &&
+    (process.platform !== "linux" ||
+      process.arch !== "x64" ||
+      !/^VERSION_ID="24\.04"$/m.test(read("/etc/os-release")))
+  )
+    throw Error("定向复验需要 Ubuntu 24.04 x64");
   const sample = identifyControl(
     mode,
     o,
@@ -84,7 +97,7 @@ async function main() {
         steps: ["查询索引", "匹配", "展开", "无匹配", "清除"],
         checks: "单分类命中不误报，未命中时为空，清除恢复 CLI 分类",
       }
-    : (sample ?? (exploration && recipes[exploration.recipe]));
+    : (reach ?? sample ?? (exploration && recipes[exploration.recipe]));
   if (
     exploration &&
     (mode !== "ui" ||
@@ -401,6 +414,13 @@ async function main() {
     report.preflightStarted = new Date().toISOString();
     const ctx = backend(tools, report, o["ruyi-version"] ?? "0.55.0");
     report.preflightCompleted = new Date().toISOString();
+    if (reach)
+      (await import("./reach/environment.js")).prepareProbe(
+        reach.key,
+        tools,
+        ctx,
+        report,
+      );
     const { ruyi, expected } = ctx;
     for (const c of report.cases) {
       if (c.id === "PKG-271")
@@ -723,7 +743,10 @@ echo "$1" >> "$TEST_RESOURCES/opened"
           "dist/ui.test.js",
         ]
       : ["node_modules/@vscode/test-cli/out/bin.mjs", "--fail-zero"];
-    let launcher = [process.execPath];
+    let launcher =
+      reach?.key === "S035"
+        ? (await import("./reach/environment.js")).auditedLaunch(ctx, out)
+        : [process.execPath];
     if (mode === "offline" || includes("BUILD-307")) {
       if (process.env.GITHUB_ACTIONS !== "true" || !process.getuid?.())
         throw new Blocked(

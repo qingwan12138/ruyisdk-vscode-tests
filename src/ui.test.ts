@@ -357,6 +357,14 @@ describe("RuyiSDK Packages", function () {
         actual.initial = await stable((s) => !!s.message || s.rows.length > 0);
         await action("Clear Package Search");
         actual.before = await stable((s) => !s.message && s.rows.length > 0);
+        if (id.startsWith("P3-VERIFY-")) {
+          this.timeout(310000);
+          await (
+            await import("./reach/ui.js")
+          ).verifyUI(id.slice("P3-VERIFY-".length), actual);
+          result.status = "passed";
+          return;
+        }
         if (id === "BETA-COUNT") {
           if (cfg.backend !== "fixture") throw new Blocked("需要固定包数量");
           actual.labels = {};

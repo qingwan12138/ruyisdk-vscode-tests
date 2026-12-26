@@ -1,0 +1,90 @@
+import { isDeepStrictEqual } from "node:util";
+import { Blocked } from "../results";
+import type { subject } from "./contract";
+
+// Only executed children are counted. Delayed launches can die before Python starts.
+export function executions(log: string, exe: string, version: string) {
+  const out: number[] = [];
+  for (const line of log.split("\n")) {
+    const m = /^\s*(?:\d+\s+)?(\d+\.\d+)\s+execve\("([^"]+)", \[(.*?)\], /.exec(
+      line,
+    );
+    if (
+      !m ||
+      m[2] !== exe ||
+      !m[3].includes('"install"') ||
+      !m[3].includes("wlink(==" + version + ')"')
+    )
+      continue;
+    if (!/=\s*0\s*$/.test(line))
+      throw new Blocked("install 系统调用未返回明确成功，需核查原始跟踪");
+    out.push(Number(m[1]));
+  }
+  return out;
+}
+export function need(value: unknown, message: string): asserts value {
+  if (!value) throw new Blocked(message);
+}
+export function judge(id: subject, a: Record<string, any>) {
+  need(a.gate?.at < a.released?.at, "未取得有效的时序控制记录");
+  const faults: string[] = [];
+  if (id === "S035") {
+    need(
+      a.gate.at < a.cancelAt && a.cancelAt < a.released.at,
+      "未在版本探测期间确认取消",
+    );
+    need(
+      a.retryLaunch === 1 &&
+        Number.isInteger(a.lateLaunch) &&
+        a.lateLaunch >= 0,
+      "缺少对照安装系统调用，不能证明未启动",
+    );
+    need(
+      a.before?.installed === false &&
+        a.before?.downloaded === false &&
+        a.afterCancel,
+      "初始安装或缓存状态不明",
+    );
+    if (a.lateLaunch !== 0) faults.push("取消后仍启动安装命令");
+    if (!isDeepStrictEqual(a.before, a.afterCancel))
+      faults.push("用户取消后出现缓存或安装状态变化");
+    if (a.stopped !== true) faults.push("取消后进度未关闭");
+    if (a.retry !== true) faults.push("同一版本没有成功重试");
+  } else if (id === "S038") {
+    need(
+      Number.isInteger(a.starts) &&
+        a.starts >= 1 &&
+        Array.isArray(a.concurrentAt),
+      "缺少安装生命周期",
+    );
+    if (a.busy !== true) faults.push("版本行没有安装中状态");
+    if (a.starts > 1) faults.push("同版本重复进入真实安装进程");
+    if (a.finish !== true) faults.push("CLI 与可见安装状态未同时确认");
+    if (a.finalBusy !== false) faults.push("安装结束后状态未清除");
+  } else {
+    need(
+      a.initial?.old === true &&
+        a.initial.new === false &&
+        a.initial.offer === true,
+      "缺少正常旧版本更新建议基线",
+    );
+    need(
+      a.gate.at < a.secondAt && a.secondAt < a.released.at,
+      "无法证明后发检查先完成",
+    );
+    need(
+      a.newer?.new === true &&
+        a.newer.old === true &&
+        a.late?.old === true &&
+        a.late.new === false &&
+        a.final?.new === true,
+      "两次安装扫描来源或恢复检查不明",
+    );
+    for (const name of ["newer", "late", "final"])
+      need(typeof a[name].offer === "boolean", "缺少可见版本建议");
+    if (a.newer.offer) faults.push("新检查已检测到目标版本仍建议更新");
+    if (a.late.offer) faults.push("迟到的普通检查再次显示已满足的更新建议");
+    if (a.final.offer) faults.push("再次扫描后仍保留过期建议");
+  }
+  return faults;
+}
