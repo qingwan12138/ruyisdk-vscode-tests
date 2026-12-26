@@ -169,7 +169,7 @@ else:
 start = time.time()
 capture = ${["ui", "offline", "recovery"].includes(report.mode) ? JSON.stringify(report.out) : "None"}
 op = next((x for x in args if x in ('install', 'update'${["S048", "S049", "S050"].includes(report.frontier?.id) ? ", 'extract'" : ""})), None)
-concurrent = ${report.frontier?.id === "S037" ? "True" : "False"}
+concurrent = ${report.frontier?.id === "S037" || report.frontier?.key === "S039-cancel" ? "True" : "False"}
 if concurrent and op == "install":
     op_file = 'install-' + str(os.getpid()) + '.stderr'
 else:

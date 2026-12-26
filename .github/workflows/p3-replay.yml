@@ -185,7 +185,7 @@ jobs:
           TICKET: ${{ inputs.ticket }}
         run: |
           [[ "$GITHUB_REF" == refs/heads/codex/* && "$TICKET" =~ ^[0-9a-f]{16}-$GITHUB_SHA$ ]]
-          [[ "$LANE:$TEST" =~ ^(lab:S018|lab:S023|lab:X002|lab:X003|vision:capture|vision:act|vision:recheck)$ ]]
+          [[ "$LANE:$TEST" =~ ^(lab:S018|lab:S023|lab:S053|lab:X002|lab:X003|vision:capture|vision:act|vision:recheck)$ ]]
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -215,8 +215,8 @@ jobs:
       - if: inputs.refs == 'lab' && inputs.spec == 'S023'
         name: Cross-check the official activation script without the extension
         run: node dist/frontier/shell-cli.js
-      - if: inputs.refs == 'lab' && inputs.spec == 'S018'
-        name: Transfer controlled messages to the real host
+      - if: inputs.refs == 'lab' && (inputs.spec == 'S018' || inputs.spec == 'S053')
+        name: Prepare the pinned upstream modules for isolated host tests
         run: |
           npm ci --prefix tools/source-check --ignore-scripts --no-audit --no-fund
           git init --bare .cache/p3-upstream.git
@@ -224,7 +224,12 @@ jobs:
             https://github.com/ruyisdk/ruyisdk-vscode-extension.git \
             637f0c13f4f08d450726d5787195c47f818fcb01 b4c2e41986f11ec2824f10dd62154e07a3a31f66
           git -C .cache/p3-upstream.git fsck --full
-          xvfb-run -a -s "-screen 0 1440x1000x24" node dist/frontier/content-host.js
+      - if: inputs.refs == 'lab' && inputs.spec == 'S018'
+        name: Transfer controlled messages to the real host
+        run: xvfb-run -a -s "-screen 0 1440x1000x24" node dist/frontier/content-host.js
+      - if: inputs.refs == 'lab' && inputs.spec == 'S053'
+        name: Test deferred updates with real host controls and a simulated release service
+        run: xvfb-run -a -s "-screen 0 1440x1000x24" node dist/frontier/update-host.js
       - if: inputs.refs == 'vision'
         name: Isolated Webview study with no model or token on the runner
         run: |

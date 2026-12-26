@@ -44,6 +44,8 @@ export const followups = [
   "S024-base-diagnostic",
   "S043-index",
   "S011-article",
+  "S039-finish",
+  "S039-cancel",
   ...previewPair,
 ];
 export function cliVersion(key: string) {

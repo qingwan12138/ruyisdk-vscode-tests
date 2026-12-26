@@ -41,7 +41,14 @@ export async function frontUI(id: string, a: any) {
   }
   if (id === "S023" || id === "S025")
     return (await import("./build.js")).buildUI(id, a);
+  if (id === "S039") return (await import("./duration.js")).durationUI(a);
   if (id === "S037") return (await import("./parallel.js")).parallelUI(a);
+  if (id === "S048") {
+    const { hoverSettings, verifyHoverSettings } =
+      await import("./extract-settings.js");
+    a.hoverSettings = hoverSettings(cfg);
+    verifyHoverSettings(a.hoverSettings);
+  }
   if (["S048", "S049", "S050"].includes(id))
     return (await import("./extract.js")).extractUI(id, a);
   if (id === "S051") return (await import("./versions.js")).versionsUI(a);

@@ -587,6 +587,7 @@ async function main() {
       ...(frontier || includes("VENV-06")
         ? { "window.dialogStyle": "custom" }
         : {}),
+      ...(frontier?.id === "S048" ? { "workbench.hover.delay": 500 } : {}),
       ...(frontier?.minimum ? { "terminal.integrated.copyOnSelection": true } : {}),
       "chat.disableAIFeatures": true,
     };
@@ -626,6 +627,9 @@ async function main() {
         }),
       );
     }
+    const durationSetup = frontier?.id === "S039"
+      ? (await import("./frontier/duration-data.js")).prepareDuration(dir, ctx.binary, out)
+      : undefined;
     const newsSetup =
       frontier && ["S016", "S019", "S020"].includes(frontier.id)
         ? await require("./frontier/news-setup").newsSetup(frontier.id, {
@@ -849,6 +853,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
       next: minimum ? { vsix, info } : next,
       frontier,
       frontierShell: frontier?.shell,
+      durationSetup,
       newsSetup,
       welcomeStartup,
       ruyiVersion: report.ruyi?.version,
@@ -874,7 +879,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
         ? (await import("./reach/environment.js")).auditedLaunch(ctx, out)
         : [process.execPath];
     const restrictBash = includes("BUILD-307") || (frontier?.id === "S023" && frontier.shell === "sh");
-    const offlineNews = frontier?.id === "S019" || frontier?.id === "S020" || frontier?.id === "X001" || frontier?.key === "S043-index";
+    const offlineNews = frontier?.id === "S019" || frontier?.id === "S020" || frontier?.id === "X001" || frontier?.key === "S043-index" || frontier?.id === "S039";
     if (offlineNews && process.platform === "darwin") {
       launcher = [
         "/usr/bin/sandbox-exec",
@@ -917,7 +922,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
               "--setenv=SHELL=/bin/sh",
             ]
           : ["--property=PrivateNetwork=yes"]),
-        "--property=RuntimeMaxSec=350",
+        frontier?.id === "S039" ? "--property=RuntimeMaxSec=620" : "--property=RuntimeMaxSec=350",
         "--uid=" + process.getuid(),
         "--working-directory=" + process.cwd(),
         ...keys
