@@ -4,7 +4,7 @@ on:
     inputs:
       scope:
         type: choice
-        options: [replay, probe, all, release, issues, generated, cycle, sources]
+        options: [replay, probe, all, release, issues, generated, cycle, sources, gaps]
         default: replay
       until:
         description: Optional UTC end for historical event catch-up (cycle only)
@@ -168,7 +168,10 @@ jobs:
           retention-days: 30
           if-no-files-found: error
   sources:
-    if: inputs.scope == 'sources'
+    if: inputs.scope == 'sources' || inputs.scope == 'gaps'
+    env:
+      PROBE: ${{ inputs.scope }}
+      OUT: reports/p3-source/${{ inputs.scope == 'gaps' && 'vscode-gaps' || 'vscode' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -190,7 +193,7 @@ jobs:
             tools/source-check/package-lock.json
       - name: Build tests and verify inputs
         run: |
-          mkdir -p reports/p3-source/vscode
+          mkdir -p "$OUT"
           npm ci --ignore-scripts --no-audit --no-fund
           npm ci --prefix tools/source-check --ignore-scripts --no-audit --no-fund
           npm run build && npm run checks
@@ -202,20 +205,22 @@ jobs:
       - name: Run the translation tool and VS Code host with controlled inputs
         shell: bash
         run: |
-          xvfb-run -a npm run p3:sources -- --host 2>&1 | tee reports/p3-source/vscode/run.log
+          args=(--host)
+          if [[ "$PROBE" == gaps ]]; then args+=(--gaps); fi
+          xvfb-run -a npm run p3:sources -- "${args[@]}" 2>&1 | tee "$OUT/run.log"
       - name: Summarize source-level checks
-        if: always() && hashFiles('reports/p3-source/vscode/summary.md') != ''
-        run: cat reports/p3-source/vscode/summary.md >> "$GITHUB_STEP_SUMMARY"
+        if: always() && hashFiles('reports/p3-source/*/summary.md') != ''
+        run: cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: p3-source-checks
-          path: reports/p3-source/vscode/
+          path: ${{ env.OUT }}/
           retention-days: 30
           if-no-files-found: error
   prepare:
     needs: feed
-    if: always() && !cancelled() && inputs.scope && inputs.scope != 'replay' && inputs.scope != 'generated' && inputs.scope != 'sources' && (inputs.scope != 'cycle' || (needs.feed.result == 'success' && needs.feed.outputs.count > 0))
+    if: always() && !cancelled() && inputs.scope && inputs.scope != 'replay' && inputs.scope != 'generated' && inputs.scope != 'sources' && inputs.scope != 'gaps' && (inputs.scope != 'cycle' || (needs.feed.result == 'success' && needs.feed.outputs.count > 0))
     uses: ./.github/workflows/p3-phase.yml
     with:
       scope: ${{ inputs.scope == 'cycle' && 'all' || inputs.scope }}

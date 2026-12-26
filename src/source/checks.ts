@@ -158,3 +158,37 @@ test("command contracts detect conflicting notices, late launches and preview re
   );
   assert.throws(() => onlySelected([document, document], document.content));
 });
+
+import { checkSuggestions, verifyUpdateErrors } from "./setup";
+test("a missing or stale suggestion is never a match and every candidate failure stays attributable", () => {
+  checkSuggestions([], undefined);
+  checkSuggestions(["Update Ruyi to 0.56.0"], "0.56.0");
+  assert.throws(() => checkSuggestions(["Update Ruyi to 0.54.0"], "0.55.0"));
+  assert.throws(() => checkSuggestions(["Update Ruyi to 0.55.0"], undefined));
+  assert.throws(() => checkSuggestions(["0.56.0", "0.56.0"], "0.56.0"));
+  const msg = "Failed to update Ruyi using pipx.\nreason-1\nreason-2";
+  verifyUpdateErrors(msg, "pipx", "update", 2);
+  assert.throws(() => verifyUpdateErrors(msg, "pipx", "install", 2));
+  assert.throws(() => verifyUpdateErrors(msg, "pipx", "update", 3));
+  assert.throws(() =>
+    verifyUpdateErrors(msg.replaceAll("\n", " "), "pipx", "update", 2),
+  );
+});
+
+import { judgeCandidates, checkPostCreate } from "./venv";
+test("venv selection keeps the exact versions and verifies both sides of auto-discovery", () => {
+  const eligible = ["gnu@2", "gnu@1", "llvm@7"];
+  judgeCandidates(eligible, eligible);
+  assert.throws(() => judgeCandidates(eligible.slice(1), eligible));
+  assert.throws(() => judgeCandidates([...eligible, "gnu@3"], eligible));
+  assert.throws(() => judgeCandidates([...eligible, "gnu@2"], eligible));
+  checkPostCreate(true, ["ruyi.venv.refresh"], []);
+  checkPostCreate(
+    false,
+    [],
+    ["The newly created venv will not be detected automatically."],
+  );
+  assert.throws(() => checkPostCreate(true, [], []));
+  assert.throws(() => checkPostCreate(false, ["ruyi.venv.refresh"], []));
+  assert.throws(() => checkPostCreate(false, [], ["missing"]));
+});

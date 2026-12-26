@@ -13,11 +13,12 @@ import {
 } from "./reference";
 import { syncTrial } from "./translation";
 import { fixtures, fixtureIds } from "./fixtures";
+import { gapTests, gapsPlan, gapModules } from "./gaps";
 import { record, results, tally, Trial } from "./records";
 import { host } from "../explore/protocol";
 import { sha } from "../planner/input";
 
-async function inHost() {
+async function inHost(extra: boolean) {
   const root = fs.mkdtempSync(join(os.tmpdir(), "p3-fixture-"));
   const file = join(root, "observations.json");
   try {
@@ -40,7 +41,10 @@ async function inHost() {
       vscodeExecutablePath,
       extensionDevelopmentPath: ext,
       extensionTestsPath: join(__dirname, "host.js"),
-      extensionTestsEnv: { P3_FIXTURE_OUTPUT: file },
+      extensionTestsEnv: {
+        P3_FIXTURE_OUTPUT: file,
+        P3_GAP_TESTS: extra ? "1" : "0",
+      },
       launchArgs: [
         "--user-data-dir=" + join(root, "data"),
         "--extensions-dir=" + join(root, "extensions"),
@@ -60,7 +64,7 @@ async function inHost() {
     >;
     const found = Object.entries(report.blobs);
     if (
-      found.length !== 11 ||
+      found.length !== (extra ? gapModules : 11) ||
       !found.every(
         ([file, digest]) =>
           file.startsWith(revisions.target + ":") &&
@@ -99,8 +103,8 @@ export const expected: Record<string, number> = {
   S041: 4,
   S047: 2,
 };
-export function missing(rows: Trial[]) {
-  return Object.entries(expected)
+export function missing(rows: Trial[], plan = expected) {
+  return Object.entries(plan)
     .filter(([id, count]) => {
       const group = rows.filter((r) => r.id === id);
       return (
@@ -112,10 +116,18 @@ export function missing(rows: Trial[]) {
 }
 async function main() {
   const args = process.argv.slice(2);
-  if (args.length > 1 || (args.length === 1 && args[0] !== "--host"))
-    throw Error("用法 npm run p3:sources [-- --host]");
+  if (
+    args.some((x) => !["--host", "--gaps"].includes(x)) ||
+    new Set(args).size !== args.length
+  )
+    throw Error("用法 npm run p3:sources [-- --host --gaps]");
   const useHost = args.includes("--host");
-  const dir = resolve("reports/p3-source", useHost ? "vscode" : "local");
+  const extra = args.includes("--gaps"),
+    plan = extra ? gapsPlan : expected;
+  const dir = resolve(
+    "reports/p3-source",
+    (useHost ? "vscode" : "local") + (extra ? "-gaps" : ""),
+  );
   fs.mkdirSync(dir, { recursive: true });
   const rows: Trial[] = [];
   let runtime = "未启动";
@@ -132,8 +144,8 @@ async function main() {
       at: new Date().toISOString(),
       revisions,
       runtime,
-      planned: expected,
-      missing: missing(rows),
+      planned: plan,
+      missing: missing(rows, plan),
       counts: tally(rows),
       blobs,
       rows,
@@ -141,38 +153,40 @@ async function main() {
     fs.writeFileSync(filename, JSON.stringify(data, null, 2) + "\n");
   };
   save();
-  for (const [id, name, fn] of [
-    ["S002", "版本与工具链", release],
-    ["S003", "检查规则范围", lint],
-    ["S006", "双语资源结构与重点语义", translations],
-  ] as const) {
-    rows.push(await record(id, name, "static", fn));
-    save();
-  }
-  for (const mode of [
-    "add",
-    "keep",
-    "only-extra",
-    "default",
-    "delete",
-  ] as const) {
-    rows.push(
-      await record(mode === "add" ? "S004" : "S005", mode, "tool", (e) =>
-        syncTrial(source("tools/sync-l10n.js"), mode, e),
-      ),
-    );
-    save();
+  if (!extra) {
+    for (const [id, name, fn] of [
+      ["S002", "版本与工具链", release],
+      ["S003", "检查规则范围", lint],
+      ["S006", "双语资源结构与重点语义", translations],
+    ] as const) {
+      rows.push(await record(id, name, "static", fn));
+      save();
+    }
+    for (const mode of [
+      "add",
+      "keep",
+      "only-extra",
+      "default",
+      "delete",
+    ] as const) {
+      rows.push(
+        await record(mode === "add" ? "S004" : "S005", mode, "tool", (e) =>
+          syncTrial(source("tools/sync-l10n.js"), mode, e),
+        ),
+      );
+      save();
+    }
   }
   try {
     const report = useHost
-      ? await inHost()
-      : await fixtures((s, ...args) =>
+      ? await inHost(extra)
+      : await (extra ? gapTests : fixtures)((s, ...args) =>
           s.replace(/\{(\d+)\}/g, (_, n) => args[+n]),
         );
     runtime = report.runtime;
     rows.push(...report.rows);
   } catch (err) {
-    for (const id of fixtureIds) {
+    for (const id of extra ? Object.keys(gapsPlan) : fixtureIds) {
       rows.push(
         await record(
           id,
@@ -185,7 +199,7 @@ async function main() {
       );
     }
   }
-  const absent = missing(rows);
+  const absent = missing(rows, plan);
   save(!absent.length);
   const summary = [
     "# P3 上游源码专项",
@@ -223,7 +237,9 @@ async function main() {
         "|",
     ),
     "",
-    "S005 的 keep 是原始条件，only-extra、default 和 delete 是额外对照。S006 不覆盖所有译文的人类语义审校。S032 仅检验在给定请求序列下的进度跟踪器。",
+    extra
+      ? "命令的进程响应和交互为受控输入。安装、更新命令和网络访问全部使用替身，不访问本机软件管理器。"
+      : "S005 的 keep 是原始条件，only-extra、default 和 delete 是额外对照。S006 不覆盖所有译文的人类语义审校。S032 仅检验在给定请求序列下的进度跟踪器。",
     "",
   ];
   rows.forEach((r, i) =>
