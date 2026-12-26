@@ -44,6 +44,7 @@ export const followups = [
   "S024-base-diagnostic",
   "S043-index",
   "S011-article",
+  "S017-edge",
   "S039-finish",
   "S039-cancel",
   ...previewPair,
@@ -102,7 +103,7 @@ function parse(key: string) {
     platform: key === "S019-mac" ? "darwin" : "linux",
     shell: key === "S023-sh" || key === "S023-sh-preview" ? "sh" : "bash",
     minimum: id === "S001",
-    recordVideo: ["S016", "S049"].includes(id),
+    recordVideo: ["S016", "S017", "S049"].includes(id),
   };
 }
 export type Front = ReturnType<typeof parse>;

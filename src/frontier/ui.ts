@@ -16,6 +16,11 @@ export async function frontUI(id: string, a: any) {
     await stable((s) => s.rows.length > 0);
     return (await import("./article.js")).articleUI(a);
   }
+  if (t.key === "S017-edge") {
+    await openPackages();
+    await stable((s) => s.rows.length > 0);
+    return (await import("./edge.js")).edgeUI(a);
+  }
   if (t.key === "S043-index") {
     await openPackages();
     await stable((s) => s.rows.length > 0);

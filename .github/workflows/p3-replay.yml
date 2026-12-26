@@ -326,7 +326,7 @@ jobs:
           RUYI: latest
         run: node dist/prefetch.js
       - name: Install Chinese fonts before taking UI evidence
-        if: endsWith(matrix.name, '-zh') || matrix.name == 'S001' || matrix.name == 'S016' || matrix.name == 'S048' || matrix.name == 'S011-article'
+        if: endsWith(matrix.name, '-zh') || matrix.name == 'S001' || matrix.name == 'S016' || matrix.name == 'S048' || matrix.name == 'S011-article' || matrix.name == 'S017-edge'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fontconfig fonts-noto-cjk

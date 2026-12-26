@@ -588,6 +588,7 @@ async function main() {
         ? { "window.dialogStyle": "custom" }
         : {}),
       ...(frontier?.id === "S048" ? { "workbench.hover.delay": 500 } : {}),
+      ...(frontier?.key === "S017-edge" ? { "workbench.colorTheme": "Default High Contrast" } : {}),
       ...(frontier?.minimum ? { "terminal.integrated.copyOnSelection": true } : {}),
       "chat.disableAIFeatures": true,
     };
@@ -870,7 +871,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
           "node_modules/mocha/bin/mocha.js",
           "--fail-zero",
           "--timeout",
-          includes("NEWS-02") || includes("SDK-05") || frontier?.id === "X001" || realUpdate || frontier?.key === "S078-swap" ? "210000" : "120000",
+          frontier?.key === "S017-edge" ? "240000" : includes("NEWS-02") || includes("SDK-05") || frontier?.id === "X001" || realUpdate || frontier?.key === "S078-swap" ? "210000" : "120000",
           "dist/ui.test.js",
         ]
       : ["node_modules/@vscode/test-cli/out/bin.mjs", "--fail-zero"];
