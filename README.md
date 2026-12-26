@@ -12,6 +12,8 @@
 
 [跨平台兼容性测试](docs/linux.md) · 8 个 Linux 环境和 1 个可选的 macOS ARM64 实验环境。
 
+[P3 阶段规划与验收条件](docs/p3.md) · 当前支持版本差异采集、固定回归和已关联 Issue 复验。自动设计新场景、调用模型和补充长期用例仍在规划中。
+
 ## 双版本验收与看板
 
 在 `codex/beta1-issues` 分支选择 `monitor`，将 `ruyi_version` 填为 `both`。下列命令同时核验 Ruyi 正式版和领先的预发行版。没有领先版本时会明确报错。
