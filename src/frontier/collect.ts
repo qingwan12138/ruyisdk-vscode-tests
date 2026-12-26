@@ -12,7 +12,8 @@ import {
 } from "./catalog";
 import { fetchRun } from "../accept/evidence";
 import { pinned, hash } from "../target";
-import { betaDigest, stableDigest } from "../reach/environment";
+import { interrupted } from "./interrupt";
+import { betaDigest, stableDigest, oldDigest } from "../reach/environment";
 import { readJson, sha } from "../planner/input";
 import { save } from "../planner/run";
 import { revisions } from "../source/reference";
@@ -196,13 +197,16 @@ function attestUI(row: any, ctx: Context, dir: string) {
     r.sha256,
     t.version === "0.1.8" ? pinned.get(t.version) : betaDigest,
   );
-  assert.equal(r.ruyi.version, cliVersion(t.key));
+  const version = cliVersion(t.key);
+  assert.equal(r.ruyi.version, version);
   assert.equal(
     r.ruyi.sha256,
     t.platform === "linux"
-      ? cliVersion(t.key) === "0.55.0"
+      ? version === "0.55.0"
         ? stableDigest
-        : linux64[cliVersion(t.key)].slice(7)
+        : version === "0.54.0"
+          ? oldDigest
+          : linux64[version].slice(7)
       : "cc5a2070d87eb27823bcf2c7e7b21b55d79439e43adb51098dcb0d4bbaf0dad2",
   );
   assert.equal(r.vscode, t.minimum ? "1.88.0" : host);
@@ -269,6 +273,30 @@ export async function collect(run: string, offline = false) {
     const artifact = "p3-front-" + g.name;
     const base = join("reports", "p3-actions", run, artifact);
     const front = join(base, "p3-frontier", "front.json");
+    const stop = !fs.existsSync(base) && interrupted(ctx, g.name);
+    if (stop) {
+      for (const key of g.keys.split(",")) {
+        const d = details(key);
+        rows.push({
+          id: d.id,
+          key,
+          run,
+          commit: ctx.commit,
+          name: g.name,
+          layer: d.layer,
+          status: "environment",
+          complete: false,
+          artifact,
+          raw: "",
+          proof: { interrupted: stop },
+          error:
+            "Actions 任务超时 " +
+            stop.limit +
+            "，未执行产物上传。没有业务判定。",
+        });
+      }
+      continue;
+    }
     try {
       await fetch(artifact);
       const record = readJson(front) as any;

@@ -559,7 +559,8 @@ async function main() {
     if (includes("SDK-08") || includes("SDK-WELCOME"))
       report.welcomeStartup = welcomeStartup;
     const detect = frontier?.id === "S051";
-    if (detect) {
+    const realUpdate = frontier?.key === "S053-real";
+    if (detect || realUpdate) {
       process.env.VSCODE_CLI = "1";
       process.env.PATH = join(dir, "trace") + ":" + process.env.PATH;
     }
@@ -568,6 +569,7 @@ async function main() {
         missing || detect ? "" : channels ? join(pip, "ruyi") : ruyi,
       "ruyi.quietRuyiPath": !includes("SDK-15"),
       "ruyi.checkForUpdates":
+        realUpdate ||
         channels ||
         includes("SDK-BOUNDARY") ||
         includes("SDK-16") ||
@@ -862,7 +864,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
           "node_modules/mocha/bin/mocha.js",
           "--fail-zero",
           "--timeout",
-          includes("NEWS-02") || includes("SDK-05") || frontier?.id === "X001" ? "210000" : "120000",
+          includes("NEWS-02") || includes("SDK-05") || frontier?.id === "X001" || realUpdate || frontier?.key === "S078-swap" ? "210000" : "120000",
           "dist/ui.test.js",
         ]
       : ["node_modules/@vscode/test-cli/out/bin.mjs", "--fail-zero"];

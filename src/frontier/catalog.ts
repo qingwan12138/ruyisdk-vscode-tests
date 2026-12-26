@@ -36,9 +36,13 @@ export const followups = [
   "S079-active",
   "S079-base-active",
   "X001",
+  "S077-link",
+  "S078-swap",
+  "S053-real",
   ...previewPair,
 ];
 export function cliVersion(key: string) {
+  if (key === "S053-real") return "0.54.0";
   return previewPair.includes(key) ? "0.56.0-beta.20261217" : "0.55.0";
 }
 export const variants = Object.entries(schema).flatMap(([id, parts]) =>
@@ -85,7 +89,7 @@ function parse(key: string) {
     checks: field("预期"),
     proof: field("需采集"),
     digest,
-    layer: controls.has(id) ? "source-controlled" : "ui-real",
+    layer: controls.has(key) ? "source-controlled" : "ui-real",
     version: key.includes("-base-") ? "0.1.8" : "0.1.9-beta.1",
     locale: key.endsWith("-zh") ? "zh-cn" : "en",
     platform: key === "S019-mac" ? "darwin" : "linux",

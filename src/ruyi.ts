@@ -88,6 +88,11 @@ export function backend(t: Tools, report: any, version: string) {
               (a: any) => a.name === name,
             )?.digest;
     assert.match(digest, /^sha256:[a-f0-9]{64}$/);
+    if (process.env.P3_FRONTIER === "S053-real") {
+      assert.equal(version, "0.54.0");
+      assert.equal(platform, "amd64");
+      assert.equal(digest, "sha256:8c5aa27a46fa7b65642c578bd6590a2f5310fe90db7841dbab135aea9ef3ef6e");
+    }
     if (process.env.P3_FRONTIER && version === "0.56.0-beta.20261217") {
       assert.equal(platform, "amd64");
       assert.equal(digest, "sha256:f3d29d0943bdbeed56d5194aa3f1344abe5911c62ca33844258fafe66626445d");

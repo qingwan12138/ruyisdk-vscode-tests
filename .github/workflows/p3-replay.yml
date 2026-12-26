@@ -264,7 +264,7 @@ jobs:
     needs: front-plan
     permissions:
       contents: read
-    timeout-minutes: 32
+    timeout-minutes: 38
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -303,9 +303,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ contains(matrix.name, '-base-') && '0.1.8' || '0.1.9-beta.1' }}
-          RUYI: ${{ endsWith(matrix.name, '-preview') && '0.56.0-beta.20261217' || '0.55.0' }}
+          RUYI: ${{ endsWith(matrix.name, '-preview') && '0.56.0-beta.20261217' || matrix.name == 'S053-real' && '0.54.0' || '0.55.0' }}
           BACKEND: real
           MODE: ui
+        run: node dist/prefetch.js
+      - name: Read stable release metadata independently of the extension
+        if: matrix.name == 'S053-real'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: cli
+          BACKEND: real
+          RUYI: latest
         run: node dist/prefetch.js
       - name: Install Chinese fonts before taking UI evidence
         if: endsWith(matrix.name, '-zh')
@@ -328,6 +336,8 @@ jobs:
             sudo apt-get install -y --no-install-recommends ffmpeg xclip
           fi
       - name: Verify one isolated scenario or the controlled group
+        # Leave time to upload partial logs if a child process stalls.
+        timeout-minutes: 27
         shell: bash
         run: |
           if [[ "$RUNNER_OS" == macOS || "${{ matrix.name }}" == controls ]]; then

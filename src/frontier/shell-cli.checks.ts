@@ -5,6 +5,22 @@ const venv = "/tmp/p3-shell-cli-test/构建 环境";
 const script = venv + "/bin/ruyi-activate";
 const gcc = venv + "/bin/riscv64-plct-elf-gcc";
 const target = "riscv64-plct-elf";
+test("the explicit POSIX comparison must not accept a renamed regular activation script", () => {
+  const lines = [venv, gcc, target].join("\n");
+  assert.equal(
+    activationResult(lines, "", 0, script + ".sh", gcc, "").status,
+    "failed",
+  );
+  assert.equal(
+    activationResult(lines, "", 0, script + ".sh", gcc, "", "ruyi-activate.sh")
+      .status,
+    "passed",
+  );
+  assert.equal(
+    activationResult(lines, "", 0, script, gcc, "", "ruyi-activate.sh").status,
+    "failed",
+  );
+});
 const observed = (
   active: string,
   resolved: string,

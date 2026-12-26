@@ -3,6 +3,28 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { selection, variants, schema, validateUI, details } from "./catalog";
 import { cliVersion } from "./catalog";
+test("independent user-level followups never replace controlled observations", () => {
+  assert.deepEqual(
+    selection("S053,S053-real,S077-link,S078-swap").map((s) => s.name),
+    ["controls", "S053-real", "S077-link", "S078-swap"],
+  );
+  const cfg = {
+    version: "0.1.9-beta.1",
+    backend: "real",
+    case: "P3-FRONT-S053",
+    "ruyi-version": "0.54.0",
+  };
+  assert.equal(
+    validateUI("ui", cfg, "S053-real", false)?.task.layer,
+    "ui-real",
+  );
+  assert.throws(() => validateUI("ui", cfg, "S053", false));
+  assert.throws(() =>
+    validateUI("ui", { ...cfg, "ruyi-version": "0.55.0" }, "S053-real", false),
+  );
+  assert.equal(details("S053").layer, "source-controlled");
+  assert.equal(details("S053").digest, details("S053-real").digest);
+});
 test("supplements keep the frozen denominator, backend and release pairs", () => {
   for (const k of ["X001", "S023-sh-preview", "S023-bash-preview"]) {
     assert.ok(!variants.includes(k));

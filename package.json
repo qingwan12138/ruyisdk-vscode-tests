@@ -39,6 +39,7 @@
     "p3:verify": "node dist/reach/report.js",
     "p3:probe": "node dist/reach/probe.js",
     "p3:focus": "node dist/frontier/schedule.js",
+    "p3:visual": "node dist/vision/archive.js",
     "p3:proof": "node dist/frontier/collect.js",
     "p3:experience": "node dist/frontier/experience.js",
     "p3:programs": "node dist/frontier/author.js",

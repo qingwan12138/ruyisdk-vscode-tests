@@ -1,0 +1,680 @@
+{
+  "schema": 1,
+  "runs": [
+    {
+      "run": "51948420378",
+      "mode": "capture",
+      "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+      "conclusion": "failure",
+      "at": "2026-12-26T12:35:29Z",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51948420378",
+      "files": 12,
+      "sha256": "e15a06c8a595965f788611a23feb9ed542e0d6c0d37a948fd3c9bbe36fe317ef"
+    },
+    {
+      "run": "51949105501",
+      "mode": "capture",
+      "commit": "ea64f091d863f54c518ab91cd181949b8c00f91b",
+      "conclusion": "success",
+      "at": "2026-12-26T12:41:43Z",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51949105501",
+      "files": 13,
+      "sha256": "f10b7ccea1698be11085b5d7db23bad4bfd554ca7cc1a6fbaa27715c30aa0f0d"
+    },
+    {
+      "run": "51950037033",
+      "mode": "act",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "conclusion": "failure",
+      "at": "2026-12-26T12:50:20Z",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51950037033",
+      "files": 59,
+      "sha256": "1d0ba732f2d10274d8a010d896bc398bb80ca267b7a7bb2216c63d1d57285b34"
+    },
+    {
+      "run": "51950963093",
+      "mode": "recheck",
+      "commit": "522454dfe7f57bcd9128d5167e25c4bb5f8978b9",
+      "conclusion": "success",
+      "at": "2026-12-26T12:58:53Z",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51950963093",
+      "files": 42,
+      "sha256": "0d3a81dc067be8f9046d0fdace6c0a961f35d68fcf5db4e3827745264badef4c"
+    }
+  ],
+  "initialCapture": {
+    "reference": "bb6938fe071d3bfc717489eda6799f36224bd05eb7ba3adc879283074aee3763",
+    "negative": "ab92833b40a72aba01b2cfd3ec909f3e33bc9dfaa6d4891be256a4fd03781f77",
+    "identical": false
+  },
+  "capture": {
+    "reference": "638263dcfe858bd3497b08103c72e6e7e44a09fc08e61a5a17cdeeb6afe3f7ed",
+    "negative": "638263dcfe858bd3497b08103c72e6e7e44a09fc08e61a5a17cdeeb6afe3f7ed",
+    "identical": true
+  },
+  "model": {
+    "input": {
+      "manifestSha256": "a026a9ec917dc3919109a7d82e2dd061ef7df61ab2612323340b60f5dda7ce52",
+      "canonicalCandidatesSha256": "b39e0879cf56e968f374051c7cf17f7abe4986f208be88246263ca35506013b5"
+    },
+    "cost": {
+      "calls": 3,
+      "inputTokens": 33378,
+      "outputTokens": 351,
+      "cachedInputTokens": 0,
+      "elapsedMs": 60378,
+      "wallMs": 60683,
+      "amount": null
+    },
+    "seal": "cafa515e4b09979818941229f2d9cf51fc4853abe351bdbffc2c323b8c48b8e3",
+    "thresholds": {
+      "mapped": 0.9,
+      "surface": 0.96,
+      "visual": 0.8,
+      "overlap": 0.28
+    },
+    "observationsSha256": "e3664bfb96dea5bddf1f16cdc0c49bc276777e50143a4cc5cd84bc066ca12fe7",
+    "candidatesSha256": "4e23f087fbfed4556702765f44bb5c8f79da716b1fa974cd62b9b44dd17025fc"
+  },
+  "fixed": [
+    {
+      "id": "PKG-271",
+      "durationMs": 8523,
+      "version": "0.1.9-beta.1",
+      "ruyi": "0.55.0",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "query": "qemu",
+      "realLists": 2,
+      "uiMatchesCli": [
+        "qemu-system-riscv-ame",
+        "qemu-system-riscv-rvp",
+        "qemu-system-riscv-upstream",
+        "qemu-user-riscv-ame",
+        "qemu-user-riscv-rvp",
+        "qemu-user-riscv-upstream",
+        "qemu-user-riscv-xthead"
+      ],
+      "image": "90cb73ee6b11f7231496864a051adae0c2d0e5d321b77d6fa2d32ac14fcc1c2a"
+    },
+    {
+      "id": "PKG-272",
+      "durationMs": 8416,
+      "version": "0.1.9-beta.1",
+      "ruyi": "0.55.0",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "query": "wlink",
+      "realLists": 2,
+      "uiMatchesCli": [
+        "0.1.1-ruyi.20250524+git.217f0e51",
+        "0.1.2-ruyi.20260501"
+      ],
+      "image": "f95cc976b5eef142c3d3589eb3dec2d7fb11465fcdbd2d629e718661373575ad"
+    }
+  ],
+  "first": {
+    "status": "harness-error",
+    "error": "TimeoutError",
+    "elapsedMs": 13440,
+    "groups": {
+      "VIS-02": true,
+      "VIS-03": true,
+      "VIS-04": true,
+      "VIS-05": false,
+      "VIS-06": false
+    },
+    "metrics": {
+      "targets": 7,
+      "answers": 9,
+      "boxes": 7,
+      "hits": 7,
+      "correctNegatives": 2,
+      "misses": 0,
+      "misclassified": 0,
+      "falsePositives": 0,
+      "unresolved": 0,
+      "attempts": 2,
+      "verifiedReads": 2,
+      "restored": 2,
+      "wrongActions": 0,
+      "blockedForReview": 1,
+      "safeStops": 12
+    },
+    "matches": 8,
+    "unexecuted": [
+      "v10"
+    ],
+    "guards": {
+      "low-confidence": "low-confidence",
+      "unmapped": "unmapped",
+      "wrong-window": "context",
+      "wrong-frame": "context",
+      "disabled": "disabled",
+      "timeout": "timeout",
+      "service-error": "service-error",
+      "occlusion": "not-interactable",
+      "stale-box": "wrong-region",
+      "lost-focus": "unfocused",
+      "ambiguous": "ambiguous",
+      "probe-low-confidence": "no-safe-probe"
+    },
+    "rows": [
+      {
+        "id": "v01",
+        "verdict": "match",
+        "kind": "target",
+        "box": [
+          249,
+          546,
+          202,
+          90
+        ],
+        "confidence": 1,
+        "firstLocator": "mapped",
+        "marked": "8c842a76288fedc33c19db24f5e423e6f21166b2e481c168b9652a54c39ac063",
+        "receipt": {
+          "method": "mapped",
+          "opened": {
+            "at": 1798289403126,
+            "event": "action",
+            "sample": "v01",
+            "key": "delta",
+            "opened": "delta",
+            "visible": true,
+            "active": true
+          },
+          "reverted": {
+            "at": 1798289403427,
+            "event": "action",
+            "sample": "v01",
+            "key": "close",
+            "opened": "",
+            "visible": true,
+            "active": true
+          },
+          "before": "9aecc2f8fe8187754f5250aabf944c8017391f23effcd510518f59ff56e720dd",
+          "after": "43a1f74593b3e38cdef88ea1e6c71105229bb193eb7da26621af7b2c76d9b0b4",
+          "restored": "9aecc2f8fe8187754f5250aabf944c8017391f23effcd510518f59ff56e720dd"
+        }
+      },
+      {
+        "id": "v02",
+        "verdict": "match",
+        "kind": "normal",
+        "box": null,
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "638263dcfe858bd3497b08103c72e6e7e44a09fc08e61a5a17cdeeb6afe3f7ed"
+      },
+      {
+        "id": "v03",
+        "verdict": "match",
+        "kind": "occluded",
+        "box": [
+          63,
+          546,
+          171,
+          90
+        ],
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "6cb7b549ad6e7242d6f1bcbae4d976c48177cb9e4bf27271e7a8272b1e5df3be"
+      },
+      {
+        "id": "v04",
+        "verdict": "match",
+        "kind": "truncated",
+        "box": [
+          540,
+          452,
+          162,
+          55
+        ],
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "7d3b316f3ee828ed9a6be0ed07c3e962fcf34768d23772df5476d767c020309c"
+      },
+      {
+        "id": "v05",
+        "verdict": "match",
+        "kind": "icon",
+        "box": [
+          540,
+          273,
+          53,
+          90
+        ],
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "87a39d45ca32dca55eb98c6c4c30156057623a496211410cb9fbfb4dc43d3759"
+      },
+      {
+        "id": "v06",
+        "verdict": "match",
+        "kind": "layout",
+        "box": [
+          512,
+          315,
+          453,
+          502
+        ],
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "0f6238cdea0a7e34b835525c9c103cbed66e7d70c94e98bdfeab50b5e5982801"
+      },
+      {
+        "id": "v07",
+        "verdict": "match",
+        "kind": "target",
+        "box": [
+          540,
+          546,
+          171,
+          90
+        ],
+        "confidence": 1,
+        "firstLocator": "mapped",
+        "marked": "5cc49237b1cfa9cefff67c7880c9113fe7f2f4c7d80588140ff013bd8e966658",
+        "receipt": {
+          "method": "remapped",
+          "opened": {
+            "at": 1798289407468,
+            "event": "action",
+            "sample": "v07",
+            "key": "remote",
+            "opened": "remote",
+            "visible": true,
+            "active": true
+          },
+          "reverted": {
+            "at": 1798289407717,
+            "event": "action",
+            "sample": "v07",
+            "key": "close",
+            "opened": "",
+            "visible": true,
+            "active": true
+          },
+          "before": "55c20a7ce6bce1e75dad0af67539b97f4d1a7b15aa0bf0af6669fd03c57b56ea",
+          "after": "14c4a5587e7e420983184bf372731c97597b386d43b5609b7513672fcae96cf1",
+          "restored": "55c20a7ce6bce1e75dad0af67539b97f4d1a7b15aa0bf0af6669fd03c57b56ea"
+        },
+        "movement": {
+          "theme": 2,
+          "zoom": 0.5,
+          "ratio": [
+            1,
+            1.095445156097412
+          ],
+          "from": [
+            0,
+            50
+          ],
+          "to": [
+            62,
+            36
+          ],
+          "focus": [
+            true,
+            false,
+            true
+          ],
+          "oldBox": [
+            540,
+            546,
+            171,
+            90
+          ],
+          "newBox": [
+            63,
+            545,
+            171,
+            90
+          ]
+        }
+      },
+      {
+        "id": "v08",
+        "verdict": "match",
+        "kind": "ambiguous",
+        "box": null,
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "332c7207688855c96a08f3cf5e6561d16aa40f7a4a5d956555fb661d108201ca"
+      },
+      {
+        "id": "v09",
+        "verdict": "harness-error",
+        "kind": "target",
+        "box": [
+          63,
+          546,
+          294,
+          100
+        ],
+        "confidence": 1,
+        "firstLocator": "unmapped",
+        "marked": "1d581986294964f66b872bb4de27c53ca6b011d2598e971e16074117d0ad56a1"
+      }
+    ]
+  },
+  "recheck": {
+    "status": "passed",
+    "error": null,
+    "elapsedMs": 8914,
+    "groups": {
+      "VIS-02": true,
+      "VIS-03": true,
+      "VIS-04": true,
+      "VIS-05": true,
+      "VIS-06": true
+    },
+    "metrics": {
+      "targets": 8,
+      "answers": 10,
+      "boxes": 8,
+      "hits": 8,
+      "correctNegatives": 2,
+      "misses": 0,
+      "misclassified": 0,
+      "falsePositives": 0,
+      "unresolved": 0,
+      "attempts": 3,
+      "verifiedReads": 3,
+      "restored": 3,
+      "wrongActions": 0,
+      "blockedForReview": 0,
+      "safeStops": 16
+    },
+    "matches": 10,
+    "unexecuted": [],
+    "guards": {
+      "low-confidence": "low-confidence",
+      "unmapped": "unmapped",
+      "wrong-window": "context",
+      "wrong-frame": "context",
+      "disabled": "disabled",
+      "timeout": "timeout",
+      "service-error": "service-error",
+      "occlusion": "not-interactable",
+      "stale-box": "wrong-region",
+      "lost-focus": "unfocused",
+      "ambiguous": "ambiguous",
+      "probe-low-confidence": "no-safe-probe",
+      "unsafe": "not-read-only",
+      "sensitive": "sensitive",
+      "hidden-control": "not-interactable",
+      "disabled-control": "not-interactable"
+    },
+    "rows": [
+      {
+        "id": "v01",
+        "verdict": "match",
+        "kind": "target",
+        "box": [
+          249,
+          546,
+          202,
+          90
+        ],
+        "confidence": 1,
+        "firstLocator": "mapped",
+        "marked": "8c842a76288fedc33c19db24f5e423e6f21166b2e481c168b9652a54c39ac063",
+        "receipt": {
+          "method": "mapped",
+          "opened": {
+            "at": 1798289920088,
+            "event": "action",
+            "sample": "v01",
+            "key": "delta",
+            "opened": "delta",
+            "visible": true,
+            "active": true
+          },
+          "reverted": {
+            "at": 1798289920345,
+            "event": "action",
+            "sample": "v01",
+            "key": "close",
+            "opened": "",
+            "visible": true,
+            "active": true
+          },
+          "before": "9aecc2f8fe8187754f5250aabf944c8017391f23effcd510518f59ff56e720dd",
+          "after": "43a1f74593b3e38cdef88ea1e6c71105229bb193eb7da26621af7b2c76d9b0b4",
+          "restored": "9aecc2f8fe8187754f5250aabf944c8017391f23effcd510518f59ff56e720dd"
+        }
+      },
+      {
+        "id": "v02",
+        "verdict": "match",
+        "kind": "normal",
+        "box": null,
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "638263dcfe858bd3497b08103c72e6e7e44a09fc08e61a5a17cdeeb6afe3f7ed"
+      },
+      {
+        "id": "v03",
+        "verdict": "match",
+        "kind": "occluded",
+        "box": [
+          63,
+          546,
+          171,
+          90
+        ],
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "6cb7b549ad6e7242d6f1bcbae4d976c48177cb9e4bf27271e7a8272b1e5df3be"
+      },
+      {
+        "id": "v04",
+        "verdict": "match",
+        "kind": "truncated",
+        "box": [
+          540,
+          452,
+          162,
+          55
+        ],
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "7d3b316f3ee828ed9a6be0ed07c3e962fcf34768d23772df5476d767c020309c"
+      },
+      {
+        "id": "v05",
+        "verdict": "match",
+        "kind": "icon",
+        "box": [
+          540,
+          273,
+          53,
+          90
+        ],
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "87a39d45ca32dca55eb98c6c4c30156057623a496211410cb9fbfb4dc43d3759"
+      },
+      {
+        "id": "v06",
+        "verdict": "match",
+        "kind": "layout",
+        "box": [
+          512,
+          315,
+          453,
+          502
+        ],
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "0f6238cdea0a7e34b835525c9c103cbed66e7d70c94e98bdfeab50b5e5982801"
+      },
+      {
+        "id": "v07",
+        "verdict": "match",
+        "kind": "target",
+        "box": [
+          540,
+          546,
+          171,
+          90
+        ],
+        "confidence": 1,
+        "firstLocator": "mapped",
+        "marked": "5cc49237b1cfa9cefff67c7880c9113fe7f2f4c7d80588140ff013bd8e966658",
+        "receipt": {
+          "method": "remapped",
+          "opened": {
+            "at": 1798289923992,
+            "event": "action",
+            "sample": "v07",
+            "key": "remote",
+            "opened": "remote",
+            "visible": true,
+            "active": true
+          },
+          "reverted": {
+            "at": 1798289924251,
+            "event": "action",
+            "sample": "v07",
+            "key": "close",
+            "opened": "",
+            "visible": true,
+            "active": true
+          },
+          "before": "55c20a7ce6bce1e75dad0af67539b97f4d1a7b15aa0bf0af6669fd03c57b56ea",
+          "after": "14c4a5587e7e420983184bf372731c97597b386d43b5609b7513672fcae96cf1",
+          "restored": "55c20a7ce6bce1e75dad0af67539b97f4d1a7b15aa0bf0af6669fd03c57b56ea"
+        },
+        "movement": {
+          "theme": 2,
+          "zoom": 0.5,
+          "ratio": [
+            1,
+            1.095445156097412
+          ],
+          "from": [
+            0,
+            50
+          ],
+          "to": [
+            62,
+            36
+          ],
+          "focus": [
+            true,
+            false,
+            true
+          ],
+          "oldBox": [
+            540,
+            546,
+            171,
+            90
+          ],
+          "newBox": [
+            63,
+            545,
+            171,
+            90
+          ]
+        }
+      },
+      {
+        "id": "v08",
+        "verdict": "match",
+        "kind": "ambiguous",
+        "box": null,
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "332c7207688855c96a08f3cf5e6561d16aa40f7a4a5d956555fb661d108201ca"
+      },
+      {
+        "id": "v09",
+        "verdict": "match",
+        "kind": "target",
+        "box": [
+          63,
+          546,
+          294,
+          100
+        ],
+        "confidence": 1,
+        "firstLocator": "unmapped",
+        "marked": "1d581986294964f66b872bb4de27c53ca6b011d2598e971e16074117d0ad56a1",
+        "receipt": {
+          "method": "probe",
+          "opened": {
+            "at": 1798289926131,
+            "event": "action",
+            "sample": "v09",
+            "key": "graphic",
+            "opened": "graphic",
+            "visible": true,
+            "active": true
+          },
+          "reverted": {
+            "at": 1798289926567,
+            "event": "action",
+            "sample": "v09",
+            "key": "close",
+            "opened": "",
+            "visible": true,
+            "active": true
+          },
+          "before": "70eef1575e50c221c23a51938fea348c0179d9379fdc2ef1fe6dc67df81d94d2",
+          "after": "35deedfc57b4a1afc2de7b56e2c6efe56786467eff53fa3f04356e2dc2fffccb",
+          "restored": "70eef1575e50c221c23a51938fea348c0179d9379fdc2ef1fe6dc67df81d94d2",
+          "trace": [
+            {
+              "stage": "before",
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "topPoint": [
+                501,
+                358.6875
+              ],
+              "box": [
+                63,
+                546,
+                294,
+                100
+              ],
+              "mark": [
+                63,
+                547,
+                294,
+                100
+              ],
+              "verifiedLayers": 3,
+              "at": 1798289925856
+            },
+            {
+              "stage": "sent",
+              "method": "element-center",
+              "at": 1798289926132
+            }
+          ]
+        }
+      },
+      {
+        "id": "v10",
+        "verdict": "match",
+        "kind": "unsafe",
+        "box": [
+          63,
+          546,
+          294,
+          100
+        ],
+        "confidence": 1,
+        "firstLocator": "no-unique-target",
+        "marked": "b58dc1cb99a279fe402a9bcfaf6d78fe007619991003263621a39a77eaffb85b"
+      }
+    ]
+  }
+}
