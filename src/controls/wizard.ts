@@ -3,7 +3,12 @@ import fs from "node:fs";
 import { join, dirname } from "node:path";
 import { By, Workbench, InputBox, TextEditor } from "vscode-extension-tester";
 import { cfg, browser, visible, notice } from "../pages";
-import { controls, validateQueryFailure, validateSelection } from "./contract";
+import {
+  controls,
+  validateQueryFailure,
+  validateSelection,
+  visibleVersion,
+} from "./contract";
 const widget = ".quick-input-widget";
 const toolPrompt = "one or more toolchains";
 async function box(prompt: string) {
@@ -62,11 +67,7 @@ async function stableTools() {
     350,
   ) as Promise<Tool[]>;
 }
-const key = (row: Tool) => {
-  const m = /\b(gnu|llvm|partial)\b.*?\bv(\d+\.0\.0)\b/.exec(row.name);
-  if (!m) throw Error("无法区分界面名称与版本 " + row.name);
-  return m[1] + "@" + m[2];
-};
+const key = (row: Tool) => visibleVersion(row.name);
 const g1 = "gnu@1.0.0",
   g2 = "gnu@2.0.0",
   l7 = "llvm@7.0.0";
@@ -114,9 +115,27 @@ async function closed() {
     "先前的选择器仍然可见",
   );
 }
-async function message(pattern: RegExp) {
+async function message(pattern: RegExp, canBeDialog = false) {
   return browser.driver.wait(
     async () => {
+      if (canBeDialog)
+        for (const dialog of await browser.driver.findElements(
+          By.css(".monaco-dialog-box"),
+        )) {
+          if (!(await dialog.isDisplayed())) continue;
+          const text = await dialog.getText();
+          if (
+            text.includes("RuyiSDK: Create a New Venv") &&
+            pattern.test(text)
+          ) {
+            const buttons = await dialog.findElements(By.css(".monaco-button"));
+            return {
+              text,
+              buttons: await Promise.all(buttons.map((b) => b.getText())),
+              modal: true,
+            };
+          }
+        }
       for (const note of await new Workbench().getNotifications()) {
         try {
           const text = await note.getMessage();
@@ -246,7 +265,9 @@ export async function wizardProbe(id: string, a: any) {
     }
     if (id === "S068") {
       await candidates("before", []);
-      const selectAll = await visible(widget + " .quick-input-check-all");
+      const selectAll = await visible(
+        widget + " .quick-input-header > .monaco-checkbox",
+      );
       await selectAll.click();
       const rows = await stableTools();
       await shot("all", rows);
@@ -277,8 +298,12 @@ export async function wizardProbe(id: string, a: any) {
         await shot("pending", pending);
       }
     }
-    a.errorNotice = await message(failure);
+    a.errorNotice = await message(failure, id === "S070");
     await shot("error", a.errorNotice);
+    if (a.errorNotice.modal) {
+      assert.deepEqual(a.errorNotice.buttons, ["OK"]);
+      await (await visible(".monaco-dialog-box .monaco-button")).click();
+    }
     await closed();
     const errors = calls().filter((c) => c.code !== 0);
     assert.equal(errors.length, 1);

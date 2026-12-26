@@ -104,3 +104,21 @@ test("venv UI proof requires both a visible diagnosis and the exact selected ver
   );
   assert.throws(() => validateSelection(req.slice(2)));
 });
+
+import { visibleVersion } from "../controls/contract";
+test("S064 parses adjacent visible fields and never drops a package or version", () => {
+  for (const text of [
+    "gnuv2.0.0 Legacy • Installed",
+    "gnu v2.0.0",
+    "gnu\nv2.0.0",
+  ])
+    assert.equal(visibleVersion(text), "gnu@2.0.0");
+  for (const text of [
+    "gnu v1",
+    "gnu+ v2.0.0",
+    "gnu preview v2.0.0",
+    "xxxgnuv1.0.0",
+    "gnu v2.0.0.1",
+  ])
+    assert.throws(() => visibleVersion(text));
+});

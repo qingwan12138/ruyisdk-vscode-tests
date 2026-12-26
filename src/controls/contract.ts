@@ -73,3 +73,10 @@ export function validateSelection(args: string[]) {
   );
   assert.deepEqual(specs.sort(), ["gnu(==1.0.0)", "llvm(==7.0.0)"]);
 }
+
+// Chromium may join adjacent label and description nodes with no whitespace.
+export function visibleVersion(label: string) {
+  const m = /^(gnu|llvm|partial)\s*v(\d+\.0\.0)(?=\s|$)/.exec(label);
+  if (!m) throw Error("无法区分界面名称与版本 " + label);
+  return m[1] + "@" + m[2];
+}
