@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { By, InputBox, Key } from "vscode-extension-tester";
 import { browser, cfg, pane, action, expand, visible, stable } from "../pages";
 import { query } from "../news";
+import { readPackageIndex } from "./index";
 import { expected, judge, matchText, type Stage } from "./judge";
 import { drive, type Assertion } from "./sandbox";
 import type { SearchView } from "./contract";
@@ -22,9 +23,11 @@ export async function authored(a: any) {
     hash(compiled) !== process.env.P3_JS_HASH
   )
     throw Error("候选或编译结果变化");
-  const index = query("list")
-    .filter((row) => row.ty === "pkglistoutput-v1")
-    .map((row) => ({ category: String(row.category), name: String(row.name) }));
+  const { raw, packages: index } = readPackageIndex(query);
+  fs.writeFileSync(
+    join(cfg.out, "cli-index.json"),
+    JSON.stringify(raw, null, 2),
+  );
   const reference = expected(index);
   fs.writeFileSync(
     join(cfg.out, "real-index.json"),

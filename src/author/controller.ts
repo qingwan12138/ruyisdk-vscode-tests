@@ -460,6 +460,10 @@ async function main() {
 }
 if (require.main === module)
   main().catch((e) => {
-    console.error(String(e).slice(0, 750));
+    console.error(
+      String(e)
+        .replace(/\?\S*sig=\S+/g, "?[redacted]")
+        .slice(0, 750),
+    );
     process.exitCode = 2;
   });

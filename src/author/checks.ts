@@ -182,3 +182,30 @@ test("a repair needs a visible control and the exact locator miss; stop on asser
   );
   assert.throws(() => ensureRun({ head_sha: "wrong" }, "x", "y", "2"));
 });
+
+import { expected } from "./judge";
+import { readPackageIndex } from "./index";
+test("Packages queries the full index explicitly, archives source and never drops another binary category", () => {
+  const rows = [
+    { ty: "pkglistoutput-v1", category: "emulator", name: "qemu-a" },
+    { ty: "pkglistoutput-v1", category: "source", name: "qemu" },
+    { ty: "pkglistoutput-v1", category: "board-util", name: "wlink" },
+    { ty: "pkglistoutput-v1", category: "new-category", name: "new-tool" },
+  ];
+  const { raw, packages } = readPackageIndex((...args) => {
+    assert.deepEqual(args, ["list", "--name-contains", ""]);
+    return rows;
+  });
+  assert.equal(raw.length, 4);
+  assert.equal(packages.length, 3);
+  assert.deepEqual(expected(packages), {
+    categories: ["board-util", "emulator", "new-category"],
+    packages: ["qemu-a"],
+  });
+  assert.throws(() =>
+    expected([...packages, { category: "extra", name: "qemu-b" }]),
+  );
+  assert.throws(() =>
+    readPackageIndex(() => [...rows, { ...rows[0], name: null }]),
+  );
+});

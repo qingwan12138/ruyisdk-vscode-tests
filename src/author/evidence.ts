@@ -169,6 +169,11 @@ export function inspect(
         name: string;
         category: string;
       }[];
+      const all = readJson(join(dir, "cli-index.json")) as typeof index;
+      assert.deepEqual(
+        index,
+        all.filter((row) => row.category !== "source"),
+      );
       if (status === "passed") {
         judge(index, a.observed);
         assert.ok(a.judged && a.assertions.every((x: any) => x.matches));
