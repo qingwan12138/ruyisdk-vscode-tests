@@ -55,6 +55,7 @@ export type Point = { x: number; y: number };
 export type Box = { left: number; top: number; right: number; bottom: number };
 export type View = { width: number; height: number };
 export type Menu = View & {
+  devicePixelRatio?: number;
   visible: boolean;
   enabled: boolean;
   item: string;
@@ -138,7 +139,36 @@ export function requireDrag(
 export function inside(r: Box, p: Point) {
   return p.x >= r.left && p.x < r.right && p.y >= r.top && p.y < r.bottom;
 }
-export function requireCopy(menu: Menu, p: Gesture) {
+export function indexToast(text: string) {
+  return /^Package index updated successfully\.?$/.test(text.trim());
+}
+export function menuLayout(menu: Menu) {
+  const within = (r: Box) =>
+    r.left >= 0 &&
+    r.top >= 0 &&
+    r.right > r.left &&
+    r.bottom > r.top &&
+    r.right <= menu.width &&
+    r.bottom <= menu.height;
+  const rightOverflow = Math.max(0, menu.rect.right - menu.width);
+  const bottomOverflow = Math.max(0, menu.rect.bottom - menu.height);
+  return {
+    outerInside: within(menu.rect),
+    buttonInside: within(menu.button),
+    buttonClear: menu.clear,
+    enabled: menu.enabled,
+    rightOverflow,
+    bottomOverflow,
+    // Physical pixels are diagnostic only. CSS bounds are never rounded.
+    rightDevicePixels: menu.devicePixelRatio
+      ? rightOverflow * menu.devicePixelRatio
+      : null,
+    bottomDevicePixels: menu.devicePixelRatio
+      ? bottomOverflow * menu.devicePixelRatio
+      : null,
+  };
+}
+export function requireButton(menu: Menu, p: Gesture) {
   requireEdge(p);
   need(
     menu.contrasting &&
@@ -149,18 +179,12 @@ export function requireCopy(menu: Menu, p: Gesture) {
   assert.ok(menu.visible, "已确认边缘选区和右键，未见可见的扩展菜单");
   assert.deepEqual(menu.labels, ["Copy"], "边缘菜单没有唯一的 Copy");
   assert.equal(menu.item, "Copy", "可见按钮不是复制入口");
-  const within = (r: Box) =>
-    r.left >= 0 &&
-    r.top >= 0 &&
-    r.right > r.left &&
-    r.bottom > r.top &&
-    r.right <= menu.width &&
-    r.bottom <= menu.height;
-  assert.ok(
-    within(menu.rect) && within(menu.button),
-    "菜单或 Copy 超出可见页面",
-  );
+  assert.ok(menuLayout(menu).buttonInside, "Copy 超出可见页面");
   assert.ok(menu.clear && menu.enabled, "Copy 被遮挡或不可操作");
+}
+export function requireCopy(menu: Menu, p: Gesture) {
+  requireButton(menu, p);
+  assert.ok(menuLayout(menu).outerInside, "菜单外框超出可见页面");
 }
 
 export type Outcome = {

@@ -8,6 +8,9 @@ import {
   requireCopy,
   requireEdge,
   requireDrag,
+  indexToast,
+  menuLayout,
+  requireButton,
   steps,
   type Gesture,
   type Menu,
@@ -37,6 +40,62 @@ const menu: Menu = {
   rect: { left: 410, right: 530, top: 418, bottom: 460 },
   button: { left: 415, right: 525, top: 423, bottom: 455 },
 };
+
+test("S017 #51962891077 仅可关闭已识别的索引成功通知", () => {
+  assert.equal(indexToast("Package index updated successfully."), true);
+  for (const m of [
+    "Package index update failed.",
+    "Package index updated successfully. Error",
+    "Manage Extension",
+    "Turn Off Info and Warning Notifications from 'RuyiSDK'",
+  ])
+    assert.equal(indexToast(m), false);
+});
+
+test("S017 #51962891077 外框小数像素越界必须失败，按钮独立核对", () => {
+  const board = {
+    ...menu,
+    width: 528,
+    height: 483,
+    devicePixelRatio: 5 / 6,
+    rect: {
+      bottom: 479.96252059936523,
+      left: 453.0000305175781,
+      right: 528.337532043457,
+      top: 445.9875183105469,
+    },
+    button: {
+      bottom: 474.7687759399414,
+      left: 458.1937561035156,
+      right: 523.1437606811523,
+      top: 451.1812744140625,
+    },
+  };
+  const hit = {
+    ...p,
+    width: 528,
+    height: 483,
+    event: { ...p.event, x: 470, y: 446 },
+  };
+  const l = menuLayout(board);
+  assert.equal(l.outerInside, false);
+  assert.equal(l.buttonInside, true);
+  assert.ok(l.rightDevicePixels! > 0 && l.rightDevicePixels! < 1);
+  assert.throws(() => requireCopy(board, hit), assert.AssertionError);
+  requireButton(board, hit);
+  assert.throws(
+    () =>
+      requireButton(
+        { ...board, button: { ...board.button, right: 528.01 } },
+        hit,
+      ),
+    assert.AssertionError,
+  );
+  assert.throws(
+    () => requireButton({ ...board, clear: false }, hit),
+    assert.AssertionError,
+  );
+});
 
 test("S017 保留 #51961784789 自动滚动、选区延长与旧选区三类反例", () => {
   const motion = {

@@ -25,6 +25,9 @@ import {
   steps,
   pageStatus,
   chooseNews,
+  indexToast,
+  menuLayout,
+  requireButton,
   requireCopy,
   checkStep,
   type Gesture,
@@ -186,6 +189,64 @@ async function takeAction(
   }
 }
 
+// Top-level workbench toasts are invisible to elementFromPoint in the
+// child document. Close only the unrelated successful startup notice via
+// its own visible close control. Never alter settings or suppress errors.
+async function clearStartupToast(s: any, shot: Shot) {
+  const d = browser.driver;
+  await d.switchTo().defaultContent();
+  const overlays = () =>
+    d.executeScript<string[]>(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          ".notifications-toasts .notification-list-item-message,.context-view .monaco-menu",
+        ),
+      )
+        .filter(
+          (e) =>
+            e.getBoundingClientRect().height > 0 &&
+            e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
+        )
+        .map((e) => e.innerText.trim()),
+    );
+  s.overlays = await overlays();
+  if (s.overlays.length) {
+    await shot("workbench-overlay");
+    for (const note of await new Workbench().getNotifications()) {
+      try {
+        const message = await note.getMessage();
+        if (!indexToast(message)) continue;
+        await note.dismiss();
+        s.dismissed = message;
+      } catch (e) {
+        if (!(e instanceof Error && e.name === "StaleElementReferenceError"))
+          throw e;
+      }
+    }
+    await d.wait(
+      async () => !(await overlays()).length,
+      8500,
+      "工作台通知或上下文菜单仍遮挡下方操作区域",
+    );
+    await d.sleep(350);
+    await shot("workbench-clear");
+  }
+  await panel();
+}
+
+function inspectLayout(s: any, menu: Menu, gesture: Gesture) {
+  s.layout = menuLayout(menu);
+  // Keep the original strict failure. If the button itself is fully inside
+  // and unobstructed, collect independent action results despite a clipped
+  // outer frame. Neither successful actions nor pixel rounding can erase it.
+  try {
+    requireCopy(menu, gesture);
+  } catch (e) {
+    if (!(e instanceof assert.AssertionError)) throw e;
+    s.layoutError = String(e);
+    requireButton(menu, gesture);
+  }
+}
 async function openMenu(
   page: Surface,
   proof: any,
@@ -195,6 +256,7 @@ async function openMenu(
   earlier: string[],
 ) {
   const d = browser.driver;
+  await clearStartupToast(s, shot);
   await content(page);
   await edgeGesture(
     page,
@@ -247,7 +309,7 @@ async function openMenu(
       "另一层提供了复制入口，需要复核当前交互",
     );
   }
-  requireCopy(s.menu, s.gesture);
+  inspectLayout(s, s.menu, s.gesture);
 }
 
 function failure(e: unknown) {
@@ -316,13 +378,14 @@ async function exercise(page: Surface, proof: any, shot: Shot) {
     try {
       const current = await readMenu();
       if (current.visible && previous) {
-        requireCopy(current, previous.gesture);
+        requireButton(current, previous.gesture);
         if (step === "outside" && previous.step === "escape") {
           // Keep the failed Esc verdict. A still-open menu is a valid target
           // for an independent outside click, even across the board iframe.
           s.menu = current;
           s.gesture = previous.gesture;
           s.retainedFrom = previous.step;
+          inspectLayout(s, current, previous.gesture);
           await snap("retained");
         } else {
           // A real visible Copy click may clear a stuck menu. It cannot turn a
@@ -345,10 +408,15 @@ async function exercise(page: Surface, proof: any, shot: Shot) {
       previous = s;
       await takeAction(page, step, s, snap, seed);
       checkStep(step, s.result, s.menu, s.gesture, earlier);
-      s.status = "passed";
+      s.interactionStatus = "passed";
+      s.status = s.layoutError ? "failed" : "passed";
+      if (s.layoutError) s.error = s.layoutError;
     } catch (e) {
-      s.status = failure(e);
-      s.error = String(e);
+      s.interactionStatus = s.result ? failure(e) : "not-run";
+      s.status = s.layoutError ? "failed" : failure(e);
+      s.error = [...new Set([s.layoutError, String(e)].filter(Boolean))].join(
+        " | ",
+      );
       await snap("stop").catch(() => {});
       // Only a confirmed close failure with a known menu and unchanged
       // clipboard may continue. Never assume missing prerequisites succeeded.
