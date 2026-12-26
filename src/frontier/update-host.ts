@@ -11,6 +11,8 @@ import {
   revision,
   virtual,
   phases,
+  profileSettings,
+  profileSnapshot,
   verifyUpdateHost,
 } from "./update-host-proof";
 
@@ -128,22 +130,13 @@ async function main() {
     fs.mkdirSync(join(profile, "User"), { recursive: true });
     fs.writeFileSync(
       join(profile, "User/settings.json"),
-      JSON.stringify({
-        "workbench.startupEditor": "none",
-        "workbench.tips.enabled": false,
-        "window.restoreWindows": "none",
-        "window.zoomLevel": 0,
-        "update.mode": "none",
-        "extensions.autoUpdate": false,
-        "extensions.autoCheckUpdates": false,
-        "extensions.ignoreRecommendations": true,
-        "telemetry.telemetryLevel": "off",
-        "workbench.colorTheme": "Default Light Modern",
-        "ruyi.ruyiPath": virtual,
-        "ruyi.checkForUpdates": true,
-      }),
+      JSON.stringify(profileSettings),
       { flag: "wx" },
     );
+    r.seed = profileSnapshot(
+      fs.readFileSync(join(profile, "User/settings.json")),
+    );
+    save();
     const port = String(await freePort());
     r.exit = await runTests({
       vscodeExecutablePath: code,

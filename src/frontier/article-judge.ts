@@ -102,6 +102,28 @@ export function checkGesture(v: Gesture, previous?: string) {
     "未证实当前文章的独立选区、原生右键命中及选区保留",
   );
 }
+export function checkCleared(
+  row: {
+    before: string;
+    after: string;
+    collapsed: boolean;
+    focused: boolean;
+    trusted: boolean;
+    hit: boolean;
+  },
+  previous: string,
+) {
+  need(
+    !!previous &&
+      (row.before === "" || row.before === previous) &&
+      row.trusted &&
+      row.hit &&
+      row.focused &&
+      row.collapsed &&
+      row.after === "",
+    "未确认正文获得焦点且旧选区已由用户点击清空",
+  );
+}
 export type MenuItem = { layer: string; label: string; clickable: boolean };
 export function checkMenu<T extends MenuItem>(items: T[]) {
   const matches = items.filter(
@@ -122,6 +144,12 @@ export function checkCopy(p: {
   unchanged: boolean;
   first: string;
   second: string;
+  firstCopied: string;
+  firstPasted: string;
+  firstDestination: string;
+  destination: string;
+  firstBlank: boolean;
+  blank: boolean;
   clipboard: string;
   pasted: string;
 }) {
@@ -131,6 +159,16 @@ export function checkCopy(p: {
     p.first.trim() && p.second.trim() && p.first !== p.second,
     "第二次必须建立不同选区",
   );
+  assert.ok(p.firstBlank && p.blank, "两次粘贴前均应有独立空白缓冲区");
+  assert.match(p.firstDestination, /^Untitled-\d+$/);
+  assert.match(p.destination, /^Untitled-\d+$/);
+  assert.notEqual(
+    p.firstDestination,
+    p.destination,
+    "两次粘贴不能复用同一编辑器",
+  );
+  assert.equal(p.firstCopied, p.first, "第一段复制不是当前选区");
+  assert.equal(p.firstPasted, p.first, "第一段独立粘贴内容有误");
   assert.equal(p.clipboard, p.second, "系统剪贴板与当前选区不同");
   assert.equal(p.pasted, p.second, "粘贴到独立编辑器后内容有误");
 }

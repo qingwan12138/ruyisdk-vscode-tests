@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { host } from "../explore/protocol";
 
 export const revision = "b4c2e41986f11ec2824f10dd62154e07a3a31f66";
@@ -15,6 +16,62 @@ export const reviewed = {
     "a11e13418637c5c1d5c741f0f25903bbacf975095a3a39b7ac85e2878c42cdb9",
 } as const;
 export const virtual = "/p3-fixture/ruyi";
+// VS Code 1.149 migrates "Default Light Modern" and the old boolean
+// extensions.autoUpdate setting during startup. Seed their canonical values.
+export const profileSettings = {
+  "workbench.startupEditor": "none",
+  "workbench.tips.enabled": false,
+  "window.restoreWindows": "none",
+  "window.zoomLevel": 0,
+  "update.mode": "none",
+  "extensions.autoUpdate": "off",
+  "extensions.autoCheckUpdates": false,
+  "extensions.ignoreRecommendations": true,
+  "telemetry.telemetryLevel": "off",
+  "workbench.colorTheme": "Light Modern",
+  "ruyi.ruyiPath": virtual,
+  "ruyi.checkForUpdates": true,
+} as const;
+const digest = (bytes: string | Buffer) =>
+  createHash("sha256").update(bytes).digest("hex");
+const keyHashes = (values: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.entries(values).map(([key, value]) => [
+      key,
+      digest(JSON.stringify(value)),
+    ]),
+  );
+const expectedKeys = keyHashes(profileSettings);
+export function profileSnapshot(bytes: Buffer) {
+  const keys = keyHashes(JSON.parse(bytes.toString("utf8")));
+  const changed = [
+    ...new Set([...Object.keys(keys), ...Object.keys(expectedKeys)]),
+  ]
+    .sort()
+    .filter((key) => keys[key] !== expectedKeys[key]);
+  // Never log unexpected profile values. Keep every key and digest for review.
+  return { sha256: digest(bytes), keys, changed };
+}
+export const stableMs = 2300;
+export type StartupSample = {
+  at: number;
+  profile: ReturnType<typeof profileSnapshot>;
+};
+export function verifyStartup(samples: StartupSample[], baseline: string) {
+  assert.ok(samples.length >= 2 && samples.length <= 100);
+  for (const [i, sample] of samples.entries()) {
+    assert.ok(Number.isSafeInteger(sample.at) && sample.at > 0);
+    if (i) assert.ok(sample.at > samples[i - 1].at);
+    assert.match(sample.profile.sha256, /^[a-f0-9]{64}$/);
+    assert.deepEqual(sample.profile.changed, []);
+    assert.deepEqual(sample.profile.keys, expectedKeys);
+  }
+  const first = samples.at(-2)!;
+  const last = samples.at(-1)!;
+  assert.ok(last.at - first.at >= stableMs);
+  assert.equal(first.profile.sha256, baseline);
+  assert.equal(last.profile.sha256, baseline);
+}
 export const releases = [
   { tag_name: "v0.58.0-beta.1", prerelease: true },
   { tag_name: "v0.56.0", prerelease: false },
@@ -260,6 +317,8 @@ export function judgeUpdateHost(a: any) {
     "screenshot done",
   ]);
   assert.match(a.initial.sha256, /^[0-9a-f]{64}$/);
+  verifyStartup(a.startup, a.initial.sha256);
+  assert.ok(a.startup.at(-1).at <= events[0].at);
   assert.deepEqual(
     [a.initial.path, a.initial.stored, a.initial.global, a.initial.check],
     [virtual, virtual, virtual, true],
@@ -288,6 +347,27 @@ export function judgeUpdateHost(a: any) {
     previous = frame.at;
     assert.deepEqual(frame.configuration, a.initial);
     assert.deepEqual(frame.target, target(stage, view));
+    if (["prompt", "later", "manage", "methods", "progress"].includes(stage)) {
+      assert.equal(view.bars.length, 1);
+      exact(view.bars, installed);
+    }
+    if (stage === "manage") {
+      // Match the actual rendered choices independently of the recording
+      // adapter's selected value. No hidden preview or substituted path.
+      const items = view.picker.items;
+      assert.deepEqual(
+        items.map((p: Point & { description: string }) => [
+          p.text,
+          p.description,
+        ]),
+        pick[0].items
+          .filter((i: any) => i.label && i.kind !== -1)
+          .map((i: any) => [
+            i.label.replace(/^\$\([^)]+\)\s*/, ""),
+            i.description ?? "",
+          ]),
+      );
+    }
     if (!["manage", "methods"].includes(stage)) assert.equal(view.picker, null);
     if (["later", "manage", "methods", "done"].includes(stage))
       assert.deepEqual(view.notices, []);
@@ -306,7 +386,10 @@ export function judgeUpdateHost(a: any) {
     }
   }
   // The empty post-dismissal and final screens can legitimately be identical.
-  assert.ok(hashes.size >= 6);
+  if (hashes.size !== phases.length) {
+    assert.equal(hashes.size, phases.length - 1);
+    assert.equal(a.frames[1].sha256, a.frames.at(-1).sha256);
+  }
   assert.equal(a.finished, true);
 }
 
@@ -330,6 +413,10 @@ export function verifyUpdateHost(report: any): {
     ["S053", "host-ui", "fixture", "lab", revision, host, "linux", "x64", "1"],
   );
   assert.equal(report.cleaned, true);
+  assert.deepEqual(
+    report.seed,
+    profileSnapshot(Buffer.from(JSON.stringify(profileSettings))),
+  );
   assert.equal(report.hostAttempts.at(-1)?.state, "resolved");
   assert.equal(report.hostAttempts.at(-1)?.version, host);
   assert.equal(report.session, report.actual.session);

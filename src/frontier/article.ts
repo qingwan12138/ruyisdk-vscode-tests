@@ -3,9 +3,9 @@ import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import type { WebElement } from "selenium-webdriver";
-import { Key, TextEditor, WebView, Workbench } from "vscode-extension-tester";
+import { By, Key, WebView, Workbench } from "vscode-extension-tester";
 import { browser, cfg, frame, visible } from "../pages";
-import { Blocked } from "../results";
+import { Blocked, category } from "../results";
 import { need } from "../reach/judge";
 import { checkCopy, checkMenu, type MenuItem } from "./article-judge";
 import { gesture, openArticle } from "./article-page";
@@ -104,35 +104,134 @@ async function readMenu(proof: any) {
   );
   return checkMenu(result.seen);
 }
-async function paste(a: any) {
-  const d = browser.driver;
-  await enter("workbench");
-  await d
+const ctrl = (key: string) =>
+  browser.driver
     .actions()
     .keyDown(Key.CONTROL)
-    .sendKeys("n")
+    .sendKeys(key)
     .keyUp(Key.CONTROL)
     .perform();
+const focused = ".editor-instance .monaco-editor.focused";
+
+// Keep the board iframe visible in group 1. The VSIX does not opt into
+// retainContextWhenHidden, so opening a tab over it can reload the tutorial.
+async function paste(
+  proof: any,
+  previous: string | undefined,
+  shot: (label: string) => Promise<void>,
+) {
+  const d = browser.driver,
+    clipboard = (await import("clipboardy")).default;
+  await enter("workbench");
+  await ctrl("2");
+  await d.wait(
+    () =>
+      d.executeScript<boolean>(() => {
+        const groups = Array.from(
+          document.querySelectorAll(".editor-group-container"),
+        );
+        const board = groups.find(
+          (g) =>
+            g.querySelector<HTMLElement>(".tab.active")?.innerText.trim() ===
+            "RuyiSDK Examples",
+        );
+        return (
+          groups.length === 2 &&
+          !!board &&
+          groups.some((g) => g !== board && g.classList.contains("active"))
+        );
+      }),
+    8500,
+    "未获得独立的第二编辑器组",
+  );
+  await ctrl("n");
   await d.wait(
     async () => {
-      a.destination = (await (await visible(".tab.active")).getText()).trim();
-      return /^Untitled-\d+$/.test(a.destination);
+      proof.destination = await d.executeScript<string>(
+        (s: string) =>
+          document
+            .querySelector(s)
+            ?.closest(".editor-group-container")
+            ?.querySelector<HTMLElement>(".tab.active .label-name")
+            ?.innerText.trim() ?? "",
+        focused,
+      );
+      return (
+        /^Untitled-\d+$/.test(proof.destination) &&
+        proof.destination !== previous
+      );
     },
     12000,
     "未看到新的纯文本编辑器",
   );
-  await visible(".editor-instance .monaco-editor.focused");
+  await visible(focused);
+  const lines = () =>
+    d.executeScript<string[]>(
+      (s: string) =>
+        Array.from(
+          document.querySelectorAll(s + " .view-line"),
+          (l) => l.textContent?.trim() ?? "",
+        ),
+      focused,
+    );
+  proof.blank = await d.wait(
+    async () => {
+      const content = await lines();
+      return content.length === 1 && content[0] === "";
+    },
+    5000,
+    "不能确认独立编辑器初始为空白",
+  );
+  assert.equal(await clipboard.read(), proof.selected, "粘贴前剪贴板发生改变");
+  await ctrl("v");
+  await d.wait(
+    async () => (await lines()).some(Boolean),
+    5000,
+    "粘贴后没有显示文本",
+  );
+  await shot("paste");
+  // Read from the same focused editor, with a different clipboard value
+  // first. A no-op paste or recopy cannot return the original selection.
+  const sentinel = "P3-after-" + randomUUID();
+  await clipboard.write(sentinel);
+  need((await clipboard.read()) === sentinel, "独立读回前剪贴板不可用");
+  await visible(focused);
+  await ctrl("a");
+  await ctrl("c");
+  await d.wait(
+    async () => (await clipboard.read()) !== sentinel,
+    4500,
+    "无法从目标编辑器读回",
+  );
+  proof.pasted = await clipboard.read();
+  assert.equal(proof.pasted, proof.selected, "粘贴到独立编辑器后内容有误");
+}
+
+async function copy(proof: any, seed: string) {
+  const d = browser.driver,
+    clipboard = (await import("clipboardy")).default;
+  await enter(proof.menu.layer);
+  const selected = checkMenu(await items(proof.menu.layer));
+  assert.equal(selected.label, proof.menu.label);
+  need(
+    (await selected.el.isDisplayed()) && (await selected.el.isEnabled()),
+    "Copy 已消失",
+  );
+  assert.equal(await clipboard.read(), seed, "点击复制前剪贴板已变化");
+  await selected.el.click();
   await d
-    .actions()
-    .keyDown(Key.CONTROL)
-    .sendKeys("v")
-    .keyUp(Key.CONTROL)
-    .perform();
-  await d.sleep(600);
-  const clipboard = (await import("clipboardy")).default;
-  // Read the destination independently. An unchanged source clipboard cannot pass.
-  await clipboard.write("P3-after-" + randomUUID());
-  return new TextEditor().getText();
+    .wait(async () => (await clipboard.read()) !== seed, 6000, "复制后没有写入")
+    .catch((e: Error) => {
+      if (e.name !== "TimeoutError") throw e;
+      assert.fail("点击 Copy 未更新剪贴板");
+    });
+  proof.clipboard = await clipboard.read();
+  assert.equal(
+    proof.clipboard,
+    proof.selected,
+    "剪贴板与当次选区不符，停止粘贴",
+  );
+  need((await menus()).length === 0, "点击 Copy 后仍有旧菜单");
 }
 
 export async function articleUI(a: any) {
@@ -161,7 +260,7 @@ export async function articleUI(a: any) {
     });
     a.images.push({ label, file, at: Date.now() });
   };
-  const seed = "P3-article-" + randomUUID();
+  let seed = "P3-article-" + randomUUID();
   try {
     a.stage = "clipboard";
     await clipboard.write(seed);
@@ -184,6 +283,9 @@ export async function articleUI(a: any) {
     );
     await enter("document");
     await openArticle(a, shot);
+    const originalDocument = await (
+      await d.findElement(By.css("body"))
+    ).getId();
     need((await menus()).length === 0, "选区前可见旧菜单");
     a.stage = "first";
     await gesture(a, "first", shot);
@@ -219,72 +321,75 @@ export async function articleUI(a: any) {
       await enter(layer);
       a.escapeEvents[layer] = await d.executeScript("return window.__p3esc");
     }
-    need(
-      layers.some((layer) =>
-        a.escapeEvents[layer]?.some((p: any) => p.trusted && p.focus),
-      ),
-      "未记录当前窗口的真实 Esc",
+    a.escapeObserved = layers.some((layer) =>
+      a.escapeEvents[layer]?.some((p: any) => p.trusted && p.focus),
     );
+    need(a.escapeObserved, "未记录当前窗口的真实 Esc");
+    a.escapeVerdict = a.cancelled ? "passed" : "failed";
     assert.ok(a.unchanged, "取消前后剪贴板被改写");
-    if (!a.cancelled) {
-      // Preserve the failed Esc assertion. Exercise the visible Copy command
-      // before testing the next selection, never hide or dismiss by script.
-      const layer = a.first.menu.layer as Layer;
-      await enter(layer);
-      const current = checkMenu(await items(layer));
-      await current.el.click();
-      await d.wait(
-        async () => (await clipboard.read()) !== seed,
-        5500,
-        "首次复制未写入剪贴板",
+    if (a.cancelled) {
+      // A working Esc closes the first menu. Open it again with an actual
+      // gesture on the same text rather than dropping the first paste check.
+      a.stage = "reopen";
+      await gesture(a, "reopen", shot);
+      need(
+        a.reopen.selected === a.first.selected,
+        "退出后首次复制选区发生变化",
       );
-      a.firstCopied = await clipboard.read();
-      assert.equal(a.firstCopied, a.first.selected);
-      need((await menus()).length === 0, "点击 Copy 后仍有旧菜单");
-      await shot("first-copy");
-      await clipboard.write(seed);
+      a.reopen.menu = await readMenu(a.reopen);
+      assert.equal(a.reopen.menu.layer, a.first.menu.layer);
+      await shot("reopen-menu");
     }
+    a.stage = "first-copy";
+    await copy(a.first, seed);
+    a.firstCopied = a.first.clipboard;
+    await shot("first-copy");
+    a.stage = "first-paste";
+    await paste(a.first, undefined, (label) => shot("first-" + label));
+    a.firstPasted = a.first.pasted;
+    await ctrl("1");
+    await visible(".editor-group-container.active .tab.active");
+    await enter("document");
+    a.sameDocument =
+      originalDocument ===
+      (await (await d.findElement(By.css("body"))).getId());
+    need(a.sameDocument, "粘贴后教程文档被重新加载，无法复验同一文档旧选区");
+    seed = "P3-article-second-" + randomUUID();
+    await clipboard.write(seed);
+    need((await clipboard.read()) === seed, "第二次复制前无法重新隔离剪贴板");
     a.stage = "second";
     await gesture(a, "second", shot, a.first.selected);
     const menu = (a.second.menu = await readMenu(a.second));
     await shot("second-menu");
     a.stage = "copy";
     assert.equal(menu.layer, a.first.menu.layer, "相同正文的菜单层次发生变化");
-    await enter(menu.layer as Layer);
-    const selected = checkMenu(await items(menu.layer as Layer));
-    assert.equal(selected.label, menu.label);
-    need(
-      (await selected.el.isDisplayed()) && (await selected.el.isEnabled()),
-      "Copy 已消失",
-    );
-    assert.ok((await clipboard.read()) === seed, "点击复制前剪贴板已变化");
-    await selected.el.click();
-    await d
-      .wait(
-        async () => (await clipboard.read()) !== seed,
-        6000,
-        "复制后没有写入",
-      )
-      .catch((e: Error) => {
-        if (e.name !== "TimeoutError") throw e;
-        assert.fail("点击 Copy 未更新剪贴板");
-      });
-    const clip = await clipboard.read();
-    assert.ok(clip === a.second.selected, "剪贴板与第二次选区不符，停止粘贴");
-    a.clipboard = clip;
+    await copy(a.second, seed);
+    a.clipboard = a.second.clipboard;
+    await shot("second-copy");
     a.stage = "paste";
-    a.pasted = await paste(a);
-    await shot("paste");
+    await paste(a.second, a.first.destination, shot);
+    a.pasted = a.second.pasted;
+    a.destination = a.second.destination;
     a.selectionVerified =
+      a.firstPasted === a.first.selected &&
+      a.firstCopied === a.first.selected &&
+      a.first.destination !== a.second.destination &&
       a.pasted === a.second.selected &&
       a.clipboard === a.second.selected &&
       a.second.selected !== a.first.selected;
+    a.stage = "verdict";
     assert.ok(a.cancelled, "文章菜单未响应用户 Esc");
     checkCopy({
       cancelled: a.cancelled,
       unchanged: a.unchanged,
       first: a.first.selected,
       second: a.second.selected,
+      firstCopied: a.firstCopied,
+      firstPasted: a.firstPasted,
+      firstDestination: a.first.destination,
+      destination: a.second.destination,
+      firstBlank: a.first.blank,
+      blank: a.second.blank,
       clipboard: a.clipboard,
       pasted: a.pasted,
     });
@@ -296,9 +401,11 @@ export async function articleUI(a: any) {
         () => null,
       );
     await shot("stop").catch(() => {});
-    if (
+    const missing =
       e instanceof Error &&
-      ((["open", "first", "second"].includes(a.stage) &&
+      ((["open", "first", "second", "reopen", "first-paste", "paste"].includes(
+        a.stage,
+      ) &&
         [
           "TimeoutError",
           "NoSuchFrameError",
@@ -306,8 +413,22 @@ export async function articleUI(a: any) {
           "MoveTargetOutOfBoundsError",
           "ElementClickInterceptedError",
         ].includes(e.name)) ||
-        (a.stage === "clipboard" && !(e instanceof Blocked)))
-    )
+        (a.stage === "clipboard" && !(e instanceof Blocked)));
+    if (a.escapeVerdict === "failed" && a.stage !== "verdict") {
+      // A later prerequisite problem must not overwrite a trusted Esc and
+      // an independently observed menu that stayed open.
+      a.followup = {
+        stage: a.stage,
+        status: missing
+          ? "blocked"
+          : e instanceof assert.AssertionError
+            ? "failed"
+            : category(e),
+        error: String(e),
+      };
+      assert.fail("文章菜单未响应用户 Esc。后续 " + a.stage + " " + String(e));
+    }
+    if (missing)
       throw new Blocked("教程或手势前置未确认 " + a.stage + " " + e.message);
     throw e;
   } finally {

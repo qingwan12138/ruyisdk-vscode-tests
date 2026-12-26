@@ -122,6 +122,7 @@ export async function fetchRun(
         (workflow === "p3-replay" &&
           ([
             "p3-lab-S018",
+            "p3-lab-S053",
             "p3-lab-X002",
             "p3-lab-X003",
             "p3-lab-S023",

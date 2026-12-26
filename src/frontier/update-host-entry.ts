@@ -15,6 +15,10 @@ import {
   installed,
   manage,
   judgeUpdateHost,
+  stableMs,
+  profileSnapshot,
+  verifyStartup,
+  type StartupSample,
   type Phase,
   type Emit,
   type NativeState,
@@ -98,7 +102,31 @@ export async function run() {
   let ui: Awaited<ReturnType<typeof nativeWindow>> | undefined;
   let loaded: ReturnType<typeof connect> | undefined;
   try {
+    // Before loading any upstream module, record the first complete profile,
+    // any byte changes and the end of a stable interval. Every key is checked.
+    const samples: StartupSample[] = (a.startup = []);
+    const started = Date.now();
+    for (;;) {
+      const snapshot = profileSnapshot(
+        fs.readFileSync(join(profile, "User/settings.json")),
+      );
+      const at = Date.now();
+      const previous = samples.at(-1);
+      if (!previous || previous.profile.sha256 !== snapshot.sha256) {
+        samples.push({ at, profile: snapshot });
+        save();
+        if (snapshot.changed.length)
+          throw Error("隔离宿主启动配置存在意外增删或语义变更");
+      } else if (at - previous.at >= stableMs) {
+        samples.push({ at, profile: snapshot });
+        save();
+        break;
+      }
+      if (at - started >= 12000) throw Error("隔离宿主启动配置未稳定");
+      await pause(150);
+    }
     a.initial = configuration();
+    verifyStartup(samples, a.initial.sha256);
     if (
       a.initial.path !== virtual ||
       a.initial.global !== virtual ||

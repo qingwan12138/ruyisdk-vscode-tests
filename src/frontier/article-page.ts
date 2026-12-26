@@ -5,6 +5,7 @@ import { need } from "../reach/judge";
 import {
   articleReady,
   candidate,
+  checkCleared,
   checkGesture,
   origin,
   type Page,
@@ -279,6 +280,7 @@ function textTarget(previous: string) {
       );
       for (const p of candidates) {
         if (
+          (before && p.innerText.includes(before)) ||
           p.closest(
             "nav,aside,header,footer,a,form,button,code,pre,[role=navigation],.sidebar,.hero,.recent-updates,.card,[aria-hidden=true]",
           ) ||
@@ -393,6 +395,71 @@ export async function gesture(a: any, slot: string, shot: Shot, previous = "") {
   need(target, "无法确认用户选区目标");
   const { el, left, right, middle, y, text } = target;
   proof.expected = text;
+  if (previous || slot === "reopen") {
+    // A click on the panel's Copy button does not collapse the underlying
+    // iframe selection. Refocus by a real single click on the measured prose.
+    // Never start the next drag on the adjacent edge of the old selection.
+    const before = await d.executeScript<string>(
+      "return getSelection()?.toString()",
+    );
+    await d.executeScript((item: Element) => {
+      (window as any).__articleClick = null;
+      document.addEventListener(
+        "click",
+        (e) => {
+          (window as any).__articleClick = {
+            trusted: e.isTrusted && e.button === 0,
+            hit: item.contains(e.target as Node),
+            x: e.clientX,
+            y: e.clientY,
+          };
+        },
+        { capture: true, once: true, passive: true },
+      );
+    }, el);
+    await d.actions().move({ origin: el, x: middle, y }).click().perform();
+    // Keep the following drag separate from double-click selection.
+    await d.sleep(620);
+    proof.cleared = await d.executeScript(
+      (old: string) => ({
+        ...(window as any).__articleClick,
+        before: old,
+        after: getSelection()?.toString(),
+        collapsed: getSelection()?.isCollapsed,
+        focused: document.hasFocus(),
+      }),
+      before,
+    );
+    await shot(slot + "-cleared");
+    checkCleared(proof.cleared, previous || a.first.selected);
+    const current = await textTarget(previous);
+    need(
+      current &&
+        current.box === target.box &&
+        current.text === text &&
+        (await current.el.getId()) === (await el.getId()),
+      "点击后段落位置或内容发生改变",
+    );
+  }
+  await d.executeScript(() => {
+    const w = window as any;
+    w.__articleDrag = [];
+    for (const key of ["mousedown", "mouseup", "dragstart"] as const) {
+      document.addEventListener(
+        key,
+        (e: MouseEvent) => {
+          w.__articleDrag.push({
+            kind: key,
+            trusted: e.isTrusted,
+            button: e.button,
+            x: e.clientX,
+            y: e.clientY,
+          });
+        },
+        { capture: true, passive: true, once: true },
+      );
+    }
+  });
   await d
     .actions()
     .move({ origin: el, x: left, y })
@@ -401,7 +468,15 @@ export async function gesture(a: any, slot: string, shot: Shot, previous = "") {
     .release()
     .perform();
   proof.selected = await d.executeScript("return getSelection()?.toString()");
+  proof.drag = await d.executeScript("return window.__articleDrag");
   await shot(slot + "-selected");
+  need(
+    proof.drag.length === 2 &&
+      proof.drag[0].kind === "mousedown" &&
+      proof.drag[1].kind === "mouseup" &&
+      proof.drag.every((e: any) => e.trusted && e.button === 0),
+    "未确认正文真实左键拖选，或误拖了已有选区",
+  );
   need(proof.selected === text, "普通鼠标拖选与指定的文章段落文本不一致");
   await d.executeScript(() => {
     document.addEventListener(

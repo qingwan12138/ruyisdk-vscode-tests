@@ -29,7 +29,10 @@ import {
   rejectPhantom,
 } from "./space-judge";
 
+import { updateHost } from "./lab-update";
+
 const folders = {
+  S053: "update-host",
   S018: "content-host",
   S023: "shell-cli",
   X002: "storage",
@@ -958,10 +961,13 @@ export function verifyLab(
     [r.run, r.id, r.commit, r.platform, r.arch],
     [ctx.run, kind, ctx.commit, "linux", "x64"],
   );
-  const rows = { S018: notice, S023: shell, X002: storage, X003: space }[kind](
-    d,
-    r,
-  );
+  const rows = {
+    S018: notice,
+    S023: shell,
+    S053: updateHost,
+    X002: storage,
+    X003: space,
+  }[kind](d, r);
   assert.equal(
     ctx.conclusion,
     rows.every((item) => item.status === "passed") ? "success" : "failure",

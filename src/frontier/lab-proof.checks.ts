@@ -26,7 +26,7 @@ test("a workflow conclusion alone cannot establish any laboratory result", () =>
     commit: "0".repeat(40),
     conclusion: "success",
   };
-  for (const kind of ["S018", "S023", "X002", "X003"] as const) {
+  for (const kind of ["S018", "S023", "S053", "X002", "X003"] as const) {
     const ctx = {
       ...context,
       title:
@@ -104,6 +104,13 @@ const samples = [
     9,
     "passed",
     "725635ba6673807724f402a048e85fcc3d50f0fc784afdd400a8558411c728a2",
+  ],
+  [
+    "51959970446",
+    "S053",
+    9,
+    "failed",
+    "44e5915121f6c7300cf8e4ce1b91f51ae8e9996fc2ac7cb4f6b9ffbc1d335992",
   ],
 ] as const;
 
@@ -188,7 +195,16 @@ if (process.argv.includes("--artifacts"))
             return JSON.stringify(v);
           });
         change((r) => (r.status = status === "passed" ? "failed" : "passed"));
-        if (kind === "S018") {
+        if (kind === "S053") {
+          change((r) => (r.session = "replaced"));
+          change((r) => (r.actual.frames[0].sha256 = "0".repeat(64)));
+          const copy = new Map(files);
+          const key = "update-host/prompt.png";
+          const corrupted = Buffer.from(copy.get(key)!);
+          corrupted[100] ^= 1;
+          copy.set(key, corrupted);
+          assert.throws(() => read(copy));
+        } else if (kind === "S018") {
           change((r) => (r.rows[0].trial.restored = "first"));
           const key = "content-host/en-board-error.png";
           const copy = new Map(files),

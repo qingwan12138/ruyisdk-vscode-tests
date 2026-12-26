@@ -4,6 +4,7 @@ import { Blocked } from "../results";
 import {
   articleReady,
   candidate,
+  checkCleared,
   checkCopy,
   checkGesture,
   checkMenu,
@@ -102,12 +103,41 @@ test("S011-article 未命中真实选区要阻塞，已确认手势但缺菜单�
   ])
     assert.throws(() => checkMenu(entries), assert.AssertionError);
 });
-test("S011-article 取消不能写入，第二次复制和编辑器粘贴都要独立一致", () => {
+test("S011-article #51960063102 旧选区必须由真实点击清除，不能把重新获得焦点当作清除", () => {
+  const before = "可直接在开发板上进行编译";
+  const row = {
+    before,
+    after: "",
+    collapsed: true,
+    focused: true,
+    trusted: true,
+    hit: true,
+  };
+  checkCleared(row, before);
+  checkCleared({ ...row, before: "" }, before);
+  for (const change of [
+    { after: before },
+    { collapsed: false },
+    { focused: false },
+    { trusted: false },
+    { hit: false },
+    { before: "意外选区" },
+  ]) {
+    assert.throws(() => checkCleared({ ...row, ...change }, before), Blocked);
+  }
+});
+test("S011-article 取消不能写入，两次复制均需独立空白编辑器粘贴与读回", () => {
   const p = {
     cancelled: true,
     unchanged: true,
     first: "第一段落",
     second: "第二段落",
+    firstCopied: "第一段落",
+    firstPasted: "第一段落",
+    firstDestination: "Untitled-1",
+    destination: "Untitled-2",
+    firstBlank: true,
+    blank: true,
     clipboard: "第二段落",
     pasted: "第二段落",
   };
@@ -116,6 +146,13 @@ test("S011-article 取消不能写入，第二次复制和编辑器粘贴都要�
     { cancelled: false },
     { unchanged: false },
     { second: p.first },
+    { firstCopied: p.second },
+    { firstPasted: p.second },
+    { firstPasted: "" },
+    { firstDestination: "workspace.ts" },
+    { destination: p.firstDestination },
+    { firstBlank: false },
+    { blank: false },
     { clipboard: p.first },
     { pasted: p.first },
     { pasted: "" },

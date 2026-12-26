@@ -561,6 +561,306 @@
       "sources": [
         "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51816092041"
       ]
+    },
+    {
+      "id": "issue-285",
+      "kind": "历史问题",
+      "level": "上游原文与相邻复验",
+      "risk": "medium",
+      "summary": "缺少 Bash 时，构建日志指出 Bash 缺失，通知却引导检查 cmake。",
+      "scope": "原问题已关闭，维护者关联 #288。所附 Actions 仅验证两种 Shell 均不可用时的 printf 诊断，未复跑原始 cmake 条件。",
+      "verify": "只从临时进程 PATH 中排除 Bash，核实 sh 和 cmake 可独立启动。对照实际选用的解释器、构建日志、通知和产物。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/285",
+      "relation": "direct",
+      "issues": [285],
+      "modules": ["build"],
+      "scenarios": [],
+      "cases": [],
+      "paths": ["src/build/build.service.ts"],
+      "archive": "docs/p3-6/frontier/diagnostics/README.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51955931689"
+      ]
+    },
+    {
+      "id": "S024",
+      "kind": "历史问题",
+      "level": "真实 VSIX 与受控进程 PATH",
+      "risk": "medium",
+      "summary": "bash 和 sh 均不可用时，构建通知指向可正常运行的 /usr/bin/printf。",
+      "scope": "未激活虚拟环境。0.1.8 日志为 spawn bash ENOENT，0.1.9-beta.1 为 spawn sh ENOENT。两版恢复 PATH 后均生成 S024。此条件有别于 #285 原例，也未进入 #307 的激活脚本。",
+      "verify": "分别验证两种 Shell 的启动状态和 printf 的直接输出。比较进度结束、构建日志、通知全文及产物，恢复同一规则再构建。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51955931689",
+      "relation": "related",
+      "issues": [285],
+      "modules": ["build"],
+      "scenarios": ["S024"],
+      "cases": [],
+      "paths": ["src/build/build.service.ts"],
+      "archive": "docs/p3-6/frontier/diagnostics/README.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51955931689",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51954968221"
+      ]
+    },
+    {
+      "id": "S024-nonzero",
+      "kind": "待核实",
+      "level": "真实 VSIX 与受控 Bash 替身",
+      "risk": "medium",
+      "summary": "Bash 探测能启动但退出 42 时，插件继续用它执行构建，未选用可用的 sh。",
+      "scope": "0.1.9-beta.1 的临时 Bash 替身对 --version 和 -c 均返回 42，构建步骤以 42 退出。此受控路径不计为双 Shell 缺失，非零探测的回退规则待确认。",
+      "verify": "分别验证启动失败、非零退出和正常探测，留存探测顺序、实际解释器及退出码。恢复可用环境后用同一规则校验产物。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51954968221",
+      "relation": "none",
+      "issues": [],
+      "modules": ["build"],
+      "scenarios": ["S024"],
+      "cases": [],
+      "paths": ["src/build/build.service.ts"],
+      "archive": "docs/p3-6/frontier/diagnostics/README.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51954968221"
+      ]
+    },
+    {
+      "id": "S043-index",
+      "kind": "待核实",
+      "level": "真实 VSIX、真实 CLI 与受控损坏索引",
+      "risk": "high",
+      "summary": "已有缓存时重新加载列表失败，搜索区仍显示与正常无匹配相同的“No results found.”。",
+      "scope": "0.1.9-beta.1 和 Ruyi 0.55.0 两轮复现。截断临时 wlink 清单后出现 TOMLDecodeError，插件与独立 CLI 列包均依次退出 0、1、0。未测自然损坏频率和旧版表现。",
+      "verify": "固定搜索词，依次在正常、损坏、还原阶段重载包树。将各阶段截图与列包退出码和日志配对，校验原文件摘要及恢复后的版本列表。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51955931689",
+      "relation": "none",
+      "issues": [],
+      "modules": ["packages"],
+      "scenarios": ["S043"],
+      "cases": [],
+      "paths": [
+        "src/packages/package-tree.provider.ts",
+        "src/packages/package.service.ts"
+      ],
+      "archive": "docs/p3-6/frontier/diagnostics/S043.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51955931689",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51956757978"
+      ]
+    },
+    {
+      "id": "S077",
+      "kind": "待核实",
+      "level": "真实界面与符号链接对照",
+      "risk": "high",
+      "summary": "工作区新增指向外部目录的链接后，原本未发现的同一环境出现在列表中。",
+      "scope": "Ubuntu 24.04、0.1.9-beta.1 和 Ruyi 0.55.0。经链接创建也未见范围警告。原断言失败，按逻辑路径还是实际落点判定范围待确认。未验证激活或删除。",
+      "verify": "在独立临时区比较外部直达路径与链接路径。只增添链接并刷新，确认没有再次创建，核对真实路径、设备号、inode、目录摘要及树节点。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51947571104",
+      "relation": "none",
+      "issues": [],
+      "modules": ["venv"],
+      "scenarios": ["S077"],
+      "cases": [],
+      "paths": ["src/venv/create.command.ts", "src/venv/detection.helper.ts"],
+      "archive": "docs/p3-6/frontier/venv-review.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51947571104",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51954098067"
+      ]
+    },
+    {
+      "id": "S078",
+      "kind": "待核实",
+      "level": "真实界面与工作区根顺序对照",
+      "risk": "high",
+      "summary": "第二根目录下的浅层环境收到不会自动发现的提示，只有将该根调到首位才出现。",
+      "scope": "Ubuntu 24.04、0.1.9-beta.1 和 Ruyi 0.55.0。恢复根顺序后同一环境再次消失。原断言失败，尚未确认全部工作区根的支持范围，旧版仅作源码比较。",
+      "verify": "只创建一次环境，交换再还原两个根的顺序。每次重开同一工作区并手动刷新，核对资源管理器、环境列表与目录身份。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51947571104",
+      "relation": "none",
+      "issues": [],
+      "modules": ["venv"],
+      "scenarios": ["S078"],
+      "cases": [],
+      "paths": [
+        "src/venv/create.command.ts",
+        "src/venv/detection.helper.ts",
+        "src/common/helpers.ts"
+      ],
+      "archive": "docs/p3-6/frontier/venv-review.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51947571104",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51954098067"
+      ]
+    },
+    {
+      "id": "S079",
+      "kind": "历史问题",
+      "level": "真实 VSIX、真实 CLI 与新旧版对照",
+      "risk": "high",
+      "summary": "已激活的环境移出工作区并刷新后，侧栏移除了它，状态栏和 Build 提示仍引用旧环境。",
+      "scope": "Ubuntu 24.04、Ruyi 0.55.0。0.1.8 和 0.1.9-beta.1 等待约 7.4 秒仍显示 target，重新打开工作区后恢复。这里只验证激活状态同步，无法据此推断实际构建使用了旧环境。",
+      "verify": "通过插件激活目标，移走临时目录并保留相邻环境。点击 Detect Venvs，分时核对列表、状态栏和 Build 提示，重开后再核对。另测从失效节点清理的路径。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51947571104",
+      "relation": "none",
+      "issues": [],
+      "modules": ["venv", "build"],
+      "scenarios": ["S079"],
+      "cases": [],
+      "paths": [
+        "src/venv/refresh.command.ts",
+        "src/venv/venv-tree.provider.ts",
+        "src/venv/venv-statusbar.provider.ts"
+      ],
+      "archive": "docs/p3-6/frontier/s079/README.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51947571104",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51949872083"
+      ]
+    },
+    {
+      "id": "S070-modal",
+      "kind": "误报纠正",
+      "level": "真实创建向导与模拟 CLI",
+      "risk": "medium",
+      "summary": "通知采集超时的原图里，VS Code 模态框已显示具体的工具链查询错误。",
+      "scope": "51891781465 保留超时，截图可见 P3_QUERY_TOOLCHAIN。51892175371 的 S070 已取到弹窗及重试候选。仅纠正采集器漏读，插件命令自身的异常判定另计。",
+      "verify": "失败当时同时检查可见模态框和通知条，保存标题、详情与按钮。关闭弹窗后恢复查询并核对候选，不能用最终截图代替失败时的界面。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51891781465",
+      "relation": "none",
+      "issues": [],
+      "modules": ["venv", "host"],
+      "scenarios": ["S070"],
+      "cases": ["P3-S070"],
+      "paths": ["src/controls/wizard.ts"],
+      "archive": "docs/p3-final.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51891781465",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51892175371"
+      ]
+    },
+    {
+      "id": "reach-version",
+      "kind": "误报纠正",
+      "level": "真实索引与安装脚本复核",
+      "risk": "high",
+      "summary": "脚本未识别真实版本后缀，取消与重复安装两条复验在业务检查前阻塞。",
+      "scope": "0.1.9-beta.1 首轮保留两项阻塞。修正版本选择后仍观察到取消后的进程启动和同包并发安装，业务断言失败与原脚本问题分别记录。",
+      "verify": "从当前索引取完整版本并核对确认框、CLI 参数和进程身份。找不到精确匹配时保留阻塞，不用其他版本顶替。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898433144",
+      "relation": "none",
+      "issues": [],
+      "modules": ["packages"],
+      "scenarios": ["S035", "S038"],
+      "cases": [],
+      "paths": ["src/reach/ui.ts", "src/reach/judge.ts"],
+      "archive": "docs/p3-6/reach.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898433144",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898722641",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899319989"
+      ]
+    },
+    {
+      "id": "S061-picker",
+      "kind": "误报纠正",
+      "level": "真实界面与多版本安装对照",
+      "risk": "medium",
+      "summary": "第二份 Ruyi 暂存名错误导致未执行，随后将版本标题和说明拼接读取又使检查阻塞。",
+      "scope": "0.1.9-beta.1 的两条前置失败均保留。按实际文件名与可见标题核对后，两轮仍观察到旧检查迟到时升级建议重现。该时序结果单独归入 S061。",
+      "verify": "核对两份二进制的文件名、摘要、路径与版本，分开读取可见标题和说明。比较当前菜单快照与新一轮独立扫描。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898433144",
+      "relation": "none",
+      "issues": [],
+      "modules": ["sdk"],
+      "scenarios": ["S061"],
+      "cases": [],
+      "paths": [
+        "src/reach/environment.ts",
+        "src/reach/ui.ts",
+        "src/reach/judge.ts"
+      ],
+      "archive": "docs/p3-6/reach.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898433144",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898722641",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899319989",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899481350"
+      ]
+    },
+    {
+      "id": "S018-locale",
+      "kind": "环境异常",
+      "level": "真实 VS Code 宿主与受控剪贴板",
+      "risk": "medium",
+      "summary": "指定 zh-cn 后首次启动的宿主语言仍为 en，三条中文通知检查未执行。",
+      "scope": "Linux x64 的 VS Code 1.149.0 注册语言包并重启后，首页、新闻、开发板英中两种语言共 6 组通过。宿主转呈受控错误，未安装目标 VSIX 或触发系统权限拒绝。",
+      "verify": "业务动作前核实宿主实际语言。保留首次启动与注册重启记录，逐入口核对错误原因、通知次数、原值保留和恢复写入。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51948419157",
+      "relation": "none",
+      "issues": [],
+      "modules": ["host", "webview"],
+      "scenarios": ["S018"],
+      "cases": [],
+      "paths": [
+        "src/frontier/content-host.ts",
+        "src/frontier/content-host-entry.ts",
+        "src/frontier/content-host-judge.ts"
+      ],
+      "archive": "docs/p3-6/frontier/controlled-review.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51948419157",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51949103759"
+      ]
+    },
+    {
+      "id": "S009-heading",
+      "kind": "误报纠正",
+      "level": "Linux 与 macOS 真实界面选区复核",
+      "risk": "medium",
+      "summary": "14 份合格右键记录的选区均在开发板首页标题，不能据此断定所有教程段落均缺少 Copy。",
+      "scope": "0.1.9-beta.1 下 Linux 12 份、macOS 2 份，两种首页布局均选中 RISC-V，菜单未见 Copy，未执行粘贴。保留 #311 的既有记录，具体教程另测。",
+      "verify": "记录页面标题、正文段落与实际选区。对首页和具体教程分别操作，核对右击前后的选区与命中位置，有可见 Copy 后再逐字符比较粘贴结果。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51888176051",
+      "relation": "related",
+      "issues": [311],
+      "modules": ["sdk", "webview"],
+      "scenarios": ["S009"],
+      "cases": ["SDK-311"],
+      "paths": [
+        "src/board-docs/board-docs-webview.provider.ts",
+        "src/explore/board.ts"
+      ],
+      "archive": "docs/p3-6/frontier/board-review.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51888176051",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51888179898",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51888206501",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51888510757",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51893699385",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51893714445"
+      ]
+    },
+    {
+      "id": "vision-receipt",
+      "kind": "修复对照",
+      "level": "真实 VS Code 与受控视觉样本",
+      "risk": "high",
+      "summary": "只读图形已被定位，首次动作未获得宿主回执，后续危险按钮用例未执行。",
+      "scope": "Ubuntu 24.04 的隔离 Webview 中，复用原候选并改用 WebDriver 元素中心点击后，v09 获得打开和关闭回执，同位置 v10 被拒绝。首轮最终落点未知，不计插件业务结果。",
+      "verify": "保留首次超时。对照前景、可见状态、独立宿主回执及恢复画面，拒绝同位置的高风险操作。不得单凭视觉命中判定通过。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51950037033",
+      "relation": "none",
+      "issues": [],
+      "modules": ["host", "webview"],
+      "scenarios": [],
+      "cases": [],
+      "paths": ["src/vision/lab-actions.ts", "src/vision/lab-frame.ts"],
+      "archive": "docs/p3-6/vision/README.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51950037033",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51950963093"
+      ]
     }
   ]
 }
