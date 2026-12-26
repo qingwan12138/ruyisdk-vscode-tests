@@ -1,0 +1,1662 @@
+{
+  "release": {
+    "repo": "ruyisdk/ruyisdk-vscode-extension",
+    "baseline": "0.1.8",
+    "version": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "base": "637f0c13f4f08d450726d5787195c47f818fcb01",
+    "target": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+    "vsix": "sha256:394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115"
+  },
+  "tickets": [
+    {
+      "ref": "I313",
+      "number": 313,
+      "digest": "bcf9673b83a58cc5750331958637a8d1debad1a02f81334e05b8b0ca6e2c6e74",
+      "state": "open",
+      "updated": "2026-12-24T06:29:15Z",
+      "comments": [],
+      "unreadAttachments": [],
+      "sections": [
+        {
+          "source": "I313.T",
+          "text": "0.1.9-beta.1 安装过程中左侧包树不再显示“安装中”状态"
+        },
+        {
+          "source": "I313.B1",
+          "text": "## 环境"
+        },
+        {
+          "source": "I313.B2",
+          "text": "- RuyiSDK VS Code 插件：0.1.9-beta.1\n- VS Code：1.134.0\n- Ruyi：0.56.0-beta.20261217\n- 操作系统：Linux x86_64"
+        },
+        {
+          "source": "I313.B3",
+          "text": "## 复现步骤"
+        },
+        {
+          "source": "I313.B4",
+          "text": "1. 在包树中搜索并安装一个较大的软件包，例如 `gnu-milkv-milkv-duo-bin`\n2. 安装开始后，观察左侧 RuyiSDK Packages 中对应版本的状态\n3. 同时观察右下角的安装进度通知"
+        },
+        {
+          "source": "I313.B5",
+          "text": "## 期望结果"
+        },
+        {
+          "source": "I313.B6",
+          "text": "安装开始时，左侧包树的版本行应显示“安装中”状态，例如 `Installing...`、转圈，或禁用安装按钮。"
+        },
+        {
+          "source": "I313.B7",
+          "text": "## 实际结果"
+        },
+        {
+          "source": "I313.B8",
+          "text": "- 右下角安装通知可以显示进度；\n- 左侧包树的版本行没有任何“安装中”提示，仍显示普通安装图标；\n- 安装结束后才刷新为已安装状态。"
+        }
+      ]
+    },
+    {
+      "ref": "I312",
+      "number": 312,
+      "digest": "4f5b0dedf91301e4973b78de0d9b8504f554c8c6f326c36a772e07f3bf6a90e0",
+      "state": "open",
+      "updated": "2026-12-24T06:29:30Z",
+      "comments": [],
+      "unreadAttachments": [],
+      "sections": [
+        {
+          "source": "I312.T",
+          "text": "取消安装被提示为“安装失败”"
+        },
+        {
+          "source": "I312.B1",
+          "text": "## 环境"
+        },
+        {
+          "source": "I312.B2",
+          "text": "- RuyiSDK VS Code 插件：0.1.9-beta.1\n- VS Code：1.134.0\n- Ruyi：0.56.0-beta.20261217\n- 操作系统：Linux x86_64"
+        },
+        {
+          "source": "I312.B3",
+          "text": "## 复现步骤"
+        },
+        {
+          "source": "I312.B4",
+          "text": "1. 在包列表中搜索并选择一个较大的软件包，例如 `qemu-system-riscv-upstream 11.0.0`（约 91MB）\n2. 点击安装并确认\n3. 在安装进度通知出现后，点击通知里的 `Cancel`\n4. 观察提示信息"
+        },
+        {
+          "source": "I312.B5",
+          "text": "为什么是弹错误 `Failed to install package \"qemu-system-riscv-upstream\".`？点击 View Details 显示 `Command cancelled`。\n要不要统一一下,直接改成`Installation cancelled`"
+        }
+      ]
+    },
+    {
+      "ref": "I311",
+      "number": 311,
+      "digest": "ae9b717efdd3e3decbfa432af74db3a327d853a0917a8c7ed248d5acabcf1461",
+      "state": "open",
+      "updated": "2026-12-24T06:29:41Z",
+      "comments": [],
+      "unreadAttachments": [],
+      "sections": [
+        {
+          "source": "I311.T",
+          "text": "[Board Docs] 选中文字后右键没有 Copy 菜单"
+        },
+        {
+          "source": "I311.B1",
+          "text": "## 环境"
+        },
+        {
+          "source": "I311.B2",
+          "text": "- RuyiSDK VS Code 插件：0.1.9-beta.1\n- VS Code：1.134.0\n- Ruyi：0.56.0-beta.20261217\n- 操作系统：Linux x86_64"
+        },
+        {
+          "source": "I311.B3",
+          "text": "## 复现步骤"
+        },
+        {
+          "source": "I311.B4",
+          "text": "1. 打开 Home 页\n2. 点击 `RuyiSDK Examples` 卡片里的 `Open RuyiSDK Examples`\n   （或执行 `RuyiSDK: Show Board Docs`）\n3. 等待 `boards.ruyisdk.org` 加载完成\n4. 在页面中选中一段文字\n5. 在选中的文字上点击右键"
+        },
+        {
+          "source": "I311.B5",
+          "text": "## 期望结果"
+        },
+        {
+          "source": "I311.B6",
+          "text": "出现右键菜单，菜单中包含 `Copy`，可以复制选中的文字。"
+        },
+        {
+          "source": "I311.B7",
+          "text": "发行说明中也提到“首页和开发板文档页也支持右键复制选中的文字”。"
+        },
+        {
+          "source": "I311.B8",
+          "text": "## 实际结果"
+        },
+        {
+          "source": "I311.B9",
+          "text": "没有任何右键菜单出现，选中文字仍然保留，但不能通过右键复制。"
+        },
+        {
+          "source": "I311.B10",
+          "text": "对比："
+        },
+        {
+          "source": "I311.B11",
+          "text": "- Home 页选中文字右键：有 `Copy`\n- 新闻阅读器选中文字右键：有 `Copy`\n- Board Docs 页选中文字右键：没有菜单"
+        }
+      ]
+    },
+    {
+      "ref": "I310",
+      "number": 310,
+      "digest": "f50ccb5ffeb37f3d7f267b225d88b2c9dc2c00ebd8290a9e985409d34bb4b447",
+      "state": "open",
+      "updated": "2026-12-24T06:29:52Z",
+      "comments": [],
+      "unreadAttachments": [],
+      "sections": [
+        {
+          "source": "I310.T",
+          "text": "Add Repository 强制要求 URL，无法只添加本地仓库"
+        },
+        {
+          "source": "I310.B1",
+          "text": "## 环境"
+        },
+        {
+          "source": "I310.B2",
+          "text": "- RuyiSDK VS Code 插件：0.1.9-beta.1\n- VS Code：1.134.0\n- Ruyi：0.56.0-beta.20261217\n- 操作系统：Linux x86_64"
+        },
+        {
+          "source": "I310.B3",
+          "text": "## 问题"
+        },
+        {
+          "source": "I310.B4",
+          "text": "ruyi CLI 支持只填本地路径来添加仓库，不带 URL："
+        },
+        {
+          "source": "I310.B5",
+          "text": "```text\nruyi repo add testlocal --local /tmp/ruyi-local-repo --name TestLocal\n信息：已添加软件包仓库 'testlocal'；运行 'ruyi update' 以同步\n```\n但 VS Code 插件的 Add Repository 流程强制要求 URL。"
+        },
+        {
+          "source": "I310.B6",
+          "text": "## 复现步骤\n执行 RuyiSDK: Add Repository\n输入 repository ID\n在 Enter the repository URL 这一步不填内容，直接按回车"
+        }
+      ]
+    },
+    {
+      "ref": "I309",
+      "number": 309,
+      "digest": "5bbf3c42d9ffd9a8d2fdf9a11715b29edfb46976cc84feda2bb1e82cba09a279",
+      "state": "open",
+      "updated": "2026-12-24T06:30:02Z",
+      "comments": [],
+      "unreadAttachments": [],
+      "sections": [
+        {
+          "source": "I309.T",
+          "text": "[venv] 不同工具链但 target 相同时仍可同时选中，创建时报 target tuple 冲突"
+        },
+        {
+          "source": "I309.B1",
+          "text": "## 环境"
+        },
+        {
+          "source": "I309.B2",
+          "text": "- RuyiSDK VS Code 插件：0.1.9-beta.1\n- VS Code：1.134.0\n- Ruyi：0.56.0-beta.20261217\n- 操作系统：Linux x86_64"
+        },
+        {
+          "source": "I309.B3",
+          "text": "0.1.9-beta.1 的提交 `0a3b861` 修复了“同一个工具链选择多个版本”的问题，但没有阻止**不同工具链但 target 相同**同时被选中。"
+        },
+        {
+          "source": "I309.B4",
+          "text": "例如："
+        },
+        {
+          "source": "I309.B5",
+          "text": "- `gnu-upstream` 的 target 是 `riscv64-unknown-linux-gnu`\n- `gnu-milkv-milkv-duo-bin` 的 target 也是 `riscv64-unknown-linux-gnu`"
+        },
+        {
+          "source": "I309.B6",
+          "text": "这两个工具链在 venv 创建界面上可以同时勾选。"
+        },
+        {
+          "source": "I309.B7",
+          "text": "## 复现步骤"
+        },
+        {
+          "source": "I309.B8",
+          "text": "1. 安装 `gnu-upstream` 和 `gnu-milkv-milkv-duo-bin` 两个工具链\n2. 执行 `RuyiSDK: Create a New Venv`\n3. 选择 profile（例如 `generic`）\n4. 在工具链选择器里同时勾选这两个工具链\n5. 界面显示 `2 Selected`，点击 OK 并继续"
+        },
+        {
+          "source": "I309.B9",
+          "text": "## 期望结果"
+        },
+        {
+          "source": "I309.B10",
+          "text": "界面上应禁止同时选择 target 相同但工具链不同的组合，或在选择时给出明确提示。"
+        },
+        {
+          "source": "I309.B11",
+          "text": "## 实际结果"
+        },
+        {
+          "source": "I309.B12",
+          "text": "界面允许同时选中并显示 `2 Selected`，继续后 ruyi 创建 venv 失败："
+        },
+        {
+          "source": "I309.B13",
+          "text": "```text\n致命错误：目标元组 riscv64-unknown-linux-gnu 已被请求的工具链之一涵盖\n信息：目前，只有目标元组不同的工具链才能在一个虚拟环境中共存"
+        }
+      ]
+    },
+    {
+      "ref": "I308",
+      "number": 308,
+      "digest": "d44d99e3b7a05539a45eb1937bcc573ba95974072d1502ee71ebdbe1259cb19f",
+      "state": "open",
+      "updated": "2026-12-23T15:20:48Z",
+      "comments": [],
+      "unreadAttachments": [],
+      "sections": [
+        {
+          "source": "I308.T",
+          "text": "侧栏命令隐藏修复不完整"
+        },
+        {
+          "source": "I308.B1",
+          "text": "## 疑问\n0.1.9-beta.1 的提交 `34d4064` 隐藏了部分侧栏专用命令，但仍有 venv 相关命令留在命令面板。"
+        },
+        {
+          "source": "I308.B2",
+          "text": "`Activate Venv` `Deactivate Venv`  仍然显示在命令面板中。"
+        }
+      ]
+    },
+    {
+      "ref": "I307",
+      "number": 307,
+      "digest": "27d072b2b2f7898f1ce7b4944394c7267a0f426228d2920ebfcc7278dddc3774",
+      "state": "open",
+      "updated": "2026-12-24T06:22:20Z",
+      "comments": [],
+      "unreadAttachments": [],
+      "sections": [
+        {
+          "source": "I307.T",
+          "text": "没有 bash 时，sh 回退在带 venv 的 Build 中仍会失败"
+        },
+        {
+          "source": "I307.B1",
+          "text": "## 环境"
+        },
+        {
+          "source": "I307.B2",
+          "text": "- RuyiSDK VS Code 插件：0.1.9-beta.1\n- VS Code：1.134.0\n- 操作系统：没有 bash 的 Linux（如 Alpine / 精简容器）；Ubuntu 可以通过让 PATH 找不到 bash 来模拟"
+        },
+        {
+          "source": "I307.B3",
+          "text": "## 说明"
+        },
+        {
+          "source": "I307.B4",
+          "text": "0.1.9-beta.1 为没有 bash 的环境新增了“Build 改用 sh”的回退。  \n但 Build 在**有 venv** 时，会先用 sh 执行 `. \"$RUYI_ACTIVATE_SCRIPT\"`（加载 venv 的 `ruyi-activate`），再执行构建命令，而 `ruyi-activate` 只能在 bash 下加载。"
+        },
+        {
+          "source": "I307.B5",
+          "text": "## 相关提交"
+        },
+        {
+          "source": "I307.B6",
+          "text": "- 提交：`44f761b`（`feat: use sh while bash is not available`）\n  [外链已隔离]"
+        },
+        {
+          "source": "I307.B7",
+          "text": "## 复现步骤"
+        },
+        {
+          "source": "I307.B8",
+          "text": "1. 在没有 bash 的环境打开一个只有 `hello.c` 的项目\n2. 创建一个 venv，例如：\n   `ruyi venv -t gnu-plct --without-sysroot generic ruyi-venv-generic`\n3. 在 RuyiSDK 侧栏激活这个 venv\n4. 点击 Build"
+        },
+        {
+          "source": "I307.B9",
+          "text": "## 期望结果"
+        },
+        {
+          "source": "I307.B10",
+          "text": "没有 bash 时，Build 和 venv 激活都能通过 sh 正常工作；  \n或者明确提示“使用 venv 需要安装 bash”。"
+        },
+        {
+          "source": "I307.B11",
+          "text": "## 实际结果"
+        },
+        {
+          "source": "I307.B12",
+          "text": "1. **激活 venv 失败**：激活虚拟环境的终端仍固定使用 `/bin/bash`，没有 bash 时终端无法启动。\n2. **Build 失败**：venv 已激活时，Build 会改用 sh，但 sh 加载 `ruyi-activate` 失败，报错：\n   `ruyi-deactivate: not a valid identifier`\n   构建失败。"
+        }
+      ]
+    },
+    {
+      "ref": "I304",
+      "number": 304,
+      "digest": "8d6d0fd1f9191460f08847c749ef3306bb1559c9a79da3de22ffd72392931d29",
+      "state": "closed",
+      "updated": "2026-12-22T02:55:22Z",
+      "comments": [],
+      "unreadAttachments": [
+        "2daa38272b52b0aec6ccc27349a7f7947cf3af93fa2437aa91dfe5a60254dbc0",
+        "1982550d0c1b872bb62e91b1b48733834a80e0d7c695452019393d4e5477a5e3",
+        "b538b86d1b17bcde372dbda0a7666ad1414ad2c1829ec320399030f841cc69c8",
+        "d3137425755d225c6bdbb7d8c28b754572314af6093b5d77dc0979c70534bf97"
+      ],
+      "sections": [
+        {
+          "source": "I304.T",
+          "text": "[Bug] 使用 Ruyi 0.55.0 安装软件包时无法显示实时下载进度"
+        },
+        {
+          "source": "I304.B1",
+          "text": "## 问题描述"
+        },
+        {
+          "source": "I304.B2",
+          "text": "使用 RuyiSDK VS Code 插件 main 分支构建版本，搭配 Ruyi 0.55.0 正式版安装软件包时，右下角通知一直显示 `Starting installation...`，直到安装成功，期间未显示实时下载进度。"
+        },
+        {
+          "source": "I304.B3",
+          "text": "相同环境下，插件 0.1.8 正式版能够显示实时下载进度。"
+        },
+        {
+          "source": "I304.B4",
+          "text": "## 测试环境"
+        },
+        {
+          "source": "I304.B5",
+          "text": "| 项目 | 版本 |\n|---|---|\n| 操作系统 | Ubuntu 24.04 x86_64 |\n| VS Code | 1.149.0 |\n| Ruyi | 0.55.0 |\n| RuyiSDK VS Code Extension | main ([9c1d909]([外链已隔离])) |"
+        },
+        {
+          "source": "I304.B6",
+          "text": "## 复现步骤"
+        },
+        {
+          "source": "I304.B7",
+          "text": "1. 安装 Ruyi 0.55.0，执行 `ruyi update`。\n2. 安装上述 main 分支构建的插件，并配置对应的 Ruyi 路径。\n3. 确保目标软件包尚未安装，且不存在对应的下载缓存。\n4. 在 RuyiSDK Packages 中搜索 `qemu-system-riscv-upstream`。\n5. 选择 `11.0.0-ruyi.20260421` 版本，点击 `Install Package` 并确认安装。\n6. 观察右下角安装进度通知。"
+        },
+        {
+          "source": "I304.B8",
+          "text": "## 预期结果"
+        },
+        {
+          "source": "I304.B9",
+          "text": "下载过程中能够实时显示已下载大小、总大小和下载速度。"
+        },
+        {
+          "source": "I304.B10",
+          "text": "## 实际结果"
+        },
+        {
+          "source": "I304.B11",
+          "text": "安装开始时显示"
+        },
+        {
+          "source": "I304.B12",
+          "text": "```text\nInstalling qemu-system-riscv-upstream...: Starting installation...\n```"
+        },
+        {
+          "source": "I304.B13",
+          "text": "随后直接提示安装成功"
+        },
+        {
+          "source": "I304.B14",
+          "text": "```text\n✓ Successfully installed qemu-system-riscv-upstream 11.0.0-ruyi.20260421\n```"
+        },
+        {
+          "source": "I304.B15",
+          "text": "该组合连续三次复现。其中一次安装耗时约 41.52 秒，CLI 输出了 101 条 `downloadprogress-v1` 事件，工作台通知中没有采集到字节进度。"
+        },
+        {
+          "source": "I304.B16",
+          "text": "## 对照测试与初步分析"
+        },
+        {
+          "source": "I304.B17",
+          "text": "| 插件版本 | Ruyi 版本 | 实际进度输出格式 | 插件解析方式（根据源码） | UI 下载进度 |\n|---|---|---|---|---|\n| 0.1.8 | 0.55.0 | curl 文本 | curl | ✅ 显示 |\n| main (`9c1d909`) | 0.55.0 | JSON | curl | ❌ 未显示 |\n| main (`9c1d909`) | 0.56.0-alpha.20261123 | JSON | JSON | ✅ 显示 |"
+        },
+        {
+          "source": "I304.B18",
+          "text": "以上均使用真实 VS Code 插件和真实 Ruyi CLI 安装同一软件包。表中仅比较实时进度是否显示，0.1.8 的总量精度差异另计。"
+        },
+        {
+          "source": "I304.B19",
+          "text": "Ruyi PR `ruyisdk/ruyi#521` 已包含在 Ruyi 0.55.0 正式版中，支持 requests 下载后端在 porcelain 模式下输出结构化进度。"
+        },
+        {
+          "source": "I304.B20",
+          "text": "插件在 [src/common/helpers.ts]([外链已隔离]) 中使用以下逻辑选择解析方式。"
+        },
+        {
+          "source": "I304.B21",
+          "text": "```typescript\nif (ruyiVersionIsAbove(ruyiVersion, '0.56.0')) {\n  details = parseRequestsProgress(startTime, lastLine)\n} else {\n  details = parseCurlProgressDetails(lastLine)\n}\n```"
+        },
+        {
+          "source": "I304.B22",
+          "text": "因此，使用 Ruyi 0.55.0 时，实际输出格式与插件解析方式可能不匹配。相关插件 PR 为 `ruyisdk/ruyisdk-vscode-extension#286`。"
+        },
+        {
+          "source": "I304.B23",
+          "text": "## 测试截图"
+        },
+        {
+          "source": "I304.B24",
+          "text": "### main + Ruyi 0.55.0（未显示实时进度）"
+        },
+        {
+          "source": "I304.B25",
+          "text": "安装开始"
+        },
+        {
+          "source": "I304.B26",
+          "text": "![main + Ruyi 0.55.0，开始安装]([外链已隔离])"
+        },
+        {
+          "source": "I304.B27",
+          "text": "安装结束"
+        },
+        {
+          "source": "I304.B28",
+          "text": "![main + Ruyi 0.55.0，安装完成]([外链已隔离])"
+        },
+        {
+          "source": "I304.B29",
+          "text": "### 0.1.8 + Ruyi 0.55.0（显示实时进度）"
+        },
+        {
+          "source": "I304.B30",
+          "text": "![插件 0.1.8 + Ruyi 0.55.0，下载进度]([外链已隔离])"
+        },
+        {
+          "source": "I304.B31",
+          "text": "### main + Ruyi 0.56.0-alpha（显示实时进度）"
+        },
+        {
+          "source": "I304.B32",
+          "text": "![main + Ruyi 0.56.0-alpha，下载进度]([外链已隔离])"
+        }
+      ]
+    },
+    {
+      "ref": "I297",
+      "number": 297,
+      "digest": "b4257078a92f91f16e577899dda753590e567b6ba1bd4db54455bc9b5a3e3ab0",
+      "state": "closed",
+      "updated": "2026-12-12T04:39:11Z",
+      "comments": [],
+      "unreadAttachments": [
+        "15f385810c6577aaff50c4e88f97184c72a0aa300736ff28ad96b134f759c350"
+      ],
+      "sections": [
+        {
+          "source": "I297.T",
+          "text": "packages 英文界面下包列表显示 \"(6 version[s])\"、\"(73 package(s))\""
+        },
+        {
+          "source": "I297.B1",
+          "text": "## 环境"
+        },
+        {
+          "source": "I297.B2",
+          "text": "- RuyiSDK VS Code 插件：0.1.8\n- Ruyi：0.50.0\n- 操作系统：Linux x86_64\n- VS Code 显示语言：English"
+        },
+        {
+          "source": "I297.B3",
+          "text": "## 复现步骤"
+        },
+        {
+          "source": "I297.B4",
+          "text": "1. 将 VS Code 显示语言切换为 English\n2. 打开 RuyiSDK 侧栏 → Packages\n3. 展开任意分类（如 `toolchain`）\n4. 查看分类行和包名行右侧的数量文案"
+        },
+        {
+          "source": "I297.B5",
+          "text": "## 期望结果"
+        },
+        {
+          "source": "I297.B6",
+          "text": "- 分类行：`14 packages`（数量为 1 时显示 `1 package`）\n- 包名行：`(6 versions)`（数量为 1 时显示 `(1 version)`）"
+        },
+        {
+          "source": "I297.B7",
+          "text": "## 实际结果"
+        },
+        {
+          "source": "I297.B8",
+          "text": "- 分类行：`toolchain 14 package(s)`\n- 包名行：`gnu-plct (6 version[s])`"
+        },
+        {
+          "source": "I297.B9",
+          "text": "`[s]` 和 `(s)` 被原样显示出来，看起来像未替换的占位符。\n[标记]"
+        }
+      ]
+    },
+    {
+      "ref": "I296",
+      "number": 296,
+      "digest": "4647a8fcc94fd833b4e0c6f93e812a36794d65f0030a3a337f3d06606035df04",
+      "state": "closed",
+      "updated": "2026-12-12T04:38:34Z",
+      "comments": [],
+      "unreadAttachments": [],
+      "sections": [
+        {
+          "source": "I296.T",
+          "text": "侧栏专用命令出现在命令面板，执行后报参数错误"
+        },
+        {
+          "source": "I296.B1",
+          "text": "## 环境"
+        },
+        {
+          "source": "I296.B2",
+          "text": "- RuyiSDK VS Code 插件：0.1.8\n- Ruyi：0.50.0\n- 操作系统：Linux x86_64"
+        },
+        {
+          "source": "I296.B3",
+          "text": "## 复现步骤"
+        },
+        {
+          "source": "I296.B4",
+          "text": "1. 按 `Ctrl+Shift+P` 打开命令面板\n2. 输入 `RuyiSDK: Activate Venv`，回车\n3. 再分别尝试：\n   - `RuyiSDK: Remove a Venv`\n   - `RuyiSDK: Copy Package ID`\n   - `RuyiSDK: Remove Repository`\n   - `RuyiSDK: Enable Repository`\n   - `RuyiSDK: Disable Repository`\n   - `RuyiSDK: Set Repository Priority`"
+        },
+        {
+          "source": "I296.B5",
+          "text": "这些命令如果只能在侧栏的树节点上使用，就不应该出现在命令面板里；  或者从命令面板执行时，先弹出选择框让用户选择 venv / 仓库 / 包版本，再执行。"
+        },
+        {
+          "source": "I296.B6",
+          "text": "## 实际结果"
+        },
+        {
+          "source": "I296.B7",
+          "text": "命令面板里能搜到这些命令，但直接执行会报错："
+        },
+        {
+          "source": "I296.B8",
+          "text": "| 命令 | 实际提示 |\n|------|----------|\n| `Activate Venv` | `No virtual environment selected.` |\n| `Remove a Venv` | `No virtual environment selected.` |\n| `Copy Package ID` | `Invalid package selection.` |\n| `Remove Repository` | `Failed to remove repository {0}: 致命错误：在用户配置中未找到 ID ...` |\n| `Enable / Disable / Set Priority Repository` | 类似的参数缺失错误 |"
+        }
+      ]
+    }
+  ],
+  "issues": {
+    "format": 1,
+    "stage": "plan",
+    "provider": "codex-cli",
+    "template": "v1",
+    "promptHash": "8add432c47c7eb3078d97f1841d84bd4f5d49eacf8ac97a6780902bc4f9ef24a",
+    "schemaHash": "72f4091491dc8285aaf228895fcd50fd6fb14f8b9b1b351380a69c872bfdd8ed",
+    "inputBytes": 20171,
+    "executable": false,
+    "reviewRequired": true,
+    "testsExecuted": 0,
+    "client": "codex-cli 0.180.0-alpha.5.1",
+    "model": null,
+    "usage": {
+      "input_tokens": 15431,
+      "cached_input_tokens": 0,
+      "output_tokens": 7980
+    },
+    "started": "2026-12-26T01:31:34.941Z",
+    "finished": "2026-12-26T01:34:22.082Z",
+    "policy": "p3.6-v1",
+    "sourceHash": "2e9cc278fda230bd759929a85132fa32fbad635f1c5f965815d1ba7b82f9a36f",
+    "tasks": [
+      {
+        "ref": "I313",
+        "sources": [
+          "I313.T",
+          "I313.B2",
+          "I313.B4",
+          "I313.B6"
+        ],
+        "goal": "验证真实安装期间包树对应版本行及时显示忙碌状态。",
+        "risk": "medium",
+        "preconditions": "Linux x86_64，VS Code 1.134.0，插件 0.1.9-beta.1，Ruyi 0.56.0-beta.20261217。使用隔离环境，准备尚未安装且需要真实下载的 gnu-milkv-milkv-duo-bin。",
+        "steps": [
+          "打开包树并搜索目标软件包，记录目标版本及安装前状态。",
+          "确认安装，在真实下载开始后同时观察右下角进度通知和左侧对应版本行。",
+          "在下载过程中持续观察版本行的文字、动画和安装按钮状态。",
+          "等待安装结束，核对包树状态与实际安装记录。"
+        ],
+        "expected": "安装开始时对应版本行出现安装中文字、转圈或禁用安装按钮等明确反馈。安装结束后忙碌状态解除，版本行与实际安装状态一致。",
+        "basis": "I313.B6 明确要求安装开始时显示安装中状态，并允许多种表现形式。终态一致性用于补充核验。",
+        "actions": [
+          "install.live",
+          "busy.check",
+          "installed.verify"
+        ],
+        "gap": "未指定软件包版本、状态刷新时限及具体表现形式。能力主要检查安装按钮，其他等效反馈需人工核对。",
+        "recipe": "busy",
+        "key": "I313/busy"
+      },
+      {
+        "ref": "I312",
+        "sources": [
+          "I312.T",
+          "I312.B2",
+          "I312.B4",
+          "I312.B5"
+        ],
+        "goal": "独立验证用户主动取消安装时的通知语义。",
+        "risk": "high",
+        "preconditions": "Linux x86_64，VS Code 1.134.0，插件 0.1.9-beta.1，Ruyi 0.56.0-beta.20261217。使用独立用户环境，目标为尚未安装且无下载缓存的 qemu-system-riscv-upstream 11.0.0，约 91MB。",
+        "steps": [
+          "在包列表选择目标版本并确认安装。",
+          "确认已经发生真实传输，在进度通知中点击取消。",
+          "记录通知类型、提示全文和详情中的取消原因，观察安装状态。",
+          "出现错误通知时保存现场并结束本项，另行复验取消后的终态。"
+        ],
+        "expected": "通知明确表达用户取消安装，主提示与详情语义一致，避免将主动取消报告为安装失败或成功。",
+        "basis": "I312.B5 提议统一为 Installation cancelled，支持以取消语义作为验收目标。",
+        "actions": [
+          "install.live",
+          "cancel.click",
+          "cancel.notice"
+        ],
+        "gap": "原文属于改进建议，未确定最终提示原文、通知级别及语言。该链遇到错误通知即停止，不能据此判断后台是否停止或资源是否清理。",
+        "recipe": "cancel",
+        "key": "I312/cancel"
+      },
+      {
+        "ref": "I312",
+        "sources": [
+          "I312.B2",
+          "I312.B4",
+          "I312.B5"
+        ],
+        "goal": "独立复验取消后的进程、写入、安装残留及同环境同版本恢复能力。",
+        "risk": "high",
+        "preconditions": "Linux x86_64，VS Code 1.134.0，插件 0.1.9-beta.1，Ruyi 0.56.0-beta.20261217。使用新的隔离 HOME，记录原有包、目录、缓存及进程基线。准备未安装且无缓存的 qemu-system-riscv-upstream 11.0.0，约 91MB。",
+        "steps": [
+          "确认目标版本未安装，启动安装并等待真实传输。",
+          "点击进度通知中的取消，单独记录取消反馈。",
+          "观察关联下载和安装进程是否退出，目标目录是否停止写入。",
+          "核对临时目录、目标安装目录、命令行安装记录和包树，记录所有新增残留。",
+          "保持同一 HOME 和配置，不手工清理，重新安装同一版本。",
+          "核对实际安装记录与包树，再卸载本次安装的版本并复查环境基线。"
+        ],
+        "expected": "取消后关联进程退出且停止写入，目标版本没有已安装记录或不完整安装目录。无需人工清理即可在同环境重新安装同版，卸载后恢复原有安装状态。取消通知和恢复结果分别记录。",
+        "basis": "I312.B4、I312.B5 给出真实安装中主动取消的场景及取消语义。停写、残留检查和同环境恢复是针对取消风险补充的验收条件。",
+        "actions": [
+          "install.live",
+          "cancel.click",
+          "cancel.notice",
+          "process.stopped",
+          "tree.absent",
+          "sameVersion.retry",
+          "installed.verify",
+          "uninstall.verify"
+        ],
+        "gap": "上游没有明确进程退出时限、缓存保留政策或残留清理范围。需区分允许保留的下载缓存与不完整安装，不能依据通知单独认定取消完成。",
+        "recipe": "recover",
+        "key": "I312/recover"
+      },
+      {
+        "ref": "I311",
+        "sources": [
+          "I311.B2",
+          "I311.B4",
+          "I311.B6",
+          "I311.B7"
+        ],
+        "goal": "验证开发板文档网页内可通过右键逐字复制选区。",
+        "risk": "medium",
+        "preconditions": "Linux x86_64，VS Code 1.134.0，插件 0.1.9-beta.1，Ruyi 0.56.0-beta.20261217。开发板文档网站可正常加载，准备独立空白编辑器及与选区不同的剪贴板初始内容。",
+        "steps": [
+          "从首页示例卡片打开开发板文档，等待网页内容加载完成。",
+          "在网页正文中选中一段可辨认的文字，记录完整选区。",
+          "在选区内点击右键，确认选区保留并检查菜单中的复制项。",
+          "通过右键菜单复制，粘贴到独立编辑器，逐字比较文字、空格、标点和换行。"
+        ],
+        "expected": "网页选区右键菜单包含可用的复制项，复制结果与所选文字完全一致。宿主菜单或网页自定义菜单均可实现该行为。",
+        "basis": "I311.B6 明确要求出现包含 Copy 的菜单且能够复制选中文字，I311.B7 提供发行说明依据。",
+        "actions": [
+          "board.open",
+          "selection.keep",
+          "menu.copy",
+          "paste.exact"
+        ],
+        "gap": "外部站点内容及可用性未固定。网站无法加载时不能判断复制行为，另一种打开入口需独立人工复验。",
+        "recipe": "board",
+        "key": "I311/board"
+      },
+      {
+        "ref": "I311",
+        "sources": [
+          "I311.B2",
+          "I311.B7",
+          "I311.B11"
+        ],
+        "goal": "独立验证首页选中文字的右键复制能力，作为开发板文档的对照。",
+        "risk": "low",
+        "preconditions": "Linux x86_64，VS Code 1.134.0，插件 0.1.9-beta.1，Ruyi 0.56.0-beta.20261217。首页已加载，准备独立编辑器。",
+        "steps": [
+          "打开首页并选中可辨认的标题文字。",
+          "在选区内右键，检查选区是否保留并选择复制。",
+          "粘贴到独立编辑器，与首页原始选区逐字比较。"
+        ],
+        "expected": "首页选区能够通过右键复制，粘贴结果与原文一致。首页结果单独记录。",
+        "basis": "I311.B7 引述发行说明中首页支持右键复制的承诺，I311.B11 提供首页对照场景。",
+        "actions": [
+          "home.open",
+          "selection.keep",
+          "menu.copy",
+          "paste.exact"
+        ],
+        "gap": "首页对照不能证明开发板文档或新闻阅读器具备相同行为。",
+        "recipe": "home",
+        "key": "I311/home"
+      },
+      {
+        "ref": "I310",
+        "sources": [
+          "I310.T",
+          "I310.B2",
+          "I310.B4",
+          "I310.B5",
+          "I310.B6"
+        ],
+        "goal": "验证添加仓库向导允许仅凭本地路径添加仓库，并与命令行结果对照。",
+        "risk": "high",
+        "preconditions": "Linux x86_64，VS Code 1.134.0，插件 0.1.9-beta.1，Ruyi 0.56.0-beta.20261217。准备有效的本地仓库、两个基线相同的隔离用户环境及未占用的测试仓库标识，记录原有仓库配置。",
+        "steps": [
+          "在对照环境中通过命令行提供仓库标识、本地路径及显示名称，省略远程地址，核对添加后的仓库记录。",
+          "在另一隔离环境打开添加仓库向导，输入相同仓库标识。",
+          "在仓库地址步骤留空并直接回车，尝试继续填写相同本地路径和显示名称。",
+          "完成向导并刷新仓库列表，重新打开环境，核对持久化配置与对照记录。",
+          "检查原有仓库是否保持不变，并记录新增仓库数量。"
+        ],
+        "expected": "向导支持省略远程地址并完成有效本地仓库添加。新增记录唯一，本地路径、标识和名称与对照一致，不产生虚构的远程地址或其他仓库变更。",
+        "basis": "I310.B4、I310.B5 描述命令行支持本地路径模式，I310.T、I310.B6 指出向导的空地址限制。据此提出功能一致性预期。",
+        "actions": [
+          "repo.control",
+          "repo.blankUrl",
+          "repo.check"
+        ],
+        "gap": "上游未明确向导字段顺序、地址为空时的交互及本地仓库有效性规则。能力未明确覆盖重启后持久化及全部配置差异，需人工核对。",
+        "recipe": "local",
+        "key": "I310/local"
+      },
+      {
+        "ref": "I310",
+        "sources": [
+          "I310.B2",
+          "I310.B4",
+          "I310.B5",
+          "I310.B6"
+        ],
+        "goal": "验证空地址流程中断后没有配置残留，并可在同环境重新添加。",
+        "risk": "high",
+        "preconditions": "使用 Linux x86_64、VS Code 1.134.0、插件 0.1.9-beta.1、Ruyi 0.56.0-beta.20261217 的独立测试环境。准备有效本地仓库、未占用标识及仓库配置基线。",
+        "steps": [
+          "打开添加仓库向导，输入测试标识，在地址步骤留空并回车。",
+          "若出现校验阻断则记录提示并退出，若允许继续则在提交前取消。",
+          "刷新并重新打开仓库列表，比较配置与原有基线。",
+          "在同一环境使用原标识和有效本地路径重新尝试仅本地添加。",
+          "检查是否出现标识被占用、重复记录或原配置变更，完成后移除本次创建的测试记录并复核基线。"
+        ],
+        "expected": "中断未提交的流程不会产生半成品记录或占用标识。在支持本地添加的流程中可直接重试，最终只产生一条有效记录，清理后原配置保持完整。",
+        "basis": "I310.B6 提供空地址操作场景，I310.B4、I310.B5 支持仅本地添加目标。中断隔离与重试属于配置写入风险补充验收。",
+        "actions": [],
+        "gap": "现有仓库动作链没有中断、同环境重试及清理操作。上游未规定事务边界和回滚策略，需独立人工复验。",
+        "recipe": null,
+        "key": "I310/验证空地址流程中断后没有配置残留，并可在同环境重新添加。"
+      },
+      {
+        "ref": "I309",
+        "sources": [
+          "I309.B2",
+          "I309.B3",
+          "I309.B5",
+          "I309.B8",
+          "I309.B10"
+        ],
+        "goal": "验证名称不同但目标元组相同的工具链在选择阶段受到冲突处理。",
+        "risk": "medium",
+        "preconditions": "Linux x86_64，VS Code 1.134.0，插件 0.1.9-beta.1，Ruyi 0.56.0-beta.20261217。准备独立虚拟环境创建目录，确认 gnu-upstream 和 gnu-milkv-milkv-duo-bin 的目标均为 riscv64-unknown-linux-gnu。",
+        "steps": [
+          "安装两种工具链并核对各自名称、版本和目标元组。",
+          "打开新建虚拟环境向导，选择 generic 配置。",
+          "分别单独选择两种工具链，核对各自可选状态。",
+          "选中第一种后再尝试选择第二种，记录选中数量、提示内容及继续按钮状态。",
+          "交换选择顺序重复检查，记录冲突首次出现的阶段。"
+        ],
+        "expected": "单独选择任一工具链时不出现同目标冲突。尝试同时选择时，界面禁止组合或在选择阶段明确提示目标元组冲突，不能仅在后续创建时报错。",
+        "basis": "I309.B10 明确允许选择阶段禁止组合或明确提示两种方案。I309.B3、I309.B5 界定不同名称且同目标的条件。",
+        "actions": [
+          "toolchains.install",
+          "tuple.control",
+          "tuple.reject"
+        ],
+        "gap": "原文未指定工具链版本。能力检查选择互斥，若产品采用允许选中并明确提示的方案，需人工按上游备选预期核对。",
+        "recipe": "tuple",
+        "key": "I309/tuple"
+      },
+      {
+        "ref": "I309",
+        "sources": [
+          "I309.B2",
+          "I309.B5",
+          "I309.B8",
+          "I309.B10",
+          "I309.B13"
+        ],
+        "goal": "验证撤销冲突选择后可继续创建虚拟环境且无错误残留。",
+        "risk": "medium",
+        "preconditions": "Linux x86_64，VS Code 1.134.0，插件 0.1.9-beta.1，Ruyi 0.56.0-beta.20261217。两种同目标工具链均已安装，准备空的隔离创建目录。",
+        "steps": [
+          "选择 generic 配置并尝试同时选择两种同目标工具链。",
+          "记录提示后撤销第二种选择，只保留一种有效工具链。",
+          "检查选中数量和冲突提示是否更新，继续完成创建。",
+          "核对新环境中的工具链及目标元组，检查是否出现多余环境或残留目录。",
+          "移除本次测试创建的环境并复核目录基线。"
+        ],
+        "expected": "纠正选择后冲突提示解除，单工具链配置可正常创建，最终仅保留预期环境和工具链。",
+        "basis": "I309.B10 的冲突处理预期及 I309.B13 所述目标元组共存限制支持纠正选择后的恢复验收。",
+        "actions": [],
+        "gap": "现有动作链止于选择阶段，不能验证纠正后的实际创建、目录残留及清理。原文未明确恢复交互和工具链版本。",
+        "recipe": null,
+        "key": "I309/验证撤销冲突选择后可继续创建虚拟环境且无错误残留。"
+      },
+      {
+        "ref": "I308",
+        "sources": [
+          "I308.T",
+          "I308.B1",
+          "I308.B2"
+        ],
+        "goal": "验证侧栏专用的激活和停用虚拟环境入口在命令面板中隐藏。",
+        "risk": "low",
+        "preconditions": "插件 0.1.9-beta.1 已正常激活。准备可用的虚拟环境，并分别建立已激活和未激活的观察条件。",
+        "steps": [
+          "打开命令面板，搜索首页入口，确认插件命令正常加载。",
+          "分别搜索激活虚拟环境和停用虚拟环境的英文显示名称。",
+          "切换虚拟环境激活状态后重复搜索，分别记录两个入口的可见性。"
+        ],
+        "expected": "首页对照入口可见。按侧栏专用命令隐藏的修复目标，激活和停用虚拟环境入口均不出现在命令面板中。",
+        "basis": "I308.T、I308.B1 将问题界定为隐藏修复不完整，I308.B2 指明涉及的两个入口。隐藏预期由问题描述推导。",
+        "actions": [
+          "palette.open",
+          "palette.filter"
+        ],
+        "gap": "未提供操作系统、VS Code 和 Ruyi 版本，也未明确命令是否允许通过选择器从面板执行。能力未明确覆盖不同激活状态，需分别观察。",
+        "recipe": "palette",
+        "key": "I308/palette"
+      },
+      {
+        "ref": "I307",
+        "sources": [
+          "I307.B2",
+          "I307.B4",
+          "I307.B8",
+          "I307.B10"
+        ],
+        "goal": "独立验证无 bash 环境中从侧栏激活虚拟环境的行为。",
+        "risk": "high",
+        "preconditions": "插件 0.1.9-beta.1，VS Code 1.134.0。使用没有 bash 且提供 sh 的隔离 Linux 环境，优先采用 Alpine 或精简容器。准备仅含 hello.c 的项目，以及使用 gnu-plct、generic 配置且不含系统根目录的虚拟环境。",
+        "steps": [
+          "确认隔离环境中不存在可直接使用的 bash，并确认 sh 可用。",
+          "记录初始虚拟环境状态及终端状态。",
+          "从侧栏选择并激活准备好的虚拟环境。",
+          "检查终端能否启动、目标工具链是否生效，以及界面提示是否明确。",
+          "检查未完成激活时是否留下错误的激活标记或异常终端。"
+        ],
+        "expected": "虚拟环境可通过 sh 正常激活，或者明确告知使用虚拟环境需要安装 bash。无法激活时界面不得错误表示环境已生效。",
+        "basis": "I307.B10 明确给出正常激活或明确依赖提示两种可接受结果。状态一致性是故障风险补充验收。",
+        "actions": [],
+        "gap": "现有能力将激活和构建合并，独立激活结论需人工记录。未提供 Ruyi 版本及具体镜像版本，隐藏搜索路径中的 bash 也不能证明固定路径不可用。",
+        "recipe": null,
+        "key": "I307/独立验证无 bash 环境中从侧栏激活虚拟环境的行为。"
+      },
+      {
+        "ref": "I307",
+        "sources": [
+          "I307.B2",
+          "I307.B4",
+          "I307.B8",
+          "I307.B10",
+          "I307.B12"
+        ],
+        "goal": "验证无 bash 且已选择虚拟环境时的构建回退和依赖提示。",
+        "risk": "high",
+        "preconditions": "插件 0.1.9-beta.1，VS Code 1.134.0。在没有 bash 且提供 sh 的隔离 Linux 中准备仅含 hello.c 的项目、gnu-plct 工具链及 generic 配置的不含系统根目录的虚拟环境。记录原有构建产物。",
+        "steps": [
+          "确认构建环境无法使用 bash，并核对项目和工具链配置。",
+          "从侧栏激活目标虚拟环境，记录实际激活状态。",
+          "在环境已生效的条件下点击构建，检查构建使用的解释器、虚拟环境和工具链。",
+          "核对构建提示、输出及新增产物。若激活已被明确依赖提示阻止，则单独记录构建分支未覆盖。",
+          "检查异常退出后是否留下运行中的构建进程、误导性的完成状态或不完整产物。"
+        ],
+        "expected": "通过 sh 正确加载虚拟环境并完成构建，或者在依赖不可满足时明确提示使用虚拟环境需要安装 bash。不能将未加载目标环境的构建视为满足要求。",
+        "basis": "I307.B4 给出带虚拟环境的构建条件，I307.B10 明确两种预期，I307.B12 用于区分已激活时的构建路径。",
+        "actions": [
+          "bash.isolate",
+          "venv.activate",
+          "build.verify"
+        ],
+        "gap": "未提供 Ruyi 版本、具体构建配置及产物规格。若激活阶段已阻断，需另备已激活状态才能独立覆盖构建路径。能力未明确检查进程与产物残留。",
+        "recipe": "shell",
+        "key": "I307/shell"
+      },
+      {
+        "ref": "I307",
+        "sources": [
+          "I307.B2",
+          "I307.B8",
+          "I307.B10"
+        ],
+        "goal": "验证补齐 bash 依赖后在同一环境恢复激活和构建。",
+        "risk": "high",
+        "preconditions": "插件 0.1.9-beta.1，VS Code 1.134.0。使用可恢复的隔离 Linux 环境，保留原 hello.c 项目和使用 gnu-plct、generic 配置且不含系统根目录的虚拟环境，已记录缺少 bash 时的状态。",
+        "steps": [
+          "记录依赖提示或激活、构建中断后的进程、终端、环境标记及产物。",
+          "在同一隔离环境中恢复 bash 可用性，保留原项目、插件配置及虚拟环境。",
+          "重新从侧栏激活原环境并构建。",
+          "确认实际工具链、环境标记及本次生成的产物，检查是否仍有旧错误或重复进程。",
+          "清理测试产物并恢复隔离环境基线。"
+        ],
+        "expected": "依赖恢复后原环境能够正常激活并完成构建，不需要删除或重建虚拟环境。旧错误状态不再影响本次操作。",
+        "basis": "I307.B10 允许明确告知 bash 依赖，据此补充依赖恢复后的同环境复验。",
+        "actions": [],
+        "gap": "现有能力不包含恢复 bash 后的重试与残留复查。上游未明确依赖恢复步骤、Ruyi 版本及构建产物标准。",
+        "recipe": null,
+        "key": "I307/验证补齐 bash 依赖后在同一环境恢复激活和构建。"
+      },
+      {
+        "ref": "I304",
+        "sources": [
+          "I304.B2",
+          "I304.B5",
+          "I304.B7",
+          "I304.B9",
+          "I304.B15"
+        ],
+        "goal": "验证指定主分支构建搭配 Ruyi 0.55.0 时的真实下载进度。",
+        "risk": "medium",
+        "preconditions": "Ubuntu 24.04 x86_64，VS Code 1.149.0，Ruyi 0.55.0，插件 main 构建 9c1d909。使用隔离环境，已更新软件包索引并配置正确的 Ruyi 路径。目标 qemu-system-riscv-upstream 11.0.0-ruyi.20260421 未安装且无下载缓存。",
+        "steps": [
+          "打开包树，选择指定版本并确认安装。",
+          "从安装开始至结束持续观察右下角通知，记录多个真实传输时刻的已下载大小、总大小和速度。",
+          "将通知变化与同时段实际传输进度对照，区分开始提示、传输进度和结束通知。",
+          "完成后核对真实安装记录和包树状态。",
+          "在恢复相同无缓存基线后独立重复，共记录三次观察。"
+        ],
+        "expected": "实际下载期间实时显示已下载大小、总大小和下载速度，已下载大小随传输推进。最终安装记录与包树一致，安装完成提示不能替代传输期间的进度。",
+        "basis": "I304.B9 明确要求三个实时进度字段。I304.B15 提供三次复现和传输事件的观察背景，不作为固定性能阈值。",
+        "actions": [
+          "install.live",
+          "progress.compare",
+          "installed.verify"
+        ],
+        "gap": "四份外部截图未读取，构建链接已隔离。能力未明确覆盖速度字段、事件逐时对照及三次独立复验，需人工补记。上游未规定刷新间隔和数值容差，关闭状态不能证明已修复。",
+        "recipe": "progress",
+        "key": "I304/progress"
+      },
+      {
+        "ref": "I304",
+        "sources": [
+          "I304.B3",
+          "I304.B5",
+          "I304.B7",
+          "I304.B9",
+          "I304.B17",
+          "I304.B18"
+        ],
+        "goal": "独立核对插件 0.1.8 搭配 Ruyi 0.55.0 的进度对照表现。",
+        "risk": "medium",
+        "preconditions": "Ubuntu 24.04 x86_64，VS Code 1.149.0，插件 0.1.8，Ruyi 0.55.0。使用独立且相同的无缓存基线，更新索引，目标 qemu-system-riscv-upstream 11.0.0-ruyi.20260421 未安装。",
+        "steps": [
+          "确认插件及 Ruyi 版本，保持下载条件与主分支场景一致。",
+          "在包树选择指定版本并确认真实安装。",
+          "记录传输期间通知中大小及速度的变化，单独记录总量显示精度。",
+          "核对最终安装状态，将实时进度可见性作为独立对照结果。"
+        ],
+        "expected": "按照实时进度目标核对下载大小、总大小和速度是否可见并随传输更新。总量精度单独记录，不与进度可见性混为同一结论。",
+        "basis": "I304.B9 提供预期，I304.B3、I304.B17、I304.B18 确定对照版本及比较范围。",
+        "actions": [],
+        "gap": "同一 ref 的进度动作链已用于主场景，现有能力没有独立的版本切换和对照链。对应外部截图未读取，总量精度标准未给出。",
+        "recipe": null,
+        "key": "I304/独立核对插件 0.1.8 搭配 Ruyi 0.55.0 的进度对照表现。"
+      },
+      {
+        "ref": "I304",
+        "sources": [
+          "I304.B5",
+          "I304.B7",
+          "I304.B9",
+          "I304.B17",
+          "I304.B18"
+        ],
+        "goal": "独立核对主分支构建搭配较新 Ruyi 版本的实时进度。",
+        "risk": "medium",
+        "preconditions": "Ubuntu 24.04 x86_64，VS Code 1.149.0，插件 main 构建 9c1d909，Ruyi 0.56.0-alpha.20261123。使用隔离环境及相同索引条件，目标 qemu-system-riscv-upstream 11.0.0-ruyi.20260421 未安装且无缓存。",
+        "steps": [
+          "确认仅更换对照所需的 Ruyi 版本并核对插件路径配置。",
+          "选择指定包版本并确认安装。",
+          "在真实传输期间记录多个时刻的通知大小和速度。",
+          "核对实际安装状态，单独比较该版本组合与主场景的实时进度可见性。"
+        ],
+        "expected": "按照相同的实时进度目标观察已下载大小、总大小和下载速度。该组合的表现仅用于界定版本差异。",
+        "basis": "I304.B9 提供验收目标，I304.B17、I304.B18 指明较新 Ruyi 版本的对照组合和比较范围。",
+        "actions": [],
+        "gap": "同一 ref 的进度动作链已用于主场景，缺少独立的跨版本对照能力。对应外部截图及构建外链未读取，不能据此认定具体解析原因。",
+        "recipe": null,
+        "key": "I304/独立核对主分支构建搭配较新 Ruyi 版本的实时进度。"
+      },
+      {
+        "ref": "I297",
+        "sources": [
+          "I297.B2",
+          "I297.B4",
+          "I297.B6"
+        ],
+        "goal": "验证英文包树中分类行和包名行的复数数量文案。",
+        "risk": "low",
+        "preconditions": "Linux x86_64，插件 0.1.8，Ruyi 0.50.0，VS Code 显示语言为 English。准备包含多个包的分类及拥有多个版本的软件包。",
+        "steps": [
+          "打开侧栏软件包列表，展开工具链等具有多个包的分类。",
+          "核对实际包数量与分类行英文文案。",
+          "展开拥有多个版本的软件包，核对实际版本数量与包名行文案。",
+          "检查两类文案是否存在原样显示的复数占位符。"
+        ],
+        "expected": "数量大于一时，分类行使用如 14 packages 的复数形式，包名行使用如 (6 versions) 的形式。数字与实际数量一致，不出现未替换的占位符。",
+        "basis": "I297.B6 明确给出分类行与包名行复数形式。",
+        "actions": [],
+        "gap": "没有针对英文数量文案的能力，特定软件包搜索无法验证复数规则。VS Code 版本缺失，一份外部附件未读取，示例数量依赖仓库快照。",
+        "recipe": null,
+        "key": "I297/验证英文包树中分类行和包名行的复数数量文案。"
+      },
+      {
+        "ref": "I297",
+        "sources": [
+          "I297.B2",
+          "I297.B4",
+          "I297.B6"
+        ],
+        "goal": "独立验证英文包树中数量为一时的单数文案。",
+        "risk": "low",
+        "preconditions": "Linux x86_64，插件 0.1.8，Ruyi 0.50.0，VS Code 显示语言为 English。准备恰有一个包的分类及恰有一个版本的软件包。",
+        "steps": [
+          "打开侧栏软件包列表，定位实际仅含一个包的分类。",
+          "核对分类行数量及英文单数形式。",
+          "定位实际仅有一个版本的软件包，核对包名行数量、括号和英文单数形式。"
+        ],
+        "expected": "单包分类显示 1 package，单版本包名行显示 (1 version)，均不带复数后缀或未替换占位符。",
+        "basis": "I297.B6 明确规定数量为一时两种单数文案。",
+        "actions": [],
+        "gap": "缺少单数文案检查能力。VS Code 版本和可稳定提供单数样本的仓库快照未指定，一份外部附件未读取。",
+        "recipe": null,
+        "key": "I297/独立验证英文包树中数量为一时的单数文案。"
+      },
+      {
+        "ref": "I296",
+        "sources": [
+          "I296.B2",
+          "I296.B4",
+          "I296.B5"
+        ],
+        "goal": "验证命令面板对激活虚拟环境入口的隐藏或对象选择处理。",
+        "risk": "medium",
+        "preconditions": "Linux x86_64，插件 0.1.8，Ruyi 0.50.0。插件已加载，准备可用的测试虚拟环境，侧栏未选中对象。",
+        "steps": [
+          "打开命令面板，以首页入口确认插件命令正常加载。",
+          "搜索激活虚拟环境入口，记录是否可见。",
+          "若入口可见，从面板选择它并观察是否先要求选择虚拟环境。",
+          "在选择器中选择测试环境，核对实际激活对象及界面状态。"
+        ],
+        "expected": "侧栏专用入口在面板隐藏，或从面板打开时先提供有效的虚拟环境选择器，再对所选对象执行操作。不能直接出现缺少对象的参数错误。",
+        "basis": "I296.B5 明确允许隐藏或先选择对象两种行为，I296.B4 包含激活虚拟环境入口。",
+        "actions": [
+          "palette.open",
+          "palette.filter"
+        ],
+        "gap": "能力只验证激活和停用入口的隐藏情况，不能验证可见时的选择器及实际激活。停用入口不属于本 Issue 明列的检查项。VS Code 版本未提供。",
+        "recipe": "palette",
+        "key": "I296/palette"
+      },
+      {
+        "ref": "I296",
+        "sources": [
+          "I296.B2",
+          "I296.B4",
+          "I296.B5"
+        ],
+        "goal": "验证命令面板中的复制包标识入口能够正确处理缺少包版本上下文的情况。",
+        "risk": "low",
+        "preconditions": "Linux x86_64，插件 0.1.8，Ruyi 0.50.0。侧栏没有选中包版本，准备两个可区分的测试包版本及独立编辑器。",
+        "steps": [
+          "打开命令面板，搜索复制包标识入口。",
+          "若入口可见，选择该入口并检查是否先提供包版本选择器。",
+          "选择其中一个测试版本，将复制结果粘贴至独立编辑器并核对目标标识。",
+          "再次打开选择器后取消，检查剪贴板是否保持原内容。"
+        ],
+        "expected": "入口隐藏，或先选择有效包版本再复制其对应标识。未选对象时不出现参数错误，取消选择不覆盖剪贴板。",
+        "basis": "I296.B4、I296.B5 明确列出复制包标识及隐藏或先选择对象的预期。取消后保持原内容是补充检查。",
+        "actions": [],
+        "gap": "现有面板能力不覆盖复制包标识及包版本选择器。VS Code 版本和包标识的具体格式未给出。",
+        "recipe": null,
+        "key": "I296/验证命令面板中的复制包标识入口能够正确处理缺少包版本上下文的情况。"
+      },
+      {
+        "ref": "I296",
+        "sources": [
+          "I296.B2",
+          "I296.B4",
+          "I296.B5"
+        ],
+        "goal": "验证移除虚拟环境入口在没有侧栏上下文时的对象选择与删除隔离。",
+        "risk": "high",
+        "preconditions": "Linux x86_64，插件 0.1.8，Ruyi 0.50.0。使用隔离用户环境和两个可恢复的测试虚拟环境，记录目录、激活状态和列表基线，侧栏不选中任何环境。",
+        "steps": [
+          "在命令面板搜索移除虚拟环境入口。",
+          "若入口可见，选择入口并核对是否先要求选择虚拟环境。",
+          "先取消选择，复查两个环境及其目录均未改变。",
+          "重新进入并仅选择可删除的测试环境，完成界面要求的确认。",
+          "刷新列表并检查实际目录、剩余环境及激活状态，随后在同一环境重建测试对象并复查。"
+        ],
+        "expected": "入口隐藏，或在明确选择目标后才执行移除。取消时没有写入，完成移除时仅目标环境发生预期变化，其他环境保持可用，同环境可恢复测试对象。",
+        "basis": "I296.B4、I296.B5 指明移除虚拟环境入口应隐藏或先选择对象。删除隔离和恢复属于高风险补充验收。",
+        "actions": [],
+        "gap": "现有能力不覆盖移除对象、取消、实际目录及恢复。VS Code 版本、确认交互和目录保留规则未提供。",
+        "recipe": null,
+        "key": "I296/验证移除虚拟环境入口在没有侧栏上下文时的对象选择与删除隔离。"
+      },
+      {
+        "ref": "I296",
+        "sources": [
+          "I296.B2",
+          "I296.B4",
+          "I296.B5"
+        ],
+        "goal": "分别验证启用仓库、禁用仓库和设置优先级入口的对象选择及配置写入范围。",
+        "risk": "high",
+        "preconditions": "Linux x86_64，插件 0.1.8，Ruyi 0.50.0。使用独立用户配置，准备两个可区分的测试仓库，记录各自启用状态和优先级，侧栏未选中仓库。每项操作从所需的独立基线开始。",
+        "steps": [
+          "分别在命令面板搜索启用仓库、禁用仓库及设置仓库优先级入口，逐项记录可见性。",
+          "对每个可见入口检查是否先提供仓库选择器，取消一次并复核配置未改变。",
+          "分别选取状态合适的测试仓库，完成启用、禁用或优先级设置，每次仅改变一项。",
+          "每项操作后重新加载仓库配置，逐项比较目标与非目标仓库。",
+          "在同一环境恢复原状态和优先级，再核对持久化配置。"
+        ],
+        "expected": "每个入口独立满足隐藏或先选仓库再操作的要求。取消时配置不变，确认后仅目标仓库的指定属性改变，恢复后与基线一致。",
+        "basis": "I296.B4 列出三个仓库配置入口，I296.B5 明确隐藏或先选择对象的预期。写入范围与恢复为补充验收。",
+        "actions": [],
+        "gap": "没有针对上述三个入口及配置恢复的动作链。VS Code 版本、优先级范围和具体交互未给出，三个入口需分别留存结论。",
+        "recipe": null,
+        "key": "I296/分别验证启用仓库、禁用仓库和设置优先级入口的对象选择及配置写入范围。"
+      },
+      {
+        "ref": "I296",
+        "sources": [
+          "I296.B2",
+          "I296.B4",
+          "I296.B5"
+        ],
+        "goal": "验证移除仓库入口的对象选择、取消保护和同环境恢复。",
+        "risk": "high",
+        "preconditions": "Linux x86_64，插件 0.1.8，Ruyi 0.50.0。使用隔离用户配置，准备可重新添加的测试仓库及独立对照仓库，保存仓库属性与本地内容基线，侧栏未选中仓库。",
+        "steps": [
+          "打开命令面板，搜索移除仓库入口。",
+          "若入口可见，选择入口并检查是否先要求选择仓库。",
+          "取消选择并重新加载配置，核对所有仓库记录和本地内容。",
+          "重新选择测试仓库并完成移除，检查目标记录、对照仓库及本地内容。",
+          "保留同一用户环境，重新添加原测试仓库，核对标识、配置和记录数量。"
+        ],
+        "expected": "入口隐藏，或先选择目标仓库再执行移除。取消不改变配置，移除仅影响明确选择的仓库记录，不误改其他仓库。原标识可用于恢复且不产生重复记录。",
+        "basis": "I296.B4、I296.B5 明确列出移除仓库及对象选择要求。误删防护、残留和恢复为高风险补充验收。",
+        "actions": [],
+        "gap": "现有添加本地仓库能力不能验证面板移除行为。VS Code 版本、移除确认方式及本地内容保留规范未提供，需独立核对。",
+        "recipe": null,
+        "key": "I296/验证移除仓库入口的对象选择、取消保护和同环境恢复。"
+      }
+    ]
+  },
+  "routing": {
+    "format": 1,
+    "stage": "review",
+    "provider": "codex-cli",
+    "template": "v1",
+    "promptHash": "855577ea607f6ca894a709cd0799fb5d33a5b7d3fb0f2c79d3b91794140fd4cd",
+    "schemaHash": "18c0f1a265fd859a9aeccd4dca7f1cedd01036efd9d2951a97b785b06a80d644",
+    "inputBytes": 72673,
+    "executable": false,
+    "reviewRequired": true,
+    "testsExecuted": 0,
+    "client": "codex-cli 0.180.0-alpha.5.1",
+    "model": null,
+    "usage": {
+      "input_tokens": 27147,
+      "cached_input_tokens": 0,
+      "output_tokens": 3103
+    },
+    "started": "2026-12-26T01:33:02.735Z",
+    "finished": "2026-12-26T01:34:10.892Z",
+    "policy": "p3.6-v1",
+    "sourceHash": "e217cdcaeca7cc2ef2b8c8f2aeb676753f54243da2d0008af4f024d9aa983a49",
+    "routes": [
+      {
+        "id": "S001",
+        "recipe": "none",
+        "limit": "缺少指定宿主升级、重新激活及配置保留对照动作。"
+      },
+      {
+        "id": "S002",
+        "recipe": "none",
+        "limit": "静态场景，无清单、锁文件及双语文档核对动作。"
+      },
+      {
+        "id": "S003",
+        "recipe": "none",
+        "limit": "静态场景，无检查规则作用范围及模块形式核对动作。"
+      },
+      {
+        "id": "S004",
+        "recipe": "none",
+        "limit": "缺少本地化工具交互输入、保存回读及重复同步动作。"
+      },
+      {
+        "id": "S005",
+        "recipe": "none",
+        "limit": "缺少拒绝删除额外译文及保存前后资源对照动作。"
+      },
+      {
+        "id": "S006",
+        "recipe": "none",
+        "limit": "静态场景，无双语资源键、占位符及换行对照动作。"
+      },
+      {
+        "id": "S007",
+        "recipe": "none",
+        "limit": "面板动作仅检查虚拟环境激活和停用命令，未检查指定六项命令及对象选择变化。"
+      },
+      {
+        "id": "S008",
+        "recipe": "none",
+        "limit": "缺少软件包、环境和仓库对象菜单操作及取消后配置核对。"
+      },
+      {
+        "id": "S009",
+        "recipe": "board",
+        "limit": "覆盖真实开发板页面选区、右键复制及逐字粘贴对照，未明确覆盖混合语言、多行缩进、首尾空白和菜单本地化。"
+      },
+      {
+        "id": "S010",
+        "recipe": "none",
+        "limit": "模拟场景，缺少无效选区及坐标事件注入、旧菜单和剪贴板记录检查。"
+      },
+      {
+        "id": "S011",
+        "recipe": "none",
+        "limit": "模拟场景，缺少跨窗口同类消息注入及助手调用记录。"
+      },
+      {
+        "id": "S012",
+        "recipe": "none",
+        "limit": "模拟场景，缺少助手正常及异常事件分流与调用次数检查。"
+      },
+      {
+        "id": "S013",
+        "recipe": "home",
+        "limit": "覆盖首页标题右键复制及独立编辑器逐字比较，缺少双语、快捷键、空选区和纯空白选区的剪贴板保护检查。"
+      },
+      {
+        "id": "S014",
+        "recipe": "readonly",
+        "limit": "覆盖首页只读菜单限制、菜单关闭及内容不变，缺少系统剪切快捷键、多区域粘贴及剪贴板前后对照。"
+      },
+      {
+        "id": "S015",
+        "recipe": "cards",
+        "limit": "覆盖新闻卡片右键菜单及过滤开关，缺少各区域分别检查、中文含引号搜索、标题核对、清除搜索和打开正文。"
+      },
+      {
+        "id": "S016",
+        "recipe": "none",
+        "limit": "缺少新闻正文复制、语言切换后选区更新及语言栏菜单检查。"
+      },
+      {
+        "id": "S017",
+        "recipe": "readonly",
+        "limit": "仅覆盖首页选区菜单关闭及内容不变，缺少三页边缘布局、高对比度、各类关闭方式和新选区复制检查。"
+      },
+      {
+        "id": "S018",
+        "recipe": "none",
+        "limit": "模拟场景，缺少三个复制入口的写入拒绝注入、双语通知及恢复检查。"
+      },
+      {
+        "id": "S019",
+        "recipe": "none",
+        "limit": "缺少真实缓存路径核对、离线正文及语言切换动作，且无法覆盖 macOS。"
+      },
+      {
+        "id": "S020",
+        "recipe": "none",
+        "limit": "缺少两个绝对缓存目录之间切换、宿主重启及读取位置对照。"
+      },
+      {
+        "id": "S021",
+        "recipe": "none",
+        "limit": "模拟场景，缺少多平台路径语义及工作目录变化下的缓存解析检查。"
+      },
+      {
+        "id": "S022",
+        "recipe": "shell",
+        "limit": "覆盖无 Bash 且激活虚拟环境后的构建观察，缺少未激活构建对照及实际工具链来源核验。依赖提示不能替代两次产物验证。"
+      },
+      {
+        "id": "S023",
+        "recipe": "none",
+        "limit": "现有构建动作未指定直接执行型步骤、特殊路径及参数边界，无法验证两种 Shell 环境下的参数保留。"
+      },
+      {
+        "id": "S024",
+        "recipe": "none",
+        "limit": "模拟场景，缺少探测异常退出、权限异常及所有候选不可用的注入和恢复检查。"
+      },
+      {
+        "id": "S025",
+        "recipe": "none",
+        "limit": "缺少激活文件不可读条件、两类构建阻断及权限恢复重试动作。"
+      },
+      {
+        "id": "S026",
+        "recipe": "progress",
+        "limit": "覆盖真实安装、下载大小与进度通知对照及最终树状态，缺少明确的 0.55.0 原始下载器输出记录和所选版本与 CLI 清单独立核对。"
+      },
+      {
+        "id": "S027",
+        "recipe": "none",
+        "limit": "模拟场景，缺少安装、列表及构建子进程与宿主环境的隔离对照。"
+      },
+      {
+        "id": "S028",
+        "recipe": "none",
+        "limit": "模拟场景，缺少传统进度定量样本、单位变体及速度变化的逐条核算。"
+      },
+      {
+        "id": "S029",
+        "recipe": "none",
+        "limit": "模拟场景，缺少传统异常进度记录注入及后续恢复检查。"
+      },
+      {
+        "id": "S030",
+        "recipe": "none",
+        "limit": "模拟场景，缺少版本边界响应、结构化样本及可控时钟下的数值核验。"
+      },
+      {
+        "id": "S031",
+        "recipe": "none",
+        "limit": "模拟场景，缺少结构化异常数据、错误终态及后续合法记录注入。"
+      },
+      {
+        "id": "S032",
+        "recipe": "none",
+        "limit": "模拟场景，缺少多请求交错记录及独立安装进度隔离检查。"
+      },
+      {
+        "id": "S033",
+        "recipe": "none",
+        "limit": "模拟场景，缺少三类任务的版本探测异常注入、进度释放及重试检查。"
+      },
+      {
+        "id": "S034",
+        "recipe": "recover",
+        "limit": "覆盖同一 HOME 内真实取消、停写、进程退出、目录变化、CLI 与树状态、同版重试及清理。限实际传输阶段，合法保留缓存需与持续写入区分。"
+      },
+      {
+        "id": "S035",
+        "recipe": "none",
+        "limit": "模拟场景，缺少版本探测返回前取消及迟到安装启动次数检查。"
+      },
+      {
+        "id": "S036",
+        "recipe": "none",
+        "limit": "模拟场景，缺少取消与退出事件时序控制、迟到输出及终态次数检查。"
+      },
+      {
+        "id": "S037",
+        "recipe": "none",
+        "limit": "现有取消动作仅涉及单项安装，无法直接验证双包并发或排队时的定向取消与状态隔离。"
+      },
+      {
+        "id": "S038",
+        "recipe": "none",
+        "limit": "模拟场景，缺少同版快速重复请求、安装调用计数及冲突写入检查。"
+      },
+      {
+        "id": "S039",
+        "recipe": "progress",
+        "limit": "覆盖真实下载进度和安装终态，未保证持续传输超过五分钟，缺少边界计时、取消可用性及进程退出记录。"
+      },
+      {
+        "id": "S040",
+        "recipe": "none",
+        "limit": "模拟场景，缺少可控计时器及安装与解压超时策略的并行对照。"
+      },
+      {
+        "id": "S041",
+        "recipe": "none",
+        "limit": "模拟场景，缺少非零退出及无输出样本、通知未处理时进度关闭和诊断详情检查。"
+      },
+      {
+        "id": "S042",
+        "recipe": "search",
+        "limit": "覆盖真实 qemu 搜索的分类与提示观察，缺少单分类匹配条件、混合大小写及空格、全局无匹配、清除恢复和独立索引对照。"
+      },
+      {
+        "id": "S043",
+        "recipe": "none",
+        "limit": "模拟场景，缺少加载异常、真实空索引、历史缓存及恢复状态切换。"
+      },
+      {
+        "id": "S044",
+        "recipe": "none",
+        "limit": "模拟场景，缺少搜索响应乱序控制及树节点、消息和缓存一致性检查。"
+      },
+      {
+        "id": "S045",
+        "recipe": "boardTool",
+        "limit": "覆盖真实 wlink 搜索及 board-util 分类版本核对，缺少全分类数量与版本清单、分类名搜索及双语镜像分类区分。"
+      },
+      {
+        "id": "S046",
+        "recipe": "none",
+        "limit": "模拟场景，缺少双语零项、单项、多项及部分安装计数样本。"
+      },
+      {
+        "id": "S047",
+        "recipe": "none",
+        "limit": "模拟场景，缺少多次索引更新异常、通知与详情关联及恢复检查。"
+      },
+      {
+        "id": "S048",
+        "recipe": "none",
+        "limit": "缺少源码解压长路径选择器及三类目标与实际落盘对照。"
+      },
+      {
+        "id": "S049",
+        "recipe": "none",
+        "limit": "缺少解压目标选择和手动目录选择的取消、无写入及再次进入检查。"
+      },
+      {
+        "id": "S050",
+        "recipe": "none",
+        "limit": "缺少不可写目标解压、原始诊断及已有文件保护与重试检查。"
+      },
+      {
+        "id": "S051",
+        "recipe": "none",
+        "limit": "缺少安装管理选择器和状态栏的双语版本显示及自动、手动选择对照。"
+      },
+      {
+        "id": "S052",
+        "recipe": "none",
+        "limit": "模拟场景，缺少多种版本响应与安装发现、更新建议的对应检查。"
+      },
+      {
+        "id": "S053",
+        "recipe": "none",
+        "limit": "模拟场景，缺少发行数据替身、延迟更新入口及安装路径保护检查。"
+      },
+      {
+        "id": "S054",
+        "recipe": "none",
+        "limit": "模拟场景，缺少历史更新建议与不同发行响应下的缓存清理检查。"
+      },
+      {
+        "id": "S055",
+        "recipe": "none",
+        "limit": "模拟场景，缺少更新检查异常、路径切换及旧建议归属检查。"
+      },
+      {
+        "id": "S056",
+        "recipe": "none",
+        "limit": "模拟场景，缺少无安装且存在历史建议时的安装和手动定位入口检查。"
+      },
+      {
+        "id": "S057",
+        "recipe": "none",
+        "limit": "模拟场景，缺少多安装版本排序、路径切换及降级建议检查。"
+      },
+      {
+        "id": "S058",
+        "recipe": "none",
+        "limit": "模拟场景，缺少更新方式选择与执行阶段暂停、重复触发和调用计数。"
+      },
+      {
+        "id": "S059",
+        "recipe": "none",
+        "limit": "模拟场景，缺少更新取消、执行异常及通知未处理时的互斥释放检查。"
+      },
+      {
+        "id": "S060",
+        "recipe": "none",
+        "limit": "模拟场景，缺少更新后多种版本探测结果与建议缓存、通知及刷新对照。"
+      },
+      {
+        "id": "S061",
+        "recipe": "none",
+        "limit": "模拟场景，缺少更新前后检查响应乱序控制及过期建议恢复检查。"
+      },
+      {
+        "id": "S062",
+        "recipe": "none",
+        "limit": "模拟场景，缺少多个更新候选异常及双语摘要、逐项纯文本诊断核对。"
+      },
+      {
+        "id": "S063",
+        "recipe": "none",
+        "limit": "模拟场景，缺少首次安装候选全部异常及安装方式与诊断语义检查。"
+      },
+      {
+        "id": "S064",
+        "recipe": "none",
+        "limit": "模拟场景，缺少主机二进制可用性与配置特性组合过滤样本。"
+      },
+      {
+        "id": "S065",
+        "recipe": "none",
+        "limit": "模拟场景，缺少空列表和全部版本不可用时的双语终止及恢复检查。"
+      },
+      {
+        "id": "S066",
+        "recipe": "none",
+        "limit": "模拟场景，缺少配置特性不匹配与主机无工具链的诊断区分及改选检查。"
+      },
+      {
+        "id": "S067",
+        "recipe": "none",
+        "limit": "模拟场景要求同名不同版本替换及最终请求核对，现有互斥动作针对同目标不同名称工具链。"
+      },
+      {
+        "id": "S068",
+        "recipe": "none",
+        "limit": "模拟场景，缺少同名版本批量选择、取消重开、空选及事件释放检查。"
+      },
+      {
+        "id": "S069",
+        "recipe": "none",
+        "limit": "模拟场景，缺少配置查询非零退出与执行异常的详情、通知次数及恢复检查。"
+      },
+      {
+        "id": "S070",
+        "recipe": "none",
+        "limit": "模拟场景，缺少工具链查询权限或索引异常注入及诊断与空候选区分。"
+      },
+      {
+        "id": "S071",
+        "recipe": "none",
+        "limit": "模拟场景，缺少模拟器查询异常、通知未处理时创建中止及恢复检查。"
+      },
+      {
+        "id": "S072",
+        "recipe": "none",
+        "limit": "模拟场景，缺少系统根目录包查询异常、单次提示及重新选择检查。"
+      },
+      {
+        "id": "S073",
+        "recipe": "none",
+        "limit": "模拟场景，缺少创建进度上报后异常、未处理通知与独立重试检查。"
+      },
+      {
+        "id": "S074",
+        "recipe": "none",
+        "limit": "缺少真实虚拟环境创建、组件下载进度、列表发现及新环境工具链来源的连续验证。"
+      },
+      {
+        "id": "S075",
+        "recipe": "none",
+        "limit": "缺少三种相对路径深度的环境创建、发现警告及刷新重载对照。"
+      },
+      {
+        "id": "S076",
+        "recipe": "none",
+        "limit": "模拟场景，缺少多平台路径规范化、同前缀目录及跨盘符包含关系检查。"
+      },
+      {
+        "id": "S077",
+        "recipe": "none",
+        "limit": "缺少通过目录链接创建环境、真实落盘位置与自动发现行为对照。"
+      },
+      {
+        "id": "S078",
+        "recipe": "none",
+        "limit": "缺少多根工作区第二根目录创建、发现提示及重载列表检查。"
+      },
+      {
+        "id": "S079",
+        "recipe": "none",
+        "limit": "缺少外部移除环境后从失效节点清理、活动状态及其他环境完整性检查。"
+      },
+      {
+        "id": "S080",
+        "recipe": "none",
+        "limit": "缺少危险目录清理拒绝、具体限制诊断及保护文件完整性检查。"
+      },
+      {
+        "id": "S081",
+        "recipe": "none",
+        "limit": "缺少环境清理权限异常、树与磁盘一致性、权限恢复重试及其他环境保护检查。"
+      },
+      {
+        "id": "S082",
+        "recipe": "none",
+        "limit": "模拟场景，缺少清理与刷新连续异常注入、原始原因保留及刷新恢复检查。"
+      }
+    ]
+  }
+}
