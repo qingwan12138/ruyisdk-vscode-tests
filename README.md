@@ -96,6 +96,18 @@ npm run p3:plan -- --from 0.1.8 --to 0.1.9-beta.1 --provider codex-cli --catalog
 
 [取消、重复安装与升级检查的定向复验](docs/p3-6/reach.md)演示如何把受控异常带到真实 VS Code 中复现，按进程记录、界面截图和版本对照核实。`npm run p3:verify` 可只读复核指定批次，无需重新运行回归。
 
+### 按 Issue 或场景定向复验
+
+在已构建的仓库中，可以直接查看离线样例或预览本轮测试计划。以下命令不会触发 Actions。
+
+```sh
+npm run p3:board -- --sample
+npm run p3:probe -- --issue 313
+npm run p3:probe -- --case S061 --confirm
+```
+
+打开 `reports/p3-reach/sample.html` 可查看同一提交上的正式版与测试版、操作截图及原始批次。实际调度时在计划命令后加 `--execute`，中断后用 `--resume <会话编号>` 找回已有运行。当前支持已核对的 #312、#313 和 S035、S038、S061。[命令、对照结果与恢复方法](docs/p3-6/probes.md)
+
 [规划实测与漏项复核](docs/p3-2/0.1.9-beta.1/README.md) · [82 条测试设计](docs/p3-2/0.1.9-beta.1/scenarios.md) · [复现、离线核验与本地看板](docs/p3-6/README.md)
 
 ### 运行跨平台兼容性测试

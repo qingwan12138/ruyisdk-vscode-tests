@@ -1,0 +1,134 @@
+{
+  "batches": "51904586077:S038,51904595562:S038",
+  "counts": {
+    "passed": 1,
+    "failed": 1,
+    "blocked": 0,
+    "not-run": 0,
+    "script": 0,
+    "environment": 0,
+    "known-limit": 0,
+    "skipped": 0
+  },
+  "conclusions": [
+    {
+      "id": "S038",
+      "summary": "同包同版本的旧版对照只启动一次，测试版允许重复安装，确认插件回归。",
+      "runs": [
+        "51904586077",
+        "51904595562"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S038",
+      "run": "51904586077",
+      "commit": "ccfb6115fa853a39917fcfd190e58f19fb1e887d",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51904586077",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "9720753c3d9c4dbc6b05bce0e5e0ecc26a494aa17d4f8bfb7a158bdd2bc93f05",
+      "observer": "f9b069cf6a71dba760b278041ab8453871bae795bde48fd652c392f157a12986",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "failed",
+      "files": {
+        "report.json": "72e9a059b2e6a29c1b7d17402ec4738aae8c95a2c7bde2eab39dc5ae1a777b7f",
+        "raw.log": "9712cb2914b5eda703d0afd015aebf7b412cc3c0b018584a1bf078bf3b09a825",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "P3-VERIFY-S038.json.result": "6cf358e168cd8b7f60b969f0010b424751f7a2063bbd2ecb6b9b8e5224073a23",
+        "0.1.9-beta.1-P3-VERIFY-S038.png": "53ed25fb785dab0240ef3f584c2379bacd016b2f52d333b98f3dbc180518274e",
+        "S038-1-selectPackage.png": "0b57dd515e077db12033d8dfafbab69c7b50d997b9445398023ce9b90ecad11e",
+        "S038-2-observeBusy.png": "00c20555787d69141294bfaf4dbc90469f85f1a4dde010a3febbf8b21553f193",
+        "S038-3-repeatIfEnabled.png": "2d2dd51c935c0fde21f66c351a23e71fdf0e3834be8c60dd9b156744b2beb805",
+        "S038-4-observeFinish.png": "95c7fb02b991ea55522085bf9182ae3d20179af1d551ca5efa0a09d8deb0e280",
+        "S038-5-refreshAndCheck.png": "53ed25fb785dab0240ef3f584c2379bacd016b2f52d333b98f3dbc180518274e",
+        "timing.jsonl": "d3f050cd42f5a042248594edc428326242f56e00fbb2867030b5b0159375277c",
+        "calls.jsonl": "3fbc105708073ef47fe2c37abc132c8b2a110a099270690c44069514749310d9",
+        "install-1.stderr": "2ac2e0d57d2032524942ad2dbed7292b754b46a6d73c6b033196b4e39c225cd0",
+        "install-2.stderr": "a0ff7bd8b3fb359e9afc1880d829c327d1ae7e657deaddb2ea3f6b019fd23e94"
+      },
+      "faults": [
+        "版本行没有安装中状态",
+        "同版本重复进入真实安装进程",
+        "CLI 与可见安装状态未同时确认"
+      ],
+      "cause": "真实界面断言失败",
+      "pkg": "emulator/qemu-system-riscv-upstream@11.0.0-ruyi.20260421",
+      "busy": false,
+      "repeat": true,
+      "unpaused": true,
+      "exits": [
+        {
+          "child": 2987,
+          "code": 1,
+          "conflict": false
+        },
+        {
+          "child": 2995,
+          "code": 1,
+          "conflict": false
+        }
+      ],
+      "collision": {
+        "bytes": 95720659,
+        "secondDone": 1798263941617661,
+        "deleted": 1798263881098688,
+        "firstDone": 1798263880880730,
+        "checksumAttempt": 1
+      },
+      "installed": false,
+      "summary": "自然运行，启动 2 个进程，退出码按发起顺序为 1、1。先发进程报告校验失败并提示删除，后发进程报告同一缓存文件缺失"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S038",
+      "run": "51904595562",
+      "commit": "ccfb6115fa853a39917fcfd190e58f19fb1e887d",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51904595562",
+      "version": "0.1.8",
+      "sha256": "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "9720753c3d9c4dbc6b05bce0e5e0ecc26a494aa17d4f8bfb7a158bdd2bc93f05",
+      "observer": "f9b069cf6a71dba760b278041ab8453871bae795bde48fd652c392f157a12986",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "passed",
+      "files": {
+        "report.json": "8d1ac9c68ccd1a5dce8fe385898b46e5d64b5ac289060f20b31886b659145df0",
+        "raw.log": "ddee9d424ed49921309eb593802a14f0de7147abf8e2785538e4d201dc7a11be",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "P3-VERIFY-S038.json.result": "bf4e38712e2c90a64db9a4fbefc0ce68674edcfab9ac51b5882940f312d36054",
+        "0.1.8-P3-VERIFY-S038.png": "d74053ce5f4bd4a763219e7591aa9d8dba32e8af9c6c5297f8ab8f2968abd2f9",
+        "S038-1-selectPackage.png": "81736e92db37c4147aa6a861f4092b3000047f31b3f630e976aea731f9fb3222",
+        "S038-2-observeBusy.png": "0593b983be2e29526f357718342beebb78a469f6b130540f71b82f80770c2b75",
+        "S038-3-repeatIfEnabled.png": "71459c2b53172fcff2a673b059cb8284290bad2e47759cbfa6c883e03eb2f68c",
+        "S038-4-observeFinish.png": "0ac247bc84d058d0bde1b5ef31314ed1471edf0a33c29ca073d251284a48573b",
+        "S038-5-refreshAndCheck.png": "d74053ce5f4bd4a763219e7591aa9d8dba32e8af9c6c5297f8ab8f2968abd2f9",
+        "timing.jsonl": "67578f407e25b6b8a79b0c451e346f8ef3019ecc94672c31d30ae62531474bf7",
+        "calls.jsonl": "57a9ba42f852052b34a70b4224ceb04d9d4f6cd719fb6ba92a2e585445735258",
+        "install-1.stderr": "cddee4305fc1b831960dd0acd6e01a322730a725dd4129bd9f2b55ab945a056d"
+      },
+      "faults": [],
+      "cause": "真实界面通过",
+      "pkg": "emulator/qemu-system-riscv-upstream@11.0.0-ruyi.20260421",
+      "busy": true,
+      "repeat": false,
+      "unpaused": true,
+      "exits": [
+        {
+          "child": 2936,
+          "code": 0,
+          "conflict": false
+        }
+      ],
+      "installed": true,
+      "summary": "自然运行，启动 1 个进程，退出码按发起顺序为 0"
+    }
+  ]
+}

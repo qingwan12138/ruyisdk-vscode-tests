@@ -1,6 +1,6 @@
 // The board follows the existing P3 acceptance report. Both assets are
 // embedded with a CSP digest, so the resulting HTML works under file://.
-export const styles=`
+export const styles = `
 :root {
   color-scheme: light dark;
   --ink:#112e42; --muted:#486377; --line:#d9e3ea; --border:#b4c7d3;
@@ -54,6 +54,12 @@ article p{margin-top:11px}
 .visual{margin-block:10px 15px;font-size:14px}
 .visual>small{display:block;margin-top:7px}
 .pair{gap:14px;min-height:29px}
+.comparison{padding-block:5px}
+.comparison+.comparison{border-top:1px solid var(--line)}
+.comparison .row,.comparison .line{gap:4px 10px}
+.comparison .line small,.reason .blocked{padding-inline:5px;border-radius:4px}
+.comparison .row{font-size:13px}
+.risks article:only-child .comparison{display:flex;align-items:center;gap:6px 24px;flex-wrap:wrap}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:7px}
 .steps span{display:grid;text-align:center;background:var(--soft);padding:3px 0;border-radius:5px}
 .stale{color:var(--rust)}
@@ -145,80 +151,102 @@ dialog b{flex:1;font-size:14px}
 
 // This function must be closed over browser globals only. All evidence text
 // stays in escaped markup and cannot contribute to the embedded program.
-export function interactions(){
-  const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
-  const field=(id:string)=>get<HTMLInputElement|HTMLSelectElement>(id);
-  const records=[...document.querySelectorAll<HTMLDetailsElement>(".record")];
-  const fields=["case","status","role","term"].map(field);
-  function filter(){
-    const [id,status,role,term]=fields.map(el=>el.value.trim().toLowerCase());
-    let count=0;
-    for(const row of records){
-      const groups=row.dataset.group!.split(" ");
-      if(row.querySelector("button:disabled")) groups.push("missing");
-      row.hidden=!!((id && row.dataset.id!.toLowerCase()!==id) || (status && row.dataset.state!==status) || (role && !groups.includes(role)) || (term && !row.textContent!.toLowerCase().includes(term)));
-      if(!row.hidden)count++;
+export function interactions() {
+  const get = <T extends HTMLElement = HTMLElement>(id: string) =>
+    document.getElementById(id) as T;
+  const field = (id: string) => get<HTMLInputElement | HTMLSelectElement>(id);
+  const records = [...document.querySelectorAll<HTMLDetailsElement>(".record")];
+  const fields = ["case", "status", "role", "term"].map(field);
+  function filter() {
+    const [id, status, role, term] = fields.map((el) =>
+      el.value.trim().toLowerCase(),
+    );
+    let count = 0;
+    for (const row of records) {
+      const groups = row.dataset.group!.split(" ");
+      row.hidden = !!(
+        (id && row.dataset.id!.toLowerCase() !== id) ||
+        (status && row.dataset.state !== status) ||
+        (role && !groups.includes(role)) ||
+        (term && !row.textContent!.toLowerCase().includes(term))
+      );
+      if (!row.hidden) count++;
     }
-    get("count").textContent="显示 "+count+" / "+records.length+" 条";
-    get("empty").hidden=count!==0;
+    get("count").textContent = "显示 " + count + " / " + records.length + " 条";
+    get("empty").hidden = count !== 0;
   }
-  function clearFilters(){
-    for(const field of fields)field.value="";
+  function clearFilters() {
+    for (const field of fields) field.value = "";
     filter();
   }
-  fields.forEach(f=>f.addEventListener("input",filter));
-  get("reset").onclick=clearFilters;
-  for(const a of document.querySelectorAll<HTMLAnchorElement>("[data-filter]"))a.onclick=()=>{
-    clearFilters();
-    field("case").value=a.dataset.filter!;
-    filter();
-  };
-  function locate(hash:string){
-    const row=records.find(r=>"#"+r.id===hash);
-    if(!row)return;
-    if(row.hidden)clearFilters();
-    row.open=true;
-    row.scrollIntoView({block:"start"});
-    row.querySelector("summary")!.focus({preventScroll:true});
+  fields.forEach((f) => f.addEventListener("input", filter));
+  get("reset").onclick = clearFilters;
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-filter]"))
+    a.onclick = () => {
+      clearFilters();
+      field("case").value = a.dataset.filter!;
+      filter();
+    };
+  function locate(hash: string) {
+    const row = records.find((r) => "#" + r.id === hash);
+    if (!row) return;
+    if (row.hidden) clearFilters();
+    row.open = true;
+    row.scrollIntoView({ block: "start" });
+    row.querySelector("summary")!.focus({ preventScroll: true });
   }
-  for(const a of document.querySelectorAll<HTMLAnchorElement>("a.jump"))a.onclick=()=>locate(a.hash);
-  window.addEventListener("hashchange",()=>locate(location.hash));
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("a.jump"))
+    a.onclick = () => locate(a.hash);
+  window.addEventListener("hashchange", () => locate(location.hash));
   filter();
   locate(location.hash);
 
-  const dialog=document.querySelector("dialog")!;
-  const canvas=get("canvas");
-  const prev=get<HTMLButtonElement>("prev"),next=get<HTMLButtonElement>("next");
-  let active:HTMLButtonElement[]=[];
-  let at=0;
-  function display(i:number){
-    if(!active[i])return;
-    at=i;
-    const button=active[i];
-    const hash=button.dataset.picture!;
-    get("caption").textContent=button.dataset.caption+" · "+(i+1)+" / "+active.length;
-    get("fingerprint").textContent="SHA-256 "+hash;
-    const image=get<HTMLTemplateElement>("img-"+hash).content.querySelector("img")!.cloneNode() as HTMLImageElement;
-    image.alt=button.dataset.caption!;
+  const dialog = document.querySelector("dialog")!;
+  const canvas = get("canvas");
+  const prev = get<HTMLButtonElement>("prev"),
+    next = get<HTMLButtonElement>("next");
+  let active: HTMLButtonElement[] = [];
+  let at = 0;
+  function display(i: number) {
+    if (!active[i]) return;
+    at = i;
+    const button = active[i];
+    const hash = button.dataset.picture!;
+    get("caption").textContent =
+      button.dataset.caption + " · " + (i + 1) + " / " + active.length;
+    get("fingerprint").textContent = "SHA-256 " + hash;
+    const image = get<HTMLTemplateElement>("img-" + hash)
+      .content.querySelector("img")!
+      .cloneNode() as HTMLImageElement;
+    image.alt = button.dataset.caption!;
     canvas.replaceChildren(image);
     canvas.classList.remove("full");
-    get("zoom").textContent="原始大小";
-    prev.disabled=i===0;
-    next.disabled=i+1===active.length;
+    get("zoom").textContent = "原始大小";
+    prev.disabled = i === 0;
+    next.disabled = i + 1 === active.length;
   }
-  for(const button of document.querySelectorAll<HTMLButtonElement>("button[data-picture]")){
-    button.onclick=()=>{
-      active=[...button.parentElement!.querySelectorAll<HTMLButtonElement>("button[data-picture]")];
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "button[data-picture]",
+  )) {
+    button.onclick = () => {
+      active = [
+        ...button.parentElement!.querySelectorAll<HTMLButtonElement>(
+          "button[data-picture]",
+        ),
+      ];
       display(active.indexOf(button));
       dialog.showModal();
     };
   }
-  prev.onclick=()=>display(at-1);
-  next.onclick=()=>display(at+1);
-  get("zoom").onclick=()=>get("zoom").textContent=canvas.classList.toggle("full")?"适合窗口":"原始大小";
-  get("close").onclick=()=>dialog.close();
-  dialog.onkeydown=e=>{
-    if(e.key==="ArrowLeft")display(at-1);
-    if(e.key==="ArrowRight")display(at+1);
+  prev.onclick = () => display(at - 1);
+  next.onclick = () => display(at + 1);
+  get("zoom").onclick = () =>
+    (get("zoom").textContent = canvas.classList.toggle("full")
+      ? "适合窗口"
+      : "原始大小");
+  get("close").onclick = () => dialog.close();
+  dialog.onkeydown = (e) => {
+    if (e.key === "ArrowLeft") display(at - 1);
+    if (e.key === "ArrowRight") display(at + 1);
   };
 }

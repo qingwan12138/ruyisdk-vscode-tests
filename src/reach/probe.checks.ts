@@ -9,10 +9,12 @@ import {
   planFor,
   bind,
   pickRun,
+  findTicket,
   once,
   nameOf,
   accepts,
   wantsSecond,
+  waitForGroup,
   inspectPairs,
   type Request,
 } from "./probe";
@@ -128,6 +130,54 @@ test("one lost dispatch response never turns into an automatic second POST", asy
     rmSync(dir, { recursive: true, force: true });
   }
 });
+test("a fresh checkout reuses the existing remote run and never posts on an incomplete search", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "probe-reuse-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  let posts = 0;
+  const post = () => {
+    posts++;
+    return "51800000004";
+  };
+  const read = (req: Request) =>
+    findTicket(req, async (path) => {
+      assert.ok(path.includes("head_sha=" + commit));
+      assert.ok(path.includes("branch=codex%2Fbeta1-issues"));
+      return { total_count: 1, workflow_runs: [run()] };
+    });
+  assert.equal(await once(dir, q, true, post, read), "51800000001");
+  const next = ref.requests[1];
+  for (const bad of [
+    {},
+    { total_count: 1, workflow_runs: [] },
+    { total_count: 1001, workflow_runs: [] },
+    { total_count: 2, workflow_runs: [run(), run()] },
+  ])
+    await assert.rejects(
+      once(dir, next, true, post, (req) => findTicket(req, async () => bad)),
+    );
+  await assert.rejects(
+    once(dir, next, true, post, async () => {
+      throw Error("offline");
+    }),
+  );
+  assert.equal(
+    await once(dir, next, false, post, async () => "51800000002"),
+    "51800000002",
+  );
+  assert.equal(posts, 0);
+});
+test("look beyond the first page and refuse ambiguous remote dispatches", async () => {
+  const first = Array.from({ length: 100 }, (_, i) =>
+    run(ref.requests[1], 51800000100 + i),
+  );
+  const lookup = (extra: ReturnType<typeof run>[]) =>
+    findTicket(q, async (url) => ({
+      total_count: 100 + extra.length,
+      workflow_runs: url.endsWith("page=1") ? first : extra,
+    }));
+  assert.equal(await lookup([run()]), "51800000001");
+  await assert.rejects(lookup([run(), run(q, 51800000002)]));
+});
 test("a conditional independent rerun is never launched for unavailable evidence", () => {
   const conditional = plan("--case", "S061", "--confirm");
   assert.equal(conditional.length, 2);
@@ -144,6 +194,35 @@ test("a conditional independent rerun is never launched for unavailable evidence
     assert.equal(wantsSecond(conditional, s), false);
   assert.equal(wantsSecond(plan("--case", "S061"), "failed"), false);
 });
+test("a missing control retains only the available run and cannot produce a paired success", async () => {
+  for (const first of [false, true]) {
+    const saved: string[] = [];
+    const blocked = ref.requests[Number(first)];
+    const ok = ref.requests[Number(!first)];
+    const failure = Error("missing counterpart");
+    await assert.rejects(
+      waitForGroup(
+        ref.requests,
+        async (request) => {
+          if (request === blocked) throw failure;
+          return "51800000002";
+        },
+        async (request, id) => {
+          assert.equal(request, ok);
+          saved.push(id);
+        },
+      ),
+      (e) => e === failure,
+    );
+    assert.deepEqual(saved, ["51800000002"]);
+  }
+  const ids = await waitForGroup(
+    ref.requests,
+    async (request) => (request === q ? "51800000001" : "51800000002"),
+    async () => assert.fail("complete group"),
+  );
+  assert.deepEqual(ids, ["51800000001", "51800000002"]);
+});
 test("paired outputs must match the requested mode, official version, case and revision", () => {
   const rows = ref.requests.map((r, i) => ({
     run: String(51800000001 + i),
@@ -151,6 +230,12 @@ test("paired outputs must match the requested mode, official version, case and r
     id: "S038",
     version: i ? "0.1.8" : "0.1.9-beta.1",
     status: i ? "passed" : "failed",
+    program: "program",
+    observer: "observer",
+    indexRowsSha256: "index",
+    vscode: "1.149.0",
+    extester: "8.32.0",
+    ruyiDigest: "ruyi",
     unpaused: true,
     pkg: "emulator/qemu-system-riscv-upstream@11.0.0",
   }));
@@ -163,6 +248,10 @@ test("paired outputs must match the requested mode, official version, case and r
     { run: "51900000001" },
     { unpaused: false },
     { pkg: "board-util/wlink@1.2.3" },
+    { pkg: "emulator/qemu-system-riscv-upstream@11.1.0" },
+    { indexRowsSha256: "changed" },
+    { ruyiDigest: undefined },
+    { observer: "different" },
   ])
     assert.throws(() =>
       inspectPairs(ref.requests, ids, [{ ...rows[0], ...change }, rows[1]]),

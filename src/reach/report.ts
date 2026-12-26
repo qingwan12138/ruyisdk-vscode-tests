@@ -18,8 +18,13 @@ import {
 import { program } from "./plan";
 import { installRecords, requireInstallEvidence } from "./install";
 import {
-  cancellation, installation, interruption, packageUI, processTrace,
-  snapshots, timeline,
+  cancellation,
+  installation,
+  interruption,
+  packageUI,
+  processTrace,
+  snapshots,
+  timeline,
 } from "./evidence";
 
 export function batches(input: string) {
@@ -66,23 +71,36 @@ export function childWindow(a: any, trace: any[]) {
   assert.equal(exits.length, a.starts);
   for (const t of rows) {
     const exit = exits.find((e) => e.pid === t.pid);
-    assert.ok(exit && exit.at > t.at && (t !== a.gate || exit.at >= a.released.at));
+    assert.ok(
+      exit && exit.at > t.at && (t !== a.gate || exit.at >= a.released.at),
+    );
   }
   return children;
 }
-// A partially observed run stays blocked, even if the raw records prove that
-// an independent failure already occurred before the final refresh.
-export function cacheConflict(first: string, second: string, source?: {
-  distfiles: any[], root: string, requests: any[], trace: any[]
-}) {
+// The request that finishes first can be either CLI. Keep source, stderr and
+// completion timestamps in launch order, never in order of exit.
+export function cacheConflict(
+  first: string,
+  second: string,
+  source?: {
+    distfiles: any[];
+    root: string;
+    requests: any[];
+    trace: any[];
+  },
+) {
   function data(log: string) {
-    const entries = log
-      .split(/\r?\n/)
-      .filter((l) => l.startsWith("{"))
-      .map((l) => JSON.parse(l));
+    const lines = log.split(/\r?\n/);
+    const entries = lines.flatMap((l, line) =>
+      l.startsWith("{") ? [{ ...JSON.parse(l), line }] : [],
+    );
     const messages = entries
       .filter((e) => e.ty === "log-v1")
-      .map((e) => ({ at: e.t, text: e.msg.replaceAll("\n", "") as string }));
+      .map((e) => ({
+        at: e.t,
+        line: e.line,
+        text: e.msg.replaceAll("\n", "") as string,
+      }));
     const done = entries.filter(
       (e) =>
         e.ty === "downloadprogress-v1" &&
@@ -91,58 +109,100 @@ export function cacheConflict(first: string, second: string, source?: {
         e.total_bytes > 0 &&
         e.total_bytes === e.progress_bytes,
     );
-    const start = messages.find((m) => m.text.startsWith("downloading "));
+    const starts = messages.filter((m) => m.text.startsWith("downloading "));
     const requests = entries.filter((r) => r.ty === "downloadrequest-v1");
-    return { messages, done: done.length === 1 ? done[0] : null, start, requests };
+    return {
+      messages,
+      done: done.length === 1 ? done[0] : null,
+      start: starts.length === 1 ? starts[0] : undefined,
+      requests,
+      lines,
+    };
   }
   const one = data(first),
     two = data(second);
   const path = one.start?.text.split(" to ")[1];
   if (
     !path?.includes("/.cache/ruyi/distfiles/") ||
-    one.start?.text !== two.start?.text ||
-    !first.includes(
-      "FileNotFoundError: [Errno 2] No such file or directory: '" + path + "'",
-    )
+    one.start?.text !== two.start?.text
   )
     return;
-  const removal = two.messages.find(
-    (m) =>
-      m.text.startsWith(
-        "file " + path + " is corrupt: wrong sha256 checksum:",
-      ) && m.text.endsWith("; deleting"),
+  const parts = [one, two];
+  const reports = parts.flatMap((p, index) =>
+    p.messages
+      .filter(
+        (m) =>
+          m.text.startsWith(
+            "file " + path + " is corrupt: wrong sha256 checksum:",
+          ) && m.text.endsWith("; deleting"),
+      )
+      .map((m) => ({ ...m, index })),
   );
+  // Reject ambiguous ownership. A missing-file traceback is only evidence
+  // for the other request if it follows that request's completed transfer.
+  if (reports.length !== 1) return;
+  const [removal] = reports;
+  const checksum = parts[removal.index],
+    missing = parts[1 - removal.index];
+  const missingLine =
+    "FileNotFoundError: [Errno 2] No such file or directory: '" + path + "'";
   const a = one.done,
     b = two.done;
   if (
     !a ||
     !b ||
-    !removal ||
+    checksum.lines.includes(missingLine) ||
+    missing.lines.indexOf(missingLine) <= missing.done.line ||
+    removal.line <= checksum.done.line ||
     ![a.req_id, b.req_id].every((id) => typeof id === "string" && id.length) ||
-    ![a.t, b.t, removal.at, one.start?.at, two.start?.at, a.total_bytes].every(Number.isSafeInteger) ||
+    ![a.t, b.t, removal.at, one.start?.at, two.start?.at, a.total_bytes].every(
+      Number.isSafeInteger,
+    ) ||
     a.req_id === b.req_id ||
     a.total_bytes !== b.total_bytes ||
     !(
-      one.start!.at < b.t &&
-      two.start!.at < b.t &&
-      b.t < removal.at &&
-      removal.at < a.t
+      one.start!.at < checksum.done.t &&
+      two.start!.at < checksum.done.t &&
+      checksum.done.t < removal.at &&
+      removal.at < missing.done.t
     )
   )
     return;
   if (source) {
-    const file = source.distfiles.find((f) =>
-      path === source.root + "/home/.cache/ruyi/distfiles/" + f.name && f.size === a.total_bytes);
-    const hashes = /want ([0-9a-f]{64}), got ([0-9a-f]{64}); deleting$/.exec(removal.text);
-    if (!file || !hashes || hashes[1] !== file.checksums?.sha256 || hashes[1] === hashes[2]) return;
-    for (const [i, part] of [one, two].entries()) {
+    const file = source.distfiles.find(
+      (f) =>
+        path === source.root + "/home/.cache/ruyi/distfiles/" + f.name &&
+        f.size === a.total_bytes,
+    );
+    const hashes = /want ([0-9a-f]{64}), got ([0-9a-f]{64}); deleting$/.exec(
+      removal.text,
+    );
+    if (
+      !file ||
+      !hashes ||
+      hashes[1] !== file.checksums?.sha256 ||
+      hashes[1] === hashes[2]
+    )
+      return;
+    for (const [i, part] of parts.entries()) {
       const req = part.requests.filter((r) => r.req_id === part.done.req_id);
       const process = source.requests[i];
-      const exit = source.trace.find((t) => t.event === "exit" && t.pid === process.pid);
-      if (req.length !== 1 || req[0].dest_path !== path ||
-          part.start?.text !== "downloading " + req[0].url + " to " + path ||
-          !(part.start.at >= process.at * 1e6 && part.done.t < exit.at * 1e6) ||
-          (i === 1 && removal.at >= exit.at * 1e6)) return;
+      if (!process || process.n !== i + 1) return;
+      const exit = source.trace.find(
+        (t) => t.event === "exit" && t.pid === process.pid,
+      );
+      if (
+        !exit ||
+        exit.code === 0 ||
+        req.length !== 1 ||
+        part.requests.length !== 1 ||
+        req[0].dest_path !== path ||
+        part.start?.text !== "downloading " + req[0].url + " to " + path ||
+        !(part.start.line < req[0].line && req[0].line < part.done.line) ||
+        !(part.start.at >= process.at * 1e6 && part.done.t < exit.at * 1e6) ||
+        (i === removal.index && removal.at >= exit.at * 1e6)
+      )
+        return;
     }
   }
   return {
@@ -150,6 +210,8 @@ export function cacheConflict(first: string, second: string, source?: {
     secondDone: b.t,
     deleted: removal.at,
     firstDone: a.t,
+    // The archived shape already denotes a checksum error in request two.
+    ...(removal.index === 0 && { checksumAttempt: 1 as const }),
   };
 }
 function inspect(dir: string, ctx: any, id: subject) {
@@ -159,7 +221,10 @@ function inspect(dir: string, ctx: any, id: subject) {
     assert.match(name, /^[A-Za-z0-9][A-Za-z0-9._-]*$/);
     const f = join(dir, name);
     const stat = fs.lstatSync(f);
-    assert.ok(stat.isFile() && stat.size > 0 && stat.size <= 32 * 1024 * 1024, name);
+    assert.ok(
+      stat.isFile() && stat.size > 0 && stat.size <= 32 * 1024 * 1024,
+      name,
+    );
     files[name] = hash(f);
     return f;
   }
@@ -185,11 +250,19 @@ function inspect(dir: string, ctx: any, id: subject) {
   assert.equal(r.attempt, 1);
   assert.equal(r.trial, 1);
   assert.deepEqual(r.requested, {
-    version: r.version, backend: "real", "ruyi-version": r.ruyi.version, case: c.id,
+    version: r.version,
+    backend: "real",
+    "ruyi-version": r.ruyi.version,
+    case: c.id,
   });
   assert.equal(r.counts[c.status], 1);
-  assert.ok(Object.entries(r.counts).every(([s, n]) => s === c.status || n === 0));
-  assert.equal(r.exitCode, c.status === "passed" ? 0 : c.status === "failed" ? 1 : 2);
+  assert.ok(
+    Object.entries(r.counts).every(([s, n]) => s === c.status || n === 0),
+  );
+  assert.equal(
+    r.exitCode,
+    c.status === "passed" ? 0 : c.status === "failed" ? 1 : 2,
+  );
   assert.deepEqual(
     [
       r.mode,
@@ -209,10 +282,18 @@ function inspect(dir: string, ctx: any, id: subject) {
   assert.deepEqual(r.reach.ops, t.ops);
   assert.equal(r.reach.hash, sha(t.typescript));
   // Both observer versions in the reviewed corpus. The first predates natural runs.
-  const prior = "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738";
-  const current = sha(fs.readFileSync("src/reach/observe.py", "utf8").replaceAll("\r\n", "\n"));
-  assert.ok(r.reach.observer === current || (r.reach.observer === prior && !r.reach.unpaused));
-  assert.ok(r.reach.unpaused === undefined || typeof r.reach.unpaused === "boolean");
+  const prior =
+    "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738";
+  const current = sha(
+    fs.readFileSync("src/reach/observe.py", "utf8").replaceAll("\r\n", "\n"),
+  );
+  assert.ok(
+    r.reach.observer === current ||
+      (r.reach.observer === prior && !r.reach.unpaused),
+  );
+  assert.ok(
+    r.reach.unpaused === undefined || typeof r.reach.unpaused === "boolean",
+  );
   assert.ok(!r.reach.unpaused || id === "S038");
   const old = r.version === "0.1.8";
   assert.ok(old ? id === "S038" : r.version === "0.1.9-beta.1");
@@ -251,7 +332,8 @@ function inspect(dir: string, ctx: any, id: subject) {
     const raw = readJson(proof(c.id + ".json.result")) as any;
     assert.deepEqual(raw.actual, a);
     assert.equal(raw.status, c.status);
-    for (const k of ["error", "durationMs", "screenshot"]) assert.deepEqual(raw[k], c[k]);
+    for (const k of ["error", "durationMs", "screenshot"])
+      assert.deepEqual(raw[k], c[k]);
   }
   if (c.screenshot || ["passed", "failed"].includes(c.status)) {
     assert.equal(c.screenshot, r.version + "-" + c.id + ".png");
@@ -266,7 +348,9 @@ function inspect(dir: string, ctx: any, id: subject) {
     a.released?.event === "exit" &&
     c.error === "Error: 两次安装都未能完成，需复核 stderr 和下载状态";
   if (!partial && !["passed", "failed"].includes(c.status)) {
-    const cause = interruption(r, rawLog, preflight, () => JSON.parse(text(c.id + ".dom.json")));
+    const cause = interruption(r, rawLog, preflight, () =>
+      JSON.parse(text(c.id + ".dom.json")),
+    );
     return { ...common, cause, summary: cause };
   }
   assert.ok(c.screenshot);
@@ -439,23 +523,48 @@ function inspect(dir: string, ctx: any, id: subject) {
     };
   });
   if (a.installEvidence) {
-    const reconstructed = installRecords(a, trace, old, (n) => text("install-" + n + ".stderr"));
+    const reconstructed = installRecords(a, trace, old, (n) =>
+      text("install-" + n + ".stderr"),
+    );
     const { errors, ...observed } = a.installEvidence;
-    assert.deepEqual({ ...observed, errors: [] }, reconstructed.installEvidence);
+    assert.deepEqual(
+      { ...observed, errors: [] },
+      reconstructed.installEvidence,
+    );
     assert.ok(Array.isArray(errors));
     requireInstallEvidence(a);
   }
-  if (partial) {
-    assert.ok(
-      exits.every((e) => e.code !== 0) && a.afterInstall.installed === false &&
-      typeof a.afterInstall.downloaded === "boolean" && !a.afterRefresh && !a.faults,
-    );
-    const release = preflight.find((p) => p.name === name && p.category === category)
+  // A complete failed refresh and the historical blocked run use exactly
+  // the same independent checks of both transfers and the preflight index.
+  let collision: ReturnType<typeof cacheConflict>;
+  if (exits.length === 2 && exits.every((e) => e.code !== 0) && !old) {
+    const release = preflight
+      .find((p) => p.name === name && p.category === category)
       .vers.find((v: any) => v.semver === version);
-    const collision = cacheConflict(
+    collision = cacheConflict(
       text("install-1.stderr"),
       text("install-2.stderr"),
-      {distfiles: release.pm.distfiles, root: a.gate.binary.slice(0, -"/bin/ruyi".length), requests, trace},
+      {
+        distfiles: release.pm.distfiles,
+        root: a.gate.binary.slice(0, -"/bin/ruyi".length),
+        requests,
+        trace,
+      },
+    );
+  }
+  const detail =
+    collision?.checksumAttempt === 1
+      ? "。先发进程报告校验失败并提示删除，后发进程报告同一缓存文件缺失"
+      : collision
+        ? "。同一缓存文件校验失败后删除，随后报缺失"
+        : "";
+  if (partial) {
+    assert.ok(
+      exits.every((e) => e.code !== 0) &&
+        a.afterInstall.installed === false &&
+        typeof a.afterInstall.downloaded === "boolean" &&
+        !a.afterRefresh &&
+        !a.faults,
     );
     return {
       ...checked,
@@ -465,9 +574,7 @@ function inspect(dir: string, ctx: any, id: subject) {
       repeat: a.repeatAvailable,
       unpaused: true,
       collision,
-      summary:
-        "自然并发双进程均失败，终态未判定" +
-        (collision ? "。同一缓存文件校验失败后删除，随后报缺失" : ""),
+      summary: "自然并发双进程均失败，终态未判定" + detail,
     };
   }
   return {
@@ -477,6 +584,7 @@ function inspect(dir: string, ctx: any, id: subject) {
     repeat: a.repeatAvailable,
     unpaused: !!a.unpaused,
     exits,
+    ...(collision && { collision }),
     installed: a.finish,
     summary:
       (a.unpaused ? "自然运行" : "暂停首次进程") +
@@ -484,32 +592,16 @@ function inspect(dir: string, ctx: any, id: subject) {
       children.length +
       " 个进程，退出码按发起顺序为 " +
       exits.map((e) => e.code).join("、") +
-      (exits.some((e) => e.conflict) ? "，发生同目录写入冲突" : ""),
+      (exits.some((e) => e.conflict) ? "，发生同目录写入冲突" : "") +
+      detail,
   };
 }
 // Only consume rows checked against screenshots, process records and restored contracts above.
 // No finding is evidence of a pass by itself.
-export function findings(rows: Record<string, any>[]) {
-  const confirmed: { id: subject; summary: string; runs: string[] }[] = [];
-  const beta = (id: subject) =>
-    rows.filter(
-      (r) =>
-        r.id === id && r.version === "0.1.9-beta.1" && r.status === "failed",
-    );
-  const direct = beta("S035").filter(
-    (r) =>
-      r.direct &&
-      r.late.some(
-        (t: number) => r.real.includes(t) && r.releaseAt <= t && t < r.retryAt,
-      ),
-  );
-  if (direct.length)
-    confirmed.push({
-      id: "S035",
-      summary: "取消后仍启动官方安装进程，已在延迟版本响应的真实插件路径复现。",
-      runs: direct.map((r) => r.run),
-    });
-  const pairs = rows
+export function duplicatePairs(
+  rows: Record<string, any>[],
+): { beta: string; control: string }[] {
+  return rows
     .filter(
       (r) =>
         r.id === "S038" &&
@@ -520,7 +612,7 @@ export function findings(rows: Record<string, any>[]) {
         r.exits?.length === 2,
     )
     .flatMap((b) => {
-      const older = rows.find(
+      const matches = rows.filter(
         (o) =>
           o.id === b.id &&
           o.run !== b.run &&
@@ -541,8 +633,37 @@ export function findings(rows: Record<string, any>[]) {
             "indexRowsSha256",
           ].every((k) => o[k] != null && o[k] === b[k]),
       );
-      return older ? [b.run, older.run] : [];
+      // Never let an older equivalent run hide the control dispatched alongside this sample.
+      const older =
+        matches.find((o) => b.commit && o.commit === b.commit) ?? matches[0];
+      return older ? [{ beta: b.run, control: older.run }] : [];
     });
+}
+
+export function findings(rows: Record<string, any>[]) {
+  const confirmed: { id: subject; summary: string; runs: string[] }[] = [];
+  const beta = (id: subject) =>
+    rows.filter(
+      (r) =>
+        r.id === id && r.version === "0.1.9-beta.1" && r.status === "failed",
+    );
+  const direct = beta("S035").filter(
+    (r) =>
+      r.direct &&
+      r.late.some(
+        (t: number) => r.real.includes(t) && r.releaseAt <= t && t < r.retryAt,
+      ),
+  );
+  if (direct.length)
+    confirmed.push({
+      id: "S035",
+      summary: "取消后仍启动官方安装进程，已在延迟版本响应的真实插件路径复现。",
+      runs: direct.map((r) => r.run),
+    });
+  const pairs = duplicatePairs(rows).flatMap(({ beta, control }) => [
+    beta,
+    control,
+  ]);
   if (pairs.length)
     confirmed.push({
       id: "S038",
@@ -568,20 +689,70 @@ export async function verifyBatches(
   requested: string,
   offline: boolean,
   out = join("reports", "p3-reach"),
+  validateSelection?: (rows: ReturnType<typeof inspect>[]) => void,
 ) {
   const rows: ReturnType<typeof inspect>[] = [];
+  // Recompute the judgment from raw evidence. Only the file digests and
+  // identities, never the verdicts, are taken from the reviewed archive.
+  const archived = ["verified.json", "probe.json"].flatMap(
+    (file) =>
+      (
+        readJson(join("docs", "p3-6", "reach", file)) as {
+          rows: {
+            run: string;
+            id: string;
+            commit: string;
+            files: Record<string, string>;
+          }[];
+        }
+      ).rows,
+  );
   for (const { run, cases } of batches(requested)) {
+    const folder = join("reports", "p3-actions", run);
+    for (const dir of ["reports", join("reports", "p3-actions"), folder])
+      if (offline || fs.existsSync(dir))
+        assert.ok(fs.lstatSync(dir).isDirectory(), "批次目录无效");
+    const meta = join(folder, "context.json");
+    if (offline || fs.existsSync(meta))
+      assert.ok(fs.lstatSync(meta).isFile(), "批次上下文无效");
     const { ctx, fetch } = await fetchRun(run, "p3-replay", offline);
     for (const id of cases) {
       const name = "p3-verify-" + id;
       await fetch(name);
-      const base = join("reports", "p3-actions", run, name);
+      const base = join(folder, name);
+      assert.ok(fs.lstatSync(base).isDirectory(), "附件目录无效");
       const dirs = fs.readdirSync(base).filter((d) => /^p1-ui-[\w-]+$/.test(d));
       assert.equal(dirs.length, 1);
       console.log("复核", run, id);
-      rows.push(inspect(join(base, dirs[0]), ctx, id));
+      try {
+        const row = inspect(join(base, dirs[0]), ctx, id);
+        const prior = archived.find((r) => r.run === run && r.id === id);
+        if (prior) {
+          assert.equal(prior.commit, ctx.commit);
+          for (const [file, digest] of Object.entries(prior.files))
+            assert.equal(row.files[file], digest, "归档哈希不符");
+        }
+        rows.push(row);
+      } catch (e) {
+        // Assertion diffs may contain complete DOM, command lines or logs.
+        const source =
+          e instanceof Error &&
+          e.stack
+            ?.split("\n")
+            .find((s) =>
+              /^\s+at .*[/\\]reach[/\\](?:report|evidence|judge)\.js:\d+/.test(
+                s,
+              ),
+            );
+        const line =
+          source && source.match(/(?:report|evidence|judge)\.js:\d+/)?.[0];
+        throw Error(
+          "复验证据不完整或不一致 " + run + " " + id + (line ? " " + line : ""),
+        );
+      }
     }
   }
+  validateSelection?.(rows);
   fs.mkdirSync(out, { recursive: true });
   const counts = Object.fromEntries(
     [
@@ -605,7 +776,7 @@ export async function verifyBatches(
   fs.writeFileSync(
     join(out, "verified.md"),
     [
-      "# S035、S038、S061 真实界面复验",
+      "# " + [...new Set(rows.map((r) => r.id))].join("、") + " 真实界面复验",
       "",
       "按运行次数统计，包含未判定记录和旧版对照。初次失败独立保留。",
       "",

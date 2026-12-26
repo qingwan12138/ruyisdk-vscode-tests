@@ -1,6 +1,6 @@
 # 从版本差异到可复核的 P3 测试
 
-[项目首页](../../README.md) · [规划入口](../p3-2.md) · [实测结果与缺口](../p3-final.md) · [S042 补丁、截图及六次执行](author/README.md) · [S035、S038、S061 复验](reach.md)
+[项目首页](../../README.md) · [规划入口](../p3-2.md) · [实测结果与缺口](../p3-final.md) · [S042 补丁、截图及六次执行](author/README.md) · [S035、S038、S061 复验](reach.md) · [按 Issue 验证与同条件对照](probes.md)
 
 以下示例针对开发分支 `codex/beta1-issues`，插件从 `0.1.8` 升级到 `0.1.9-beta.1`。在仓库根目录运行。只想看结果时直接打开上述证据即可，无需运行模型或重新调度 Actions。
 
@@ -8,6 +8,7 @@
 |---|---|---|
 |核对已审核的规划和样本|`p3:bundle --verify`、`p3:expand --verify`|否|
 |读新版变更或已筛选的 Issue|`p3:discover`、`issues`、`p3:plan`、`p3:bundle`|只读上游。显式启用模型会向 Codex 服务发送筛选后的文本|
+|按 Issue 或用例复验|`p3:probe` 预览，`p3:board -- --sample` 离线查看对照|只在 `p3:probe` 明确指定 `--execute` 时调度，恢复已有任务可只读|
 |复测特定动作或事件|`p3-replay.yml` 的 `scope`、`refs`、`limit`|调度测试仓库的 Actions|
 |复现生成补丁和受限修复|`p3:author` 默认只做预检|只有显式执行才推送隔离分支、调度和下载|
 |审核、核验、查看看板|`p3:review`、`p3:archive`、`p3:accept`|审核记录和报告留在本地，未缓存的证据需要下载|

@@ -319,7 +319,7 @@ test("S038 cache removal requires ordered records of two complete transfers to t
     assert.equal(cacheConflict(first, bad), undefined);
 });
 
-import { findings } from "./report";
+import { duplicatePairs, findings } from "./report";
 test("attribution never promotes launcher-only, unmatched controls or a single update observation", () => {
   const base = {
     version: "0.1.9-beta.1",
@@ -360,6 +360,15 @@ test("attribution never promotes launcher-only, unmatched controls or a single u
     exits: [{ code: 0 }],
   };
   const scan = { ...base, id: "S061", offers: [true, false, true, false] };
+  const sameCommit = { ...old, commit: "new", run: "4" };
+  const paired = { ...repeat, commit: "new" };
+  assert.deepEqual(duplicatePairs([old, paired, sameCommit]), [
+    { beta: "1", control: "4" },
+  ]);
+  assert.deepEqual(
+    duplicatePairs([old, paired, { ...sameCommit, indexRowsSha256: "other" }]),
+    [{ beta: "1", control: "2" }],
+  );
   assert.deepEqual(
     findings([
       { ...cancel, direct: false },
