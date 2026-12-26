@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
+import {
+  comparisonIdentity,
+  prepareComparison,
+  profile,
+} from "./author/comparison";
 import { mirrorURL } from "./iscas";
 import { Blocked } from "./results";
 import { Tools, metadata, hash, tag } from "./target";
@@ -128,8 +133,14 @@ export function backend(t: Tools, report: any, version: string) {
     const actual = run(binary, ["--version"]).stdout.trim();
     report.ruyi.actual = actual;
     assert.ok(actual.split(/\s+/).includes(version), "Ruyi CLI 版本不匹配");
+    const authorIndex =
+      process.env.P3_AUTHORED === "1"
+        ? profile.parse(process.env.P3_INDEX)
+        : undefined;
+    if (authorIndex) prepareComparison(t, authorIndex);
     run(binary, ["telemetry", "optout"]);
     run(binary, ["update"]);
+    if (authorIndex) report.packageIndex = comparisonIdentity(t, authorIndex);
     run(binary, ["--porcelain", "repo", "list"], dir, false);
     // Preserve stdout/stderr and exit status. Only the extension receives this path.
     fs.writeFileSync(

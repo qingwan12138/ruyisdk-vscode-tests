@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { z } from "zod";
 import { compileSource, filename, header } from "./guard";
+import { profile } from "./comparison";
 import { scenarioId } from "./judge";
 import { hash } from "../target";
 import { save } from "../planner/run";
@@ -14,6 +15,7 @@ export const spec = z.strictObject({
   source: digest,
   business: digest,
   assertions: digest,
+  index: profile,
   lane: z.enum(["original", "drill"]),
   reason: z.enum(["first", "repair", "repeat", "retry"]),
   round: z.int().min(0).max(3),
@@ -113,6 +115,7 @@ function main() {
       env: {
         ...clean,
         P3_AUTHORED: "1",
+        P3_INDEX: input.index,
         P1_RELEASE_CACHE: "1",
         P3_JS_HASH: js,
         P3_SOURCE: input.source,

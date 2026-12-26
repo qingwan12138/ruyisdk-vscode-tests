@@ -5,6 +5,7 @@ import { z } from "zod";
 import { readJson } from "../planner/input";
 import { hash } from "../target";
 import { spec, type Spec } from "./entry";
+import { editorOnly, indexRevisions } from "./comparison";
 import { scenarioId, judge, stages } from "./judge";
 import { checkSource, header, locators } from "./guard";
 import { stable, beta, host } from "../explore/protocol";
@@ -108,8 +109,14 @@ export function inspect(
   assert.equal(c.id, scenarioId);
   const status =
     c.status === "not-run" ? (r.failureKind ?? "not-run") : c.status;
+  let editor = false;
   const error = String(c.error ?? r.error ?? "").slice(0, 320);
   if (status === "passed" || status === "failed" || a.locatorFailure) {
+    assert.equal(r.packageIndex.mode, s.index);
+    assert.match(r.packageIndex.revision, /^[a-f0-9]{40}$/);
+    assert.equal(a.indexRevision, r.packageIndex.revision);
+    if (s.index !== "live")
+      assert.equal(a.indexRevision, indexRevisions[s.index]);
     assert.equal(r.platform, "linux");
     assert.equal(r.arch, "x64");
     assert.equal(r.vscode, host);
@@ -174,6 +181,12 @@ export function inspect(
         index,
         all.filter((row) => row.category !== "source"),
       );
+      editor =
+        status === "failed" &&
+        error.includes("start 缺少真实分类") &&
+        editorOnly(index, a.observed, [
+          ...new Set(index.map((row) => row.category)),
+        ]);
       if (status === "passed") {
         judge(index, a.observed);
         assert.ok(a.judged && a.assertions.every((x: any) => x.matches));
@@ -190,6 +203,12 @@ export function inspect(
     run,
     commit: s.commit,
     source: s.source,
+    index: s.index,
+    revision: r.packageIndex?.revision as string | undefined,
+    passed: Number(
+      a.assertions?.filter((x: any) => x.matches === true).length ?? 0,
+    ),
+    editor,
     assertions: s.assertions,
     lane: s.lane,
     round: s.round,

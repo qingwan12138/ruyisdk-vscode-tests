@@ -209,3 +209,56 @@ test("Packages queries the full index explicitly, archives source and never drop
     readPackageIndex(() => [...rows, { ...rows[0], name: null }]),
   );
 });
+
+import {
+  editorOnly,
+  indexRevisions,
+  controlAfter,
+  matchReports,
+} from "./comparison";
+test("a separate index comparison needs exactly the same confirmed editor discrepancy and may never count as live", () => {
+  const row = { category: "editor", name: "ruyisdk-ide" };
+  const labels = ["emulator", "extra"];
+  const a = { start: { roots: labels }, restored: { roots: labels } };
+  assert.equal(editorOnly([row], a, [...labels, "editor"]), true);
+  assert.equal(editorOnly([row], a, [...labels, "editor", "new"]), false);
+  assert.equal(editorOnly([], a, [...labels, "editor"]), false);
+  const r = {
+    index: "live",
+    lane: "original",
+    status: "failed",
+    editor: true,
+    commit: "same",
+    run: "2",
+    revision: "same",
+    passed: 13,
+    assertionCount: 13,
+  };
+  assert.equal(controlAfter([r]), null);
+  assert.equal(controlAfter([r, r]), null);
+  assert.equal(controlAfter([{ ...r, run: "1" }, r]), "editor-added");
+  assert.equal(controlAfter([{ ...r, run: "1", passed: 12 }, r]), null);
+  assert.equal(
+    controlAfter([
+      { ...r, run: "1" },
+      { ...r, index: "editor-added" },
+    ]),
+    "before-editor",
+  );
+  assert.equal(
+    controlAfter([{ ...r, index: "before-editor", lane: "drill" }]),
+    null,
+  );
+  assert.equal(Object.keys(indexRevisions).length, 2);
+  assert.deepEqual(
+    matchReports(
+      [
+        { number: 272, body: "board-util/wlink" },
+        { number: 800, body: "missing editor/ruyisdk-ide" },
+        { number: 900, pull_request: {}, body: "editor/ruyisdk-ide" },
+      ],
+      true,
+    ),
+    [800],
+  );
+});

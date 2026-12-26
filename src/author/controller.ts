@@ -10,6 +10,7 @@ import { save } from "../planner/run";
 import { authorRequest, generateCode, repairRequest } from "./model";
 import { compileSource, filename, freeze, header, induce } from "./guard";
 import { inspect, decide, ensureRun, repository } from "./evidence";
+import { controlAfter, matchReports } from "./comparison";
 import { spec, type Spec } from "./entry";
 const root = "reports/p3-author";
 const upstream = "ruyisdk/ruyisdk-vscode-extension";
@@ -107,6 +108,7 @@ function propose(
 }
 type Action = {
   code: string;
+  index: Spec["index"];
   lane: Spec["lane"];
   round: number;
   reason: Spec["reason"];
@@ -202,20 +204,64 @@ async function triage(folder: string, s: Progress) {
       "repos/" + upstream + "/issues?state=all&per_page=100",
     ),
   ).flat();
-  const similar = data
-    .filter(
-      (row: any) =>
-        !row.pull_request &&
-        /搜索|search|qemu/i.test(row.title + " " + row.body),
-    )
-    .map((row: any) => row.number);
+  const editor = first.editor && repeat.editor;
+  const similar = matchReports(data, editor);
   save(join(folder, "issue-review.json"), {
     first: first.run,
     repeat: repeat.run,
     similar,
+    editor,
+    distinctHistorical: editor ? [272] : [],
     published: false,
     reviewRequired: true,
   });
+  if (!similar.length && editor) {
+    fs.writeFileSync(
+      join(folder, "draft.md"),
+      [
+        "# [Bug] RuyiSDK Packages 缺少真实索引中的 editor/ruyisdk-ide",
+        "## 问题描述",
+        "命令行已列出 editor/ruyisdk-ide，VS Code 的软件包侧栏缺少 editor 分类。首次加载和清除搜索后均可观察到。",
+        "## 测试环境",
+        "Ubuntu 24.04 x64，VS Code 1.149.0，插件 0.1.9-beta.1，Ruyi 0.55.0，packages-index " +
+          first.revision +
+          "。",
+        "## 复现步骤",
+        "1. 在独立环境中更新索引并执行 `ruyi --porcelain list --name-contains ruyisdk-ide`，确认存在 editor 下的包。\n2. 打开 RuyiSDK Packages，记录完整分类。\n3. 搜索 QeMu，换为无结果的关键词，清除搜索后再次查看分类。",
+        "## 预期结果",
+        "可在侧栏看到真实索引的二进制软件包分类，包括 editor。",
+        "## 实际结果",
+        first.summary.observed.start.roots.join("、") +
+          "。执行清除后仍缺 editor。",
+        "## 对照测试与初步分析",
+        "两次独立启动均复现。#272 是 board-util/wlink，本次该分类正常。请维护者确认 editor 分类的支持范围。",
+        "[类别定义](https://github.com/" +
+          upstream +
+          "/blob/0.1.9-beta.1/src/ruyi/index.ts#L59-L67) · [包解析](https://github.com/" +
+          upstream +
+          "/blob/0.1.9-beta.1/src/packages/package.service.ts#L135-L141)",
+        "## 测试截图",
+        "![初始分类](artifacts/" +
+          repeat.folder +
+          "/start.png)\n\n![清除搜索](artifacts/" +
+          repeat.folder +
+          "/restored.png)",
+        [first, repeat]
+          .map(
+            (x) =>
+              "[Actions " +
+              x.run +
+              "](https://github.com/" +
+              repository +
+              "/actions/runs/" +
+              x.run +
+              ")",
+          )
+          .join(" · "),
+      ].join("\n\n"),
+    );
+    return;
+  }
   if (!similar.length)
     fs.writeFileSync(
       join(folder, "draft.md"),
@@ -295,6 +341,7 @@ async function main() {
         branch: "codex/p3-s042-" + base.slice(0, 12),
         action: {
           code,
+          index: "live",
           lane: "original",
           round: 0,
           reason: "first",
@@ -317,7 +364,7 @@ async function main() {
     for (; state.position < 12;) {
       const a = state.action,
         n = state.position;
-      const label = [a.lane, a.round, a.reason].join("-");
+      const label = [a.index, a.lane, a.round, a.reason].join("-");
       assert.ok(
         ["original", "drill"].includes(a.lane) &&
           ["first", "repeat", "repair", "retry"].includes(a.reason) &&
@@ -336,15 +383,18 @@ async function main() {
       assert.equal(audit.businessHash, reference.businessHash);
       assert.equal(audit.assertionHash, reference.assertionHash);
       if (!state.pending) {
-        const commit = ["first", "repair"].includes(a.reason)
-          ? propose(state.parent, base, folder, a.code, label)
-          : state.parent;
+        const commit =
+          a.reason === "repair" ||
+          (a.reason === "first" && (a.index === "live" || a.lane === "drill"))
+            ? propose(state.parent, base, folder, a.code, label)
+            : state.parent;
         state.pending = spec.parse({
           base,
           commit,
           source: audit.codeHash,
           business: audit.businessHash,
           assertions: audit.assertionHash,
+          index: a.index,
           lane: a.lane,
           round: a.round,
           reason: a.reason,
@@ -353,6 +403,7 @@ async function main() {
       }
       const s = spec.parse(state.pending);
       assert.equal(s.base, base);
+      assert.equal(s.index, a.index);
       assert.equal(s.source, audit.codeHash);
       assert.equal(
         git("diff", "--name-only", "--no-renames", base, s.commit),
@@ -405,11 +456,31 @@ async function main() {
       const result = await monitor(id, s, state.branch);
       const evidence = await download(folder, id);
       const observation = inspect(evidence, s, state.branch, id, result);
-      const next = decide(observation, a.round, a.lane, a.retried, a.repeated);
-      save(join(folder, "verdict.json"), { ...observation, next });
-      log(label + " · " + observation.status + " → " + next);
       state.results.push(observation);
-      if (next === "repair") {
+      const comparison = controlAfter(state.results);
+      const next = comparison
+        ? "compare"
+        : decide(observation, a.round, a.lane, a.retried, a.repeated);
+      save(join(folder, "verdict.json"), { ...observation, next, comparison });
+      log(
+        label +
+          " · " +
+          observation.status +
+          " → " +
+          next +
+          " " +
+          (comparison ?? ""),
+      );
+      if (comparison) {
+        if (a.index === "live") await triage(folder, state);
+        state.action = {
+          ...a,
+          index: comparison,
+          reason: "first",
+          repeated: false,
+          retried: false,
+        };
+      } else if (next === "repair") {
         const req = repairRequest({
           ...observation.locator!,
           source: a.code,
@@ -439,8 +510,13 @@ async function main() {
       else if (next === "repeat")
         state.action = { ...a, repeated: true, reason: "repeat" };
       else {
-        if (a.lane === "original") await triage(folder, state);
-        state.stop = next;
+        if (a.lane === "original" && a.index === "live")
+          await triage(folder, state);
+        state.stop =
+          next === "done" &&
+          state.results.some((x) => x.index === "live" && x.status === "failed")
+            ? "findings"
+            : next;
       }
       state.position++;
       state.parent = s.commit;
@@ -449,7 +525,7 @@ async function main() {
       delete state.requested;
       save(file, state);
       if (state.stop) {
-        if (next !== "done") process.exitCode = 1;
+        if (state.stop !== "done") process.exitCode = 1;
         return;
       }
     }

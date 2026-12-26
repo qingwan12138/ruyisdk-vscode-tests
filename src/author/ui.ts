@@ -9,6 +9,7 @@ import { expected, judge, matchText, type Stage } from "./judge";
 import { drive, type Assertion } from "./sandbox";
 import type { SearchView } from "./contract";
 import { checkSource, filename, header } from "./guard";
+import { execFileSync } from "node:child_process";
 import { hash } from "../target";
 const quick = ".quick-input-widget";
 export async function authored(a: any) {
@@ -23,7 +24,20 @@ export async function authored(a: any) {
     hash(compiled) !== process.env.P3_JS_HASH
   )
     throw Error("候选或编译结果变化");
+  const revision = () =>
+    execFileSync(
+      "git",
+      [
+        "-C",
+        join(process.env.XDG_CACHE_HOME!, "ruyi", "repos", "ruyisdk"),
+        "rev-parse",
+        "HEAD",
+      ],
+      { encoding: "utf8", timeout: 8000 },
+    ).trim();
+  a.indexRevision = revision();
   const { raw, packages: index } = readPackageIndex(query);
+  assert.equal(a.indexRevision, revision(), "测试期间软件源提交发生变化");
   fs.writeFileSync(
     join(cfg.out, "cli-index.json"),
     JSON.stringify(raw, null, 2),
@@ -162,6 +176,7 @@ export async function authored(a: any) {
     );
     if (!a.messages?.length && states.match?.message)
       throw Error("未取得可核验的异步搜索消息");
+    assert.equal(a.indexRevision, revision(), "测试期间软件源提交发生变化");
     judge(index, states);
     if (!assertions.every((x) => x.matches))
       throw Error("独立业务判定通过但模型断言不一致，保留脚本错误供审核");
