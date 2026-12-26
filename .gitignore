@@ -1,4 +1,5 @@
 node_modules/
+tools/source-check/.trial-*/
 .cache/
 .vscode-test/
 reports/

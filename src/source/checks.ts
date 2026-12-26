@@ -1,0 +1,133 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  i18nDefects,
+  decline,
+  finiteProgress,
+  judgeRelease,
+} from "./contracts";
+
+test("translation audit reports key drift, missing placeholders, repetitions and broken line counts", () => {
+  const en = { "x {0} {0}\n": "x {0} {0}\n" };
+  assert.deepEqual(i18nDefects(en, { "x {0} {0}\n": "译 {0} {0}\n" }), []);
+  for (const invalid of [
+    {},
+    { "x {0} {0}\n": "译 {0} {1}\n" },
+    { "x {0} {0}\n": "译 {0} {0}" },
+    { extra: "x" },
+  ] as Record<string, string>[])
+    assert.ok(i18nDefects(en, invalid).length);
+  assert.doesNotThrow(() =>
+    decline(
+      { extra: "keep", existing: "same" },
+      { extra: "keep", existing: "same", added: "new" },
+      "added",
+      "new",
+    ),
+  );
+  assert.throws(() =>
+    decline(
+      { extra: "keep", existing: "same" },
+      { existing: "same", added: "new" },
+      "added",
+      "new",
+    ),
+  );
+});
+test("progress guard does not accept malformed time, overflow, early completion, regressions or unknown total", () => {
+  finiteProgress({
+    message: "Downloaded 10 MiB (3s remaining)",
+    current: 50,
+    previous: 25,
+    complete: false,
+  });
+  for (const x of [
+    { current: 20 },
+    { current: 100 },
+    { current: 101, complete: true },
+    { current: NaN },
+    { message: "Infinityh NaNm NaNs remaining" },
+    { message: "-2s remaining" },
+    { message: "NaN B" },
+  ])
+    assert.throws(() =>
+      finiteProgress({
+        message: "test",
+        current: 50,
+        previous: 25,
+        complete: false,
+        ...x,
+      }),
+    );
+});
+test("version contract cannot pass with only one matching copy of a manifest", () => {
+  const a = {
+    version: "0.1.9-beta.1",
+    engines: { node: ">=22.12.0", vscode: "^1.88.0" },
+    devDependencies: { "@vscode/test-electron": "^3.1.0" },
+  };
+  const lock = {
+    version: a.version,
+    packages: {
+      "": a,
+      "node_modules/@vscode/test-electron": { version: "3.1.0" },
+    },
+  };
+  judgeRelease(a, lock);
+  assert.throws(() => judgeRelease(a, { ...lock, version: "0.1.8" }));
+  assert.throws(() =>
+    judgeRelease(a, {
+      ...lock,
+      packages: { ...lock.packages, "": { ...a, version: "0.1.8" } },
+    }),
+  );
+});
+
+import { event } from "./fixtures";
+import { expected, missing } from "./run";
+import { record, Trial } from "./records";
+import { source } from "./reference";
+test("source runs distinguish assertion, unavailable host, missing evidence, script and duplicate variants", async () => {
+  const probe = (f: () => void) => record("S005", "probe", "tool", f);
+  assert.equal((await probe(() => assert.fail("failed"))).status, "fail");
+  assert.equal(
+    (
+      await probe(() => {
+        throw Error("ENOENT");
+      })
+    ).status,
+    "environment",
+  );
+  assert.equal(
+    (
+      await probe(() => {
+        throw Error("bad selector");
+      })
+    ).status,
+    "script",
+  );
+  assert.equal((await probe(() => {})).status, "insufficient");
+  const all = Object.entries(expected).flatMap(([id, n]) =>
+    Array.from({ length: n }, (_, i) => ({ id, variant: String(i) }) as Trial),
+  );
+  assert.deepEqual(missing(all), []);
+  assert.deepEqual(missing(all.slice(1)), ["S002"]);
+  all.at(-1)!.variant = all.at(-2)!.variant;
+  assert.deepEqual(missing(all), ["S032"]);
+  assert.throws(() => source("../unsafe.js"));
+});
+test("download samples preserve the Ruyi protocol and never manufacture success on an error", () => {
+  const incomplete = JSON.parse(event(4, null)),
+    failed = JSON.parse(event(4, 4, 2, "aborted")),
+    done = JSON.parse(event(4, 4, 2));
+  assert.equal(incomplete.total_bytes, null);
+  assert.equal(incomplete.done, false);
+  assert.equal(failed.done, false);
+  assert.equal(failed.error, "aborted");
+  assert.equal(done.done, true);
+  assert.ok(
+    failed.req_id &&
+      failed.req_id === done.req_id &&
+      done.req_id !== incomplete.req_id,
+  );
+});

@@ -1,0 +1,13 @@
+{
+  "name": "ruyisdk-isolated-source-check",
+  "private": true,
+  "description": "Version-pinned translation export tool for temporary upstream test inputs",
+  "overrides": {
+    "glob": "15.0.14",
+    "node-html-parser": "9.0.23"
+  },
+  "dependencies": {
+    "@vscode/l10n": "0.0.18",
+    "@vscode/l10n-dev": "0.0.35"
+  }
+}
