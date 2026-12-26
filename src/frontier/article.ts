@@ -190,14 +190,60 @@ export async function articleUI(a: any) {
     a.first.menu = await readMenu(a.first);
     await shot("first-menu");
     a.stage = "cancel";
+    for (const layer of layers) {
+      await enter(layer);
+      await d.executeScript(() => {
+        (window as any).__p3esc = [];
+        window.addEventListener(
+          "keydown",
+          (e) => {
+            if (e.key === "Escape")
+              (window as any).__p3esc.push({
+                trusted: e.isTrusted,
+                focus: document.hasFocus(),
+                at: Date.now(),
+              });
+          },
+          { capture: true, passive: true },
+        );
+      });
+    }
     await d.actions().sendKeys(Key.ESCAPE).perform();
     await d.sleep(500);
     a.cancelMenus = await menus();
     a.unchanged = (await clipboard.read()) === seed;
     a.cancelled = a.cancelMenus.length === 0;
     await shot("cancel");
-    assert.ok(a.cancelled, "文章菜单未响应用户 Esc");
+    a.escapeEvents = {};
+    for (const layer of layers) {
+      await enter(layer);
+      a.escapeEvents[layer] = await d.executeScript("return window.__p3esc");
+    }
+    need(
+      layers.some((layer) =>
+        a.escapeEvents[layer]?.some((p: any) => p.trusted && p.focus),
+      ),
+      "未记录当前窗口的真实 Esc",
+    );
     assert.ok(a.unchanged, "取消前后剪贴板被改写");
+    if (!a.cancelled) {
+      // Preserve the failed Esc assertion. Exercise the visible Copy command
+      // before testing the next selection, never hide or dismiss by script.
+      const layer = a.first.menu.layer as Layer;
+      await enter(layer);
+      const current = checkMenu(await items(layer));
+      await current.el.click();
+      await d.wait(
+        async () => (await clipboard.read()) !== seed,
+        5500,
+        "首次复制未写入剪贴板",
+      );
+      a.firstCopied = await clipboard.read();
+      assert.equal(a.firstCopied, a.first.selected);
+      need((await menus()).length === 0, "点击 Copy 后仍有旧菜单");
+      await shot("first-copy");
+      await clipboard.write(seed);
+    }
     a.stage = "second";
     await gesture(a, "second", shot, a.first.selected);
     const menu = (a.second.menu = await readMenu(a.second));
@@ -229,6 +275,11 @@ export async function articleUI(a: any) {
     a.stage = "paste";
     a.pasted = await paste(a);
     await shot("paste");
+    a.selectionVerified =
+      a.pasted === a.second.selected &&
+      a.clipboard === a.second.selected &&
+      a.second.selected !== a.first.selected;
+    assert.ok(a.cancelled, "文章菜单未响应用户 Esc");
     checkCopy({
       cancelled: a.cancelled,
       unchanged: a.unchanged,

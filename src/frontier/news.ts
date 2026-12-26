@@ -4,7 +4,8 @@ import { dirname, join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import { createConnection } from "node:net";
-import { By, Key, TextEditor } from "vscode-extension-tester";
+import { By, Key } from "vscode-extension-tester";
+import { watchNewsAccess } from "./news-access";
 import { verifyPasted } from "./visible-evidence";
 import type { WebElement } from "selenium-webdriver";
 import { browser, cfg, frame, openPackages, visible } from "../pages";
@@ -209,8 +210,19 @@ async function pasteSelection(a: any, title: string) {
   );
   a.pasteCapture = await shot(title + "-paste");
   // An unchanged copy buffer cannot prove a paste. Read the actual editor.
-  await clipboard.write("P3-empty-" + randomUUID());
-  a.pasted = await new TextEditor().getText();
+  const sentinel = "P3-empty-" + randomUUID();
+  await clipboard.write(sentinel);
+  assert.equal(await clipboard.read(), sentinel);
+  await visible(target);
+  await ctrl("a");
+  await ctrl("c");
+  await d.wait(
+    async () => (await clipboard.read()) !== sentinel,
+    4500,
+    "未从当前空白编辑器重新拷出文本",
+  );
+  a.pasted = await clipboard.read();
+  a.readback = "focused editor Ctrl+A Ctrl+C";
   verifyPasted(a);
   await ctrl(Key.TAB);
   await d.wait(
@@ -278,82 +290,98 @@ async function readArticle(
   const log = fs.readFileSync(join(cfg.out, round.listFile), "utf8");
   if (sha(log) !== round.listHash)
     throw new Blocked("新闻命令行初始记录不一致");
-  await openNews();
-  await frame(async () => {
-    await visible("#cardsContainer");
-    const sel = '.card[data-no="' + round.ord + '"]';
-    const card = await visible(sel);
-    current.card = (
-      await (await card.findElement(By.css(".card-id"))).getText()
-    )
-      .split("•")
-      .at(-1)
-      ?.trim();
-    assert.equal(current.card, round.id);
-    await card.click();
-  });
-  await d.sleep(1300);
-  current.loaded = [];
-  current.body = [];
-  for (const f of round.files) {
-    const title = id + "-" + round.ord + "-" + f.locale;
+  const access =
+    id === "S020" ? await watchNewsAccess(cfg, all, current) : undefined;
+  let failed = false;
+  try {
+    await openNews();
     await frame(async () => {
-      const btn = await visible('.lang-btn[data-locale="' + f.locale + '"]');
-      if (!(await btn.getAttribute("class"))?.split(" ").includes("active"))
-        await btn.click();
-      await visible('.lang-btn.active[data-locale="' + f.locale + '"]');
-      const text = await (await visible("#content")).getText();
-      const sample: any = {
-        locale: f.locale,
-        renderedSha: sha(text),
-        renderedLength: text.length,
-        markerPresent: text.includes(f.marker),
-        shot: await shot(title),
-        at: Date.now(),
-      };
-      current.body.push(sample);
-      verifyMarkedContent(text, {
-        ...f,
-        forbidden: all
-          .flatMap((r) => r.files.map((m) => m.marker))
-          .filter((v) => v !== f.marker),
-      });
-      current.loaded.push(f.locale);
-      if (id === "S016") {
-        await copySelection(f.probe, (sample.copy = {}), title);
-        if (f === round.files.at(-1))
-          await inspectToolbar((current.toolbar = {}));
-      }
+      await visible("#cardsContainer");
+      const sel = '.card[data-no="' + round.ord + '"]';
+      const card = await visible(sel);
+      current.card = (
+        await (await card.findElement(By.css(".card-id"))).getText()
+      )
+        .split("•")
+        .at(-1)
+        ?.trim();
+      assert.equal(current.card, round.id);
+      await card.click();
     });
+    await d.sleep(1300);
+    current.loaded = [];
+    current.body = [];
+    for (const f of round.files) {
+      const title = id + "-" + round.ord + "-" + f.locale;
+      await frame(async () => {
+        await access?.beforeLocale(f.locale);
+        const btn = await visible('.lang-btn[data-locale="' + f.locale + '"]');
+        if (!(await btn.getAttribute("class"))?.split(" ").includes("active"))
+          await btn.click();
+        await visible('.lang-btn.active[data-locale="' + f.locale + '"]');
+        const text = await (await visible("#content")).getText();
+        const sample: any = {
+          locale: f.locale,
+          renderedSha: sha(text),
+          renderedLength: text.length,
+          markerPresent: text.includes(f.marker),
+          shot: await shot(title),
+          at: Date.now(),
+        };
+        current.body.push(sample);
+        verifyMarkedContent(text, {
+          ...f,
+          forbidden: all
+            .flatMap((r) => r.files.map((m) => m.marker))
+            .filter((v) => v !== f.marker),
+        });
+        current.loaded.push(f.locale);
+        if (id === "S016") {
+          await copySelection(f.probe, (sample.copy = {}), title);
+          if (f === round.files.at(-1))
+            await inspectToolbar((current.toolbar = {}));
+        }
+      });
+      if (id === "S016") {
+        if (f === round.files.at(-1))
+          current.toolbar.outside = await menuLabels(
+            ".context-view .action-menu-item .action-label,.context-view .monaco-menu .action-label",
+          );
+        await pasteSelection(current.body.at(-1).copy, title);
+      }
+    }
     if (id === "S016") {
-      if (f === round.files.at(-1))
-        current.toolbar.outside = await menuLabels(
-          ".context-view .action-menu-item .action-label,.context-view .monaco-menu .action-label",
-        );
-      await pasteSelection(current.body.at(-1).copy, title);
+      assert.notEqual(
+        current.body[0].copy.destination,
+        current.body[1].copy.destination,
+      );
+      const a = current.toolbar;
+      assert.equal(a.event.prevented, true);
+      assert.deepEqual(a.menu, []);
+      assert.ok(!a.outside.includes("Copy"));
+      assert.notEqual(
+        current.body[0].copy.clipboard,
+        current.body[1].copy.clipboard,
+      );
+      assert.equal(a.clipboard, current.body[1].copy.clipboard);
+    }
+    current.calls = await d
+      .wait(() => readCommands(round.ord, start), 20000)
+      .catch(() => {
+        throw new Blocked("缺少同一浏览器会话的真实 Ruyi 新闻查询与阅读调用");
+      });
+    current.command = !!current.calls;
+  } catch (error) {
+    failed = true;
+    throw error;
+  } finally {
+    try {
+      await access?.finish();
+    } catch (e) {
+      if (!failed) throw e;
+      current.accessError = String(e).slice(0, 220);
     }
   }
-  if (id === "S016") {
-    assert.notEqual(
-      current.body[0].copy.destination,
-      current.body[1].copy.destination,
-    );
-    const a = current.toolbar;
-    assert.equal(a.event.prevented, true);
-    assert.deepEqual(a.menu, []);
-    assert.ok(!a.outside.includes("Copy"));
-    assert.notEqual(
-      current.body[0].copy.clipboard,
-      current.body[1].copy.clipboard,
-    );
-    assert.equal(a.clipboard, current.body[1].copy.clipboard);
-  }
-  current.calls = await d
-    .wait(() => readCommands(round.ord, start), 20000)
-    .catch(() => {
-      throw new Blocked("缺少同一浏览器会话的真实 Ruyi 新闻查询与阅读调用");
-    });
-  current.command = !!current.calls;
   for (const f of round.files) checkFile(home, f);
   current.completed = Date.now();
 }

@@ -147,12 +147,43 @@ async function inspect(phase: string, e: any) {
     ".extensions-viewlet textarea, .extensions-viewlet input, .extensions-viewlet-content textarea, .extensions-viewlet-content input, .extensions-viewlet .native-edit-context",
     5000,
   );
-  await box.click();
-  await box.sendKeys(
-    Key.chord(Key.CONTROL, "a"),
-    Key.BACK_SPACE,
-    "@installed ruyisdk",
+  // Ctrl+Shift+X puts the keyboard in the visible Monaco search control.
+  // Its textarea is behind the painted input and isn't a pointer target.
+  await d.wait(
+    () =>
+      d.executeScript<boolean>(
+        (el: Element) => document.hasFocus() && el === document.activeElement,
+        box,
+      ),
+    7500,
+    "扩展搜索框未取得真实键盘焦点",
   );
+  await d
+    .actions()
+    .keyDown(Key.CONTROL)
+    .sendKeys("a")
+    .keyUp(Key.CONTROL)
+    .sendKeys(Key.BACK_SPACE)
+    .sendKeys("@installed ruyisdk")
+    .perform();
+  await d.wait(
+    () =>
+      d.executeScript<boolean>(() =>
+        Array.from(
+          document.querySelectorAll<HTMLElement>(
+            ".extensions-viewlet .view-lines .view-line,.extensions-viewlet-content .view-lines .view-line",
+          ),
+        ).some(
+          (row) =>
+            row.offsetWidth &&
+            row.innerText.replaceAll("\u00a0", " ").trim() ===
+              "@installed ruyisdk",
+        ),
+      ),
+    6500,
+    "扩展检索内容不正确",
+  );
+  await d.sleep(800);
   // The search persists across restarts. Match a unique installed extension
   // and wait for the version actually rendered by its details editor.
   const row = await d.wait(
