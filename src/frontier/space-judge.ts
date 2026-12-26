@@ -21,6 +21,16 @@ export function layout(root: string) {
   };
 }
 
+// --fetch-only in Ruyi 0.55.0 can create a package directory. Share only
+// the checked download cache and repository with the real install.
+export function warming(root: string) {
+  layout(root);
+  return {
+    XDG_DATA_HOME: root + "/preflight-data",
+    XDG_STATE_HOME: root + "/preflight-state",
+  };
+}
+
 export function service(
   root: string,
   uid: number,

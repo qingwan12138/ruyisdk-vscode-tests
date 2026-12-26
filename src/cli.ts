@@ -873,7 +873,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
         ? (await import("./reach/environment.js")).auditedLaunch(ctx, out)
         : [process.execPath];
     const restrictBash = includes("BUILD-307") || (frontier?.id === "S023" && frontier.shell === "sh");
-    const offlineNews = frontier?.id === "S019" || frontier?.id === "S020" || frontier?.id === "X001";
+    const offlineNews = frontier?.id === "S019" || frontier?.id === "S020" || frontier?.id === "X001" || frontier?.key === "S043-index";
     if (offlineNews && process.platform === "darwin") {
       launcher = [
         "/usr/bin/sandbox-exec",

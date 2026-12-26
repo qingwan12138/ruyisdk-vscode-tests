@@ -44,8 +44,13 @@ const snapshot = (root: string, file: string) => ({
 const warm = (t: Target) => ["--porcelain", "install", "--fetch-only", t.spec];
 const install = (t: Target) => ["--porcelain", "install", t.spec];
 
-export function seed(root: string, binary: string, log: string) {
-  const run = runner(log);
+export function seed(
+  root: string,
+  binary: string,
+  log: string,
+  overrides?: Record<"XDG_DATA_HOME" | "XDG_STATE_HOME", string>,
+) {
+  const run = runner(log, overrides);
   const t = pinned(rows(run(binary, args("wlink"), root).stdout), "wlink");
   run(binary, warm(t), root);
   const file = dist(root, t);

@@ -5,6 +5,7 @@ import {
   capacity,
   checkMount,
   layout,
+  warming,
   rejectPhantom,
   service,
   spaceTrace,
@@ -14,6 +15,17 @@ import {
 
 const root = "/tmp/p3-storage-Ax52bz";
 const { binary, mount, unit } = layout(root);
+test("prewarming can only change the seed data directory and state, leaving the formal mount and cache untouched", () => {
+  const vars = warming(root);
+  assert.deepEqual(vars, {
+    XDG_DATA_HOME: root + "/preflight-data",
+    XDG_STATE_HOME: root + "/preflight-state",
+  });
+  for (const path of Object.values(vars))
+    assert.ok(!mount.startsWith(path + "/"));
+  for (const path of [root + "/..", root + "/X002-1", "/", root + "/home"])
+    assert.throws(() => warming(path), Blocked);
+});
 const host: Host = {
   root,
   uid: 1001,

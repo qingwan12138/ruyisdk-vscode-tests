@@ -26,9 +26,36 @@
 | S077 | `S077-create-1.png`、`S077-refresh.png` |
 | S078 | `S078-initial-roots.png`、`S078-create-1.png`、`S078-reopen.png`、`S078-reloaded.png` |
 
-## 定向补证
+## 定向补证结果
 
-[补证脚本](../../../src/frontier/roots.ts) 复用首轮向导、侧栏和[原断言](../../../src/frontier/venv-judge.ts)。每步保留可见列表、目标真实路径、设备号与 inode、文件摘要及截图。补证单独统计，不能覆盖首轮失败或增加场景分母。
+[Actions #51954098067](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51954098067) 在[提交 92043d5](https://github.com/qingwan12138/ruyisdk-vscode-tests/commit/92043d58cee913d42d81572956ebb00704514c9d) 上使用相同版本的 VS Code、插件和 Ruyi。[补证脚本](../../../src/frontier/roots.ts) 复用首轮向导和[原断言](../../../src/frontier/venv-judge.ts)。**两项均复现首轮失败**，不增加场景分母。以下截图可点击查看原图。
 
-- `S077-link` 先按外部绝对路径创建 `control`，刷新后只增加指向其父目录的链接，再刷新并核实同一环境的显隐。随后通过链接创建 `linked`，保留原始向导提示和环境列表。
-- `S078-swap` 在同一工作区文件内将顺序从 A、B 改为 B、A 再恢复 A、B。每次重开均核对资源管理器显示的顺序，记录同一 `second-env` 在刷新前后的显隐。
+### S077-link　只增加目录链接，外部环境就出现在列表中
+
+向导用外部绝对路径创建 `control` 后提示不会自动发现，刷新后列表为空。在工作区新增指向它父目录的符号链接 `link`，再次点击 `Detect Venvs`，列表出现 `link/control`。两次刷新之间没有执行新的 `ruyi venv` 命令。两图右下角保留的是同一次外部创建通知。
+
+| 无链接，刷新后为空 | 仅新增链接，刷新后显示 `link/control` |
+| --- | --- |
+| [![外部创建后列表为空](./venv/S077-link-external-refresh.png)](./venv/S077-link-external-refresh.png) | [![新增目录链接后发现同一环境](./venv/S077-link-link-only.png)](./venv/S077-link-link-only.png) |
+
+随后在向导输入 `./link/linked`，创建成功且没有扫描范围警告。侧栏同时显示 `link/control`、`link/linked`。两次创建命令的退出码均为 0。对照环境 `control` 的实际路径、设备号与 inode（`66305:4764357`）、目录摘要（SHA-256 前 12 位 `b2cb99301786`）全程一致。可确认扫描沿链接发现了原有环境，是否应该排除该路径仍待明确。
+
+### S078-swap　只交换根目录顺序，同一环境随之显隐
+
+在 `p3-second` 下创建 `second-env` 后收到不会自动发现的警告。按初始顺序重开后列表为空。修改同一工作区文件的根目录顺序再重开，环境出现。恢复原顺序再重开，环境消失。两种顺序下手动刷新结果均与重开时一致。
+
+| 工作区根顺序 | 资源管理器中的实际目录 | 刷新后的 RuyiSDK 侧栏 |
+| --- | --- | --- |
+| `p3-second` 调到首位 | [![第二根排首位](./venv/S078-swap-swapped-roots.png)](./venv/S078-swap-swapped-roots.png) | [![显示 second-env](./venv/S078-swap-swapped-refresh.png)](./venv/S078-swap-swapped-refresh.png) |
+| `p3-second` 恢复到第二位 | [![第二根排第二位](./venv/S078-swap-restored-roots.png)](./venv/S078-swap-restored-roots.png) | [![环境列表再次为空](./venv/S078-swap-restored-refresh.png)](./venv/S078-swap-restored-refresh.png) |
+
+整个过程只执行一次 `ruyi venv`，退出码为 0。七次观测中 `second-env` 的实际路径、设备号与 inode（`2049:4764344`）、目录摘要（SHA-256 前 12 位 `8fd0a7f4a4ae`）均未变化。已确认当前版本只扫描首根的用户可见限制。正式支持范围仍需上游说明。
+
+### 核查补证原件
+
+在该次 Actions 的两个产物中，分别对照 `calls.jsonl` 和 `P3-FRONT-S077.json.result` 或 `P3-FRONT-S078.json.result`。两项的 `actual.originalFaults` 均保留首轮对应断言，`actual.faults` 另含补证结果。
+
+| 产物及目录 | 可复核的 `actual` 字段 |
+| --- | --- |
+| `p3-front-S077-link/p1-ui-MKoHxh` | `direct.view`、`directRefresh`、`added`、`retained` 的 `target` 相同，`visibleViaLinkAlone` 为真 |
+| `p3-front-S078-swap/p1-ui-DxPv8G` | `orders` 核对根顺序，比较 `reloaded`、`swappedRefresh`、`restoredRefresh`，`visibleOnlyWhenFirst` 为真 |

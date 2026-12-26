@@ -11,7 +11,12 @@ export async function frontUI(id: string, a: any) {
   );
   if (cfg.setupError) throw new Blocked("前置安装失败 " + cfg.setupError);
   a.origin = { digest: t.digest, key: t.key };
-  if (t.key === "S024-shell")
+  if (t.key === "S043-index") {
+    await openPackages();
+    await stable((s) => s.rows.length > 0);
+    return (await import("./index-fault.js")).indexFaultUI(a);
+  }
+  if (["S024-shell", "S024-diagnostic", "S024-base-diagnostic"].includes(t.key))
     return (await import("./fallback.js")).fallbackUI(a);
   if (t.key === "S053-real") return (await import("./defer.js")).deferUI(a);
   if (["S077-link", "S078-swap"].includes(t.key))

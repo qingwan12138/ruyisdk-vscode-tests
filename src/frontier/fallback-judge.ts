@@ -12,6 +12,48 @@ export type Observation = {
   file: string | null;
   done: boolean;
 };
+// A separate two-phase comparison. No requirement for the older extension
+// to implement the new fallback strategy. Confirm the failing spawn first.
+export function diagnostic(rows: Observation[], shell: "bash" | "sh") {
+  need(
+    rows.length === 2 && rows.map((r) => r.stage).join(",") === "none,restored",
+    "缺少故障或恢复对照",
+  );
+  const [none, ok] = rows;
+  need(
+    [none.sh, none.bash].every(
+      (s) => s.exit === null && s.error === "ENOENT",
+    ) &&
+      [ok.sh, ok.bash].every((s) => s.exit === 0 && !s.error) &&
+      rows.every((r) => r.exist && r.command === "/usr/bin/printf") &&
+      none.log.includes("spawn " + shell + " ENOENT"),
+    "未证实可用命令、缺失的 Shell 及恢复对照",
+  );
+  const errors: string[] = [];
+  if (
+    !none.done ||
+    none.file !== null ||
+    none.log.includes("=== Build succeeded ===")
+  )
+    errors.push("没有 Shell 时错误完成构建或遗留进度");
+  if (
+    !none.notice.includes("Build failed") ||
+    !(shell === "sh" ? /\bsh\b/ : /\bbash\b/).test(none.notice) ||
+    none.notice.includes(none.command)
+  )
+    errors.push(
+      "实际无法启动 " + shell + "，错误通知没有准确指出失败的可执行程序",
+    );
+  if (
+    !ok.done ||
+    ok.file !== "S024" ||
+    ok.notice !== "✓ Build succeeded (S024-shell)" ||
+    !ok.log.includes("=== Build succeeded ===")
+  )
+    errors.push("恢复原 PATH 后未通过成功对照");
+  return errors;
+}
+
 export function evaluateShell(rows: Observation[]) {
   need(
     rows.length === 3 &&

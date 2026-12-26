@@ -13,6 +13,7 @@ import {
   capacity,
   cliSHA,
   layout,
+  warming,
   rejectPhantom,
   service,
   spaceTrace,
@@ -141,7 +142,13 @@ function exercise(root: string, out: string, report: any) {
     "仅允许真实官方索引",
   );
   a.repository = repos[0];
-  a.seed = seed(root, binary, join(out, "seed.jsonl"));
+  const vars = warming(root);
+  for (const path of Object.values(vars)) {
+    fs.mkdirSync(path, { mode: 0o700 });
+    need((directory(path).mode & 0o777) === 0o700, "预热目录不独立");
+  }
+  a.preflight = vars;
+  a.seed = seed(root, binary, join(out, "seed.jsonl"), vars);
   fs.mkdirSync(mount, { recursive: true, mode: 0o700 });
   a.before = query(root, run);
   need(
