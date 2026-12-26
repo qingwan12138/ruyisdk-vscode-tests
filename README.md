@@ -12,7 +12,7 @@
 
 [跨平台兼容性测试](docs/linux.md) · 8 个 Linux 环境和 1 个可选的 macOS ARM64 实验环境。
 
-[P3 阶段规划与验收条件](docs/p3.md) · 当前支持版本差异采集、固定回归和已关联 Issue 复验。自动设计新场景、调用模型和补充长期用例仍在规划中。
+[P3 阶段规划与验收条件](docs/p3.md) · [本地 Codex CLI 规划指南](docs/p3-2.md) · 固定回归不需要模型。P3.2 可在本机分析公开版本差异，生成待审核的测试设计。
 
 ## 双版本验收与看板
 
@@ -77,6 +77,20 @@ gh workflow run p0.yml --ref main -f mode=depth -f version=0.1.9-beta.1 -f refer
 | 异常是否有上游记录 | 查看审核项、候选 Issue 及原始运行附件。草稿需人工审核，不会自动提交 |
 
 [0.1.9-beta.1 新增问题回归](docs/beta1-issues.md) · [运行和回放说明](docs/release-monitor.md) · [完整回归与镜像实测](docs/p3-1-8.md) · [深度验收结果与限制](docs/p3-1-final.md)。这些检查使用预先编写的断言，不需要模型密钥。变更采集不会自动生成新功能用例。
+
+### 为新版本设计测试
+
+在已安装依赖、已登录 GitHub CLI 的本机运行。前两条命令只采集并检查输入。最后一条需要本地 Codex CLI 已用 ChatGPT 登录，首次运行会使用 Codex 额度。
+
+```sh
+npm run p3:discover -- 0.1.8 0.1.9-beta.1 0.55.0
+npm run p3:plan -- --from 0.1.8 --to 0.1.9-beta.1
+npm run p3:plan -- --from 0.1.8 --to 0.1.9-beta.1 --provider codex-cli --catalog
+```
+
+第一轮只看变更，第二轮独立对照用例目录。终端会显示 JSON 和中文报告路径。候选场景尚未执行，不计入看板的测试数量、覆盖率或通过率。
+
+[0.1.9-beta.1 规划实测与漏项复核](docs/p3-2/0.1.9-beta.1/README.md) · [82 条测试设计](docs/p3-2/0.1.9-beta.1/scenarios.md) · [离线核验与接入说明](docs/p3-2.md)
 
 ### 运行跨平台兼容性测试
 

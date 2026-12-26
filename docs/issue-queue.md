@@ -27,7 +27,7 @@ gh workflow run p0.yml --ref codex/beta1-issues -f mode=issue-test -f case_id=31
 - 自动收录 qingwan12138 的 Issue，包含未标 bug 的报告和建议。其他作者带 bug 或 regression 标签的记录及已有固定映射也会收录。排除 PR。已跟踪条目继续观察关闭、重开和内容变化。
 - 查看 Actions 摘要和 issue-queue 附件。issues.json 包含正文、评论、GitHub 附件引用、变更摘要和关联，summary.md 是简表，pending.json 保留所有未映射候选项，包含已关闭记录。未下载或分析图片内容。状态按相邻快照比较，扫描间隔内关闭又重开的中间事件可能不可见。
 - 用例关联由 [issueQueue.ts](../src/issueQueue.ts) 维护，表示有相关检查，不保证覆盖原报告每一步。关闭不等于修复，首次发现不代表最新提交。只有实际测试报告可用于判定。
-- 自动发现不会把 Issue 文本作为可执行代码，也不会向上游写入。新问题自动设计、生成隔离补丁、复验和审核入库的要求见 [P3 设计](p3.md)。当前未接入 LLM。
+- 自动发现不会把 Issue 文本作为可执行代码，也不会向上游写入。新问题自动设计、生成隔离补丁、复验和审核入库的要求见 [P3 设计](p3.md)。[本机规划试验](p3-2.md)只处理版本差异，Issue 队列不自动发送给模型。
 
 ## 复验与候选清单
 
