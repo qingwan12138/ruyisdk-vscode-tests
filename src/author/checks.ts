@@ -87,52 +87,63 @@ test("original Codex patch typechecks; locators are the only editable spans acro
   ])
     assert.throws(() => freeze(fault, edit));
 });
-test("isolated child runs frozen TypeScript with an in-memory unit driver and no credentials", async () => {
-  const temp = fs.mkdtempSync(join(tmpdir(), "p3-test-"));
-  try {
-    const script = join(temp, "candidate.cjs");
-    fs.writeFileSync(
-      script,
-      ts.transpileModule(source, {
-        compilerOptions: {
-          target: ts.ScriptTarget.ES2022,
-          module: ts.ModuleKind.CommonJS,
-        },
-      }).outputText,
-    );
-    const checks: Assertion[] = [];
-    const index = [
-      { category: "tools", name: "another" },
-      { category: "emulator", name: "qemu-x" },
-    ];
-    await drive(
-      script,
-      13,
-      async (op, args) => {
-        if (op === "index") return index;
-        if (op !== "observe") return;
-        const s = args[0],
-          active = s === "match" || s === "expanded";
-        return {
-          roots:
-            s === "absent" ? [] : active ? ["emulator"] : ["emulator", "tools"],
-          message:
-            s === "absent"
-              ? "Searching 'zZ-P3-Not-In-Index-491': No results found."
-              : active
-                ? "Searching 'QeMu'"
-                : "",
-          children: s === "expanded" ? ["qemu-x"] : [],
-          falseEmpty: false,
-        };
-      },
-      checks,
-    );
-    assert.ok(checks.length === 13 && checks.every((x) => x.matches));
-  } finally {
-    fs.rmSync(temp, { recursive: true, force: true });
-  }
-});
+for (const canonical of [false, true])
+  test(
+    "isolated child runs frozen TypeScript with an in-memory unit driver and no credentials · " +
+      (canonical ? "canonical" : "requested"),
+    async (t) => {
+      const temp = fs.mkdtempSync(join(tmpdir(), "p3-test-"));
+      try {
+        const script = join(temp, "candidate.cjs");
+        fs.writeFileSync(
+          script,
+          ts.transpileModule(source, {
+            compilerOptions: {
+              target: ts.ScriptTarget.ES2022,
+              module: ts.ModuleKind.CommonJS,
+            },
+          }).outputText,
+        );
+        const checks: Assertion[] = [];
+        const index = [
+          { category: "tools", name: "another" },
+          { category: "emulator", name: "qemu-x" },
+        ];
+        const real = fs.realpathSync.native(script);
+        t.diagnostic("temporary path alias=" + String(real !== script));
+        await drive(
+          canonical ? real : script,
+          13,
+          async (op, args) => {
+            if (op === "index") return index;
+            if (op !== "observe") return;
+            const s = args[0],
+              active = s === "match" || s === "expanded";
+            return {
+              roots:
+                s === "absent"
+                  ? []
+                  : active
+                    ? ["emulator"]
+                    : ["emulator", "tools"],
+              message:
+                s === "absent"
+                  ? "Searching 'zZ-P3-Not-In-Index-491': No results found."
+                  : active
+                    ? "Searching 'QeMu'"
+                    : "",
+              children: s === "expanded" ? ["qemu-x"] : [],
+              falseEmpty: false,
+            };
+          },
+          checks,
+        );
+        assert.ok(checks.length === 13 && checks.every((x) => x.matches));
+      } finally {
+        fs.rmSync(temp, { recursive: true, force: true });
+      }
+    },
+  );
 
 import { decide, ensureRun } from "./evidence";
 test("a repair needs a visible control and the exact locator miss; stop on assertions or the third repair", () => {
