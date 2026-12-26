@@ -17,7 +17,14 @@ import { query } from "../news";
 import { Blocked } from "../results";
 import { sha } from "../planner/input";
 import { program } from "./plan";
-import { executions, judge, need, selectVersion } from "./judge";
+import {
+  executions,
+  judge,
+  need,
+  selectVersion,
+  selectedPackage,
+  readChoices,
+} from "./judge";
 import { hash } from "../target";
 import { stableDigest } from "./environment";
 const now = () => Date.now() / 1000;
@@ -36,10 +43,15 @@ const messages = async () =>
   Promise.all(
     (await new Workbench().getNotifications()).map((n) => n.getMessage()),
   );
-const running = /Installing wlink|Starting installation/i;
+const shared = process.env.VERIFY_SHARED === "1";
+const { name, category } = selectedPackage(shared);
+const running = new RegExp(
+  "Installing " + name + "|Starting installation",
+  "i",
+);
 const cliState = (v: string) => {
-  const pkg = query("list", "--name-contains", "wlink").find(
-    (x) => x.category === "board-util" && x.name === "wlink",
+  const pkg = query("list", "--name-contains", name).find(
+    (x) => x.category === category && x.name === name,
   );
   const row = pkg?.vers.find((x: any) => x.semver === v);
   need(
@@ -51,12 +63,12 @@ const cliState = (v: string) => {
 };
 async function reveal(v: string) {
   const current = await stable((s) => s.rows.length > 0 || !!s.message);
-  need(current.rows.includes("board-util"), "缺少 wlink 所在分类");
-  if (!current.rows.includes("wlink")) await expand("board-util");
-  let tree = await stable((s) => s.rows.includes("wlink"));
+  need(current.rows.includes(category), "缺少 " + name + " 所在分类");
+  if (!current.rows.includes(name)) await expand(category);
+  let tree = await stable((s) => s.rows.includes(name));
   if (!tree.rows.includes(v)) {
-    await expand("wlink");
-    tree = await stable((s) => s.rows.includes("wlink"));
+    await expand(name);
+    tree = await stable((s) => s.rows.includes(name));
   }
   need(tree.rows.includes(v), "未看到用户选择的版本");
   return tree;
@@ -84,13 +96,13 @@ async function confirm(v: string, a: any) {
   const { button, meta } = await rowState(v);
   need(button && meta.enabled, "安装按钮不可用");
   await button.click();
-  await notice(/Install wlink .*\?/, a, "Install", 10000);
+  await notice(new RegExp("Install " + name + " .*\\?"), a, "Install", 10000);
   if (!a.notices.at(-1).includes(v)) throw Error("安装版本与确认框不一致");
 }
 async function installedTree(v: string) {
   const tree = await reveal(v);
   const { meta } = await rowState(v);
-  const label = await (await pane.findItem("wlink"))!.getText();
+  const label = await (await pane.findItem(name))!.getText();
   const installed =
     /\b1\/\d+ installed/.test(label) || /codicon-check\b/.test(meta.html);
   return { tree, meta, label, installed };
@@ -152,18 +164,20 @@ async function choices() {
     48000,
     "没有得到真实安装管理列表",
   );
-  const rows = String(text);
-  const matches = rows.match(/Update Ruyi to \S+/g) ?? [];
-  need(
-    matches.every((s) => s === "Update Ruyi to 0.55.0"),
-    "最新稳定版不再是该实验的目标",
+  const labels: string[] = [];
+  for (const el of await browser.driver.findElements(
+    By.css(".quick-input-widget .monaco-list-row .label-name"),
+  )) {
+    if (await el.isDisplayed()) {
+      const label = (await el.getText()).trim();
+      if (label) labels.push(label);
+    }
+  }
+  fs.appendFileSync(
+    evidence("choices.jsonl"),
+    JSON.stringify({ at: now(), text: String(text), labels }) + "\n",
   );
-  return {
-    text: rows,
-    old: /Version: 0\.54\.0|ruyi\s*\(0\.54\.0\)/.test(rows),
-    new: /Version: 0\.55\.0|ruyi\s*\(0\.55\.0\)/.test(rows),
-    offer: matches.length > 0,
-  };
+  return readChoices(String(text), labels);
 }
 async function closeList() {
   const b = await InputBox.create(5000);
@@ -229,17 +243,28 @@ export async function verifyUI(key: string, a: any) {
   const handlers: Record<string, () => Promise<void>> = {
     capture: snap,
     selectPackage: async () => {
-      v = selectVersion(
-        query("list", "--name-contains", "wlink"),
-        cfg.expected.versions,
-      );
+      if (shared && id !== "S038") throw Error("仅 S038 可以指定共用对照包");
+      a.package = { name, category, shared };
+      const prior: string[] = shared
+        ? get(evidence("preflight.jsonl"))
+            .split(/\r?\n/)
+            .filter(Boolean)
+            .map((l) => JSON.parse(l))
+            .filter((p) => p.category === category && p.name === name)
+            .flatMap((p) =>
+              p.vers
+                .filter((r: any) => r.remarks?.includes("latest"))
+                .map((r: any) => r.semver),
+            )
+        : cfg.expected.versions;
+      v = selectVersion(query("list", "--name-contains", name), prior, shared);
       a.version = v;
       a.before = cliState(v);
       need(
         !a.before.installed && !a.before.downloaded,
-        "wlink 必须未安装且无缓存",
+        "所选包必须未安装且无缓存",
       );
-      await search("wlink");
+      await search(name);
       a.rowBefore = await reveal(v);
       a.original = (await rowState(v)).meta;
       need(a.original.enabled && !a.original.busy, "缺少初始可见安装入口");
@@ -260,7 +285,17 @@ export async function verifyUI(key: string, a: any) {
       a.cancelAt = now();
       await d.sleep(330);
     },
-    releaseVersion: resumeGate,
+    releaseVersion: async () => {
+      // The waiting --version process keeps its open script. Subsequent installs run
+      // the original, verified executable directly, eliminating interpreter latency.
+      const next = join(root, "direct");
+      fs.linkSync(cfg.binary, next);
+      assert.equal(hash(next), stableDigest);
+      fs.renameSync(next, cfg.ruyi);
+      a.direct = { path: cfg.ruyi, sha256: hash(cfg.ruyi), at: now() };
+      assert.equal(a.direct.sha256, stableDigest);
+      await resumeGate();
+    },
     observeStop: async () => {
       await notice(
         /Failed to install package|Successfully installed|cancell?ed/i,
@@ -292,7 +327,10 @@ export async function verifyUI(key: string, a: any) {
         a.retryState.installed;
       const log = get(evidence("launches.log"));
       a.launches = executions(log, cfg.ruyi, v);
-      a.realStarts = executions(log, cfg.binary, v);
+      assert.equal(hash(cfg.ruyi), stableDigest);
+      a.realStarts = executions(log, cfg.ruyi, v).filter(
+        (t) => t >= a.direct.at,
+      );
       a.lateLaunch = a.launches.filter(
         (time: number) => time >= a.released.at && time < a.retryAt,
       ).length;
@@ -348,7 +386,7 @@ export async function verifyUI(key: string, a: any) {
       a.attempts = byOp("requested").map((t) => t.args);
       need(
         a.attempts.every((args: string[]) =>
-          args.some((s) => s.endsWith("wlink(==" + v + ")")),
+          args.some((s) => s.endsWith(name + "(==" + v + ")")),
         ),
         "同一版本的安装参数无法确认",
       );

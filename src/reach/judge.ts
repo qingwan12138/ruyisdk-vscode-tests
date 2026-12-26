@@ -90,12 +90,21 @@ export function judge(id: subject, a: Record<string, any>) {
 }
 
 import semver from "semver";
-export function selectVersion(rows: any[], before: string[]): string {
+export const selectedPackage = (shared: boolean) =>
+  shared
+    ? { name: "qemu-user-riscv-upstream", category: "emulator" }
+    : { name: "wlink", category: "board-util" };
+export function selectVersion(
+  rows: any[],
+  before: string[],
+  shared = false,
+): string {
+  const { name, category } = selectedPackage(shared);
   const candidates = rows
-    .filter((p) => p.name === "wlink" && p.category === "board-util")
+    .filter((p) => p.name === name && p.category === category)
     .flatMap((p) => p.vers)
     .filter((v) => v.remarks?.includes("latest"));
-  need(candidates.length === 1, "真实索引没有唯一的 wlink 最新版本");
+  need(candidates.length === 1, "真实索引没有唯一的 " + name + " 最新版本");
   const v = candidates[0];
   need(
     typeof v.semver === "string" &&
@@ -108,4 +117,25 @@ export function selectVersion(rows: any[], before: string[]): string {
     "真实最新版本与预检、平台或安装前提不符",
   );
   return v.semver;
+}
+
+export function readChoices(text: string, labels: string[]) {
+  const offers = labels.filter((s) => s.startsWith("Update Ruyi to "));
+  if (
+    !labels.length ||
+    text.includes("Update Ruyi to ") !== !!offers.length ||
+    offers.length > 1 ||
+    !labels.every((l) => text.includes(l))
+  ) {
+    throw Error("安装选择器标题不完整或与可见文本冲突");
+  }
+  need(
+    offers.every((s) => s === "Update Ruyi to 0.55.0"),
+    "最新稳定版不再是该实验的目标",
+  );
+  const old = labels.includes("ruyi (0.54.0)"),
+    current = labels.includes("ruyi (0.55.0)");
+  if (!old || (text.includes("ruyi (0.55.0)") && !current))
+    throw Error("缺少可见的安装项标题");
+  return { text, labels, old, new: current, offer: offers.length === 1 };
 }

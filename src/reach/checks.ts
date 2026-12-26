@@ -153,3 +153,46 @@ test("use the CLI latest marker on actual Ruyi versions, require a unique availa
     assert.throws(() => selectVersion(bad, [semver]));
   assert.throws(() => selectVersion([pkg], ["0.1.2"]));
 });
+
+import { readChoices } from "./judge";
+test("S061 only consumes individual visible labels even if neighboring descriptions are joined", () => {
+  const joined =
+    "Update Ruyi to 0.55.0A newer version of Ruyi is available\nruyi (0.54.0)/x\nVersion: 0.54.0";
+  const labels = ["Update Ruyi to 0.55.0", "ruyi (0.54.0)"];
+  assert.equal(readChoices(joined, labels).offer, true);
+  assert.throws(() => readChoices(joined, labels.slice(1)));
+  assert.throws(() =>
+    readChoices(joined.replace("0.55.0", "0.55.01"), [
+      "Update Ruyi to 0.55.01",
+      labels[1],
+    ]),
+  );
+  assert.throws(() => readChoices(joined, []));
+  assert.equal(
+    readChoices("ruyi (0.54.0)\nruyi (0.55.0)", [
+      "ruyi (0.54.0)",
+      "ruyi (0.55.0)",
+    ]).offer,
+    false,
+  );
+});
+test("S038 old/new comparison uses the same preflighted emulator and cannot substitute another package", () => {
+  const s = "11.0.0-ruyi.20260421";
+  const q = {
+    name: "qemu-user-riscv-upstream",
+    category: "emulator",
+    vers: [
+      {
+        semver: s,
+        remarks: ["latest"],
+        download_size_host_bytes: 15311832,
+        is_installed: false,
+        is_downloaded: false,
+      },
+    ],
+  };
+  assert.equal(selectVersion([q], [s], true), s);
+  assert.throws(() => selectVersion([q], [s]));
+  assert.throws(() => selectVersion([q], ["11.0.0"], true));
+  assert.throws(() => selectVersion([{ ...q, category: "other" }], [s], true));
+});

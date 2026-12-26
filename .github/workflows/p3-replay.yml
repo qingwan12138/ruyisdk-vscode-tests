@@ -190,7 +190,7 @@ jobs:
           CONTROL: ${{ inputs.spec }}
         run: |
           [[ "$REQUEST" == S035,S038,S061 || "$REQUEST" == "$CASE" ]]
-          [[ -z "$CONTROL" || ( "$REQUEST" == S038 && "$CONTROL" == 0.1.8 ) ]]
+          [[ -z "$CONTROL" || ( "$REQUEST" == S038 && ( "$CONTROL" == 0.1.8 || "$CONTROL" == 0.1.9-beta.1 ) ) ]]
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -214,6 +214,7 @@ jobs:
       - name: Verify user-visible behavior with the official VSIX and CLI
         env:
           P1_RELEASE_CACHE: "1"
+          VERIFY_SHARED: ${{ inputs.spec && '1' || '0' }}
         run: |
           test -z "$GH_TOKEN" && test -z "$GITHUB_TOKEN"
           xvfb-run -a node dist/cli.js ui --version "$VERSION" --backend real --ruyi-version "$RUYI" --case "P3-VERIFY-$CASE"
