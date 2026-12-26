@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { join, resolve } from "node:path";
+import { lstatSync, realpathSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import assert from "node:assert/strict";
 import { flow, locators } from "./guard";
@@ -15,7 +16,13 @@ export async function drive(
   observer: (op: string, args: string[]) => Promise<unknown>,
   checks: Assertion[],
 ) {
-  const script = resolve(candidate);
+  // On macOS the temporary root can resolve through /var to /private/var.
+  // The loader and the exact file permission must refer to one canonical name.
+  const requested = resolve(candidate);
+  assert.ok(lstatSync(requested).isFile(), "候选必须是普通文件");
+  const script = realpathSync.native(requested);
+  assert.doesNotMatch(script, /[*,\r\n]/, "拒绝含权限通配符或分隔符的路径");
+  assert.ok(lstatSync(script).isFile());
   const instance = spawn(
     process.execPath,
     [

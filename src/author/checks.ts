@@ -87,14 +87,24 @@ test("original Codex patch typechecks; locators are the only editable spans acro
   ])
     assert.throws(() => freeze(fault, edit));
 });
-for (const canonical of [false, true])
+for (const route of ["requested", "canonical", "alias"])
   test(
     "isolated child runs frozen TypeScript with an in-memory unit driver and no credentials · " +
-      (canonical ? "canonical" : "requested"),
+      route,
     async (t) => {
       const temp = fs.mkdtempSync(join(tmpdir(), "p3-test-"));
       try {
-        const script = join(temp, "candidate.cjs");
+        const realDir = join(temp, "test scripts");
+        fs.mkdirSync(realDir);
+        const script = join(realDir, "candidate.cjs");
+        fs.writeFileSync(join(realDir, "neighbour.cjs"), "not-readable");
+        const alias = join(temp, "alias");
+        if (route === "alias")
+          fs.symlinkSync(
+            realDir,
+            alias,
+            process.platform === "win32" ? "junction" : "dir",
+          );
         fs.writeFileSync(
           script,
           ts.transpileModule(source, {
@@ -112,7 +122,11 @@ for (const canonical of [false, true])
         const real = fs.realpathSync.native(script);
         t.diagnostic("temporary path alias=" + String(real !== script));
         await drive(
-          canonical ? real : script,
+          route === "canonical"
+            ? real
+            : route === "alias"
+              ? join(alias, "candidate.cjs")
+              : script,
           13,
           async (op, args) => {
             if (op === "index") return index;

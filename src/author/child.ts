@@ -1,4 +1,5 @@
 // Loaded in a dedicated Node permission process. No browser, credentials, test reports or filesystem APIs are passed to the candidate.
+import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import assert from "node:assert/strict";
 const send = (value: unknown) =>
@@ -12,6 +13,9 @@ async function main() {
       !p.has("child") &&
       !p.has("worker") &&
       !p.has("addons") &&
+      p.has("fs.read", process.argv[2]) &&
+      !p.has("fs.read", dirname(process.argv[2])) &&
+      !p.has("fs.read", join(dirname(process.argv[2]), "neighbour.cjs")) &&
       !p.has("fs.read", process.cwd()) &&
       !p.has("fs.read", process.execPath),
   );
