@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { dirname, join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { By, InputBox, Workbench } from "vscode-extension-tester";
 import {
   browser,
@@ -14,8 +15,12 @@ import {
   visible,
 } from "../pages";
 import { query } from "../news";
-import { Blocked } from "../results";
 import { sha } from "../planner/input";
+import {
+  installRecords,
+  installsExited,
+  requireInstallEvidence,
+} from "./install";
 import { program } from "./plan";
 import {
   executions,
@@ -241,8 +246,24 @@ export async function verifyUI(key: string, a: any) {
     fs.writeFileSync(evidence(file), await d.takeScreenshot(), "base64");
     a.screens.push({ stage, at: now(), file });
   };
+  let settled: any[] = [];
+  const readErrors: unknown[] = [];
+  // Preserve the first error's original category, but still collect independent
+  // observations and both scheduled screenshots after all installs have exited.
+  async function recordInstall(step: string, read: () => Promise<void>) {
+    try {
+      await read();
+    } catch (error) {
+      readErrors.push(error);
+      a.installEvidence.errors.push({ stage: step, message: String(error) });
+    }
+  }
   const handlers: Record<string, () => Promise<void>> = {
-    capture: snap,
+    capture: async () => {
+      if (id === "S038" && a.installEvidence)
+        await recordInstall("capture-" + stage, snap);
+      else await snap();
+    },
     selectPackage: async () => {
       if (shared && id !== "S038") throw Error("仅 S038 可以指定共用对照包");
       a.unpaused = live;
@@ -371,65 +392,78 @@ export async function verifyUI(key: string, a: any) {
         while (!byOp("concurrent-exec").length && Date.now() < until)
           await d.sleep(100);
       }
-      if (live) {
-        const proc = "/proc/" + a.gate.child;
-        a.aliveAt = now();
-        a.firstAlive =
-          /\nState:\s*[RSD]/.test(get(proc + "/status")) &&
-          fs.readlinkSync(proc + "/exe") === cfg.binary;
-        need(a.firstAlive, "首次 CLI 已先结束，本次未形成自然并发窗口");
-        return;
+      // /proc can disappear between polling the state and reading the exe.
+      // A missed window must block acceptance, but not erase exit evidence.
+      const proc = "/proc/" + a.gate.child;
+      const at = now();
+      if (live) a.aliveAt = at;
+      try {
+        const status = fs.readFileSync(proc + "/status", "utf8");
+        a.firstProcess = {
+          at,
+          child: a.gate.child,
+          parent: Number(/\nPPid:\s*(\d+)/.exec(status)?.[1]),
+          state: /\nState:\s*(\w)/.exec(status)?.[1],
+          program: fs.readlinkSync(proc + "/exe"),
+        };
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        a.processReadError = String(error);
       }
-      a.firstStillHeld = /\nState:\s*T/.test(
-        get("/proc/" + a.gate.child + "/status"),
-      );
-      need(a.firstStillHeld, "首次 CLI 已退出，无法确认并发");
+      const p = a.firstProcess;
+      const same = p?.parent === a.gate.pid && p?.program === cfg.binary;
+      if (live) a.firstAlive = same && /^[RSD]$/.test(p.state);
+      else a.firstStillHeld = same && p.state === "T";
     },
     releaseInstall: async () => {
       if (!live) await resumeGate();
     },
     observeFinish: async () => {
-      await d.wait(
-        () =>
-          byOp("exit").length > 0 &&
-          byOp("exit").length === byOp("requested").length,
-        165000,
-        "安装进程未退出",
-      );
-      await d.sleep(1850);
-      if (live) a.released = byOp("exit").find((t) => t.pid === a.gate.pid);
-      a.terminal = await messages();
-      a.afterInstall = cliState(v);
-      a.starts = byOp("requested").length;
-      a.concurrentAt = byOp("concurrent-exec").map((t) => t.at);
-      a.exitCodes = byOp("exit").map((t) => t.code);
-      a.attempts = byOp("requested").map((t) => t.args);
-      need(
-        a.attempts.every((args: string[]) =>
-          args.some((s) => s.endsWith(name + "(==" + v + ")")),
-        ),
-        "同一版本的安装参数无法确认",
-      );
-      need(
-        a.starts === 1 ||
-          a.concurrentAt.some(
-            (t: number) => a.gate.at < t && t < a.released.at,
+      try {
+        await d.wait(() => installsExited(events()), 165000, "安装进程未退出");
+        await d.sleep(1850);
+      } finally {
+        settled = events();
+        if (live)
+          a.released = settled.find(
+            (t) => t.event === "exit" && t.pid === a.gate.pid,
+          );
+        Object.assign(
+          a,
+          installRecords(a, settled, cfg.version === "0.1.8", (n) =>
+            get(evidence("install-" + n + ".stderr")),
           ),
-        "缺少并发启动证据",
-      );
-      if (
-        !a.afterInstall.installed &&
-        a.exitCodes.every((n: number) => n !== 0)
-      )
-        throw new Blocked("两次安装都未能完成，需复核 stderr 和下载状态");
+        );
+      }
+      need(installsExited(settled), "仍有安装进程未退出，不能刷新索引");
+      await recordInstall("terminal", async () => {
+        a.terminal = await messages();
+      });
+      await recordInstall("afterInstall", async () => {
+        a.afterInstall = cliState(v);
+      });
     },
     refreshAndCheck: async () => {
-      await action("Update Package Manager Index");
-      await notice(/Package index updated successfully/i, a, undefined, 45000);
-      await d.sleep(1250);
-      a.afterRefresh = await installedTree(v);
-      a.finalBusy = a.afterRefresh.meta.busy;
-      a.finish = a.afterInstall.installed && a.afterRefresh.installed;
+      need(isDeepStrictEqual(settled, events()), "刷新前安装进程记录又有变化");
+      await recordInstall("refresh", async () => {
+        await action("Update Package Manager Index");
+        await notice(
+          /Package index updated successfully/i,
+          a,
+          undefined,
+          45000,
+        );
+        await d.sleep(1250);
+      });
+      await recordInstall("afterRefreshCli", async () => {
+        a.afterRefreshCli = cliState(v);
+      });
+      await recordInstall("afterRefresh", async () => {
+        a.afterRefresh = await installedTree(v);
+        a.finalBusy = a.afterRefresh.meta.busy;
+        if (a.afterInstall)
+          a.finish = a.afterInstall.installed && a.afterRefresh.installed;
+      });
     },
     observeOld: async () => {
       await manage();
@@ -495,6 +529,14 @@ export async function verifyUI(key: string, a: any) {
       );
     },
     verify: async () => {
+      if (id === "S038") {
+        if (readErrors.length) throw readErrors[0];
+        need(
+          isDeepStrictEqual(settled, events()),
+          "刷新后安装进程记录又有变化",
+        );
+        requireInstallEvidence(a);
+      }
       a.faults = judge(id, a);
       assert.deepEqual(a.faults, [], a.faults.join("；"));
     },

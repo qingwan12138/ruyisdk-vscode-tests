@@ -1,4 +1,5 @@
 name: P3 discovery replay
+run-name: ${{ inputs.scope == 'verify' && format('P3 verify {0} {1} {2}', inputs.refs, inputs.spec || 'focus', inputs.ticket || 'manual') || '' }}
 on:
   workflow_dispatch:
     inputs:
@@ -26,6 +27,9 @@ on:
         default: '40'
       resume:
         description: Optional run ID on the same ref and commit
+        type: string
+      ticket:
+        description: Optional correlation ID and exact commit for local verification
         type: string
       refs:
         description: Optional approved sources to diagnose (e.g. S013,I311)
@@ -188,7 +192,11 @@ jobs:
         env:
           REQUEST: ${{ inputs.refs }}
           CONTROL: ${{ inputs.spec }}
+          TICKET: ${{ inputs.ticket }}
         run: |
+          if [[ -n "$TICKET" ]]; then
+            [[ "$GITHUB_REF" == refs/heads/codex/* && "$TICKET" =~ ^[0-9a-f]{16}-$GITHUB_SHA$ ]]
+          fi
           [[ "$REQUEST" == S035,S038,S061 || "$REQUEST" == "$CASE" ]]
           [[ -z "$CONTROL" || ( "$REQUEST" == S038 && ( "$CONTROL" == 0.1.8 || "$CONTROL" == 0.1.9-beta.1 || "$CONTROL" == live || "$CONTROL" == live-0.1.8 ) ) ]]
       - uses: actions/checkout@v6
@@ -219,6 +227,9 @@ jobs:
         run: |
           test -z "$GH_TOKEN" && test -z "$GITHUB_TOKEN"
           xvfb-run -a node dist/cli.js ui --version "$VERSION" --backend real --ruyi-version "$RUYI" --case "P3-VERIFY-$CASE"
+      - name: Summarize scoped UI evidence
+        if: always() && hashFiles('dist/reach/summary.js') != ''
+        run: node dist/reach/summary.js
       - uses: actions/upload-artifact@v6
         if: always()
         with:
