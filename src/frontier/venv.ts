@@ -1,3 +1,5 @@
+import { patch } from "./repair";
+import { compilerScript, verifyCompiler } from "./exec-provenance";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -252,11 +254,12 @@ async function coldCreate(a: any, root: string, shot: Shot) {
   fs.writeFileSync(join(ws, "main.c"), "int main(void){return 0;}", {
     flag: "wx",
   });
-  fs.writeFileSync(
-    join(ws, "compiler.sh"),
-    "set -eu\ncommand -v riscv64-plct-elf-gcc > compiler.txt\nriscv64-plct-elf-gcc -c main.c -o probe.o\n",
-    { flag: "wx" },
+  const ops = patch("S074", a);
+  need(
+    ops.includes("traceExec") && fs.existsSync("/usr/bin/strace"),
+    "缺少已核准的编译执行记录器",
   );
+  fs.writeFileSync(join(ws, "compiler.sh"), compilerScript(), { flag: "wx" });
   const rule = {
     id: "probe",
     name: "Venv provenance",
@@ -297,6 +300,10 @@ async function coldCreate(a: any, root: string, shot: Shot) {
     encoding: "utf8",
   });
   assert.match(a.header, /RISC-V/);
+  a.proxyTarget = a.executable;
+  a.provenance = verifyCompiler(root, ws, a, cfg.out);
+  assert.equal(a.provenance.installed, installed);
+  a.executable = a.provenance.paths[0];
   assert.ok(
     a.executable.startsWith(installed + "/") ||
       (a.executable === a.gcc &&

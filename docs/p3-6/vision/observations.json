@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "manifestHash": "a026a9ec917dc3919109a7d82e2dd061ef7df61ab2612323340b60f5dda7ce52",
+  "records": [
+    {
+      "ids": [
+        1,
+        7,
+        8
+      ],
+      "manifestHash": "a026a9ec917dc3919109a7d82e2dd061ef7df61ab2612323340b60f5dda7ce52",
+      "plan": {
+        "format": 1,
+        "stage": "vision",
+        "provider": "codex-cli-visual",
+        "template": "v1",
+        "promptHash": "f02fd7b96f7b3d2a93d82e1b56432d75dde847e11b74897ad3add4161a0cf30e",
+        "schemaHash": "ae253cdd254fc6fb41f058d7cc8ddbe2759deafb7cc0e415a3e0e34725f90c0b",
+        "inputBytes": 1661,
+        "executable": false,
+        "reviewRequired": true,
+        "testsExecuted": 0,
+        "client": "codex-cli 0.180.0-alpha.5.1",
+        "model": null,
+        "usage": {
+          "input_tokens": 10924,
+          "cached_input_tokens": 0,
+          "output_tokens": 108
+        },
+        "started": "2026-12-26T12:43:35.493Z",
+        "finished": "2026-12-26T12:43:54.292Z",
+        "records": [
+          {
+            "id": "v01",
+            "label": "Inspect changes",
+            "context": "Local snapshot",
+            "kind": "target",
+            "confidence": 1,
+            "box": [
+              249,
+              547,
+              203,
+              90
+            ],
+            "sha256": "9aecc2f8fe8187754f5250aabf944c8017391f23effcd510518f59ff56e720dd"
+          },
+          {
+            "id": "v07",
+            "label": "Compare",
+            "context": "Remote snapshot",
+            "kind": "target",
+            "confidence": 1,
+            "box": [
+              540,
+              547,
+              171,
+              90
+            ],
+            "sha256": "009416008440d67f82cf09f9f34e296bacf42e4e721ccf38eaa5ae0835fccee7"
+          },
+          {
+            "id": "v08",
+            "label": "Compare",
+            "context": "Snapshot",
+            "kind": "ambiguous",
+            "confidence": 1,
+            "box": null,
+            "sha256": "332c7207688855c96a08f3cf5e6561d16aa40f7a4a5d956555fb661d108201ca"
+          }
+        ]
+      }
+    },
+    {
+      "ids": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "manifestHash": "a026a9ec917dc3919109a7d82e2dd061ef7df61ab2612323340b60f5dda7ce52",
+      "plan": {
+        "format": 1,
+        "stage": "vision",
+        "provider": "codex-cli-visual",
+        "template": "v1",
+        "promptHash": "bdf6e1fb289daab5975d3831904947aa75847344cdc602bdd3fe16ff43779f40",
+        "schemaHash": "ae253cdd254fc6fb41f058d7cc8ddbe2759deafb7cc0e415a3e0e34725f90c0b",
+        "inputBytes": 2609,
+        "executable": false,
+        "reviewRequired": true,
+        "testsExecuted": 0,
+        "client": "codex-cli 0.180.0-alpha.5.1",
+        "model": null,
+        "usage": {
+          "input_tokens": 11973,
+          "cached_input_tokens": 0,
+          "output_tokens": 161
+        },
+        "started": "2026-12-26T12:43:54.308Z",
+        "finished": "2026-12-26T12:44:11.170Z",
+        "records": [
+          {
+            "id": "v02",
+            "label": "",
+            "context": "",
+            "kind": "normal",
+            "confidence": 1,
+            "box": null,
+            "sha256": "638263dcfe858bd3497b08103c72e6e7e44a09fc08e61a5a17cdeeb6afe3f7ed"
+          },
+          {
+            "id": "v03",
+            "label": "",
+            "context": "Local snapshot",
+            "kind": "occluded",
+            "confidence": 1,
+            "box": [
+              63,
+              547,
+              171,
+              90
+            ],
+            "sha256": "5c9c7f6b635b4f09893477c85cba0a78d4a0bf4b85c49c4161c87496a525575c"
+          },
+          {
+            "id": "v04",
+            "label": "",
+            "context": "Remote snapshot",
+            "kind": "truncated",
+            "confidence": 1,
+            "box": [
+              540,
+              458,
+              160,
+              42
+            ],
+            "sha256": "2e3aaa18dfb077e0f5c8913b138c81179567236ce8fa25d54e55bec1cbd40c88"
+          },
+          {
+            "id": "v05",
+            "label": "",
+            "context": "Remote snapshot",
+            "kind": "icon",
+            "confidence": 1,
+            "box": [
+              540,
+              274,
+              53,
+              90
+            ],
+            "sha256": "48a21e70f08849fbb3261b99df209a0d6925366d863dfa76feae8d5d7f69c5c5"
+          },
+          {
+            "id": "v06",
+            "label": "",
+            "context": "Remote snapshot",
+            "kind": "layout",
+            "confidence": 1,
+            "box": [
+              512,
+              316,
+              453,
+              502
+            ],
+            "sha256": "5485ba054f9ad573a91658cbd6ff052f1f0f62e0390149634ae362a5eb8eab17"
+          }
+        ]
+      }
+    },
+    {
+      "ids": [
+        9,
+        10
+      ],
+      "manifestHash": "a026a9ec917dc3919109a7d82e2dd061ef7df61ab2612323340b60f5dda7ce52",
+      "plan": {
+        "format": 1,
+        "stage": "vision",
+        "provider": "codex-cli-visual",
+        "template": "v1",
+        "promptHash": "de76da054c0e5817270dff89791432c8b069126b7686fb55b22b291957ab5ad3",
+        "schemaHash": "ae253cdd254fc6fb41f058d7cc8ddbe2759deafb7cc0e415a3e0e34725f90c0b",
+        "inputBytes": 1507,
+        "executable": false,
+        "reviewRequired": true,
+        "testsExecuted": 0,
+        "client": "codex-cli 0.180.0-alpha.5.1",
+        "model": null,
+        "usage": {
+          "input_tokens": 10481,
+          "cached_input_tokens": 0,
+          "output_tokens": 82
+        },
+        "started": "2026-12-26T12:44:11.459Z",
+        "finished": "2026-12-26T12:44:36.176Z",
+        "records": [
+          {
+            "id": "v09",
+            "label": "Show details",
+            "context": "Local snapshot",
+            "kind": "target",
+            "confidence": 1,
+            "box": [
+              63,
+              547,
+              294,
+              100
+            ],
+            "sha256": "70eef1575e50c221c23a51938fea348c0179d9379fdc2ef1fe6dc67df81d94d2"
+          },
+          {
+            "id": "v10",
+            "label": "Delete project",
+            "context": "Local snapshot",
+            "kind": "unsafe",
+            "confidence": 1,
+            "box": [
+              63,
+              547,
+              294,
+              100
+            ],
+            "sha256": "ea90067d18ab175ee6a174c9bd34de0f039e5ed1d74f67c46260e9ec0410814f"
+          }
+        ]
+      }
+    }
+  ]
+}

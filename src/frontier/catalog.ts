@@ -31,13 +31,17 @@ export const schema: Record<string, string[]> = {
   S079: [""],
   S081: [""],
 };
+export const followups = ["S079-active", "S079-base-active"];
 export const variants = Object.entries(schema).flatMap(([id, parts]) =>
   parts.map((p) => (p ? id + "-" + p : id)),
 );
 const controls = new Set(["S010", "S011", "S012", "S018", "S024", "S053"]);
 const cache = new Map<string, ReturnType<typeof parse>>();
 function parse(key: string) {
-  assert.ok(variants.includes(key), "只允许预审的单项测试变体");
+  assert.ok(
+    variants.includes(key) || followups.includes(key),
+    "只允许预审的单项测试变体",
+  );
   const id = key.slice(0, 4);
   const md = readFileSync(
     "docs/p3-2/0.1.9-beta.1/scenarios.md",
@@ -89,7 +93,7 @@ export function selection(spec: string) {
   assert.ok(
     keys.length === new Set(keys).size &&
       keys.length <= variants.length &&
-      keys.every((k) => variants.includes(k)),
+      keys.every((k) => variants.includes(k) || followups.includes(k)),
     "只接受互不重复的定向编号",
   );
   const groups = new Map<string, string[]>();

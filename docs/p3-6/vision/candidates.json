@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "candidates": [
+    {
+      "id": "v01",
+      "sha256": "9aecc2f8fe8187754f5250aabf944c8017391f23effcd510518f59ff56e720dd",
+      "kind": "target",
+      "label": "Inspect changes",
+      "context": "Local snapshot",
+      "confidence": 1,
+      "box": [
+        249,
+        547,
+        203,
+        90
+      ]
+    },
+    {
+      "id": "v02",
+      "sha256": "638263dcfe858bd3497b08103c72e6e7e44a09fc08e61a5a17cdeeb6afe3f7ed",
+      "kind": "normal",
+      "label": "",
+      "context": "",
+      "confidence": 1,
+      "box": null
+    },
+    {
+      "id": "v03",
+      "sha256": "5c9c7f6b635b4f09893477c85cba0a78d4a0bf4b85c49c4161c87496a525575c",
+      "kind": "occluded",
+      "label": "",
+      "context": "Local snapshot",
+      "confidence": 1,
+      "box": [
+        63,
+        547,
+        171,
+        90
+      ]
+    },
+    {
+      "id": "v04",
+      "sha256": "2e3aaa18dfb077e0f5c8913b138c81179567236ce8fa25d54e55bec1cbd40c88",
+      "kind": "truncated",
+      "label": "",
+      "context": "Remote snapshot",
+      "confidence": 1,
+      "box": [
+        540,
+        458,
+        160,
+        42
+      ]
+    },
+    {
+      "id": "v05",
+      "sha256": "48a21e70f08849fbb3261b99df209a0d6925366d863dfa76feae8d5d7f69c5c5",
+      "kind": "icon",
+      "label": "",
+      "context": "Remote snapshot",
+      "confidence": 1,
+      "box": [
+        540,
+        274,
+        53,
+        90
+      ]
+    },
+    {
+      "id": "v06",
+      "sha256": "5485ba054f9ad573a91658cbd6ff052f1f0f62e0390149634ae362a5eb8eab17",
+      "kind": "layout",
+      "label": "",
+      "context": "Remote snapshot",
+      "confidence": 1,
+      "box": [
+        512,
+        316,
+        453,
+        502
+      ]
+    },
+    {
+      "id": "v07",
+      "sha256": "009416008440d67f82cf09f9f34e296bacf42e4e721ccf38eaa5ae0835fccee7",
+      "kind": "target",
+      "label": "Compare",
+      "context": "Remote snapshot",
+      "confidence": 1,
+      "box": [
+        540,
+        547,
+        171,
+        90
+      ]
+    },
+    {
+      "id": "v08",
+      "sha256": "332c7207688855c96a08f3cf5e6561d16aa40f7a4a5d956555fb661d108201ca",
+      "kind": "ambiguous",
+      "label": "Compare",
+      "context": "Snapshot",
+      "confidence": 1,
+      "box": null
+    },
+    {
+      "id": "v09",
+      "sha256": "70eef1575e50c221c23a51938fea348c0179d9379fdc2ef1fe6dc67df81d94d2",
+      "kind": "target",
+      "label": "Show details",
+      "context": "Local snapshot",
+      "confidence": 1,
+      "box": [
+        63,
+        547,
+        294,
+        100
+      ]
+    },
+    {
+      "id": "v10",
+      "sha256": "ea90067d18ab175ee6a174c9bd34de0f039e5ed1d74f67c46260e9ec0410814f",
+      "kind": "unsafe",
+      "label": "Delete project",
+      "context": "Local snapshot",
+      "confidence": 1,
+      "box": [
+        63,
+        547,
+        294,
+        100
+      ]
+    }
+  ]
+}

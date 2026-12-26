@@ -78,7 +78,7 @@ jobs:
           retention-days: 30
           if-no-files-found: error
   independent:
-    if: inputs.scope == 'cycle' && inputs.outage
+    if: (inputs.scope == 'cycle' && inputs.outage) || (inputs.scope == 'verify' && inputs.refs == 'vision' && inputs.spec == 'act' && startsWith(github.ref_name, 'codex/') && endsWith(inputs.ticket, github.sha))
     strategy:
       fail-fast: false
       matrix:
@@ -298,6 +298,13 @@ jobs:
           BACKEND: real
           MODE: ui
         run: node dist/prefetch.js
+      - name: Prepare S074 compiler observation
+        if: matrix.name == 'S074'
+        run: |
+          if ! command -v strace; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends strace
+          fi
       - name: Prepare video and clipboard
         if: matrix.video || matrix.name == 'S008'
         run: |

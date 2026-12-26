@@ -1,12 +1,13 @@
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
-import { By, InputBox, ActivityBar } from "vscode-extension-tester";
+import { patch } from "./repair";
+import { By, InputBox } from "vscode-extension-tester";
 import { cfg, browser, visible } from "../pages";
 import { need } from "../reach/judge";
 import { exerciseProgram } from "./author";
 import { verifyVersions } from "./versions-judge";
-import { checkLanguage } from "./menu-controls";
+import { checkLanguage, openSide } from "./menu-controls";
 
 function setting() {
   const s = fs.readFileSync(join(cfg.profile, "User", "settings.json"), "utf8");
@@ -28,7 +29,7 @@ function calls() {
     }).length;
 }
 const widget = ".quick-input-widget";
-async function picker() {
+async function picker(ops: string[]) {
   const driver = browser.driver;
   const bar = await driver.wait(
     async () => {
@@ -75,8 +76,10 @@ async function picker() {
     const desc = await fields(".label-description");
     labels.push(names[0] ?? "");
     descriptions.push(...desc);
-    // The detail is a second IconLabel in VS Code's quick input row.
-    const detail = await fields(".quick-input-list-entry-detail");
+    // Keep every visible line, including unexpected extra detail or output.
+    const detail = ops.includes("readVisibleLines")
+      ? row.split(/\r?\n/).slice(1)
+      : await fields(".quick-input-list-entry-detail .label-name");
     details.push(...detail);
   }
   return { status, placeholder, text, rows, labels, details, descriptions };
@@ -106,9 +109,9 @@ export async function versionsUI(a: any) {
       "base64",
     );
   await checkLanguage(a);
-  const view = await new ActivityBar().getViewControl("RuyiSDK");
-  if (!view) throw Error("RuyiSDK 入口未加载");
-  await view.openView();
+  const ops = patch("S051", a);
+  need(ops.includes("openByProduct"), "未授权视觉入口");
+  await openSide();
   a.initial = setting();
   a.path = cfg.ruyi;
   a.raw = execFileSync(cfg.binary, ["--version"], {
@@ -122,7 +125,7 @@ export async function versionsUI(a: any) {
     a,
     {
       autoDetect: async () => {
-        a.auto = await picker();
+        a.auto = await picker(ops);
         a.calls = [calls()];
         await shot("auto");
       },
@@ -131,7 +134,7 @@ export async function versionsUI(a: any) {
         a.cancelled = setting();
       },
       manual: async () => {
-        if (a.cancelled !== undefined) a.reopened = await picker();
+        if (a.cancelled !== undefined) a.reopened = await picker(ops);
         else a.cancelled = setting();
         const manual = zh ? "手动输入" : "Manual Input";
         const candidates = [];
@@ -172,7 +175,7 @@ export async function versionsUI(a: any) {
         a.manual = setting();
       },
       reread: async () => {
-        a.recheck = await picker();
+        a.recheck = await picker(ops);
         await shot("manual");
         a.calls.push(calls());
       },

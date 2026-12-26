@@ -1,0 +1,179 @@
+{
+  "format": 1,
+  "stage": "repair",
+  "provider": "codex-cli",
+  "template": "v1",
+  "promptHash": "11d14d87647063d35bc33d695883b33f01e73e9a44e1a89f16917238afcec041",
+  "schemaHash": "d12afed6003dd8b288065bffddba128b21e06afa8ed59255be3cbbdaa7b4d6e0",
+  "inputBytes": 5676,
+  "executable": false,
+  "reviewRequired": true,
+  "testsExecuted": 0,
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "model": null,
+  "usage": {
+    "input_tokens": 10931,
+    "cached_input_tokens": 0,
+    "output_tokens": 412
+  },
+  "started": "2026-12-26T12:42:26.723Z",
+  "finished": "2026-12-26T12:42:57.030Z",
+  "contract": "c07b663edfb81a1c4a9b0c2d46908c78d750384b26863dd6594d6c60d34ee91d",
+  "changes": [
+    {
+      "id": "S007",
+      "typescript": "export async function S007(ui: Driver): Promise<void> { await ui.readLabelName(); await ui.capture(); await ui.verify(); }",
+      "ops": [
+        "readLabelName"
+      ],
+      "observations": [
+        {
+          "id": "S007",
+          "key": "S007-en",
+          "run": "51948421480",
+          "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+          "round": 1,
+          "initial": "environment",
+          "digest": "70bed0f2551405561e1c72be19bf2bbfb9487af5fa6985f82f21bec488b20f29",
+          "report": "042642a10acee93fb6a4cf2852807a9a6fe74d7a620a4fbcba3b24c64cb60ff5",
+          "screenshot": "65ca5b7905f08e811d9284882da38f5eb420a6aad8ab2d27db3953f316223ec0",
+          "dom": "b7ea4b9ab601ecfe6bcb3a7c79474aeb1b412ae55a2e9f88c72e999970024880",
+          "symptom": "repo",
+          "facts": {
+            "issue": "目标被判断为超时",
+            "visibleRole": "option",
+            "label": "RuyiSDK official repository (ruyisdk), https://github.com/ruyisdk/packages-index.git [main], Local P",
+            "title": "RuyiSDK official repository (ruyisdk)",
+            "old": "row.getText().split(newline)[0] endsWith (ruyisdk) or includes (ruyisdk) + space",
+            "reason": "getText 会紧接着附上描述，名称与描述间没有空格，DOM 保留独立 .label-name"
+          }
+        }
+      ],
+      "decision": "repair",
+      "reason": "目标行可见，整行文本将标题与描述无空格拼接，导致原匹配误判超时。DOM 保留独立的 .label-name，可单独读取可见标题并保留原判定。",
+      "digest": "789c2684d3685cf2ff5093213aeaa39043e08b5d631588a5316e54e52a4cc943"
+    },
+    {
+      "id": "S008",
+      "typescript": "export async function S008(ui: Driver): Promise<void> { await ui.readLabelName(); await ui.capture(); await ui.verify(); }",
+      "ops": [
+        "readLabelName"
+      ],
+      "observations": [
+        {
+          "id": "S008",
+          "key": "S008",
+          "run": "51948421480",
+          "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+          "round": 1,
+          "initial": "environment",
+          "digest": "edbb9ca992f5e0cebf322700373e815e8757f45765faa1a4b9724174d9599fa0",
+          "report": "9ae17ab3b537ebf22071dfc5ac9cb064f616b99f5213f37ca434df7310bec5db",
+          "screenshot": "ac0cc736eec0abf488f3450b403a46aa476b452af9c3dae39b8bb670f383bb37",
+          "dom": "6af745b53ef97e79cded691bab6b6de41cc9d4c0f6ec5d818618fbb367ed3ed4",
+          "symptom": "repo",
+          "facts": {
+            "issue": "目标被判断为超时",
+            "visibleRole": "option",
+            "label": "RuyiSDK official repository (ruyisdk), https://github.com/ruyisdk/packages-index.git [main], Local P",
+            "title": "RuyiSDK official repository (ruyisdk)",
+            "old": "row.getText().split(newline)[0] endsWith (ruyisdk) or includes (ruyisdk) + space",
+            "reason": "getText 会紧接着附上描述，名称与描述间没有空格，DOM 保留独立 .label-name"
+          }
+        }
+      ],
+      "decision": "repair",
+      "reason": "目标仓库已显示，整行文本拼接描述导致原名称匹配失败。使用已确认存在的 .label-name 读取可见标题，保持仓库名称校验不变。",
+      "digest": "e7377ac4f5632853e93ae20a51ee14213f9dc47305a4a256df9d675a4849657b"
+    },
+    {
+      "id": "S051",
+      "typescript": "export async function S051(ui: Driver): Promise<void> { await ui.openByProduct(); await ui.readVisibleLines(); await ui.capture(); await ui.verify(); }",
+      "ops": [
+        "openByProduct",
+        "readVisibleLines"
+      ],
+      "observations": [
+        {
+          "id": "S051",
+          "key": "S051-en",
+          "run": "51948421480",
+          "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+          "round": 1,
+          "initial": "failed",
+          "digest": "1e4b06fb362b6a4bdd4994c1e86b6303430549d59133f9aaf744725221db136f",
+          "report": "6219c9bee898b312eb8cf79b9b5ced131f2709e053e2f5f58ff39435a9f04949",
+          "screenshot": "c96c7c4057f9e86306f794574fb76da1625ad5ac83b01f56cf09a8c5f11a64c7",
+          "dom": "4017e9ae339bec0e2accef8702aa4fc88f4bc087739db0180ed0c893632039c4",
+          "symptom": "detail",
+          "facts": {
+            "old": ".quick-input-list-entry-detail",
+            "result": [],
+            "visibleRows": [
+              "ruyi (0.55.0)/tmp/p0-VLHF99/trace\nVersion: 0.55.0",
+              "Manual InputEnter a custom path manually"
+            ],
+            "second": [
+              "Clear Setting (Use Auto-detection)Remove custom path and use automatic detection",
+              "ruyi (0.55.0)/tmp/p0-VLHF99/trace\nVersion: 0.55.0",
+              "Manual InputEnter a custom path manually"
+            ]
+          }
+        },
+        {
+          "id": "S051",
+          "key": "S051-zh",
+          "run": "51948421480",
+          "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+          "round": 1,
+          "initial": "script",
+          "digest": "1e4b06fb362b6a4bdd4994c1e86b6303430549d59133f9aaf744725221db136f",
+          "report": "5a4df63d6ed83c0ab641604f524a1181d1431f316d02645caac67e026ae6b998",
+          "screenshot": "76bb6ee8ab808f2417f28a6e6128d65092b1cbbedd1e26f2be2fcbd4e2a935fe",
+          "dom": "71f4212b4f91ee97c99cb66f3bd17cbac495a2ca0c761457c0f4b3ac95d6f469",
+          "symptom": "locale",
+          "facts": {
+            "old": "ExTester Active View Switcher",
+            "menu": "文件(F)\n编辑(E)\n选择(S)\n查看(V)\n转到(G)\n运行(R)\n终端(T)\n帮助(H)",
+            "language": "zh-cn"
+          }
+        }
+      ],
+      "decision": "repair",
+      "reason": "中文界面使依赖英文名称的入口定位失败，改用语言无关的 RuyiSDK 入口并验证软件包树。英文界面原详情选择器返回空，但两次可见行均包含完整版本详情，改读第二行及之后所有行，仍严格校验仅有一行详情。",
+      "digest": "16989e4a6c6b037d91cbb59eb54b18cd0ab3787d940c203ca8069436d5783c94"
+    },
+    {
+      "id": "S074",
+      "typescript": "export async function S074(ui: Driver): Promise<void> { await ui.traceExec(); await ui.capture(); await ui.verify(); }",
+      "ops": [
+        "traceExec"
+      ],
+      "observations": [
+        {
+          "id": "S074",
+          "key": "S074",
+          "run": "51947571104",
+          "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+          "round": 1,
+          "initial": "failed",
+          "digest": "0dd24ed223a0fb9f0d753f83fb15f0f64663010676744632b1b82b80b3a62291",
+          "report": "a9cd5f1507ee9864d7f50b891aa357aecb41ca69dcbe89fdd7bad031499e2998",
+          "screenshot": "c85ab07b445788c93aece48ad34ba82b86e50961f58269b61b4adfa84a6ca32f",
+          "dom": "a9b04892bb8c7cbc2b33cf7866ffb0b5fa0ab961aacd6d856a043cd2f3506f7d",
+          "symptom": "proxy",
+          "facts": {
+            "expectedCompiler": "gnu-plct-rv64ilp32-elf",
+            "selected": "/tmp/p0-YNrM0d/workspace/cold-venv/bin/riscv64-plct-elf-gcc",
+            "realpath": "/tmp/p0-YNrM0d/bin/ruyi",
+            "elf": "  Machine:                           RISC-V",
+            "old": "使用用户环境 gcc 的 realpath 判断最终工具链路径。Ruyi 0.55.0 的虚拟环境代理可通过 execv 执行实际编译器。"
+          }
+        }
+      ],
+      "decision": "repair",
+      "reason": "虚拟环境 GCC 的 realpath 指向 Ruyi 代理，无法据此判断最终执行的编译器。通过 execve 记录确认真实 GCC、cc1 及目标 ELF，保留代理路径、环境归属、版本与 ELF 断言。",
+      "digest": "6ce4dcb49a8ea357942b0f8cccfcc8bf263925ea8d6396b84c530045d33e1d2e"
+    }
+  ]
+}

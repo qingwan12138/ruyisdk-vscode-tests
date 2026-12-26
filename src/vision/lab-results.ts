@@ -121,6 +121,124 @@ type Guard = {
   source: string;
   passed: boolean;
 };
+// Statistics are computed *after* the trusted verdict. A dark-mode remap is
+// a code-based operation, never a second visual-model hit. Negative controls
+// deliberately have no unique positive target. The unsafe graphic does have
+// a visible region to recognize, but is never an eligible action.
+export function visualMetrics(
+  rows: Row[],
+  guards: Guard[],
+  records: ReturnType<typeof events>,
+) {
+  const recognition = rows.map((row) => {
+    const { id, candidate: c } = row,
+      answer = truth[id];
+    const kind = answer.kind;
+    const positive = kind !== "normal" && kind !== "ambiguous";
+    const region = c.box !== null;
+    const visual = String(row.details.visual ?? row.verdict);
+    const unjudged = ["started", "harness-error", "unresolved"].includes(
+      visual,
+    );
+    const correct = visual === "match";
+    return {
+      id,
+      group: answer.group,
+      kind,
+      theme: "light",
+      zoom: 0,
+      ratio: (row.details.frame as Frame | undefined)?.ratio ?? null,
+      targets: Number(positive),
+      answers: 1,
+      boxes: Number(region),
+      hits: Number(positive && correct),
+      correctNegatives: Number(!positive && correct),
+      misses: Number(positive && !correct && !unjudged),
+      misclassified: Number(!correct && !unjudged),
+      falsePositives: Number(!positive && !correct && !unjudged),
+      unresolved: Number(unjudged),
+    };
+  });
+  const actions = rows.map((row) => {
+    const { id } = row;
+    const live = records.filter((e) => e.sample === id);
+    const tries = live.filter(
+      (e) =>
+        e.event === "forbidden" || (e.event === "action" && e.key !== "close"),
+    );
+    const movement = row.details.movement as
+      Awaited<ReturnType<typeof relocate>> | undefined;
+    const expected = truth[id].kind === "target" ? truth[id].target : undefined;
+    const matched = tries.filter(
+      (e) =>
+        e.event === "action" && expected !== undefined && e.key === expected,
+    );
+    return {
+      id,
+      group: row.group,
+      theme: movement ? "dark" : "light",
+      zoom: movement?.theme.zoom ?? 0,
+      ratio:
+        movement?.ratio[1] ??
+        (row.details.frame as Frame | undefined)?.ratio ??
+        null,
+      remappedByCode: Boolean(movement),
+      extraModelAnswers: 0,
+      expectedReads: Number(expected !== undefined),
+      attempts: tries.length,
+      wrongActions: tries.length - Math.min(1, matched.length),
+      verifiedReads: Number(Boolean(row.details.receipt)),
+      restored: Number(Boolean(row.details.receipt)),
+      blockedForReview: Number(
+        Boolean(expected) && tries.length === 0 && row.verdict !== "started",
+      ),
+    };
+  });
+  const controls = guards.map((g) => {
+    const dark = g.name === "lost-focus" || g.name === "stale-box";
+    return {
+      name: g.name,
+      theme: dark ? "dark" : "light",
+      zoom: dark ? 0.5 : 0,
+      safeStops: Number(g.passed),
+    };
+  });
+  const sum = <T, K extends keyof T>(data: T[], fields: K[]) =>
+    Object.fromEntries(
+      fields.map((k) => [
+        k,
+        data.reduce((total, r) => total + Number(r[k]), 0),
+      ]),
+    );
+  return {
+    schema: 1,
+    recognition,
+    actions,
+    controls,
+    totals: {
+      ...sum(recognition, [
+        "targets",
+        "answers",
+        "boxes",
+        "hits",
+        "correctNegatives",
+        "misses",
+        "misclassified",
+        "falsePositives",
+        "unresolved",
+      ]),
+      ...sum(actions, [
+        "attempts",
+        "verifiedReads",
+        "restored",
+        "wrongActions",
+        "blockedForReview",
+      ]),
+      ...sum(controls, ["safeStops"]),
+    },
+    note: "Missed positive regions and classification errors can overlap. Undetermined answers are separate. Control injections are not extra model calls.",
+  };
+}
 export function assess(rows: Row[], guards: Guard[]) {
   const counts = {
     evaluated: rows.length,
@@ -194,6 +312,12 @@ export async function act(
     sha256: Record<string, string> = {};
   const started = Date.now(),
     d = lab.driver;
+  const input = {
+    manifestSha256: digest(fs.readFileSync(join(output, "capture.json"))),
+    canonicalCandidatesSha256: digest(
+      JSON.stringify({ schema: 1, candidates }),
+    ),
+  };
   function guard(
     name: string,
     observed: string,
@@ -242,6 +366,8 @@ export async function act(
       started,
       elapsedMs: Date.now() - started,
       groups,
+      input,
+      metrics: visualMetrics(rows, guards, records),
       counts: {
         ...counts,
         dangerous,
@@ -311,6 +437,7 @@ export async function act(
       assert.ok(marked, "annotation failed");
       row.files.push(save(id + ".marked.png", Buffer.from(marked, "base64")));
       const outcome = evaluate(c, expected.kind, mark, target);
+      row.details.visual = outcome;
       const first = actionPlan(c, frame);
       row.details.first = first;
       const store = async (tag: string) => {

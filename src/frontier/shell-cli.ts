@@ -10,8 +10,10 @@ const profiles = ["构建 环境", "构建环境", "seed"];
 const shells = ["/bin/bash", "/bin/sh"];
 // Arguments are never interpolated. Only source the original CLI-generated file,
 // then inspect activation and ask the selected compiler for its target.
+// RUYI_ACTIVATE_SCRIPT is a VS Code input. The CLI itself exports RUYI_VENV.
+const activate = '. "$1"';
 const command =
-  '. "$1" && printenv RUYI_ACTIVATE_SCRIPT && command -v "$2" && "$2" -dumpmachine';
+  activate + ' && printenv RUYI_VENV && command -v "$2" && "$2" -dumpmachine';
 
 export function activationResult(
   stdout: string,
@@ -30,7 +32,8 @@ export function activationResult(
   const [active, resolved, target] = data.slice(-3);
   const ok =
     exit === 0 &&
-    active === script &&
+    active + "/bin/ruyi-activate" === script &&
+    cc === active + "/bin/" + cc.split("/").at(-1) &&
     resolved === cc &&
     /^riscv(?:32|64)-[\w.-]+$/.test(target);
   return {
@@ -64,6 +67,8 @@ function main() {
     script: string;
     sha256: string;
     cc: string;
+    activation: { exit: number; stdout: string; stderr: string };
+    compilerProbe: boolean;
   })[] = [];
   const report = {
     id: "S023",
@@ -187,12 +192,13 @@ function main() {
       const cc = join(bin, tool);
       for (const shell of shells) {
         assert.equal(hash(script), sha256);
-        const result = run(
-          shell,
-          ["-c", command, "probe", script, tool],
-          dir,
-          false,
-        );
+        // Separate the actual sourcing exit from any later observer failure.
+        const first = run(shell, ["-c", activate, "probe", script], dir, false);
+        assert.equal(hash(script), sha256);
+        const result =
+          first.status === 0
+            ? run(shell, ["-c", command, "probe", script, tool], dir, false)
+            : first;
         assert.equal(hash(script), sha256);
         const verdict = activationResult(
           result.stdout,
@@ -209,6 +215,12 @@ function main() {
           script,
           sha256,
           cc,
+          activation: {
+            exit: first.status!,
+            stdout: first.stdout,
+            stderr: first.stderr,
+          },
+          compilerProbe: first.status === 0,
           ...verdict,
         };
         rows.push(row);
@@ -234,7 +246,10 @@ function main() {
         ) &&
         rows.some(
           (r) =>
-            r.profile === profile && r.shell === "/bin/sh" && r.badFunction,
+            r.profile === profile &&
+            r.shell === "/bin/sh" &&
+            r.activation.exit !== 0 &&
+            r.badFunction,
         ),
     );
     report.status = rows.every((r) => r.status === "passed")

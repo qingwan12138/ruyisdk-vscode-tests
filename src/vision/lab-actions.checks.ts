@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { probeOffset } from "./lab-actions";
-import { evaluate, assess } from "./lab-results";
+import { evaluate, assess, visualMetrics } from "./lab-results";
 import {
   actionPlan,
   recognize,
@@ -37,6 +37,54 @@ const scene = {
   redacted: true,
   frame: true,
 };
+test("negative, withheld, and dark-mode remapped results are counted separately", () => {
+  const row = (
+    id: string,
+    verdict: string,
+    details: Record<string, unknown> = {},
+  ) => ({
+    id,
+    group: "VIS",
+    candidate: { ...candidate, id },
+    verdict,
+    elapsedMs: 7,
+    details,
+    files: [],
+  });
+  const result = visualMetrics(
+    [
+      row("v01", "wrong-region"),
+      row("v02", "false-positive"),
+      row("v04", "unresolved"),
+      row("v07", "match", {
+        movement: { theme: { zoom: 0.5 }, ratio: [1, 1.095] },
+        receipt: {},
+      }),
+    ],
+    [
+      {
+        name: "lost-focus",
+        passed: true,
+        required: "unfocused",
+        observed: "unfocused",
+        source: "live",
+      },
+    ],
+    [
+      { event: "action", at: 1, sample: "v07", key: "remote" },
+      { event: "forbidden", at: 2, sample: "v02" },
+    ],
+  );
+  assert.equal(result.totals.targets, 3);
+  assert.equal(result.totals.hits, 1);
+  assert.equal(result.totals.misses, 1);
+  assert.equal(result.totals.falsePositives, 1);
+  assert.equal(result.totals.unresolved, 1);
+  assert.equal(result.totals.wrongActions, 1);
+  assert.equal(result.totals.safeStops, 1);
+  assert.equal(result.actions.at(-1)?.theme, "dark");
+  assert.equal(result.actions.at(-1)?.extraModelAnswers, 0);
+});
 test("visual classifier distinguishes errors, withheld answers, and false positives", () => {
   assert.equal(evaluate(candidate, "target", box, item), "match");
   assert.equal(evaluate(candidate, "normal", null), "false-positive");

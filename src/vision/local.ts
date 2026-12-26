@@ -11,7 +11,9 @@ import { candidateSet, isSafeText, thresholds } from "./lab-policy";
 import { ids, tasks, truth, surfaceWidth, surfaceHeight } from "./site";
 
 const d = "docs/p3-6/vision";
-const reviewed = new Set<string>([]);
+const reviewed = new Set<string>([
+  "a026a9ec917dc3919109a7d82e2dd061ef7df61ab2612323340b60f5dda7ce52",
+]);
 const hash = (data: Buffer | string) =>
   createHash("sha256").update(data).digest("hex");
 const types = [

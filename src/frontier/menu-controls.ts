@@ -1,3 +1,4 @@
+import { patch } from "./repair";
 import fs from "node:fs";
 import { join } from "node:path";
 import { By, InputBox, Key } from "vscode-extension-tester";
@@ -142,15 +143,27 @@ export async function probe(k: Context, p: Palette, shot: Capture) {
   await closed();
 }
 
-async function choice(accept: (label: string) => boolean) {
+async function choice(accept: (label: string) => boolean, mode?: string) {
   return browser.driver.wait(
     async () => {
       try {
         for (const row of await browser.driver.findElements(
           By.css(quick + " .monaco-list-row"),
         )) {
-          if (
-            (await row.isDisplayed()) &&
+          if (!(await row.isDisplayed())) continue;
+          if (mode === "readLabelName") {
+            const primary = (await row.findElements(By.css(".label-name")))[0];
+            if (
+              primary &&
+              (await primary.isDisplayed()) &&
+              accept((await primary.getText()).trim())
+            )
+              return row;
+          } else if (mode === "readAccessibleRepo") {
+            const label = await row.getAttribute("aria-label");
+            if (label && accept(label.split(",")[0].trim())) return row;
+          } else if (
+            !mode &&
             accept((await row.getText()).split("\n")[0].trim())
           )
             return row;
@@ -184,9 +197,11 @@ export async function selectRepo(
       ? "选择要管理的存储库"
       : "Select a repository to manage";
   await visible(quick + " input[placeholder='" + title + "']", 18000);
+  const [observer] = patch(cfg.frontier.id, obs);
   const repo = await choice(
     (label) =>
       label.endsWith("(" + id + ")") || label.includes("(" + id + ") "),
+    observer,
   );
   obs.selected = await repo.getText();
   await shot(stage + "-picker");

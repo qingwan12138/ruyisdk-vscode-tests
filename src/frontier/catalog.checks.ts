@@ -47,6 +47,15 @@ test("the 25 frozen gaps resolve to explicit independent attempts", () => {
     }
   }
 });
+test("status reproductions only compare the two frozen releases", () => {
+  const jobs = selection("S079-active,S079-base-active");
+  assert.equal(jobs.length, 2);
+  assert.deepEqual(
+    jobs.map((j) => details(j.name).version),
+    ["0.1.9-beta.1", "0.1.8"],
+  );
+  assert.throws(() => selection("S079-unknown"));
+});
 test("unreviewed ids, wildcard selectors and unintended combinations stop the batch", () => {
   for (const key of [
     "",
