@@ -1,3 +1,4 @@
+import "./planner/checks";
 import { prepareIssue } from "./issue";
 import { test } from "node:test";
 import assert from "node:assert/strict";
