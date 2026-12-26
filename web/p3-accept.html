@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RuyiSDK · 新版本测试验收</title>
+<style>
+:root{--ink:#112e42;--muted:#486377;--line:#d9e3ea;--teal:#006f63;--mint:#e1f4ef;--red:#ab381b;--peach:#ffebe4;--soft:#f1f5f8}
+*{box-sizing:border-box}body{color:var(--ink);background:#f4f7fa;margin:0;font:15px/1.55 "Segoe UI","PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2.6vw,31px);line-height:1.35;margin:9px 0}h2{font-size:19px}h3{font-size:16px;margin:18px 0 8px}a{color:#075e81;text-underline-offset:4px;text-decoration-thickness:1px;overflow-wrap:anywhere}a:hover{text-decoration-thickness:2px}
+header{background:#112e42;color:#fff}header a{color:#bcf6e9;text-decoration:none}header>div,main{margin:auto;max-width:1250px;padding:0 36px}header>div,.row,.tools,.heading,.brand,.links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div,.heading,.tools{justify-content:space-between}header>div{min-height:62px;padding-block:12px}.brand b{font-size:18px}.brand span{opacity:.7}
+main{padding-top:28px;padding-bottom:72px}p,small,.sub{color:var(--muted)}small,.sub{font-size:13px}.over{color:var(--teal);font-weight:700;font-size:14px}
+.metrics{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0}
+article,section{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}article strong{font-size:30px;display:block;line-height:1.5;margin-top:5px;letter-spacing:-.02em}article:first-child{background:#103b46;border-color:#103b46;color:#fff}article:first-child small{color:#c6e8e6}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:13px}button,select,input{font:inherit;color:var(--ink);min-height:40px;background:#fff;border-radius:8px;border:1px solid #bcced8;padding:6px 12px}
+button,select,summary{cursor:pointer}nav button{border:1px solid transparent;background:transparent;font-weight:600}button[aria-pressed="true"]{background:var(--ink);color:#fff}nav button:hover{border-color:#8ca5b8}
+:focus-visible{outline:3px solid #bf7018;outline-offset:3px}input{width:min(100%,310px)}.tools{margin-block:17px 10px}.tools .row{gap:7px}.sub{margin-block:5px 10px}details{border-top:1px solid var(--line)}summary{display:grid;align-items:center;grid-template-columns:18px 58px minmax(0,1fr) 120px 78px 109px;gap:10px;padding:14px 5px;list-style:none}summary::-webkit-details-marker{display:none}summary:hover{background:#f6fbfa}summary:before{content:"›";font-size:24px;line-height:1;color:#46657a;text-align:center}details[open]>summary:before{transform:rotate(90deg)}
+.tag{color:var(--muted);font-size:13px}.tag.id,.code{font-family:Consolas,monospace;font-size:14px}.badge{font-size:13px;font-weight:600;display:inline-block;border-radius:7px;padding:4px 9px;text-align:center;color:#495f70;background:var(--soft)}
+.passed,.pass{background:var(--mint);color:#006054}.failed,.fail,.script{color:var(--red);background:var(--peach)}.insufficient,.blocked,.environment{background:#fff3d3;color:#785016}.panel{padding:16px 22px 22px;background:#f6f9fb;border-radius:10px;margin-bottom:14px;overflow-wrap:anywhere}
+ol{padding-left:23px;margin:5px 0 10px}strong em{font-style:normal;font-size:16px;opacity:.8}button:hover,select:hover{border-color:#3d6278}section p{margin:6px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}th{font-weight:600;background:var(--soft)}td:last-child{overflow-wrap:anywhere}
+h2+table{margin-top:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid>div{min-width:0}footer{display:flex;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:13px;padding:20px 2px;gap:10px}
+.warning{border-left:3px solid #d27f42;padding:8px 14px;background:#fff6ef;color:#7c391b;margin-block:12px}.key{font-weight:600;font-size:14px;color:#184054}.empty{padding-block:24px}section{margin-bottom:12px}section[hidden]{display:none}
+@media(max-width:930px){.metrics{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}header>div,main{padding-inline:19px}.tools{align-items:stretch}.tools input{flex:1 1 250px}summary{grid-template-columns:18px 48px 1fr 96px}summary .source,summary .risk{display:none}}
+@media(max-width:640px){header>div,main{padding-inline:13px}main{padding-top:18px}body{font-size:14px}.links{font-size:13px}.metrics{gap:8px;margin:15px 0}article{padding:12px 10px}article strong{font-size:24px}section{padding:15px 12px}.panel{padding:12px}.tools .row{width:100%}.tools select{flex:1 1 120px}summary{grid-template-columns:13px 1fr auto;gap:7px}summary b{grid-row:2;grid-column:2/4}summary .badge{grid-row:1;grid-column:3}nav{display:grid;grid-template-columns:1fr 1fr}nav button{padding:5px}table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:9px 0}td{padding:4px 2px;display:grid;grid-template-columns:minmax(58px,28%) minmax(0,1fr);gap:8px;border-bottom:none}td:before{content:attr(data-key);color:var(--muted)}td:first-child{font-weight:600}td>span{justify-self:start}header .brand{gap:8px}.brand b{font-size:17px}h2{font-size:18px}}
+</style>
+<body>
+<header><div><div class="brand">
+<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="#5ce1c7" stroke-width="3" stroke-linejoin="round" d="M3 16 16 3l13 13-13 13zM3 16h8l5-5 5 5h8M16 11v18"/></svg>
+<b>RuyiSDK</b><span>/</span> VS Code 测试</div>
+<div class="links"><a href="report.json">JSON</a><a href="report.md">中文报告</a><a href="https://github.com/qingwan12138/ruyisdk-vscode-tests">GitHub ↗</a></div></div></header>
+<main>
+<div class="heading"><div><div class="over">P3 · 新版本测试验收</div><h1 id="title"></h1><p id="scope"></p></div><div id="commit"></div></div>
+<div class="metrics" id="metrics"></div>
+<nav aria-label="验收内容"><button aria-pressed="true" data-panel="cases">场景与缺口</button><button aria-pressed="false" data-panel="matrix">固定回归</button><button aria-pressed="false" data-panel="events">事件与补测</button><button aria-pressed="false" data-panel="author">自主编写与修复</button></nav>
+<section id="cases">
+<h2>本版新增测试设计</h2><p>按场景编号去重。判定仅限实际检查的部分，点击一行核对未覆盖的步骤。固定回归和故障演练不增加场景数。</p>
+<div class="tools"><input id="filter" type="search" placeholder="搜索编号、功能或预期" aria-label="搜索编号、功能或预期"><div class="row">
+<select id="status" aria-label="执行结果"><option value="">全部结果</option><option value="failed">有失败</option><option value="passed">已测项满足</option><option value="insufficient">证据不足</option><option value="gap">待补测</option></select>
+<select id="kind" aria-label="证据层次"><option value="">全部层次</option><option value="real">真实插件 UI</option><option value="ui-fixture">插件 UI 与模拟 CLI</option><option value="host-fixture">宿主受控输入</option><option value="tool">真实开发工具</option><option value="static">静态检查</option></select>
+<select id="risk" aria-label="风险"><option value="">全部风险</option><option value="high">高风险</option><option value="medium">中风险</option><option value="low">低风险</option></select>
+<button id="reset">重置</button></div></div><div class="sub" id="found" aria-live="polite"></div><div id="list"></div>
+</section>
+<section id="matrix" hidden></section>
+<section id="events" hidden></section>
+<section id="author" hidden></section>
+<footer><span>测试结论依据代码断言与证据校验。视觉探索尚未接入。</span><a href="#title">返回顶部 ↑</a></footer>
+</main>
+<script>
+"use strict";
+const a=/*RESULTS*/null;
+const el=id=>document.getElementById(id),base="https://github.com/qingwan12138/ruyisdk-vscode-tests";
+function node(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x}
+function link(text,href){const x=node("a",text);x.href=href;return x}
+function run(id){return link("#"+id+" ↗",base+"/actions/runs/"+encodeURIComponent(id))}
+function table(root,headers,rows){
+ const table=node("table"),head=node("thead"),top=node("tr"),body=node("tbody");
+ for(const name of headers)top.append(node("th",name));
+ head.append(top);table.append(head,body);
+ for(const row of rows){const tr=node("tr");row.forEach((item,i)=>{const td=node("td");td.dataset.key=headers[i];td.append(item instanceof Node?item:String(item));tr.append(td)});body.append(tr)}
+ root.append(table);
+}
+const names={passed:"已测项满足",failed:"有失败",pass:"通过",fail:"断言失败",gap:"待补测",insufficient:"证据不足",script:"脚本异常",environment:"环境异常",blocked:"前提阻塞","not-run":"未执行"};
+const kinds={"ui-fixture":"UI · 模拟 CLI",real:"真实插件 UI",static:"静态检查","host-fixture":"宿主受控输入",tool:"真实开发工具",none:"无增量证据"};
+const risk={high:"高风险",medium:"中风险",low:"低风险"};
+const badge=s=>node("span",names[s]||s,"badge "+s);
+const layer=s=>s.generated||s.attempts.length?"real":s.ui.length?"ui-fixture":s.checks[0]?.layer||"none";
+const {counts:c,matrix:m,generated:g}=a;
+el("title").textContent=a.version.baseline+" → "+a.version.version;
+el("scope").textContent="Ruyi 0.55.0 与 0.56.0-beta.20261217 · 9 个平台环境";
+el("commit").append(link("测试提交 "+a.commit.slice(0,9)+" ↗",base+"/commit/"+encodeURIComponent(a.commit)));
+for(const [label,total,small] of [
+ ["有关联判定的场景",c.total+" / "+c.catalog,"按已测操作计，待补测 "+c.gap],
+ ["触发断言失败的场景",c.failed,"涉及边界样本，待逐项归因"],
+ ["固定矩阵通过次数",m.all.passed+" / "+m.all.total,m.all.failed+" 次失败 · "+m.all.blocked+" 次阻塞"],
+ ["历史对照符合预期",m.history.matched+" / "+m.history.total,"独立统计，含预期失败"]
+]){const box=node("article");box.append(node("div",label),node("strong",total),node("small",small));el("metrics").append(box)}
+function details(s,d){
+ const p=node("div",undefined,"panel");p.append(node("div",s.id+" · "+risk[s.risk]+" · "+kinds[layer(s)],"over"),node("h3","前置条件"),node("p",s.preconditions),node("h3","规划步骤"));
+ const list=node("ol");for(const step of s.steps)list.append(node("li",step));p.append(list,node("h3","预期结果"),node("p",s.expected));
+ if(s.ui.length){
+  p.append(node("h3","真实 VSIX 创建向导 · 模拟 Ruyi 0.55.0"),node("p","每行都是独立 Actions 运行。首次非业务错误单列，复验不会覆盖已失败的断言。"));
+  table(p,["批次","原始状态","观察","证据"],s.ui.map(t=>{
+   const ref="../p3-actions/"+t.run+"/"+t.prefix;
+   const b=node("div");b.append(link("报告",ref+"report.json"));
+   for(const f of t.files)b.append(node("span"," · "),link(f.replace(/^0\.1\.9-beta\.1-P3-S\d+.png$/,"最终界面").replace(/^S\d+-|\.png$/g,""),ref+f));
+   return [run(t.run),badge(t.status),t.detail,b];
+  }));
+ }
+ if(!s.checks.length&&!s.ui.length){p.append(node("h3",s.attempts.length?"已批准的 UI 路径与边界":"待补测原因"),node("p",s.limit));}
+ if(s.attempts.length)table(p,["Actions","首次","关联检查","有独立复核"],s.attempts.map(t=>[run(t.run),names[t.first]||t.first||"未取得",badge(t.status),t.confirmed?"是":"否"]));
+ if(s.generated)p.append(node("p","另有 S042 的自主补丁补齐了多个缺口。当前真实索引缺少 editor 分类，整体保留失败。","warning"),link("查看补丁与独立判定","../../docs/p3-6/author/README.md"));
+ if(s.checks.length){
+ p.append(node("h3","受测范围"),node("p",s.checks[0].layer==="host-fixture"?"在真实 VS Code 测试宿主执行固定版本模块，时钟、进程或平台输入受控。此处未使用真实 Ruyi，须另验用户操作能否触发。":s.checks[0].layer==="tool"?"实际运行上游翻译工具，读写隔离的资源副本。":"仅检查对应提交的文件、配置与资源。"));
+ if(s.id==="S006")p.append(node("p","仅对重点文案核查语义，未对全部翻译做人工审校。"));
+ if(s.id==="S032")p.append(node("p","尚未证明真实安装会共用该进度跟踪器。"));
+ if(s.id==="S063")p.append(node("p","当前版本自动尝试多种方法。此处验证全部尝试的诊断，未提供逐项选择安装方式的入口。"));
+ if(s.id==="S070")p.append(node("p","这里核对命令自身对查询异常的处理。VS Code 的通用命令失败通知另行核对。"));
+ if(s.id==="S047")p.append(node("p","已核实刷新请求，未验证真实索引内容。"));
+ for(const t of s.checks){
+ p.append(node("h3","源码专项 "),run(t.run));table(p,["输入或条件","判定","诊断","证据"],t.variants.map(v=>[v.name,badge(v.status),v.detail||"—",link("JSON","../p3-actions/"+encodeURIComponent(t.run)+"/p3-source-checks/"+v.index+".json")]))}
+ }
+ d.append(p);
+}
+function filter(){
+ const search=el("filter").value.trim().toLowerCase();
+ const shown=a.scenarios.filter(s=>(!el("status").value||s.status===el("status").value)&&(!el("kind").value||el("kind").value===layer(s)||s.checks.some(t=>t.layer===el("kind").value))&&(!el("risk").value||s.risk===el("risk").value)&&[s.id,s.title,s.expected].join(" ").toLowerCase().includes(search));
+ el("found").textContent="显示 "+shown.length+" / "+a.scenarios.length+" 个场景";
+ const list=el("list");list.replaceChildren();
+ if(!shown.length)list.append(node("p","没有匹配的场景，试试重置筛选。","empty"));
+ for(const s of shown){const d=node("details"),title=node("summary");title.append(node("span",s.id,"tag id"),node("b",s.title),node("span",kinds[layer(s)],"tag source"),node("span",risk[s.risk],"tag risk"),badge(s.status));d.append(title);d.addEventListener("toggle",()=>{if(d.open&&d.children.length===1)details(s,d)});list.append(d)}
+}
+for(const id of ["filter","status","risk","kind"])el(id).addEventListener("input",filter);
+el("reset").onclick=()=>{for(const id of ["filter","status","risk","kind"])el(id).value="";filter()};filter();
+const fixed=el("matrix");fixed.append(node("h2","主环境与跨平台矩阵"),node("p","目录中 "+m.catalog.decided+" / "+m.catalog.total+" 个编号取得业务判定。相同编号在不同版本和环境的执行次数分列。"));
+fixed.append(run(m.run),document.createTextNode(" · "),link("打开矩阵明细","../p3-actions/"+encodeURIComponent(m.run)+"/p2-preview/index.html"));
+table(fixed,["范围","计划","通过","失败","阻塞","环境","脚本","未执行"],[["主环境与专项",m.groups.first],["跨平台",m.groups.platform],["交叉对照",m.groups.cross],["合计",m.all]].map(([name,t])=>[name,t.total,t.passed,t.failed,t.blocked,t.environment,t.script,t["not-run"]]));
+const grid=node("div",undefined,"grid");fixed.append(grid);
+for(const group of m.byVersion){const div=node("div");div.append(node("h3","Ruyi "+group.cli));table(div,["平台","通过 / 计划","失败","其余"],group.platforms.map(p=>[p.name,p.stats.passed+" / "+p.stats.total,p.stats.failed,p.stats.total-p.stats.failed-p.stats.passed]));grid.append(div)}
+fixed.append(node("h3","未通过的执行记录"));table(fixed,["用例","状态","次数"],m.trouble.map(t=>{const [id,status]=t.key.split(" ");return [id,badge(status),t.count]}));
+const events=el("events");events.append(node("h2","事件发现、补测与去重"),node("p","收讫代表已取得完整判定，包括真实的业务失败。断点续跑与原始事件分别保留。"));
+table(events,["Actions","派发来源","执行次数","去重事件","累计收讫","待补"],a.chain.map(t=>[run(t.run),t.refs.length,t.trials,t.duplicates,t.done,t.missing]));
+for(const sample of a.sample){
+ events.append(node("h3","真实插件执行"),link("查看该批探索报告","../p3-actions/"+encodeURIComponent(sample.run)+"/p3-round-3/index.html"));
+ table(events,["批次","通过","失败","环境","脚本","阻塞","未执行"],[["首轮",sample.summary.first],["补测与对照",sample.summary.supplement]].map(([name,t])=>[name,t.passed,t.failed,t.environment,t.script,t.blocked,t["not-run"]]));
+}
+if(a.wizards.length){
+ events.append(node("h3","真实 VSIX 与模拟 CLI"),node("p","向导的查询、异常和创建由模拟 CLI 提供。表中保留未启动、操作脚本错误和原始超时分类。"));
+ table(events,["提交","Actions","通过","断言失败","脚本","环境","未执行"],a.wizards.map(t=>[t.commit.slice(0,9),run(t.run),t.counts.passed,t.counts.failed,t.counts.script,t.counts.environment,t.counts["not-run"]]));
+}
+events.append(node("h3","源码专项"),node("p",a.consistent?"同组独立复验的每项判定一致。增量补测单列测试提交。":"各次结果单独保留，尚不能确认逐项一致。"));
+table(events,["组别","提交","Actions","满足","失败","脚本","环境"],a.batches.map(t=>[t.group==="gaps"?"宿主补测":"原批次",t.commit.slice(0,9),run(t.run),t.counts.pass,t.counts.fail,t.counts.script,t.counts.environment]));
+const author=el("author");author.append(node("h2","S042 · 软件包搜索与分类"),node("p","本机 Codex CLI 编写受限 TypeScript，调度器验证补丁并在隔离分支运行。搜索用例 13 条断言满足后，独立的 CLI 分类对照仍能判错。"),node("p","当前索引的 editor 分类仍然缺失。定位器故障与修复仅在上一个索引版本演练，未抵消真实失败。","warning"));
+table(author,["试验","Actions","索引提交","满足断言","最终判定"],g.trials.map(t=>[t.label,run(t.run),t.revision.slice(0,9),t.passed+" / "+t.total,badge(t.status)]));
+author.append(node("h3","证据文件"));const files=node("div",undefined,"links");author.append(files);
+for(const [name,file] of [["原始补丁","candidate.patch"],["索引数据","index-live.json"],["首轮分类截图","live-categories.png"],["演练注入","fault.patch"],["故障截图","fault.png"],["自动修复","repair.patch"],["复测截图","retest.png"]])files.append(link(name,"../../docs/p3-6/author/"+file));
+for(const button of document.querySelectorAll("nav button"))button.onclick=()=>{for(const other of document.querySelectorAll("nav button")){el(other.dataset.panel).hidden=button!==other;other.setAttribute("aria-pressed",String(other===button))}};
+</script></body></html>

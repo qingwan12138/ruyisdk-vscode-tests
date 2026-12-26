@@ -31,6 +31,8 @@
     "p3:bundle": "node dist/explore/bundle.js",
     "p3:review": "node dist/explore/review.js",
     "p3:cycle": "node dist/explore/cycle.js discover",
+    "p3:expand": "node dist/accept/expand.js",
+    "p3:accept": "node dist/accept/run.js",
     "p3:sources": "node dist/source/run.js",
     "p3:archive": "node dist/author/archive.js",
     "p3:author": "node dist/author/controller.js"

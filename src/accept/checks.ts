@@ -122,3 +122,61 @@ test("S064 parses adjacent visible fields and never drops a package or version",
   ])
     assert.throws(() => visibleVersion(text));
 });
+
+import { feedback } from "./expand";
+test("the backlog never executes unreviewed actions or silently discards untested cases", () => {
+  const rows = [
+    {
+      id: "S043",
+      why: "异常路径需要独立验证",
+      proof: "保留输入输出与异常记录",
+    },
+    { id: "S044", why: "受控响应顺序复验", proof: "核验旧响应不能污染状态" },
+  ];
+  const data = {
+    backlog: rows,
+    samples: [
+      {
+        category: "board-util",
+        oldName: "old-radio",
+        newName: "riscv-probe",
+        miss: "zz-unknown",
+        match: "radio",
+      },
+      {
+        category: "toolchain",
+        oldName: "gcc-core",
+        newName: "clang-a",
+        miss: "x-unseen",
+        match: "gcc",
+      },
+    ],
+  };
+  assert.equal(feedback(data, ["S043", "S044"]).samples.length, 2);
+  for (const change of [
+    { backlog: [rows[0], rows[0]] },
+    { backlog: [rows[0]] },
+    { executable: true },
+    { samples: data.samples.slice(0, 1) },
+  ])
+    assert.throws(() => feedback({ ...data, ...change }, ["S043", "S044"]));
+  for (const change of [
+    { miss: "gcc" },
+    { match: "no" },
+    { newName: "clang-radio" },
+    { category: "source" },
+    { newName: "../file" },
+    { newName: "$HOME" },
+    { match: "board" },
+    { miss: "board" },
+  ])
+    assert.throws(() =>
+      feedback(
+        {
+          ...data,
+          samples: [{ ...data.samples[0], ...change }, data.samples[1]],
+        },
+        ["S043", "S044"],
+      ),
+    );
+});
