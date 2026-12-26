@@ -1,0 +1,776 @@
+{
+  "schema": 1,
+  "description": "0.1.8 到 0.1.9-beta.1。按场景关联证据，未检查的步骤没有判定。固定矩阵、补测、脚本故障演练分列。",
+  "version": {
+    "repo": "ruyisdk/ruyisdk-vscode-extension",
+    "baseline": "0.1.8",
+    "version": "0.1.9-beta.1",
+    "cli": "0.55.0",
+    "base": "637f0c13f4f08d450726d5787195c47f818fcb01",
+    "target": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+    "vsix": "sha256:394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115"
+  },
+  "branch": "codex/beta1-issues",
+  "firstCommit": "dce4e103bee7d40ac630b659a88014d229e02ff2",
+  "rawReportSha256": "72291b626f2ec583d84285f2ee7d4f0b904184bc848c0983a40b10267f5e77cc",
+  "matrix": {
+    "run": "51888510757",
+    "groups": {
+      "first": {
+        "passed": 130,
+        "failed": 15,
+        "blocked": 1,
+        "environment": 0,
+        "script": 0,
+        "not-run": 0,
+        "skipped": 0,
+        "known-limit": 0,
+        "insufficient": 0,
+        "total": 146
+      },
+      "platform": {
+        "passed": 626,
+        "failed": 108,
+        "blocked": 10,
+        "environment": 0,
+        "script": 0,
+        "not-run": 52,
+        "skipped": 0,
+        "known-limit": 0,
+        "insufficient": 0,
+        "total": 796
+      },
+      "cross": {
+        "passed": 4,
+        "failed": 4,
+        "blocked": 0,
+        "environment": 0,
+        "script": 0,
+        "not-run": 0,
+        "skipped": 0,
+        "known-limit": 0,
+        "insufficient": 0,
+        "total": 8
+      }
+    },
+    "all": {
+      "passed": 760,
+      "failed": 127,
+      "blocked": 11,
+      "environment": 0,
+      "script": 0,
+      "not-run": 52,
+      "skipped": 0,
+      "known-limit": 0,
+      "insufficient": 0,
+      "total": 950
+    },
+    "catalog": {
+      "decided": 64,
+      "total": 67,
+      "pending": [
+        {
+          "id": "SDK-07-CURL",
+          "reason": "固定历史对照，另列判定"
+        },
+        {
+          "id": "SDK-13",
+          "reason": "固定历史对照，另列判定"
+        },
+        {
+          "id": "PKG-MAC",
+          "reason": "未获得业务判定，查看对应阻塞或未执行记录"
+        }
+      ]
+    },
+    "history": {
+      "matched": 8,
+      "total": 8
+    },
+    "trouble": [
+      {
+        "key": "SDK-308 failed",
+        "count": 18
+      },
+      {
+        "key": "PKG-310 failed",
+        "count": 18
+      },
+      {
+        "key": "SDK-311 failed",
+        "count": 18
+      },
+      {
+        "key": "PKG-312 failed",
+        "count": 18
+      },
+      {
+        "key": "PKG-313 failed",
+        "count": 18
+      },
+      {
+        "key": "VENV-309 failed",
+        "count": 16
+      },
+      {
+        "key": "SDK-DOWNLOAD failed",
+        "count": 9
+      },
+      {
+        "key": "SDK-CHANNELS blocked",
+        "count": 9
+      },
+      {
+        "key": "BUILD-307 failed",
+        "count": 8
+      },
+      {
+        "key": "VENV-309 blocked",
+        "count": 2
+      },
+      {
+        "key": "HOST not-run",
+        "count": 2
+      },
+      {
+        "key": "SDK-15 not-run",
+        "count": 2
+      },
+      {
+        "key": "CLI-REPO not-run",
+        "count": 2
+      },
+      {
+        "key": "CLI-SOURCE not-run",
+        "count": 2
+      },
+      {
+        "key": "PKG-271 not-run",
+        "count": 2
+      },
+      {
+        "key": "PKG-272 not-run",
+        "count": 2
+      },
+      {
+        "key": "SDK-308 not-run",
+        "count": 2
+      },
+      {
+        "key": "PKG-310 not-run",
+        "count": 2
+      },
+      {
+        "key": "SDK-311 not-run",
+        "count": 2
+      },
+      {
+        "key": "PKG-ABORT not-run",
+        "count": 2
+      },
+      {
+        "key": "PKG-LITERAL not-run",
+        "count": 2
+      },
+      {
+        "key": "PKG-MAC not-run",
+        "count": 2
+      },
+      {
+        "key": "BUILD-DESC not-run",
+        "count": 2
+      },
+      {
+        "key": "SDK-10 not-run",
+        "count": 2
+      },
+      {
+        "key": "PKG-CLEAR not-run",
+        "count": 2
+      },
+      {
+        "key": "BUILD-04 not-run",
+        "count": 2
+      },
+      {
+        "key": "VENV-05 not-run",
+        "count": 2
+      },
+      {
+        "key": "NEWS-03 not-run",
+        "count": 2
+      },
+      {
+        "key": "NEWS-02 not-run",
+        "count": 2
+      },
+      {
+        "key": "NEWS-01 not-run",
+        "count": 2
+      },
+      {
+        "key": "NEWS-07 not-run",
+        "count": 2
+      },
+      {
+        "key": "VENV-02 not-run",
+        "count": 2
+      },
+      {
+        "key": "BUILD-05 not-run",
+        "count": 2
+      },
+      {
+        "key": "SDK-03 not-run",
+        "count": 2
+      },
+      {
+        "key": "SDK-08 not-run",
+        "count": 2
+      },
+      {
+        "key": "SDK-04 not-run",
+        "count": 2
+      },
+      {
+        "key": "PKG-271 failed",
+        "count": 2
+      },
+      {
+        "key": "PKG-04 failed",
+        "count": 2
+      }
+    ]
+  },
+  "mac": [
+    {
+      "run": "51893699385",
+      "commit": "f39e1237218dcaa9e5ff6952dbcefc7b5d3cfc28",
+      "cli": "0.55.0",
+      "counts": {
+        "passed": 23,
+        "failed": 3,
+        "blocked": 0,
+        "environment": 0,
+        "script": 0,
+        "not-run": 0,
+        "skipped": 0,
+        "known-limit": 0,
+        "insufficient": 0,
+        "total": 26
+      },
+      "nonpassing": [
+        {
+          "id": "SDK-308",
+          "status": "failed"
+        },
+        {
+          "id": "PKG-310",
+          "status": "failed"
+        },
+        {
+          "id": "SDK-311",
+          "status": "failed"
+        }
+      ],
+      "digest": "sha256:45ef054b1ce6a735151bbe8f7a395c3ca600593836ee0eb21bb9c7e382014867"
+    },
+    {
+      "run": "51893714445",
+      "commit": "f39e1237218dcaa9e5ff6952dbcefc7b5d3cfc28",
+      "cli": "0.56.0-beta.20261217",
+      "counts": {
+        "passed": 23,
+        "failed": 3,
+        "blocked": 0,
+        "environment": 0,
+        "script": 0,
+        "not-run": 0,
+        "skipped": 0,
+        "known-limit": 0,
+        "insufficient": 0,
+        "total": 26
+      },
+      "nonpassing": [
+        {
+          "id": "SDK-308",
+          "status": "failed"
+        },
+        {
+          "id": "PKG-310",
+          "status": "failed"
+        },
+        {
+          "id": "SDK-311",
+          "status": "failed"
+        }
+      ],
+      "digest": "sha256:cf032204a3eb46e2c9509337198ce018dc6d565f439e655eba0c096a85b19e25"
+    }
+  ],
+  "counts": {
+    "passed": 38,
+    "failed": 19,
+    "blocked": 0,
+    "environment": 0,
+    "script": 0,
+    "not-run": 0,
+    "skipped": 0,
+    "known-limit": 0,
+    "insufficient": 0,
+    "total": 57,
+    "catalog": 82,
+    "partial": 0,
+    "gap": 25
+  },
+  "byRisk": {
+    "high": {
+      "passed": 16,
+      "failed": 17,
+      "gap": 16,
+      "insufficient": 0
+    },
+    "medium": {
+      "passed": 20,
+      "failed": 2,
+      "gap": 9,
+      "insufficient": 0
+    },
+    "low": {
+      "passed": 2,
+      "failed": 0,
+      "gap": 0,
+      "insufficient": 0
+    }
+  },
+  "planner": [
+    "S080",
+    "S011",
+    "S025",
+    "S001",
+    "S037",
+    "S038",
+    "S033",
+    "S044",
+    "S043",
+    "S081",
+    "S079",
+    "S077",
+    "S049",
+    "S048",
+    "S050",
+    "S023",
+    "S074",
+    "S075",
+    "S053",
+    "S020",
+    "S019",
+    "S082",
+    "S024",
+    "S027",
+    "S018",
+    "S010",
+    "S012",
+    "S078",
+    "S008",
+    "S046",
+    "S016",
+    "S007",
+    "S051"
+  ],
+  "events": [
+    {
+      "run": "51888179898",
+      "trials": 34,
+      "refs": [
+        "I304",
+        "I307",
+        "I308",
+        "I309",
+        "I310",
+        "I311",
+        "I312",
+        "I313",
+        "S009",
+        "S013",
+        "S014",
+        "S015",
+        "S017",
+        "S022",
+        "S026",
+        "S034",
+        "S039",
+        "S042",
+        "S045"
+      ],
+      "duplicates": 0,
+      "done": 10,
+      "missing": 0,
+      "fixed": [
+        {
+          "id": "PKG-271",
+          "status": "passed"
+        },
+        {
+          "id": "PKG-272",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "run": "51891639714",
+      "trials": 0,
+      "refs": [],
+      "duplicates": 10,
+      "done": 10,
+      "missing": 0,
+      "fixed": []
+    }
+  ],
+  "results": [
+    {
+      "run": "51888179898",
+      "summary": {
+        "first": {
+          "passed": 6,
+          "failed": 11,
+          "script": 0,
+          "environment": 0,
+          "blocked": 0,
+          "not-run": 0
+        },
+        "supplement": {
+          "passed": 5,
+          "failed": 12,
+          "script": 0,
+          "environment": 0,
+          "blocked": 0,
+          "not-run": 0
+        },
+        "unique": 21
+      }
+    }
+  ],
+  "sources": [
+    {
+      "run": "51888164589",
+      "commit": "dce4e103bee7d40ac630b659a88014d229e02ff2",
+      "group": "core",
+      "counts": {
+        "pass": 28,
+        "fail": 23,
+        "environment": 0,
+        "script": 0,
+        "insufficient": 0
+      },
+      "resultsSha256": "f2f3c3dea5ee7296e1e434b9d36c0403d98f667d36be0bc72a7ec11e9291db4b"
+    },
+    {
+      "run": "51888327704",
+      "commit": "dce4e103bee7d40ac630b659a88014d229e02ff2",
+      "group": "core",
+      "counts": {
+        "pass": 28,
+        "fail": 23,
+        "environment": 0,
+        "script": 0,
+        "insufficient": 0
+      },
+      "resultsSha256": "b7aac6c31eec4ad42a8f392a47111504909bf7c79575dc1ec8bf46f8bbafc057"
+    },
+    {
+      "run": "51891793051",
+      "commit": "67d1a1e5b4d69bcb00008f5617b408da8007e707",
+      "group": "gaps",
+      "counts": {
+        "pass": 68,
+        "fail": 9,
+        "environment": 0,
+        "script": 0,
+        "insufficient": 0
+      },
+      "resultsSha256": "184003bc6292ada20aa3e259c0f1d64b566a2b1b49e8a31cd49273d7069b655d"
+    },
+    {
+      "run": "51891916049",
+      "commit": "67d1a1e5b4d69bcb00008f5617b408da8007e707",
+      "group": "gaps",
+      "counts": {
+        "pass": 68,
+        "fail": 9,
+        "environment": 0,
+        "script": 0,
+        "insufficient": 0
+      },
+      "resultsSha256": "0b8600c7923d7be581d1cc3fd6eff228f6e896467cd6fb31c6621ba69f0454cd"
+    },
+    {
+      "run": "51895817758",
+      "commit": "49cdc2184b3d152e4c218e4b4b2a59e8fb46c7a0",
+      "group": "edges",
+      "counts": {
+        "pass": 35,
+        "fail": 4,
+        "environment": 0,
+        "script": 0,
+        "insufficient": 0
+      },
+      "resultsSha256": "cd368adae398cdcdb226ca4f75d8004f5b2ffc47c9fbc5e7f6b0a78caa2ed59c"
+    },
+    {
+      "run": "51895822272",
+      "commit": "49cdc2184b3d152e4c218e4b4b2a59e8fb46c7a0",
+      "group": "edges",
+      "counts": {
+        "pass": 35,
+        "fail": 4,
+        "environment": 0,
+        "script": 0,
+        "insufficient": 0
+      },
+      "resultsSha256": "66b41a9f9f0662c8b4dd6850a27013584d28eae3fb704ee7a501493a405856b6"
+    }
+  ],
+  "consistent": true,
+  "wizards": [
+    {
+      "run": "51891781465",
+      "commit": "67d1a1e5b4d69bcb00008f5617b408da8007e707",
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "blocked": 0,
+        "environment": 1,
+        "script": 9,
+        "not-run": 0,
+        "skipped": 0,
+        "known-limit": 0,
+        "insufficient": 0,
+        "total": 10
+      }
+    },
+    {
+      "run": "51892175371",
+      "commit": "3752d5cd5bead9c2c54895309a4054d6df075700",
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "blocked": 0,
+        "environment": 1,
+        "script": 0,
+        "not-run": 3,
+        "skipped": 0,
+        "known-limit": 0,
+        "insufficient": 0,
+        "total": 10
+      }
+    },
+    {
+      "run": "51892537645",
+      "commit": "6d7487fa34d9bfa40153776cf20d7df0c6043cc4",
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "blocked": 0,
+        "environment": 0,
+        "script": 0,
+        "not-run": 0,
+        "skipped": 0,
+        "known-limit": 0,
+        "insufficient": 0,
+        "total": 10
+      }
+    },
+    {
+      "run": "51892706507",
+      "commit": "6d7487fa34d9bfa40153776cf20d7df0c6043cc4",
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "blocked": 0,
+        "environment": 0,
+        "script": 0,
+        "not-run": 0,
+        "skipped": 0,
+        "known-limit": 0,
+        "insufficient": 0,
+        "total": 10
+      }
+    }
+  ],
+  "index": [
+    {
+      "run": "51894524159",
+      "commit": "977ed7148ed70f1574713afcaa2df472bfbda6e3",
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "blocked": 0,
+        "environment": 0,
+        "script": 0,
+        "not-run": 0,
+        "skipped": 0,
+        "known-limit": 0,
+        "insufficient": 0,
+        "total": 1
+      }
+    },
+    {
+      "run": "51894755747",
+      "commit": "977ed7148ed70f1574713afcaa2df472bfbda6e3",
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "blocked": 0,
+        "environment": 0,
+        "script": 0,
+        "not-run": 0,
+        "skipped": 0,
+        "known-limit": 0,
+        "insufficient": 0,
+        "total": 1
+      }
+    }
+  ],
+  "independentAuthor": [
+    {
+      "run": "51882538512",
+      "label": "真实首轮",
+      "revision": "4e5bfe548ad329b1ebb36da3b4313eb1f5ad8a99",
+      "passed": 13,
+      "total": 13,
+      "status": "failed"
+    },
+    {
+      "run": "51882718103",
+      "label": "独立复验",
+      "revision": "4e5bfe548ad329b1ebb36da3b4313eb1f5ad8a99",
+      "passed": 13,
+      "total": 13,
+      "status": "failed"
+    },
+    {
+      "run": "51882911740",
+      "label": "真实对照",
+      "revision": "290dcdbad3accdd8768bafa33dd40685a910bc43",
+      "passed": 13,
+      "total": 13,
+      "status": "failed"
+    },
+    {
+      "run": "51883066790",
+      "label": "真实对照",
+      "revision": "9ed3ff5e7a05c435506d89b4ec25b4f718cbcd70",
+      "passed": 13,
+      "total": 13,
+      "status": "passed"
+    },
+    {
+      "run": "51883251714",
+      "label": "故障演练",
+      "revision": "9ed3ff5e7a05c435506d89b4ec25b4f718cbcd70",
+      "passed": 1,
+      "total": 13,
+      "status": "script"
+    },
+    {
+      "run": "51883431070",
+      "label": "演练修复复测",
+      "revision": "9ed3ff5e7a05c435506d89b4ec25b4f718cbcd70",
+      "passed": 13,
+      "total": 13,
+      "status": "passed"
+    }
+  ],
+  "scenarioIdsByObservation": {
+    "passed": [
+      "S002",
+      "S003",
+      "S004",
+      "S006",
+      "S013",
+      "S014",
+      "S015",
+      "S017",
+      "S021",
+      "S027",
+      "S028",
+      "S030",
+      "S033",
+      "S034",
+      "S040",
+      "S044",
+      "S045",
+      "S046",
+      "S047",
+      "S052",
+      "S054",
+      "S056",
+      "S057",
+      "S058",
+      "S059",
+      "S060",
+      "S062",
+      "S064",
+      "S065",
+      "S066",
+      "S067",
+      "S068",
+      "S069",
+      "S071",
+      "S072",
+      "S073",
+      "S076",
+      "S080"
+    ],
+    "failed": [
+      "S005",
+      "S009",
+      "S022",
+      "S026",
+      "S029",
+      "S031",
+      "S032",
+      "S035",
+      "S036",
+      "S038",
+      "S039",
+      "S041",
+      "S042",
+      "S043",
+      "S055",
+      "S061",
+      "S063",
+      "S070",
+      "S082"
+    ],
+    "gap": [
+      "S001",
+      "S007",
+      "S008",
+      "S010",
+      "S011",
+      "S012",
+      "S016",
+      "S018",
+      "S019",
+      "S020",
+      "S023",
+      "S024",
+      "S025",
+      "S037",
+      "S048",
+      "S049",
+      "S050",
+      "S051",
+      "S053",
+      "S074",
+      "S075",
+      "S077",
+      "S078",
+      "S079",
+      "S081"
+    ],
+    "insufficient": []
+  }
+}

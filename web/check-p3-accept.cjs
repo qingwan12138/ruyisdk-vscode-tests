@@ -87,7 +87,7 @@ const data = JSON.parse(fs.readFileSync(join(folder, "report.json"), "utf8"));
       await page.locator("#reset").click();
       if (data.wizards.length) {
         await page.locator("#kind").selectOption("ui-fixture");
-        assert.equal(await count(), 10);
+        assert.equal(await count(), 10 + (data.index.length ? 1 : 0));
         await page.locator("#filter").fill("S070");
         assert.equal(await count(), 1);
         await page.locator("summary").first().click();
@@ -106,7 +106,7 @@ const data = JSON.parse(fs.readFileSync(join(folder, "report.json"), "utf8"));
       await page.locator("#reset").click();
       if (width === 1340) {
         await page
-          .locator("details")
+          .locator("#list details")
           .evaluateAll((nodes) => nodes.forEach((item) => (item.open = true)));
         await page.waitForFunction(
           (n) => document.querySelectorAll("details .panel").length === n,
@@ -122,6 +122,15 @@ const data = JSON.parse(fs.readFileSync(join(folder, "report.json"), "utf8"));
       }
       assert.equal(await page.locator("#author tbody tr").count(), 6);
       assert.match(await page.locator("#matrix").textContent(), /950/);
+      if (data.mac.length) {
+        await page.locator("button[data-panel=matrix]").click();
+        await page.locator("#matrix summary").click();
+        assert.equal(
+          await page.locator("#matrix details tbody tr").count(),
+          52,
+        );
+        await fit();
+      }
       assert.deepEqual(errors, []);
       await page.close();
       console.log(

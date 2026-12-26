@@ -113,6 +113,12 @@ async function main() {
       .map((x) => x.run)
       .join(",") || undefined,
     summary.wizards.map((x) => x.run).join(",") || undefined,
+    summary.batches
+      .filter((x) => x.group === "edges")
+      .map((x) => x.run)
+      .join(",") || undefined,
+    summary.index?.map((x) => x.run).join(",") || undefined,
+    summary.mac?.map((x) => x.run).join(",") || undefined,
   );
   assert.deepEqual(
     original.scenarios.map((t) => [t.id, t.status]),

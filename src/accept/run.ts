@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { save } from "../planner/run";
 import { count } from "./data";
+import { macRecheck } from "./mac";
+import { approved } from "./expand";
 import {
   author,
   cycles,
@@ -21,6 +23,9 @@ export async function accept(
   offline: boolean,
   gaps?: string,
   controls?: string,
+  edges?: string,
+  index?: string,
+  mac?: string,
 ) {
   const main = await fixed(ids(matrix)[0], offline);
   const testBatches: Awaited<ReturnType<typeof sources>>[] = [];
@@ -49,6 +54,21 @@ export async function accept(
     extras.push(t);
   }
   testBatches.push(...extras);
+  const follow: typeof testBatches = [];
+  for (const id of edges ? ids(edges) : []) {
+    const t = await sources(id, offline, false, true);
+    assert.equal(t.ctx.branch, series.branch);
+    if (follow.length)
+      assert.equal(
+        t.ctx.commit,
+        follow[0].ctx.commit,
+        "同组二轮补测须在同一提交",
+      );
+    follow.push(t);
+  }
+  testBatches.push(...follow);
+  const side = mac ? macRecheck(ids(mac)) : [];
+  if (mac) assert.equal(main.run, "51888510757", "仅允许对照原始未执行批次");
   const ui: Awaited<ReturnType<typeof wizardBatch>>[] = [];
   for (const id of controls ? ids(controls) : []) {
     const b = await wizardBatch(id, offline);
@@ -60,7 +80,20 @@ export async function accept(
       );
     ui.push(b);
   }
-  const scenarios = coverage(series, testBatches, generated, ui);
+  const indexRuns: typeof ui = [];
+  for (const id of index ? ids(index) : []) {
+    const b = await wizardBatch(id, offline, true);
+    assert.equal(b.ctx.branch, series.branch);
+    if (indexRuns.length) {
+      assert.equal(b.ctx.commit, indexRuns[0].ctx.commit);
+      assert.ok(BigInt(id) > BigInt(indexRuns.at(-1)!.run));
+    }
+    indexRuns.push(b);
+  }
+  const scenarios = coverage(series, testBatches, generated, [
+    ...ui,
+    ...indexRuns,
+  ]);
   assert.equal(scenarios.length, 82);
   assert.equal(new Set(scenarios.map((s) => s.id)).size, 82);
   const decided = scenarios.filter(
@@ -97,8 +130,15 @@ export async function accept(
     },
   );
   return {
-    schema: 1,
+    schema: 2,
     matrix: main,
+    mac: side,
+    index: indexRuns.map((w) => ({
+      run: w.run,
+      commit: w.ctx.commit,
+      counts: w.counts,
+    })),
+    backlog: edges ? approved().backlog : [],
     generated,
     batches: testBatches.map((t) => ({
       run: t.run,
@@ -186,6 +226,30 @@ export function markdown(a: Acceptance) {
       h.total +
       "。",
     "",
+    ...a.mac.map(
+      (w) =>
+        "- macOS 独立补测 " +
+        w.cli +
+        " · " +
+        link(w.run) +
+        " · " +
+        w.commit.slice(0, 9) +
+        "，通过 " +
+        w.counts.passed +
+        "/" +
+        w.counts.total +
+        "，失败 " +
+        w.counts.failed +
+        "，阻塞 " +
+        w.counts.blocked +
+        "，其他 " +
+        (w.counts.total -
+          w.counts.passed -
+          w.counts.failed -
+          w.counts.blocked) +
+        "。保留首轮未执行。",
+    ),
+    "",
     "## 规划到执行",
     "",
     "规划 " +
@@ -219,7 +283,11 @@ export function markdown(a: Acceptance) {
     ...a.batches.map(
       (b) =>
         "- " +
-        (b.group === "gaps" ? "宿主补测" : "源码专项") +
+        (b.group === "edges"
+          ? "二轮补测"
+          : b.group === "gaps"
+            ? "宿主补测"
+            : "源码专项") +
         " " +
         b.commit.slice(0, 9) +
         " " +
@@ -229,6 +297,18 @@ export function markdown(a: Acceptance) {
         " 通过，" +
         b.counts.fail +
         " 断言失败。工具与受控输入分列。",
+    ),
+    ...a.index.map(
+      (w) =>
+        "- 真实 VSIX 索引刷新加模拟 CLI " +
+        link(w.run) +
+        "，通过 " +
+        w.counts.passed +
+        "，断言失败 " +
+        w.counts.failed +
+        "，其他 " +
+        (w.counts.total - w.counts.passed - w.counts.failed) +
+        "。",
     ),
     ...a.wizards.map(
       (w) =>
@@ -313,6 +393,9 @@ async function main() {
       sources: { type: "string" },
       gaps: { type: "string" },
       controls: { type: "string" },
+      edges: { type: "string" },
+      index: { type: "string" },
+      mac: { type: "string" },
       cycles: { type: "string" },
       offline: { type: "boolean", default: false },
     },
@@ -328,6 +411,9 @@ async function main() {
     v.offline,
     v.gaps,
     v.controls,
+    v.edges,
+    v.index,
+    v.mac,
   );
   const path = join("reports", "p3-final");
   const md = markdown(a),

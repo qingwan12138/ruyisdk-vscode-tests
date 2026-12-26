@@ -69,18 +69,21 @@ const layer=s=>s.generated||s.attempts.length?"real":s.ui.length?"ui-fixture":s.
 const {counts:c,matrix:m,generated:g}=a;
 el("title").textContent=a.version.baseline+" → "+a.version.version;
 el("scope").textContent="Ruyi 0.55.0 与 0.56.0-beta.20261217 · 9 个平台环境";
-el("commit").append(link("测试提交 "+a.commit.slice(0,9)+" ↗",base+"/commit/"+encodeURIComponent(a.commit)));
+el("commit").append(link("首轮提交 "+a.commit.slice(0,9)+" ↗",base+"/commit/"+encodeURIComponent(a.commit)));
 for(const [label,total,small] of [
  ["有关联判定的场景",c.total+" / "+c.catalog,"按已测操作计，待补测 "+c.gap],
  ["触发断言失败的场景",c.failed,"涉及边界样本，待逐项归因"],
- ["固定矩阵通过次数",m.all.passed+" / "+m.all.total,m.all.failed+" 次失败 · "+m.all.blocked+" 次阻塞"],
+ ["首轮固定矩阵通过次数",m.all.passed+" / "+m.all.total,m.all.failed+" 失败 · "+m.all.blocked+" 阻塞 · "+m.all["not-run"]+" 未执行"],
  ["历史对照符合预期",m.history.matched+" / "+m.history.total,"独立统计，含预期失败"]
 ]){const box=node("article");box.append(node("div",label),node("strong",total),node("small",small));el("metrics").append(box)}
 function details(s,d){
  const p=node("div",undefined,"panel");p.append(node("div",s.id+" · "+risk[s.risk]+" · "+kinds[layer(s)],"over"),node("h3","前置条件"),node("p",s.preconditions),node("h3","规划步骤"));
  const list=node("ol");for(const step of s.steps)list.append(node("li",step));p.append(list,node("h3","预期结果"),node("p",s.expected));
+ const priority=a.backlog.findIndex(t=>t.id===s.id);
+ if(priority>=0){
+ const r=a.backlog[priority];p.append(node("h3","二轮规划 · 优先顺序 "+(priority+1)+" / "+a.backlog.length),node("p",r.why),node("p","所需证据 · "+r.proof));}
  if(s.ui.length){
-  p.append(node("h3","真实 VSIX 创建向导 · 模拟 Ruyi 0.55.0"),node("p","每行都是独立 Actions 运行。首次非业务错误单列，复验不会覆盖已失败的断言。"));
+  p.append(node("h3",(s.id==="S043"?"真实 VSIX 索引搜索":"真实 VSIX 创建向导")+" · 模拟 Ruyi 0.55.0"),node("p","每行都是独立 Actions 运行。首次非业务错误单列，复验不会覆盖已失败的断言。"));
   table(p,["批次","原始状态","观察","证据"],s.ui.map(t=>{
    const ref="../p3-actions/"+t.run+"/"+t.prefix;
    const b=node("div");b.append(link("报告",ref+"report.json"));
@@ -93,6 +96,8 @@ function details(s,d){
  if(s.generated)p.append(node("p","另有 S042 的自主补丁补齐了多个缺口。当前真实索引缺少 editor 分类，整体保留失败。","warning"),link("查看补丁与独立判定","../../docs/p3-6/author/README.md"));
  if(s.checks.length){
  p.append(node("h3","受测范围"),node("p",s.checks[0].layer==="host-fixture"?"在真实 VS Code 测试宿主执行固定版本模块，时钟、进程或平台输入受控。此处未使用真实 Ruyi，须另验用户操作能否触发。":s.checks[0].layer==="tool"?"实际运行上游翻译工具，读写隔离的资源副本。":"仅检查对应提交的文件、配置与资源。"));
+ const scope={S027:"隔离验证列表与安装子进程的下载器和父环境，尚未执行相邻构建。",S033:"版本探测采用受控空值、延迟、非零退出和进程错误。未覆盖任意未处理的 Promise 拒绝。",S038:"两次确认同一命令后启动两次模拟安装。尚未验证实际 UI 是否可并发提交、真实包管理器是否另有锁。",S043:"正常无匹配和刷新失败显示同一条消息。真实 VSIX 已独立复验，列表异常由模拟 CLI 注入。",S044:"延迟交付服务层的结果，未在真实网络中并发请求。",S046:"中英文计数来自树项模型。空索引没有分类行，未做零项复数和真实界面排版验收。",S080:"在一次性多根目录验证真实路径和保护文件。删除通道受控，合法目标只取消。未执行真实后端删除。",S082:"模拟删除权限异常后刷新再次抛错，原错误留在日志，未传达给用户。需端到端复验。"};
+ if(scope[s.id])p.append(node("p",scope[s.id]));
  if(s.id==="S006")p.append(node("p","仅对重点文案核查语义，未对全部翻译做人工审校。"));
  if(s.id==="S032")p.append(node("p","尚未证明真实安装会共用该进度跟踪器。"));
  if(s.id==="S063")p.append(node("p","当前版本自动尝试多种方法。此处验证全部尝试的诊断，未提供逐项选择安装方式的入口。"));
@@ -119,18 +124,33 @@ table(fixed,["范围","计划","通过","失败","阻塞","环境","脚本","未
 const grid=node("div",undefined,"grid");fixed.append(grid);
 for(const group of m.byVersion){const div=node("div");div.append(node("h3","Ruyi "+group.cli));table(div,["平台","通过 / 计划","失败","其余"],group.platforms.map(p=>[p.name,p.stats.passed+" / "+p.stats.total,p.stats.failed,p.stats.total-p.stats.failed-p.stats.passed]));grid.append(div)}
 fixed.append(node("h3","未通过的执行记录"));table(fixed,["用例","状态","次数"],m.trouble.map(t=>{const [id,status]=t.key.split(" ");return [id,badge(status),t.count]}));
+if(a.mac.length){
+ fixed.append(node("h3","macOS ARM64 · 定向补测"),node("p","首轮未执行的用例单独补测。保留原提交和原始状态，补测没有计入首轮分子或分母。"));
+ table(fixed,["Ruyi","提交","Actions","通过 / 计划","失败","阻塞","其他"],a.mac.map(t=>[t.cli,t.commit.slice(0,9),run(t.run),t.counts.passed+" / "+t.counts.total,t.counts.failed,t.counts.blocked,t.counts.total-t.counts.passed-t.counts.failed-t.counts.blocked]));
+ const detail=node("details");detail.append(node("summary","查看两个版本的补测明细"));
+ table(detail,["Ruyi","用例","补测结果","记录"],a.mac.flatMap(t=>t.cases.map(r=>[t.cli,r.id,badge(r.status),r.detail])));fixed.append(detail);
+}
 const events=el("events");events.append(node("h2","事件发现、补测与去重"),node("p","收讫代表已取得完整判定，包括真实的业务失败。断点续跑与原始事件分别保留。"));
 table(events,["Actions","派发来源","执行次数","去重事件","累计收讫","待补"],a.chain.map(t=>[run(t.run),t.refs.length,t.trials,t.duplicates,t.done,t.missing]));
 for(const sample of a.sample){
  events.append(node("h3","真实插件执行"),link("查看该批探索报告","../p3-actions/"+encodeURIComponent(sample.run)+"/p3-round-3/index.html"));
  table(events,["批次","通过","失败","环境","脚本","阻塞","未执行"],[["首轮",sample.summary.first],["补测与对照",sample.summary.supplement]].map(([name,t])=>[name,t.passed,t.failed,t.environment,t.script,t.blocked,t["not-run"]]));
 }
+if(a.index.length){
+ events.append(node("h3","S043 · 真实插件与受控索引"),node("p","无匹配、读取失败、恢复三个状态分别取证。"),link("查重和定位记录","../../docs/p3-6/index-refresh.md"));
+ table(events,["提交","Actions","通过","断言失败","其他"],a.index.map(t=>[t.commit.slice(0,9),run(t.run),t.counts.passed,t.counts.failed,t.counts.total-t.counts.passed-t.counts.failed]));
+}
 if(a.wizards.length){
  events.append(node("h3","真实 VSIX 与模拟 CLI"),node("p","向导的查询、异常和创建由模拟 CLI 提供。表中保留未启动、操作脚本错误和原始超时分类。"));
  table(events,["提交","Actions","通过","断言失败","脚本","环境","未执行"],a.wizards.map(t=>[t.commit.slice(0,9),run(t.run),t.counts.passed,t.counts.failed,t.counts.script,t.counts.environment,t.counts["not-run"]]));
 }
 events.append(node("h3","源码专项"),node("p",a.consistent?"同组独立复验的每项判定一致。增量补测单列测试提交。":"各次结果单独保留，尚不能确认逐项一致。"));
-table(events,["组别","提交","Actions","满足","失败","脚本","环境"],a.batches.map(t=>[t.group==="gaps"?"宿主补测":"原批次",t.commit.slice(0,9),run(t.run),t.counts.pass,t.counts.fail,t.counts.script,t.counts.environment]));
+table(events,["组别","提交","Actions","满足","失败","脚本","环境"],a.batches.map(t=>[t.group==="edges"?"二轮补测":t.group==="gaps"?"宿主补测":"原批次",t.commit.slice(0,9),run(t.run),t.counts.pass,t.counts.fail,t.counts.script,t.counts.environment]));
+if(a.backlog.length){
+ const recent=a.scenarios.filter(s=>a.backlog.some(t=>t.id===s.id));
+ events.append(node("h3","补测优先级与剩余缺口"),node("p","二轮规划覆盖 "+recent.length+" 个待测场景，新增关联判定 "+recent.filter(s=>["failed","passed"].includes(s.status)).length+" 个。模型只规划，结果由测试断言决定。"));
+ table(events,["风险","场景","有关联判定","待补测","证据不足"],Object.entries(risk).map(([key,name])=>{const group=a.scenarios.filter(s=>s.risk===key);return [name,group.length,group.filter(s=>["failed","passed"].includes(s.status)).length,group.filter(s=>s.status==="gap").length,group.filter(s=>s.status==="insufficient").length]}));
+}
 const author=el("author");author.append(node("h2","S042 · 软件包搜索与分类"),node("p","本机 Codex CLI 编写受限 TypeScript，调度器验证补丁并在隔离分支运行。搜索用例 13 条断言满足后，独立的 CLI 分类对照仍能判错。"),node("p","当前索引的 editor 分类仍然缺失。定位器故障与修复仅在上一个索引版本演练，未抵消真实失败。","warning"));
 table(author,["试验","Actions","索引提交","满足断言","最终判定"],g.trials.map(t=>[t.label,run(t.run),t.revision.slice(0,9),t.passed+" / "+t.total,badge(t.status)]));
 author.append(node("h3","证据文件"));const files=node("div",undefined,"links");author.append(files);

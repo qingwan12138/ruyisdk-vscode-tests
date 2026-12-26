@@ -8,8 +8,8 @@ import { repository } from "../author/evidence";
 import { hash } from "../target";
 import { readJson, sha } from "../planner/input";
 import { save } from "../planner/run";
-import { gapsPlan, gapModules } from "../source/gaps";
-import { controls } from "../controls/contract";
+import { gapsPlan, gapModules, edgePlan, edgeModules } from "../source/gaps";
+import { controls, judgeIndex } from "../controls/contract";
 import { count } from "./data";
 import { expected, missing } from "../source/run";
 import { type Trial, tally } from "../source/records";
@@ -66,6 +66,7 @@ const wizardGroups = [
 ];
 const artifacts = new Set([
   ...wizardGroups,
+  "p3-controls-focus",
   "p2-review",
   "p2-preview",
   "p2-verdict",
@@ -144,8 +145,14 @@ export async function fixed(run: string, offline: boolean) {
   assert.ok(fs.existsSync(join(root(run), "p2-preview", "index.html")));
   return { ctx, ...aggregate };
 }
-export async function sources(run: string, offline: boolean, gaps = false) {
-  const plan = gaps ? gapsPlan : expected;
+export async function sources(
+  run: string,
+  offline: boolean,
+  gaps = false,
+  edges = false,
+) {
+  assert.ok(!(gaps && edges));
+  const plan = edges ? edgePlan : gaps ? gapsPlan : expected;
   const { ctx, fetch } = await fetchRun(run, "p3-replay", offline);
   await fetch("p3-source-checks");
   const report = read(run, "p3-source-checks/results.json");
@@ -165,7 +172,11 @@ export async function sources(run: string, offline: boolean, gaps = false) {
   );
   assert.deepEqual(missing(rows, plan), []);
   assert.deepEqual(report.counts, tally(rows));
-  if (gaps) assert.equal(Object.keys(report.blobs).length, gapModules);
+  if (edges || gaps)
+    assert.equal(
+      Object.keys(report.blobs).length,
+      edges ? edgeModules : gapModules,
+    );
   else assert.ok(Object.keys(report.blobs).length > 10);
   for (const [key, digest] of Object.entries(report.blobs)) {
     const [revision, file] = key.split(":");
@@ -205,7 +216,7 @@ export async function sources(run: string, offline: boolean, gaps = false) {
     run,
     ctx,
     cases,
-    group: gaps ? "gaps" : "core",
+    group: edges ? "edges" : gaps ? "gaps" : "core",
     counts: report.counts,
     engine: report.runtime,
   };
@@ -446,10 +457,14 @@ export function coverage(
   });
 }
 
-export async function wizardBatch(run: string, offline: boolean) {
+export async function wizardBatch(
+  run: string,
+  offline: boolean,
+  index = false,
+) {
   const { ctx, fetch } = await fetchRun(run, "p3-replay", offline);
   const cases = [];
-  for (const group of wizardGroups) {
+  for (const group of index ? ["p3-controls-focus"] : wizardGroups) {
     await fetch(group);
     const jsons = fs
       .readdirSync(join(root(run), group), { withFileTypes: true })
@@ -470,7 +485,7 @@ export async function wizardBatch(run: string, offline: boolean) {
       const c = r.cases[0],
         id = String(c.id).slice(3);
       assert.ok(
-        Object.hasOwn(controls, id) &&
+        (index ? id === "S043" : Object.hasOwn(controls, id)) &&
           c.id === "P3-" + id &&
           r.requested.case === c.id,
       );
@@ -526,7 +541,52 @@ export async function wizardBatch(run: string, offline: boolean) {
         files.push(img);
       }
       const trace = c.actual.trace ?? [];
-      if (c.status === "passed") {
+      if (index && (c.status === "passed" || c.status === "failed")) {
+        const { cli, observed } = c.actual;
+        assert.deepEqual(
+          steps.map((s: any) => s.stage),
+          ["initial", "cached", "empty", "failed", "recovered", "final"],
+        );
+        assert.deepEqual(steps[1].data.rows, ["toolchain", "cedar-mill-24"]);
+        assert.deepEqual(steps[2].data.rows, []);
+        assert.deepEqual(observed, {
+          empty: steps[2].data.message,
+          failed: steps[3].data.message,
+          recovered: steps[5].data.message,
+          rows: steps[5].data.rows,
+        });
+        assert.deepEqual(
+          [...new Set(cli.map((s: any) => s.mode))],
+          ["cached", "unavailable", "recovered"],
+        );
+        const cmd = ["--porcelain", "list", "--name-contains", ""];
+        for (const row of cli) assert.deepEqual(row.args, cmd);
+        const invocations = fs
+          .readFileSync(join(base, "calls.jsonl"), "utf8")
+          .trim()
+          .split(/\r?\n/)
+          .map((s) => JSON.parse(s).args);
+        assert.ok(
+          invocations.filter(
+            (args) => JSON.stringify(args) === JSON.stringify(cmd),
+          ).length >= cli.length,
+        );
+        const logs = fs
+          .readdirSync(base)
+          .filter((n) => n.endsWith("-RuyiSDK.log"));
+        assert.ok(
+          logs.some((f) =>
+            fs
+              .readFileSync(join(base, f), "utf8")
+              .includes("Failed to list packages: P3_INDEX_UNAVAILABLE"),
+          ),
+        );
+        if (c.status === "passed") {
+          judgeIndex(observed);
+          assert.equal(r.runnerExit, 0);
+        } else assert.throws(() => judgeIndex(observed), assert.AssertionError);
+      }
+      if (!index && c.status === "passed") {
         assert.ok(steps.length && trace.length);
         assert.equal(r.runnerExit, 0);
         const calls = fs
@@ -549,7 +609,13 @@ export async function wizardBatch(run: string, offline: boolean) {
         status: String(c.status),
         prefix,
         files,
-        detail: error || c.actual.errorNotice?.text || controls[id],
+        detail:
+          index && c.actual.observed
+            ? "列表失败时显示 " +
+              c.actual.observed.failed +
+              "，恢复后显示 " +
+              c.actual.observed.recovered
+            : error || c.actual.errorNotice?.text || controls[id],
         sha256: hash(join(base, "report.json")),
       });
     }
@@ -557,7 +623,7 @@ export async function wizardBatch(run: string, offline: boolean) {
   cases.sort((a, b) => a.id.localeCompare(b.id));
   assert.deepEqual(
     cases.map((t) => t.id),
-    Object.keys(controls).sort(),
+    index ? ["S043"] : Object.keys(controls).sort(),
   );
   return { run, ctx, cases, counts: count(cases) };
 }
