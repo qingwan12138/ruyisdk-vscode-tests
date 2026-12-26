@@ -185,7 +185,7 @@ jobs:
           TICKET: ${{ inputs.ticket }}
         run: |
           [[ "$GITHUB_REF" == refs/heads/codex/* && "$TICKET" =~ ^[0-9a-f]{16}-$GITHUB_SHA$ ]]
-          [[ "$LANE:$TEST" =~ ^(lab:S018|lab:S023|lab:X002|vision:capture|vision:act|vision:recheck)$ ]]
+          [[ "$LANE:$TEST" =~ ^(lab:S018|lab:S023|lab:X002|lab:X003|vision:capture|vision:act|vision:recheck)$ ]]
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -197,11 +197,16 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
           sudo apt-get update -qq
-          if [[ "$LANE:$TEST" == lab:X002 ]]; then
+          if [[ "$LANE:$TEST" == lab:X002 || "$LANE:$TEST" == lab:X003 ]]; then
             sudo apt-get install -y --no-install-recommends strace util-linux tar zstd
           else
             sudo apt-get install -y --no-install-recommends fonts-noto-cjk xdotool
           fi
+      - if: inputs.refs == 'lab' && inputs.spec == 'X003'
+        name: Verify real ENOSPC on a private 128 KiB filesystem and recover
+        run: |
+          command -v python3 tar strace zstd systemd-run
+          node dist/frontier/space.js
       - if: inputs.refs == 'lab' && inputs.spec == 'X002'
         name: Exercise real CLI recovery inside private per-case directories
         run: |

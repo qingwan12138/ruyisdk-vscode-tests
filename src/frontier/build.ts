@@ -105,7 +105,7 @@ async function activate(a: any) {
   );
 }
 
-async function output() {
+export async function output() {
   return browser.driver.executeScript<string>(() =>
     Array.from(
       document.querySelectorAll<HTMLElement>(

@@ -39,6 +39,7 @@ export const followups = [
   "S077-link",
   "S078-swap",
   "S053-real",
+  "S024-shell",
   ...previewPair,
 ];
 export function cliVersion(key: string) {

@@ -123,6 +123,7 @@ export async function fetchRun(
           ([
             "p3-lab-S018",
             "p3-lab-X002",
+            "p3-lab-X003",
             "p3-lab-S023",
             "p3-vision-act",
             "p3-vision-recheck",
