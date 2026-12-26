@@ -36,7 +36,7 @@ npm run test:ui -- --commit 9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7 --case PKG-
 
 ## Linux 验证
 
-以下命令需要已登录的 GitHub CLI 及工作流运行权限。请在自己的仓库目录中执行。[自动回归指南](automation.md)另列定时策略及手动预览方式。工作流文件为 [p0.yml](../.github/workflows/p0.yml)，默认使用 main。版本输入可填 latest、标签或完整提交。指定自己的 VSIX 请使用本地入口。
+以下命令需要已登录的 GitHub CLI 及工作流运行权限。请在自己的仓库目录中执行。[自动回归指南](automation.md)另列版本选择策略及手动预览方式。工作流文件为 [p0.yml](../.github/workflows/p0.yml)，默认使用 main。版本输入可填 latest、标签或完整提交。指定自己的 VSIX 请使用本地入口。
 
 ```powershell
 $ref = "9c1d909e3d5778e2ffeeb2a57b0cc0c148aaeef7"

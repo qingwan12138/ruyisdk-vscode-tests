@@ -33,8 +33,6 @@ on:
         default: 0.55.0
       case_id:
         required: false
-  schedule:
-    - cron: '17 2 * * *'
 permissions:
   contents: read
   actions: read

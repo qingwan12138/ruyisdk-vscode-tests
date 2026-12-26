@@ -33,7 +33,7 @@ gh workflow run p0.yml --ref $ref -f mode=compat -f case_id=PKG-04
 
 ## 选择规则
 
-每天 02:17 UTC（北京时间 10:17）检查一次。[GitHub 定时事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)只运行默认分支上的工作流，开发分支不会自行定时触发。手动 auto 和定时入口共用发现与测试逻辑。版本发现仅使用读取权限。看板部署和通知任务分别使用 Pages 部署权限和 Issue 写入权限。
+每日定时检查已暂停。手动运行 `plan` 可预览版本组合，运行 `auto` 可发现并测试尚未执行的组合。版本发现仅使用读取权限。看板部署和通知任务分别使用 Pages 部署权限和 Issue 写入权限。
 
 按发布时间读取各上游最近 100 条发行记录，排除草稿和不支持的标签。正式版矩阵与上游 main 核心检查独立调度。预发行版需高于当前正式版。两次检查之间有多个版本发布时只测试最新组合，旧版可手动指定。
 
