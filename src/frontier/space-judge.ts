@@ -67,6 +67,7 @@ export function service(
     "--property=RuntimeMaxSec=180",
     "--property=TimeoutStopSec=10",
     "--property=PrivateMounts=yes",
+    "--property=MountFlags=private",
     "--property=PrivateNetwork=yes",
     "--property=NoNewPrivileges=yes",
     "--property=ProtectSystem=strict",
@@ -150,7 +151,7 @@ export function checkMount(host: Host, v: View) {
       fields[4] === mount &&
       detail?.startsWith("tmpfs ") &&
       ["rw", "nosuid", "nodev", "noexec"].every((opt) => opts?.includes(opt)) &&
-      !fields.some((f) => f.startsWith("shared:")),
+      !fields.some((f) => /^(shared|master|propagate_from):/.test(f)),
     "临时文件系统类型、隔离或安全标志不符",
   );
   need(

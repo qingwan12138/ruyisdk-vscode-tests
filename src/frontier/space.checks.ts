@@ -71,6 +71,7 @@ test("X003 only constructs a fixed unprivileged service in a private mount names
     "--uid=1001",
     "--gid=1001",
     "--property=PrivateMounts=yes",
+    "--property=MountFlags=private",
     "--property=NoNewPrivileges=yes",
     "--property=PrivateNetwork=yes",
     "--property=ReadWritePaths=" + root,
@@ -135,6 +136,8 @@ test("X003 rejects broad, shared, nested, unbounded or privileged mounts", () =>
       info.replace("nosuid,", ""),
       info.replace("rw,", "ro,"),
       info.replace(" - ", " shared:22 - "),
+      info.replace(" - ", " master:22 - "),
+      info.replace(" - ", " propagate_from:22 - "),
       info.replace(" / ", " /sub "),
     ].map((mountinfo) => ({ mountinfo })),
   ])

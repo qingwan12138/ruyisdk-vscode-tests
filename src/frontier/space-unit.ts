@@ -51,7 +51,7 @@ export function host(root: string) {
   };
 }
 
-function guard(h: Host) {
+function guard(h: Host, evidence: Record<string, any>) {
   const { mount } = layout(h.root);
   const current = host(h.root);
   need(
@@ -60,7 +60,7 @@ function guard(h: Host) {
   );
   const s = directory(mount),
     statfs = fs.statfsSync(mount);
-  return checkMount(h, {
+  const view = {
     ...current,
     owner: s.uid,
     group: s.gid,
@@ -71,7 +71,32 @@ function guard(h: Host) {
     status: fs.readFileSync("/proc/self/status", "utf8"),
     cgroup: fs.readFileSync("/proc/self/cgroup", "utf8"),
     mountinfo: fs.readFileSync("/proc/self/mountinfo", "utf8"),
-  });
+  };
+  try {
+    return checkMount(h, view);
+  } catch (err) {
+    // Retain only this test's mount line and the least privilege checks, never
+    // an unrelated mount, the whole process status or the environment.
+    evidence.rejected = {
+      ns: view.ns,
+      dev: view.dev,
+      uid: view.uid,
+      gid: view.gid,
+      owner: view.owner,
+      group: view.group,
+      mode: view.mode,
+      type: view.type,
+      bytes: view.bytes,
+      free: view.free,
+      lines: view.mountinfo
+        .split("\n")
+        .filter((line) => line.split(" ")[4] === mount),
+      privileges: view.status
+        .split("\n")
+        .filter((line) => /^(NoNewPrivs|CapEff):/.test(line)),
+    };
+    throw err;
+  }
 }
 
 export function snapshot(root: string, file: string) {
@@ -143,7 +168,7 @@ export function inside() {
   need(original.root === root, "临时目录不匹配");
   const evidence: Record<string, any> = {};
   const check = () => {
-    const view = guard(original);
+    const view = guard(original, evidence);
     if (evidence.initial)
       need(
         ["dev", "ns", "ino"].every(
