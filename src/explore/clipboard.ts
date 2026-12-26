@@ -1,3 +1,4 @@
+import { boardGesture } from "./board";
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -97,83 +98,69 @@ export async function probe(id: string, a: any) {
     );
   }
   await frame(async () => {
-    if (board) {
-      await d.switchTo().frame(await visible("#board-docs-iframe"));
-      const loaded = await d
-        .wait(
-          async () =>
-            d.executeScript<boolean>(() =>
-              /RISC-V|RuyiSDK Board Docs|Milk-V/.test(
-                document.body?.innerText ?? "",
-              ),
-            ),
-          25000,
-        )
-        .catch(() => false);
-      if (!loaded) throw new Blocked("外部 Board Docs 正文不可读");
-    } else await visible("h1");
-    const target = await d.executeScript<any>((nested: boolean) => {
-      const walker = document.createTreeWalker(
-        nested ? document.body : document.querySelector("h1")!,
-        NodeFilter.SHOW_TEXT,
-      );
-      let n: Node | null;
-      while ((n = walker.nextNode())) {
-        const el = n.parentElement!;
-        if (
-          !el.offsetWidth ||
-          !el.offsetHeight ||
-          !n.textContent
-            ?.trim()
-            .match(nested ? /RuyiSDK Board Docs|RISC-V|Milk-V/ : /RuyiSDK/)
-        )
-          continue;
-        el.scrollIntoView({ block: "center" });
-        const range = document.createRange();
-        range.selectNodeContents(n);
-        const rect = range.getClientRects()[0];
-        if (!rect || rect.width < 10) continue;
-        const s = getSelection()!;
-        s.removeAllRanges();
-        s.addRange(range);
-        const box = el.getBoundingClientRect();
-        document.addEventListener(
-          "contextmenu",
-          (event) => {
-            (window as any).__p3Context = {
-              trusted: event.isTrusted,
-              selection: getSelection()?.toString(),
-            };
-          },
-          { once: true, capture: true },
+    if (board) await boardGesture(a);
+    else {
+      await visible("h1");
+      const target = await d.executeScript<any>(() => {
+        const walker = document.createTreeWalker(
+          document.querySelector("h1")!,
+          NodeFilter.SHOW_TEXT,
         );
-        return {
-          el,
-          text: s.toString(),
-          x: Math.round(
-            rect.left + rect.width / 2 - (box.left + box.width / 2),
-          ),
-          y: Math.round(
-            rect.top + rect.height / 2 - (box.top + box.height / 2),
-          ),
-        };
-      }
-      return null;
-    }, board);
-    if (!target?.text) throw new Blocked("未找到可选文本");
-    a.selected = target.text;
-    await d
-      .actions()
-      .move({ origin: target.el, x: target.x, y: target.y })
-      .contextClick()
-      .perform();
-    await d.sleep(500);
-    a.event = await d.executeScript("return window.__p3Context");
-    a.retained = await d.executeScript("return getSelection()?.toString()");
-    if (!a.event?.trusted || a.event.selection !== a.selected)
-      throw Error("未捕获在实际选区上的原生右键");
-    assert.equal(a.retained, a.selected);
-    if (board) await d.switchTo().parentFrame();
+        let n: Node | null;
+        while ((n = walker.nextNode())) {
+          const el = n.parentElement!;
+          if (
+            !el.offsetWidth ||
+            !el.offsetHeight ||
+            !n.textContent?.trim().match(/RuyiSDK/)
+          )
+            continue;
+          el.scrollIntoView({ block: "center" });
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          const rect = range.getClientRects()[0];
+          if (!rect || rect.width < 10) continue;
+          const s = getSelection()!;
+          s.removeAllRanges();
+          s.addRange(range);
+          const box = el.getBoundingClientRect();
+          document.addEventListener(
+            "contextmenu",
+            (event) => {
+              (window as any).__p3Context = {
+                trusted: event.isTrusted,
+                selection: getSelection()?.toString(),
+              };
+            },
+            { once: true, capture: true },
+          );
+          return {
+            el,
+            text: s.toString(),
+            x: Math.round(
+              rect.left + rect.width / 2 - (box.left + box.width / 2),
+            ),
+            y: Math.round(
+              rect.top + rect.height / 2 - (box.top + box.height / 2),
+            ),
+          };
+        }
+        return null;
+      });
+      if (!target?.text) throw new Blocked("未找到可选文本");
+      a.selected = target.text;
+      await d
+        .actions()
+        .move({ origin: target.el, x: target.x, y: target.y })
+        .contextClick()
+        .perform();
+      await d.sleep(500);
+      a.event = await d.executeScript("return window.__p3Context");
+      a.retained = await d.executeScript("return getSelection()?.toString()");
+      if (!a.event?.trusted || a.event.selection !== a.selected)
+        throw Error("未捕获在实际选区上的原生右键");
+      assert.equal(a.retained, a.selected);
+    }
     const items = await menu("[role=menuitem]");
     a.inside = items.map((x) => x.label);
     await shot("selection-menu");

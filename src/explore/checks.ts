@@ -447,3 +447,38 @@ test("P3 labels controls comparable only when a single variable changes and the 
     "incomparable",
   );
 });
+
+import { stableText, onSelection } from "./selection";
+test("Board Docs waits for the same visible body node after hydration, and demands a trusted right click in the selection", () => {
+  const target = {
+    element: "e1",
+    text: "RISC-V",
+    document: "complete",
+    fonts: "loaded",
+    box: "25,80,32,26",
+    hit: true,
+    body: 380,
+  };
+  const samples = [0, 330, 750].map((ms) => ({ ...target, ms }));
+  assert.equal(stableText(samples), true);
+  for (const change of [
+    { fonts: "loading" },
+    { document: "interactive" },
+    { element: "replaced" },
+    { hit: false },
+    { body: 2912 },
+    { box: "25,90,32,26" },
+    { text: "" },
+  ]) {
+    assert.equal(
+      stableText([samples[0], { ...samples[1], ...change }, samples[2]]),
+      false,
+    );
+  }
+  assert.equal(stableText(samples.slice(1)), false);
+  const click = { trusted: true, selection: "RISC-V", inside: true };
+  assert.ok(onSelection(click, "RISC-V"));
+  assert.ok(!onSelection({ ...click, inside: false }, "RISC-V"));
+  assert.ok(!onSelection({ ...click, trusted: false }, "RISC-V"));
+  assert.ok(!onSelection(click, "RISC"));
+});

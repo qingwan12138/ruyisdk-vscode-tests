@@ -1,3 +1,4 @@
+import { boardGesture } from "./explore/board";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -182,77 +183,37 @@ export async function board(a: any) {
     15000,
   );
   await frame(async () => {
-    const iframe = await visible("#board-docs-iframe");
-    await d.switchTo().frame(iframe);
-    try {
-      a.text = await d.wait(
-        async () =>
-          d.executeScript<string>(() => document.body?.innerText?.trim() || ""),
-        25000,
-      );
-    } catch {
-      throw new Blocked("Board Docs 外部页面不可用");
-    }
-    if (
-      !/RISC-V|RuyiSDK|开发板/i.test(a.text) ||
-      /ERR_|Bad Gateway/.test(a.text)
-    )
-      throw new Blocked("未加载开发板文档");
-    const target = await d.executeScript<any>(() => {
-      const walker = document.createTreeWalker(
-        document.body,
-        NodeFilter.SHOW_TEXT,
-      );
-      let n: Node | null;
-      while ((n = walker.nextNode())) {
-        const el = n.parentElement!;
-        if (
-          !el.offsetWidth ||
-          !el.offsetHeight ||
-          !n.textContent?.trim().match(/RuyiSDK Board Docs|RISC-V|Milk-V/)
-        )
-          continue;
-        el.scrollIntoView({ block: "center" });
-        const range = document.createRange();
-        range.selectNodeContents(n);
-        const rect = range.getClientRects()[0];
-        if (!rect || rect.width < 10) continue;
-        const s = getSelection()!;
-        s.removeAllRanges();
-        s.addRange(range);
-        const box = el.getBoundingClientRect();
-        return {
-          el,
-          text: s.toString(),
-          x: Math.round(
-            rect.left + rect.width / 2 - (box.left + box.width / 2),
-          ),
-          y: Math.round(
-            rect.top + rect.height / 2 - (box.top + box.height / 2),
-          ),
-        };
+    await boardGesture(a);
+    await shot("board-menu");
+    const inner = await d.findElements(By.css("[role=menuitem]"));
+    a.inside = [];
+    for (const item of inner) {
+      if (!(await item.isDisplayed())) continue;
+      const label = (await item.getText()).trim();
+      a.inside.push(label);
+      if (label === "Copy") {
+        await item.click();
+        a.copy = true;
+        a.menu = "webview";
+        break;
       }
-      return null;
-    });
-    if (!target?.text) throw new Blocked("未找到文档正文");
-    a.selected = target.text;
-    await d
-      .actions()
-      .move({ origin: target.el, x: target.x, y: target.y })
-      .contextClick()
-      .perform();
-    a.retained = await d.executeScript("return getSelection().toString()");
-    if (a.retained !== a.selected) throw new Blocked("右击后选区丢失");
-  });
-  await d.sleep(1000);
-  await shot("board-menu");
-  const items = await d.findElements(By.css(".context-view .action-label"));
-  for (const el of items)
-    if ((await el.getText()).trim() === "Copy") {
-      await el.click();
-      a.copy = true;
-      break;
     }
+  });
+  a.outside = [];
+  if (!a.copy) {
+    const items = await d.findElements(By.css(".context-view .action-label"));
+    for (const el of items) {
+      if (!(await el.isDisplayed())) continue;
+      const label = (await el.getText()).trim();
+      a.outside.push(label);
+      if (label === "Copy") {
+        await el.click();
+        a.copy = true;
+        a.menu = "workbench";
+        break;
+      }
+    }
+  }
   assert.ok(a.copy, "#311 开发板正文右键无 Copy");
   await d
     .actions()
@@ -263,10 +224,12 @@ export async function board(a: any) {
   const field = await visible(
     ".find-widget input,.webview-find-widget input,.simple-find-part input",
   );
+  await field.sendKeys(Key.chord(Key.CONTROL, "a"), "RuyiSDK-paste-probe");
+  assert.equal(await field.getAttribute("value"), "RuyiSDK-paste-probe");
   await field.sendKeys(
     Key.chord(Key.CONTROL, "a"),
     Key.chord(Key.CONTROL, "v"),
   );
   a.pasted = await field.getAttribute("value");
-  assert.equal(a.pasted.trim(), a.selected.trim());
+  assert.equal(a.pasted, a.selected);
 }
