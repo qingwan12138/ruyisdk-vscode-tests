@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { join, dirname } from "node:path";
-import { By, Workbench, InputBox, TextEditor } from "vscode-extension-tester";
+import {
+  By,
+  Workbench,
+  InputBox,
+  TextEditor,
+  NotificationType,
+} from "vscode-extension-tester";
 import { cfg, browser, visible, notice } from "../pages";
 import {
   controls,
@@ -309,7 +315,18 @@ export async function wizardProbe(id: string, a: any) {
     assert.equal(errors.length, 1);
     assert.equal(creates().length, id === "S073" ? 1 : 0);
     const openDetails = async () => {
-      await notice(/Failed to create venv/, a, "View Details");
+      if (id === "S073") {
+        const center = await new Workbench().openNotificationsCenter();
+        const entries = await center.getNotifications(NotificationType.Any);
+        const messages = await Promise.all(entries.map((x) => x.getMessage()));
+        await shot("center", messages);
+        const matching = entries.filter(
+          (_, i) => messages[i] === "Failed to create venv",
+        );
+        assert.equal(matching.length, 1, "重试后应仍能查看原来的失败通知");
+        assert.ok(messages.some((x) => x === "Venv created successfully."));
+        await matching[0].takeAction("View Details");
+      } else await notice(/Failed to create venv/, a, "View Details");
       a.detail = await browser.driver.wait(
         async () => {
           try {
@@ -370,9 +387,6 @@ export async function wizardProbe(id: string, a: any) {
         await notice(/Venv created successfully/, a);
         assert.equal(creates().length, 2);
         assert.ok(creates()[1].args.includes("./p3-next"));
-        await new Workbench().executeCommand(
-          "Notifications: Show Notifications",
-        );
         await openDetails();
         assert.ok(!a.detail.includes("p3-next"));
       }

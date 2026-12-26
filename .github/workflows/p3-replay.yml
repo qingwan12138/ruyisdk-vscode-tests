@@ -195,6 +195,7 @@ jobs:
         run: node dist/prefetch.js
       - name: Real VSIX and real wizard, simulated CLI
         env:
+          P1_RELEASE_CACHE: "1"
           GROUP: ${{ matrix.group }}
           FOCUS: ${{ inputs.refs }}
         run: |
