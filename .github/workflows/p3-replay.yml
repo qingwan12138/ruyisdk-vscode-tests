@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       spec:
-        description: Signed-off generated case or S038 control version for verify
+        description: Signed-off generated case or S038 control version or live for verify
         type: string
       limit:
         description: Total unique assignments including controls (0-64)
@@ -190,7 +190,7 @@ jobs:
           CONTROL: ${{ inputs.spec }}
         run: |
           [[ "$REQUEST" == S035,S038,S061 || "$REQUEST" == "$CASE" ]]
-          [[ -z "$CONTROL" || ( "$REQUEST" == S038 && ( "$CONTROL" == 0.1.8 || "$CONTROL" == 0.1.9-beta.1 ) ) ]]
+          [[ -z "$CONTROL" || ( "$REQUEST" == S038 && ( "$CONTROL" == 0.1.8 || "$CONTROL" == 0.1.9-beta.1 || "$CONTROL" == live ) ) ]]
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -214,6 +214,7 @@ jobs:
       - name: Verify user-visible behavior with the official VSIX and CLI
         env:
           P1_RELEASE_CACHE: "1"
+          VERIFY_LIVE: ${{ inputs.spec == 'live' && '1' || '0' }}
           VERIFY_SHARED: ${{ inputs.spec && '1' || '0' }}
         run: |
           test -z "$GH_TOKEN" && test -z "$GITHUB_TOKEN"

@@ -26,7 +26,14 @@ export function prepareProbe(
   assert.equal(report.ruyi.sha256, id === "S061" ? oldDigest : stableDigest);
   const root = dirname(ctx.ruyi);
   const candidate = program().find((x) => x.id === id)!;
-  const spec = { id, binary: ctx.binary, out: report.out };
+  const unpaused = process.env.VERIFY_LIVE === "1";
+  if (unpaused)
+    assert.ok(
+      id === "S038" &&
+        report.version === "0.1.9-beta.1" &&
+        process.env.VERIFY_SHARED === "1",
+    );
+  const spec = { id, binary: ctx.binary, out: report.out, unpaused };
   fs.writeFileSync(join(root, "reach.json"), JSON.stringify(spec), {
     flag: "wx",
   });
@@ -40,6 +47,7 @@ export function prepareProbe(
     hash: sha(candidate.typescript),
     ops: candidate.ops,
     observer: sha(python),
+    unpaused,
   };
   if (id === "S061") {
     // Only the monitored old installation is initially on PATH. No host installation changes.

@@ -196,3 +196,27 @@ test("S038 old/new comparison uses the same preflighted emulator and cannot subs
   assert.throws(() => selectVersion([q], ["11.0.0"], true));
   assert.throws(() => selectVersion([{ ...q, category: "other" }], [s], true));
 });
+
+test("S038 unpaused evidence requires an overlapping child, real exit and a live first process", () => {
+  const live = {
+    gate: { at: 1 },
+    released: { at: 4, event: "exit" },
+    unpaused: true,
+    firstAlive: true,
+    aliveAt: 3.5,
+    starts: 2,
+    concurrentAt: [3],
+    busy: false,
+    finish: true,
+    finalBusy: false,
+  };
+  assert.equal(judge("S038", live).length, 2);
+  for (const change of [
+    { firstAlive: false },
+    { aliveAt: 4.1 },
+    { released: { at: 4, event: "released" } },
+    { concurrentAt: [3.6] },
+    { concurrentAt: [] },
+  ])
+    assert.throws(() => judge("S038", { ...live, ...change }), Blocked);
+});

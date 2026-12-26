@@ -85,7 +85,10 @@ if "install" in args and case == "S038":
     with (out / ("install-%d.stderr" % n)).open("wb") as log:
         p = subprocess.Popen([exe, *args], stderr=subprocess.PIPE)
         try:
-            if n == 1:
+            if n == 1 and cfg["unpaused"]:
+                emit("active", n=n, child=p.pid, state="running",
+                     program=os.readlink("/proc/%d/exe" % p.pid))
+            elif n == 1:
                 # Popen has returned only once the official binary was exec'ed.
                 p.send_signal(signal.SIGSTOP)
                 for _ in range(100):
@@ -100,7 +103,7 @@ if "install" in args and case == "S038":
             else:
                 emit("concurrent-exec", n=n, child=p.pid)
         finally:
-            if n == 1:
+            if n == 1 and not cfg["unpaused"]:
                 p.send_signal(signal.SIGCONT)
         for chunk in iter(lambda: p.stderr.read1(8192), b""):
             log.write(chunk)

@@ -57,6 +57,16 @@ export function judge(id: subject, a: Record<string, any>) {
         Array.isArray(a.concurrentAt),
       "缺少安装生命周期",
     );
+    if (a.unpaused)
+      need(
+        a.released.event === "exit" &&
+          a.firstAlive === true &&
+          a.gate.at < a.aliveAt &&
+          a.aliveAt < a.released.at &&
+          a.concurrentAt.length === a.starts - 1 &&
+          a.concurrentAt.every((t: number) => a.gate.at < t && t < a.aliveAt),
+        "自然运行缺少进程存活及退出证据",
+      );
     if (a.busy !== true) faults.push("版本行没有安装中状态");
     if (a.starts > 1) faults.push("同版本重复进入真实安装进程");
     if (a.finish !== true) faults.push("CLI 与可见安装状态未同时确认");
@@ -90,16 +100,19 @@ export function judge(id: subject, a: Record<string, any>) {
 }
 
 import semver from "semver";
-export const selectedPackage = (shared: boolean) =>
-  shared
-    ? { name: "qemu-user-riscv-upstream", category: "emulator" }
-    : { name: "wlink", category: "board-util" };
+export const selectedPackage = (shared: boolean, live = false) =>
+  live
+    ? { name: "qemu-system-riscv-upstream", category: "emulator" }
+    : shared
+      ? { name: "qemu-user-riscv-upstream", category: "emulator" }
+      : { name: "wlink", category: "board-util" };
 export function selectVersion(
   rows: any[],
   before: string[],
   shared = false,
+  live = false,
 ): string {
-  const { name, category } = selectedPackage(shared);
+  const { name, category } = selectedPackage(shared, live);
   const candidates = rows
     .filter((p) => p.name === name && p.category === category)
     .flatMap((p) => p.vers)

@@ -44,7 +44,8 @@ const messages = async () =>
     (await new Workbench().getNotifications()).map((n) => n.getMessage()),
   );
 const shared = process.env.VERIFY_SHARED === "1";
-const { name, category } = selectedPackage(shared);
+const live = process.env.VERIFY_LIVE === "1";
+const { name, category } = selectedPackage(shared, live);
 const running = new RegExp(
   "Installing " + name + "|Starting installation",
   "i",
@@ -209,7 +210,7 @@ export async function verifyUI(key: string, a: any) {
     a.gate = await d.wait(
       () => {
         if (id === "S061") canReadRelease();
-        return byOp("held")[0] ?? false;
+        return byOp(live ? "active" : "held")[0] ?? false;
       },
       ms,
       "未捕捉到真实操作窗口",
@@ -217,7 +218,7 @@ export async function verifyUI(key: string, a: any) {
     );
     need(
       a.gate.parent.endsWith("/code") && a.gate.binary === cfg.binary,
-      "被延迟的进程不属于插件",
+      "监测的进程不属于插件",
     );
   };
   async function resumeGate() {
@@ -244,6 +245,7 @@ export async function verifyUI(key: string, a: any) {
     capture: snap,
     selectPackage: async () => {
       if (shared && id !== "S038") throw Error("仅 S038 可以指定共用对照包");
+      a.unpaused = live;
       a.package = { name, category, shared };
       const prior: string[] = shared
         ? get(evidence("preflight.jsonl"))
@@ -257,7 +259,12 @@ export async function verifyUI(key: string, a: any) {
                 .map((r: any) => r.semver),
             )
         : cfg.expected.versions;
-      v = selectVersion(query("list", "--name-contains", name), prior, shared);
+      v = selectVersion(
+        query("list", "--name-contains", name),
+        prior,
+        shared,
+        live,
+      );
       a.version = v;
       a.before = cliState(v);
       need(
@@ -344,8 +351,9 @@ export async function verifyUI(key: string, a: any) {
     observeBusy: async () => {
       await hold(15000);
       need(
-        a.gate.state === "stopped" && a.gate.program === cfg.binary,
-        "未观测到首次真实 CLI 处于等待中",
+        a.gate.state === (live ? "running" : "stopped") &&
+          a.gate.program === cfg.binary,
+        "未观测到首次真实 CLI 处于预期状态",
       );
       await notice(running, a, undefined, 10000);
       await d.sleep(450);
@@ -363,12 +371,23 @@ export async function verifyUI(key: string, a: any) {
         while (!byOp("concurrent-exec").length && Date.now() < until)
           await d.sleep(100);
       }
+      if (live) {
+        const proc = "/proc/" + a.gate.child;
+        a.aliveAt = now();
+        a.firstAlive =
+          /\nState:\s*[RSD]/.test(get(proc + "/status")) &&
+          fs.readlinkSync(proc + "/exe") === cfg.binary;
+        need(a.firstAlive, "首次 CLI 已先结束，本次未形成自然并发窗口");
+        return;
+      }
       a.firstStillHeld = /\nState:\s*T/.test(
         get("/proc/" + a.gate.child + "/status"),
       );
       need(a.firstStillHeld, "首次 CLI 已退出，无法确认并发");
     },
-    releaseInstall: resumeGate,
+    releaseInstall: async () => {
+      if (!live) await resumeGate();
+    },
     observeFinish: async () => {
       await d.wait(
         () =>
@@ -378,6 +397,7 @@ export async function verifyUI(key: string, a: any) {
         "安装进程未退出",
       );
       await d.sleep(1850);
+      if (live) a.released = byOp("exit").find((t) => t.pid === a.gate.pid);
       a.terminal = await messages();
       a.afterInstall = cliState(v);
       a.starts = byOp("requested").length;
@@ -486,7 +506,7 @@ export async function verifyUI(key: string, a: any) {
       await handlers[op]();
     }
   } finally {
-    if (fs.existsSync(gate) && !fs.existsSync(resume)) release();
+    if (!live && fs.existsSync(gate) && !fs.existsSync(resume)) release();
     a.trace = events();
   }
 }
