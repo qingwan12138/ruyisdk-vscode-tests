@@ -1,0 +1,908 @@
+{
+  "base": "a0a6199f01c954350bccf444908ff10146e1255d",
+  "branch": "codex/p3-s042-a0a6199f01c9",
+  "outcome": "findings",
+  "scenario": "S042",
+  "business": "6fea5d7b1a00d8d16ffd20cddd316f42e872fb4d798b94bf4536c4cc94429081",
+  "assertions": "a6186008329aa79423473e9c6a340d6e36992c7371586f05677301235d9a14af",
+  "count": 13,
+  "original": "97a8b7763e2e23e39adc46091a0b05c18952366c3902b588a39fb33c37b96eba",
+  "usage": {
+    "input_tokens": 11991,
+    "cached_input_tokens": 0,
+    "output_tokens": 537
+  },
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "live": [
+    "failed",
+    "failed"
+  ],
+  "repairs": 1,
+  "trials": [
+    {
+      "run": "51882538512",
+      "commit": "7dae350003d3cebe550dfe7f9e85a280c3d27719",
+      "source": "97a8b7763e2e23e39adc46091a0b05c18952366c3902b588a39fb33c37b96eba",
+      "index": "live",
+      "revision": "4e5bfe548ad329b1ebb36da3b4313eb1f5ad8a99",
+      "passed": 13,
+      "editor": true,
+      "assertions": "a6186008329aa79423473e9c6a340d6e36992c7371586f05677301235d9a14af",
+      "lane": "original",
+      "round": 0,
+      "reason": "first",
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: start 缺少真实分类\n+ actual - expected\n\n  [\n    'analyzer',\n    'board-image',\n    'board-util',\n-   'editor',\n    'emulator',\n    'extra',\n    'toolchain'\n  ]\n",
+      "hashes": {
+        "0.1.9-beta.1-P3-AUTO-S042.png": "619da03eeac679de31d9d4fd73e10a6cf58bec488e4a62f4dfb6d88090fa430d",
+        "20261226T021533-window1-exthost-RuyiSDK.ruyisdk-vscode-extension-RuyiSDK.log": "fd84556261bb4e17c0a8d2a1956fbde8acee0caef18d56308e511faa052d15d4",
+        "absent.png": "2534d71c36f2380f86d87948a03f264fe2102b4f0b3336dd99586ed821bbbd06",
+        "calls.jsonl": "388481a8921b4d592ad7b364d48cbb0f0cebe03732276e3098b07363103c6e22",
+        "chromedriver.log": "e23114372c3aaf99aeb4914979c153bedd606d926902c5783140c77a58d29aef",
+        "cli-index.json": "324da50afc99675c696ada81a6be69b981570eefb6dc93ea2f94f966a1e85406",
+        "expanded.png": "3981df25e7631277715569f070147bdd7293c3018f683285d26e0cc167f50e05",
+        "match.png": "4a5555ac394bdbbeb48c6bc84bf43b6ed5da37fc8751e0fb065e60bef938af56",
+        "observations.json": "5d6209d8f522d6b0bcabe65ed9efe59a922b77831ba2eeec5001cb70da149011",
+        "P3-AUTO-S042.dom.json": "9cb0c13d26a27c5d700579f80de0f4d5f2ee7ae0c388d1056f7bd6ee37c9bfbe",
+        "P3-AUTO-S042.json.result": "847cabdc40a20cab2ba4ab35834d7010aacc686029391763eb6d7aff542786e2",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "raw.log": "a06f4fabbd50c33c8e86cd6266b717b86523516d8c3c19acce0eb62a69c2da45",
+        "real-index.json": "9157237d096e9c544d04c677c4072f46f9f3d3b28ff50156391e639c1b06bc0b",
+        "report.json": "7233ad66b47eb678c465d9cf9ad5485fca2509bc74da7ed2a947b55385d5cf86",
+        "report.md": "4b671e73474aea676705d77dd9542d4edeca68991bd4435dd9c864c35672345f",
+        "restored.png": "619da03eeac679de31d9d4fd73e10a6cf58bec488e4a62f4dfb6d88090fa430d",
+        "start.png": "85c13115eeb4652a902a73bb50655a551694542431091f1f61f42030cc867ec0",
+        "update.stderr": "4f4828f0f17e6c499cffd8a7916a8ee1bffcba0ad781bd7f6b321f8267c5b3f4"
+      },
+      "folder": "p1-ui-FECNOU",
+      "assertionCount": 13,
+      "performed": 13,
+      "eligibleLocator": false,
+      "transient": false,
+      "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "summary": {
+        "reference": {
+          "categories": [
+            "analyzer",
+            "board-image",
+            "board-util",
+            "editor",
+            "emulator",
+            "extra",
+            "toolchain"
+          ],
+          "packages": [
+            "qemu-system-riscv-ame",
+            "qemu-system-riscv-rvp",
+            "qemu-system-riscv-upstream",
+            "qemu-user-riscv-ame",
+            "qemu-user-riscv-rvp",
+            "qemu-user-riscv-upstream",
+            "qemu-user-riscv-xthead"
+          ]
+        },
+        "observed": {
+          "start": {
+            "roots": [
+              "analyzer",
+              "board-image",
+              "board-util",
+              "emulator",
+              "extra",
+              "toolchain"
+            ],
+            "children": [],
+            "message": "",
+            "falseEmpty": false
+          },
+          "match": {
+            "roots": [
+              "emulator"
+            ],
+            "children": [],
+            "message": "Searching 'QeMu'",
+            "falseEmpty": false
+          },
+          "expanded": {
+            "roots": [
+              "emulator"
+            ],
+            "children": [
+              "qemu-system-riscv-ame",
+              "qemu-system-riscv-rvp",
+              "qemu-system-riscv-upstream",
+              "qemu-user-riscv-ame",
+              "qemu-user-riscv-rvp",
+              "qemu-user-riscv-upstream",
+              "qemu-user-riscv-xthead"
+            ],
+            "message": "Searching 'QeMu'",
+            "falseEmpty": false
+          },
+          "absent": {
+            "roots": [],
+            "children": [],
+            "message": "Searching 'zZ-P3-Not-In-Index-491': No results found.",
+            "falseEmpty": false
+          },
+          "restored": {
+            "roots": [
+              "analyzer",
+              "board-image",
+              "board-util",
+              "emulator",
+              "extra",
+              "toolchain"
+            ],
+            "children": [],
+            "message": "",
+            "falseEmpty": false
+          }
+        },
+        "messages": [
+          {
+            "ms": 14035.199999999953,
+            "text": "Searching 'QeMu'"
+          },
+          {
+            "ms": 17236.099999999977,
+            "text": "Searching 'zZ-P3-Not-In-Index-491'"
+          },
+          {
+            "ms": 17437.199999999953,
+            "text": "Searching 'zZ-P3-Not-In-Index-491': No results found."
+          }
+        ]
+      },
+      "verdict": "repeat",
+      "screenshots": [
+        "0.1.9-beta.1-P3-AUTO-S042.png",
+        "absent.png",
+        "expanded.png",
+        "match.png",
+        "restored.png",
+        "start.png"
+      ],
+      "label": "真实首轮",
+      "indexLabel": "当前真实索引",
+      "statusLabel": "业务断言失败",
+      "locators": [
+        ".monaco-inputbox input",
+        ".monaco-inputbox input"
+      ],
+      "actions": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51882538512",
+      "logs": "89dcca99c28e6c3ab0fe1329ee9a0bbd8a50d1caf71c47a6419ba79741d14f4d",
+      "hasChange": true,
+      "hasIndex": true
+    },
+    {
+      "run": "51882718103",
+      "commit": "7dae350003d3cebe550dfe7f9e85a280c3d27719",
+      "source": "97a8b7763e2e23e39adc46091a0b05c18952366c3902b588a39fb33c37b96eba",
+      "index": "live",
+      "revision": "4e5bfe548ad329b1ebb36da3b4313eb1f5ad8a99",
+      "passed": 13,
+      "editor": true,
+      "assertions": "a6186008329aa79423473e9c6a340d6e36992c7371586f05677301235d9a14af",
+      "lane": "original",
+      "round": 0,
+      "reason": "repeat",
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: start 缺少真实分类\n+ actual - expected\n\n  [\n    'analyzer',\n    'board-image',\n    'board-util',\n-   'editor',\n    'emulator',\n    'extra',\n    'toolchain'\n  ]\n",
+      "hashes": {
+        "0.1.9-beta.1-P3-AUTO-S042.png": "619da03eeac679de31d9d4fd73e10a6cf58bec488e4a62f4dfb6d88090fa430d",
+        "20261226T021705-window1-exthost-RuyiSDK.ruyisdk-vscode-extension-RuyiSDK.log": "86b2a668709997ccfcb2c787764044ce60c849e74ed92a0e8bc5d4d5ce209ff0",
+        "absent.png": "2534d71c36f2380f86d87948a03f264fe2102b4f0b3336dd99586ed821bbbd06",
+        "calls.jsonl": "b4ffb62dc45cf94c35634f01c0bd7ffabd4d4ca5e67e43316c9635be74896dba",
+        "chromedriver.log": "2ef72e0085c185b72919d11f538247796b9db2cf473d7301cbf9b5b75b02ad12",
+        "cli-index.json": "848d991f1b7572c808781af090c28b27e70d1166e0af3821564ed62290b04861",
+        "expanded.png": "3981df25e7631277715569f070147bdd7293c3018f683285d26e0cc167f50e05",
+        "match.png": "4a5555ac394bdbbeb48c6bc84bf43b6ed5da37fc8751e0fb065e60bef938af56",
+        "observations.json": "4abcf8c0e84e34486273fcd3a2bbe012450be3b9ee003a0f8c535f903dc8d804",
+        "P3-AUTO-S042.dom.json": "b02edc0f7a7c99037e57761c08623634c343edaa9241f2b6190875f1df1820cd",
+        "P3-AUTO-S042.json.result": "893731623dbeb9a15d54a67ed3bf5a6eda2ce8919c29f567908458165de3c2ba",
+        "preflight.jsonl": "f9afa03bf3ff43946da80df03026e2afd29b1da23c4649e51b50f2aec36b3e53",
+        "raw.log": "5600fadc14c79348cb8aad91f2b12be7e955e1f5bef8c125529bb9cd456fea1c",
+        "real-index.json": "232d28d852ad2864f418fe686e1a272914d36c110dcba39ecd16aa57a9c653ab",
+        "report.json": "0c189f9cfffdc9ac2576828673e912ca786d4cd30b49ec63acbf1d8b4ad40b00",
+        "report.md": "91548acf853aeab612edb8657e0137444ce50d42cc8e3b559080181cc1d2403e",
+        "restored.png": "619da03eeac679de31d9d4fd73e10a6cf58bec488e4a62f4dfb6d88090fa430d",
+        "start.png": "85c13115eeb4652a902a73bb50655a551694542431091f1f61f42030cc867ec0",
+        "update.stderr": "4f4828f0f17e6c499cffd8a7916a8ee1bffcba0ad781bd7f6b321f8267c5b3f4"
+      },
+      "folder": "p1-ui-p8fzV4",
+      "assertionCount": 13,
+      "performed": 13,
+      "eligibleLocator": false,
+      "transient": false,
+      "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "summary": {
+        "reference": {
+          "categories": [
+            "analyzer",
+            "board-image",
+            "board-util",
+            "editor",
+            "emulator",
+            "extra",
+            "toolchain"
+          ],
+          "packages": [
+            "qemu-system-riscv-ame",
+            "qemu-system-riscv-rvp",
+            "qemu-system-riscv-upstream",
+            "qemu-user-riscv-ame",
+            "qemu-user-riscv-rvp",
+            "qemu-user-riscv-upstream",
+            "qemu-user-riscv-xthead"
+          ]
+        },
+        "observed": {
+          "start": {
+            "roots": [
+              "analyzer",
+              "board-image",
+              "board-util",
+              "emulator",
+              "extra",
+              "toolchain"
+            ],
+            "children": [],
+            "message": "",
+            "falseEmpty": false
+          },
+          "match": {
+            "roots": [
+              "emulator"
+            ],
+            "children": [],
+            "message": "Searching 'QeMu'",
+            "falseEmpty": false
+          },
+          "expanded": {
+            "roots": [
+              "emulator"
+            ],
+            "children": [
+              "qemu-system-riscv-ame",
+              "qemu-system-riscv-rvp",
+              "qemu-system-riscv-upstream",
+              "qemu-user-riscv-ame",
+              "qemu-user-riscv-rvp",
+              "qemu-user-riscv-upstream",
+              "qemu-user-riscv-xthead"
+            ],
+            "message": "Searching 'QeMu'",
+            "falseEmpty": false
+          },
+          "absent": {
+            "roots": [],
+            "children": [],
+            "message": "Searching 'zZ-P3-Not-In-Index-491': No results found.",
+            "falseEmpty": false
+          },
+          "restored": {
+            "roots": [
+              "analyzer",
+              "board-image",
+              "board-util",
+              "emulator",
+              "extra",
+              "toolchain"
+            ],
+            "children": [],
+            "message": "",
+            "falseEmpty": false
+          }
+        },
+        "messages": [
+          {
+            "ms": 9626.400000000023,
+            "text": "Searching 'QeMu'"
+          },
+          {
+            "ms": 12859.099999999977,
+            "text": "Searching 'zZ-P3-Not-In-Index-491'"
+          },
+          {
+            "ms": 13057.199999999953,
+            "text": "Searching 'zZ-P3-Not-In-Index-491': No results found."
+          }
+        ]
+      },
+      "verdict": "compare",
+      "screenshots": [
+        "0.1.9-beta.1-P3-AUTO-S042.png",
+        "absent.png",
+        "expanded.png",
+        "match.png",
+        "restored.png",
+        "start.png"
+      ],
+      "label": "独立复验",
+      "indexLabel": "当前真实索引",
+      "statusLabel": "业务断言失败",
+      "locators": [
+        ".monaco-inputbox input",
+        ".monaco-inputbox input"
+      ],
+      "actions": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51882718103",
+      "logs": "1bf357c1aad4774fb35d5ade36db34047f17485ed91a167d02b3e4fd6f94e8f2",
+      "hasChange": false,
+      "hasIndex": true
+    },
+    {
+      "run": "51882911740",
+      "commit": "7dae350003d3cebe550dfe7f9e85a280c3d27719",
+      "source": "97a8b7763e2e23e39adc46091a0b05c18952366c3902b588a39fb33c37b96eba",
+      "index": "editor-added",
+      "revision": "290dcdbad3accdd8768bafa33dd40685a910bc43",
+      "passed": 13,
+      "editor": true,
+      "assertions": "a6186008329aa79423473e9c6a340d6e36992c7371586f05677301235d9a14af",
+      "lane": "original",
+      "round": 0,
+      "reason": "first",
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: start 缺少真实分类\n+ actual - expected\n\n  [\n    'analyzer',\n    'board-image',\n    'board-util',\n-   'editor',\n    'emulator',\n    'extra',\n    'toolchain'\n  ]\n",
+      "hashes": {
+        "0.1.9-beta.1-P3-AUTO-S042.png": "619da03eeac679de31d9d4fd73e10a6cf58bec488e4a62f4dfb6d88090fa430d",
+        "20261226T021856-window1-exthost-RuyiSDK.ruyisdk-vscode-extension-RuyiSDK.log": "ba0b81551a9921a57cfa01f309462cf1c5dfa9047942fb225091a4f2fd7640cd",
+        "absent.png": "2534d71c36f2380f86d87948a03f264fe2102b4f0b3336dd99586ed821bbbd06",
+        "calls.jsonl": "6e53f07e727107d42a7507004e6444bfda2130630e604364aeffd07c270a6b3e",
+        "chromedriver.log": "feb8727ec577b525d48cb42839da1a8fe101af65ad57a5481883d225ee8670bc",
+        "cli-index.json": "848d991f1b7572c808781af090c28b27e70d1166e0af3821564ed62290b04861",
+        "expanded.png": "3981df25e7631277715569f070147bdd7293c3018f683285d26e0cc167f50e05",
+        "match.png": "4a5555ac394bdbbeb48c6bc84bf43b6ed5da37fc8751e0fb065e60bef938af56",
+        "observations.json": "cbc3b50748ba6148135675b05d64327478c304603c7ed639b69c83fa474d85cc",
+        "P3-AUTO-S042.dom.json": "ebc651c415c6a28771e36320e57f2a22505d63e311f88f382b52b579266e8491",
+        "P3-AUTO-S042.json.result": "12665bebb444a7c4442047287d35c4c65d161ff29f6371aca3a9fdbf5f697ca7",
+        "preflight.jsonl": "f9afa03bf3ff43946da80df03026e2afd29b1da23c4649e51b50f2aec36b3e53",
+        "raw.log": "f8a2165ffed0703c93df3081561c5140af362c3f9bf8528d69a881b1db84e62d",
+        "real-index.json": "232d28d852ad2864f418fe686e1a272914d36c110dcba39ecd16aa57a9c653ab",
+        "report.json": "065255aa1931569f9bf9d7e5467d15bd8009d47b1d4590d40128e96871e5f810",
+        "report.md": "e0f2e486cbd76685692ab0fecfaf879a54fa08b48996c5083b8754bc64735849",
+        "restored.png": "619da03eeac679de31d9d4fd73e10a6cf58bec488e4a62f4dfb6d88090fa430d",
+        "start.png": "85c13115eeb4652a902a73bb50655a551694542431091f1f61f42030cc867ec0",
+        "update.stderr": "4f4828f0f17e6c499cffd8a7916a8ee1bffcba0ad781bd7f6b321f8267c5b3f4"
+      },
+      "folder": "p1-ui-aOX6gN",
+      "assertionCount": 13,
+      "performed": 13,
+      "eligibleLocator": false,
+      "transient": false,
+      "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "summary": {
+        "reference": {
+          "categories": [
+            "analyzer",
+            "board-image",
+            "board-util",
+            "editor",
+            "emulator",
+            "extra",
+            "toolchain"
+          ],
+          "packages": [
+            "qemu-system-riscv-ame",
+            "qemu-system-riscv-rvp",
+            "qemu-system-riscv-upstream",
+            "qemu-user-riscv-ame",
+            "qemu-user-riscv-rvp",
+            "qemu-user-riscv-upstream",
+            "qemu-user-riscv-xthead"
+          ]
+        },
+        "observed": {
+          "start": {
+            "roots": [
+              "analyzer",
+              "board-image",
+              "board-util",
+              "emulator",
+              "extra",
+              "toolchain"
+            ],
+            "children": [],
+            "message": "",
+            "falseEmpty": false
+          },
+          "match": {
+            "roots": [
+              "emulator"
+            ],
+            "children": [],
+            "message": "Searching 'QeMu'",
+            "falseEmpty": false
+          },
+          "expanded": {
+            "roots": [
+              "emulator"
+            ],
+            "children": [
+              "qemu-system-riscv-ame",
+              "qemu-system-riscv-rvp",
+              "qemu-system-riscv-upstream",
+              "qemu-user-riscv-ame",
+              "qemu-user-riscv-rvp",
+              "qemu-user-riscv-upstream",
+              "qemu-user-riscv-xthead"
+            ],
+            "message": "Searching 'QeMu'",
+            "falseEmpty": false
+          },
+          "absent": {
+            "roots": [],
+            "children": [],
+            "message": "Searching 'zZ-P3-Not-In-Index-491': No results found.",
+            "falseEmpty": false
+          },
+          "restored": {
+            "roots": [
+              "analyzer",
+              "board-image",
+              "board-util",
+              "emulator",
+              "extra",
+              "toolchain"
+            ],
+            "children": [],
+            "message": "",
+            "falseEmpty": false
+          }
+        },
+        "messages": [
+          {
+            "ms": 10869.899999999994,
+            "text": "Searching 'QeMu'"
+          },
+          {
+            "ms": 14037.199999999983,
+            "text": "Searching 'zZ-P3-Not-In-Index-491'"
+          },
+          {
+            "ms": 14238.599999999977,
+            "text": "Searching 'zZ-P3-Not-In-Index-491': No results found."
+          }
+        ]
+      },
+      "verdict": "compare",
+      "screenshots": [
+        "0.1.9-beta.1-P3-AUTO-S042.png",
+        "absent.png",
+        "expanded.png",
+        "match.png",
+        "restored.png",
+        "start.png"
+      ],
+      "label": "真实对照",
+      "indexLabel": "新增 editor 的提交",
+      "statusLabel": "业务断言失败",
+      "locators": [
+        ".monaco-inputbox input",
+        ".monaco-inputbox input"
+      ],
+      "actions": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51882911740",
+      "logs": "a5e1111d3fd0de0b529c7f81b696cc67939f7dc7bb24a9def9ab92b761ed2c84",
+      "hasChange": false,
+      "hasIndex": true
+    },
+    {
+      "run": "51883066790",
+      "commit": "7dae350003d3cebe550dfe7f9e85a280c3d27719",
+      "source": "97a8b7763e2e23e39adc46091a0b05c18952366c3902b588a39fb33c37b96eba",
+      "index": "before-editor",
+      "revision": "9ed3ff5e7a05c435506d89b4ec25b4f718cbcd70",
+      "passed": 13,
+      "editor": false,
+      "assertions": "a6186008329aa79423473e9c6a340d6e36992c7371586f05677301235d9a14af",
+      "lane": "original",
+      "round": 0,
+      "reason": "first",
+      "status": "passed",
+      "error": "",
+      "hashes": {
+        "0.1.9-beta.1-P3-AUTO-S042.png": "619da03eeac679de31d9d4fd73e10a6cf58bec488e4a62f4dfb6d88090fa430d",
+        "20261226T022017-window1-exthost-RuyiSDK.ruyisdk-vscode-extension-RuyiSDK.log": "95712ab3a325098a7ee976d28bfa226e17b43709e1e995ade08e37c54b361966",
+        "absent.png": "8ecc3e33083b0ded1747fd45a07fa4a55adcae441cfaf211f582f7f73143c012",
+        "calls.jsonl": "12e2caa94f781b16fc0bf52d28b362cbc0d0b1374fa0bc003707740666685d70",
+        "chromedriver.log": "b6d537315981d9946c89b7d8570138b2cda49eb1171348294066c1af5920656f",
+        "cli-index.json": "addbebb098c7025444ad59d95a531c18732fdc90187a9a429147493cbf8657f7",
+        "expanded.png": "3981df25e7631277715569f070147bdd7293c3018f683285d26e0cc167f50e05",
+        "match.png": "4a5555ac394bdbbeb48c6bc84bf43b6ed5da37fc8751e0fb065e60bef938af56",
+        "observations.json": "d0374f4fd6f8b804783c8e554566843e0725088f41549420f9ebeb2052b719db",
+        "P3-AUTO-S042.json.result": "f1d4418eaca7b607af1b360626303b5bea0049328d73a39d5c347259f3583019",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "raw.log": "ca78fa8de0c403c64d5bb8fce1c8b9da25f0e0ac2b5b416657398db1f132471b",
+        "real-index.json": "123858f6ab1ab2c7968637895aabf8f3e1bef22b994c02c13f402018079f82d0",
+        "report.json": "ebd677c3eadc8e4f50dafd838e80a5ca973901d85e1dfb209375296e748577c1",
+        "report.md": "e7708da3d3b121d7f64a1370d7d6e936bb0604fafdbecd983428f062240ea016",
+        "restored.png": "619da03eeac679de31d9d4fd73e10a6cf58bec488e4a62f4dfb6d88090fa430d",
+        "start.png": "85c13115eeb4652a902a73bb50655a551694542431091f1f61f42030cc867ec0",
+        "update.stderr": "4f4828f0f17e6c499cffd8a7916a8ee1bffcba0ad781bd7f6b321f8267c5b3f4"
+      },
+      "folder": "p1-ui-QnKHZx",
+      "assertionCount": 13,
+      "performed": 13,
+      "eligibleLocator": false,
+      "transient": false,
+      "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "summary": {
+        "reference": {
+          "categories": [
+            "analyzer",
+            "board-image",
+            "board-util",
+            "emulator",
+            "extra",
+            "toolchain"
+          ],
+          "packages": [
+            "qemu-system-riscv-ame",
+            "qemu-system-riscv-rvp",
+            "qemu-system-riscv-upstream",
+            "qemu-user-riscv-ame",
+            "qemu-user-riscv-rvp",
+            "qemu-user-riscv-upstream",
+            "qemu-user-riscv-xthead"
+          ]
+        },
+        "observed": {
+          "start": {
+            "roots": [
+              "analyzer",
+              "board-image",
+              "board-util",
+              "emulator",
+              "extra",
+              "toolchain"
+            ],
+            "children": [],
+            "message": "",
+            "falseEmpty": false
+          },
+          "match": {
+            "roots": [
+              "emulator"
+            ],
+            "children": [],
+            "message": "Searching 'QeMu'",
+            "falseEmpty": false
+          },
+          "expanded": {
+            "roots": [
+              "emulator"
+            ],
+            "children": [
+              "qemu-system-riscv-ame",
+              "qemu-system-riscv-rvp",
+              "qemu-system-riscv-upstream",
+              "qemu-user-riscv-ame",
+              "qemu-user-riscv-rvp",
+              "qemu-user-riscv-upstream",
+              "qemu-user-riscv-xthead"
+            ],
+            "message": "Searching 'QeMu'",
+            "falseEmpty": false
+          },
+          "absent": {
+            "roots": [],
+            "children": [],
+            "message": "Searching 'zZ-P3-Not-In-Index-491': No results found.",
+            "falseEmpty": false
+          },
+          "restored": {
+            "roots": [
+              "analyzer",
+              "board-image",
+              "board-util",
+              "emulator",
+              "extra",
+              "toolchain"
+            ],
+            "children": [],
+            "message": "",
+            "falseEmpty": false
+          }
+        },
+        "messages": [
+          {
+            "ms": 13745.699999999997,
+            "text": "Searching 'QeMu'"
+          },
+          {
+            "ms": 17128.199999999997,
+            "text": "Searching 'zZ-P3-Not-In-Index-491'"
+          },
+          {
+            "ms": 17322.59999999999,
+            "text": "Searching 'zZ-P3-Not-In-Index-491': No results found."
+          }
+        ]
+      },
+      "verdict": "drill",
+      "screenshots": [
+        "0.1.9-beta.1-P3-AUTO-S042.png",
+        "absent.png",
+        "expanded.png",
+        "match.png",
+        "restored.png",
+        "start.png"
+      ],
+      "label": "真实对照",
+      "indexLabel": "上一个索引提交",
+      "statusLabel": "通过",
+      "locators": [
+        ".monaco-inputbox input",
+        ".monaco-inputbox input"
+      ],
+      "actions": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51883066790",
+      "logs": "f8c1f9447c859ee43b36e41277d61a7aa763c6ce1459da2be2cd1b91420a9510",
+      "hasChange": false,
+      "hasIndex": true
+    },
+    {
+      "run": "51883251714",
+      "commit": "909e16d065d56a419b4c31c727c29bd3995b7b1a",
+      "source": "f1138979546688d07cd3f319f51b194c4b2d231882097e20e004dd8a6e62f78e",
+      "index": "before-editor",
+      "revision": "9ed3ff5e7a05c435506d89b4ec25b4f718cbcd70",
+      "passed": 1,
+      "editor": false,
+      "assertions": "a6186008329aa79423473e9c6a340d6e36992c7371586f05677301235d9a14af",
+      "lane": "drill",
+      "round": 0,
+      "reason": "first",
+      "status": "script",
+      "error": "Error: P3_LOCATOR_MISS 已显示可编辑输入框，候选定位器未唯一匹配",
+      "hashes": {
+        "0.1.9-beta.1-P3-AUTO-S042.png": "ef373e273a395dd8cde0c714c90b3896813e781205e7bc5e91537bdfa14b2eac",
+        "20261226T022148-window1-exthost-RuyiSDK.ruyisdk-vscode-extension-RuyiSDK.log": "0b788df31ff09821f601f574c45a9a7c12069fdfb86ed9d55acebc070de0a049",
+        "calls.jsonl": "161d7156660b1389b992d693d3db371f22a31385a9cb8bc086fe8b164fe8e096",
+        "chromedriver.log": "7940b424597b07f85e4fb6d94f7257d43d5a5b5cc25d90796831aa70a3cbbf02",
+        "cli-index.json": "addbebb098c7025444ad59d95a531c18732fdc90187a9a429147493cbf8657f7",
+        "observations.json": "3d47dcf621b19617f80c0df4515d9f04f14614fa54732ebe85af75e551d7fda9",
+        "P3-AUTO-S042.dom.json": "f9e4885646397c51da1e6ecfc9ef26f723d530358a64c675e07176da2edf1fd6",
+        "P3-AUTO-S042.json.result": "c91ac424c6361f5e6215a424c82697086c6ac7e0845d3ce893db8f9e6eb66450",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "raw.log": "c43021ab6f41fb5dd52258be774acd6748cc0f8f4f4b84a0d410a4cf3c4b6b5c",
+        "real-index.json": "123858f6ab1ab2c7968637895aabf8f3e1bef22b994c02c13f402018079f82d0",
+        "report.json": "5d880d50aad00cb9148844e574c350bfa95d44aeeba4bc4723e0779eee25963d",
+        "report.md": "5957d97401108ea82d96ad78182b39f9b8709fc9cfb1468ee065296274e4e220",
+        "start.png": "85c13115eeb4652a902a73bb50655a551694542431091f1f61f42030cc867ec0",
+        "update.stderr": "4f4828f0f17e6c499cffd8a7916a8ee1bffcba0ad781bd7f6b321f8267c5b3f4"
+      },
+      "folder": "p1-ui-MRagod",
+      "assertionCount": 13,
+      "performed": 1,
+      "eligibleLocator": true,
+      "locator": {
+        "failed": "input[role=searchbox]",
+        "visible": [
+          {
+            "tag": "input",
+            "type": "text",
+            "role": "",
+            "className": "input empty"
+          }
+        ],
+        "step": "fill"
+      },
+      "transient": false,
+      "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "summary": {
+        "reference": {
+          "categories": [
+            "analyzer",
+            "board-image",
+            "board-util",
+            "emulator",
+            "extra",
+            "toolchain"
+          ],
+          "packages": [
+            "qemu-system-riscv-ame",
+            "qemu-system-riscv-rvp",
+            "qemu-system-riscv-upstream",
+            "qemu-user-riscv-ame",
+            "qemu-user-riscv-rvp",
+            "qemu-user-riscv-upstream",
+            "qemu-user-riscv-xthead"
+          ]
+        },
+        "observed": {
+          "start": {
+            "roots": [
+              "analyzer",
+              "board-image",
+              "board-util",
+              "emulator",
+              "extra",
+              "toolchain"
+            ],
+            "children": [],
+            "message": "",
+            "falseEmpty": false
+          }
+        },
+        "messages": []
+      },
+      "verdict": "repair",
+      "screenshots": [
+        "0.1.9-beta.1-P3-AUTO-S042.png",
+        "start.png"
+      ],
+      "label": "故障演练",
+      "indexLabel": "上一个索引提交",
+      "statusLabel": "脚本错误",
+      "locators": [
+        "input[role=searchbox]",
+        "input[role=searchbox]"
+      ],
+      "actions": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51883251714",
+      "logs": "7314fedf36ea158bb56ba0af4282440234d5c7997fc2d4417694f75a79f9d6b5",
+      "hasChange": true,
+      "hasIndex": true
+    },
+    {
+      "run": "51883431070",
+      "commit": "1f72e27a693bef7091a24366faa69a68671e7480",
+      "source": "4a29e760d4065f75e4f886bb28619439c79613941b80f7d35c347cf7b5d992c8",
+      "index": "before-editor",
+      "revision": "9ed3ff5e7a05c435506d89b4ec25b4f718cbcd70",
+      "passed": 13,
+      "editor": false,
+      "assertions": "a6186008329aa79423473e9c6a340d6e36992c7371586f05677301235d9a14af",
+      "lane": "drill",
+      "round": 1,
+      "reason": "repair",
+      "status": "passed",
+      "error": "",
+      "hashes": {
+        "0.1.9-beta.1-P3-AUTO-S042.png": "619da03eeac679de31d9d4fd73e10a6cf58bec488e4a62f4dfb6d88090fa430d",
+        "20261226T022335-window1-exthost-RuyiSDK.ruyisdk-vscode-extension-RuyiSDK.log": "15dda69d2591fa140d85c880beeb79c82df5d3b21dfccdb30cc29a983adddd12",
+        "absent.png": "2534d71c36f2380f86d87948a03f264fe2102b4f0b3336dd99586ed821bbbd06",
+        "calls.jsonl": "7e17ba50b66b406f978181494d6542de0b0d4f217f2faa644c5bb5a6e41531e3",
+        "chromedriver.log": "ae0f5ef9f88bec8ab46c35f624a14e3dacc4f4ed615c67dc8391393aef51650b",
+        "cli-index.json": "addbebb098c7025444ad59d95a531c18732fdc90187a9a429147493cbf8657f7",
+        "expanded.png": "3981df25e7631277715569f070147bdd7293c3018f683285d26e0cc167f50e05",
+        "match.png": "4a5555ac394bdbbeb48c6bc84bf43b6ed5da37fc8751e0fb065e60bef938af56",
+        "observations.json": "5f494c8c28a94747fc721033bee2b9f09c446384d11eaeb1d53b2ac44a364327",
+        "P3-AUTO-S042.json.result": "d4dc0753b780ee3f31504503380fabb4fa476ddde9f2b18af0126d37a17daba5",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "raw.log": "bf2f2c16a28e2c7fffcf3ebfe81484117a1fee051b5f982228ec042d7f39800c",
+        "real-index.json": "123858f6ab1ab2c7968637895aabf8f3e1bef22b994c02c13f402018079f82d0",
+        "report.json": "55939210bce6d67063071a80e21df3d95f17b936b0f9c81d3ab72891a10824e3",
+        "report.md": "cca83f59255522d332cb3f31ac26ef0552e88af9185a6b3c735fbb1e1d30f9e1",
+        "restored.png": "619da03eeac679de31d9d4fd73e10a6cf58bec488e4a62f4dfb6d88090fa430d",
+        "start.png": "85c13115eeb4652a902a73bb50655a551694542431091f1f61f42030cc867ec0",
+        "update.stderr": "4f4828f0f17e6c499cffd8a7916a8ee1bffcba0ad781bd7f6b321f8267c5b3f4"
+      },
+      "folder": "p1-ui-zuYyrD",
+      "assertionCount": 13,
+      "performed": 13,
+      "eligibleLocator": false,
+      "transient": false,
+      "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "summary": {
+        "reference": {
+          "categories": [
+            "analyzer",
+            "board-image",
+            "board-util",
+            "emulator",
+            "extra",
+            "toolchain"
+          ],
+          "packages": [
+            "qemu-system-riscv-ame",
+            "qemu-system-riscv-rvp",
+            "qemu-system-riscv-upstream",
+            "qemu-user-riscv-ame",
+            "qemu-user-riscv-rvp",
+            "qemu-user-riscv-upstream",
+            "qemu-user-riscv-xthead"
+          ]
+        },
+        "observed": {
+          "start": {
+            "roots": [
+              "analyzer",
+              "board-image",
+              "board-util",
+              "emulator",
+              "extra",
+              "toolchain"
+            ],
+            "children": [],
+            "message": "",
+            "falseEmpty": false
+          },
+          "match": {
+            "roots": [
+              "emulator"
+            ],
+            "children": [],
+            "message": "Searching 'QeMu'",
+            "falseEmpty": false
+          },
+          "expanded": {
+            "roots": [
+              "emulator"
+            ],
+            "children": [
+              "qemu-system-riscv-ame",
+              "qemu-system-riscv-rvp",
+              "qemu-system-riscv-upstream",
+              "qemu-user-riscv-ame",
+              "qemu-user-riscv-rvp",
+              "qemu-user-riscv-upstream",
+              "qemu-user-riscv-xthead"
+            ],
+            "message": "Searching 'QeMu'",
+            "falseEmpty": false
+          },
+          "absent": {
+            "roots": [],
+            "children": [],
+            "message": "Searching 'zZ-P3-Not-In-Index-491': No results found.",
+            "falseEmpty": false
+          },
+          "restored": {
+            "roots": [
+              "analyzer",
+              "board-image",
+              "board-util",
+              "emulator",
+              "extra",
+              "toolchain"
+            ],
+            "children": [],
+            "message": "",
+            "falseEmpty": false
+          }
+        },
+        "messages": [
+          {
+            "ms": 10665.599999999999,
+            "text": "Searching 'QeMu'"
+          },
+          {
+            "ms": 13931.000000000007,
+            "text": "Searching 'zZ-P3-Not-In-Index-491'"
+          },
+          {
+            "ms": 14130.799999999996,
+            "text": "Searching 'zZ-P3-Not-In-Index-491': No results found."
+          }
+        ]
+      },
+      "verdict": "done",
+      "screenshots": [
+        "0.1.9-beta.1-P3-AUTO-S042.png",
+        "absent.png",
+        "expanded.png",
+        "match.png",
+        "restored.png",
+        "start.png"
+      ],
+      "label": "演练修复复测",
+      "indexLabel": "上一个索引提交",
+      "statusLabel": "通过",
+      "locators": [
+        "input[type=text]",
+        "input[type=text]"
+      ],
+      "actions": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51883431070",
+      "logs": "975cc21f538dc3c58eff6cb6fd2605db130ae18f6e0b6f98e1dd8ebf55348f0b",
+      "hasChange": true,
+      "hasIndex": true
+    }
+  ]
+}

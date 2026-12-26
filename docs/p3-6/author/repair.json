@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "stage": "repair",
+  "provider": "codex-cli",
+  "template": "v1",
+  "promptHash": "af627b212194405e990558e6416313c833140e1e9546ae096c5e3c050d674d34",
+  "schemaHash": "02ab730c229e4c8676638153b54b40d3bac7bf3370b8845a91d8a7da527b4d00",
+  "inputBytes": 4269,
+  "executable": false,
+  "reviewRequired": true,
+  "testsExecuted": 0,
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "model": null,
+  "usage": {
+    "input_tokens": 9977,
+    "cached_input_tokens": 0,
+    "output_tokens": 528
+  },
+  "started": "2026-12-26T02:22:27.955Z",
+  "finished": "2026-12-26T02:22:44.219Z",
+  "rationale": "可见输入控件的标签为 input，type 为 text，role 为空，因此原定位器 input[role=searchbox] 无法匹配。仅将两处 t.fill 的第一个参数替换为与观测属性一致的 input[type=text]，其余源码逐字节保持不变。未实际运行产品，修复效果尚未验证。",
+  "typescript": "export async function scenario(t: SearchDriver): Promise<void> {\n  const index = await t.index();\n  const keyword = \"QeMu\".toLowerCase();\n  const expectedPackages = index.filter(pkg => pkg.name.toLowerCase().includes(keyword) || pkg.category.toLowerCase().includes(keyword)).map(pkg => pkg.name).sort();\n  const start = await t.observe(\"start\");\n  t.equal(start.message, \"\");\n  await t.click(\"Search Packages\");\n  await t.fill(\"input[type=text]\", \"  QeMu  \");\n  await t.confirm();\n  const match = await t.observe(\"match\");\n  t.equal(match.message, \"Searching 'QeMu'\");\n  t.equal(match.roots, [\"emulator\"]);\n  t.equal(match.falseEmpty, false);\n  await t.expand(\"emulator\");\n  const expanded = await t.observe(\"expanded\");\n  t.equal(expanded.message, \"Searching 'QeMu'\");\n  t.equal(expanded.roots, [\"emulator\"]);\n  t.equal(expanded.children, expectedPackages);\n  t.equal(expanded.falseEmpty, false);\n  await t.click(\"Search Packages\");\n  await t.fill(\"input[type=text]\", \"zZ-P3-Not-In-Index-491\");\n  await t.confirm();\n  const absent = await t.observe(\"absent\");\n  t.equal(absent.message, \"Searching 'zZ-P3-Not-In-Index-491': No results found.\");\n  t.equal(absent.roots, []);\n  t.equal(absent.children, []);\n  await t.click(\"Clear Package Search\");\n  const restored = await t.observe(\"restored\");\n  t.equal(restored.roots, start.roots);\n  t.equal(restored.message, \"\");\n}",
+  "sourceHash": "4a29e760d4065f75e4f886bb28619439c79613941b80f7d35c347cf7b5d992c8"
+}

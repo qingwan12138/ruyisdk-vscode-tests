@@ -1,0 +1,39 @@
+diff --git a/src/generated/s042.ts b/src/generated/s042.ts
+new file mode 100644
+index 0000000..36cbfa7
+--- /dev/null
++++ b/src/generated/s042.ts
+@@ -0,0 +1,32 @@
++import type { SearchDriver } from "../author/contract";
++export async function scenario(t: SearchDriver): Promise<void> {
++  const index = await t.index();
++  const keyword = "QeMu".toLowerCase();
++  const expectedPackages = index.filter(pkg => pkg.name.toLowerCase().includes(keyword) || pkg.category.toLowerCase().includes(keyword)).map(pkg => pkg.name).sort();
++  const start = await t.observe("start");
++  t.equal(start.message, "");
++  await t.click("Search Packages");
++  await t.fill(".monaco-inputbox input", "  QeMu  ");
++  await t.confirm();
++  const match = await t.observe("match");
++  t.equal(match.message, "Searching 'QeMu'");
++  t.equal(match.roots, ["emulator"]);
++  t.equal(match.falseEmpty, false);
++  await t.expand("emulator");
++  const expanded = await t.observe("expanded");
++  t.equal(expanded.message, "Searching 'QeMu'");
++  t.equal(expanded.roots, ["emulator"]);
++  t.equal(expanded.children, expectedPackages);
++  t.equal(expanded.falseEmpty, false);
++  await t.click("Search Packages");
++  await t.fill(".monaco-inputbox input", "zZ-P3-Not-In-Index-491");
++  await t.confirm();
++  const absent = await t.observe("absent");
++  t.equal(absent.message, "Searching 'zZ-P3-Not-In-Index-491': No results found.");
++  t.equal(absent.roots, []);
++  t.equal(absent.children, []);
++  await t.click("Clear Package Search");
++  const restored = await t.observe("restored");
++  t.equal(restored.roots, start.roots);
++  t.equal(restored.message, "");
++}
+\ No newline at end of file

@@ -1,0 +1,339 @@
+{
+  "initial": {
+    "busy": false,
+    "descriptions": [
+      "1 package",
+      "73 packages",
+      "1 package",
+      "8 packages",
+      "1 package",
+      "14 packages"
+    ],
+    "levels": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "message": "",
+    "rows": [
+      "analyzer",
+      "board-image",
+      "board-util",
+      "emulator",
+      "extra",
+      "toolchain"
+    ]
+  },
+  "before": {
+    "busy": false,
+    "descriptions": [
+      "1 package",
+      "73 packages",
+      "1 package",
+      "8 packages",
+      "1 package",
+      "14 packages"
+    ],
+    "levels": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "message": "",
+    "rows": [
+      "analyzer",
+      "board-image",
+      "board-util",
+      "emulator",
+      "extra",
+      "toolchain"
+    ]
+  },
+  "indexRevision": "4e5bfe548ad329b1ebb36da3b4313eb1f5ad8a99",
+  "reference": {
+    "categories": [
+      "analyzer",
+      "board-image",
+      "board-util",
+      "editor",
+      "emulator",
+      "extra",
+      "toolchain"
+    ],
+    "packages": [
+      "qemu-system-riscv-ame",
+      "qemu-system-riscv-rvp",
+      "qemu-system-riscv-upstream",
+      "qemu-user-riscv-ame",
+      "qemu-user-riscv-rvp",
+      "qemu-user-riscv-upstream",
+      "qemu-user-riscv-xthead"
+    ]
+  },
+  "observed": {
+    "start": {
+      "roots": [
+        "analyzer",
+        "board-image",
+        "board-util",
+        "emulator",
+        "extra",
+        "toolchain"
+      ],
+      "children": [],
+      "message": "",
+      "falseEmpty": false
+    },
+    "match": {
+      "roots": [
+        "emulator"
+      ],
+      "children": [],
+      "message": "Searching 'QeMu'",
+      "falseEmpty": false
+    },
+    "expanded": {
+      "roots": [
+        "emulator"
+      ],
+      "children": [
+        "qemu-system-riscv-ame",
+        "qemu-system-riscv-rvp",
+        "qemu-system-riscv-upstream",
+        "qemu-user-riscv-ame",
+        "qemu-user-riscv-rvp",
+        "qemu-user-riscv-upstream",
+        "qemu-user-riscv-xthead"
+      ],
+      "message": "Searching 'QeMu'",
+      "falseEmpty": false
+    },
+    "absent": {
+      "roots": [],
+      "children": [],
+      "message": "Searching 'zZ-P3-Not-In-Index-491': No results found.",
+      "falseEmpty": false
+    },
+    "restored": {
+      "roots": [
+        "analyzer",
+        "board-image",
+        "board-util",
+        "emulator",
+        "extra",
+        "toolchain"
+      ],
+      "children": [],
+      "message": "",
+      "falseEmpty": false
+    }
+  },
+  "assertions": [
+    {
+      "actual": "",
+      "expected": "",
+      "matches": true
+    },
+    {
+      "actual": "Searching 'QeMu'",
+      "expected": "Searching 'QeMu'",
+      "matches": true
+    },
+    {
+      "actual": [
+        "emulator"
+      ],
+      "expected": [
+        "emulator"
+      ],
+      "matches": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "matches": true
+    },
+    {
+      "actual": "Searching 'QeMu'",
+      "expected": "Searching 'QeMu'",
+      "matches": true
+    },
+    {
+      "actual": [
+        "emulator"
+      ],
+      "expected": [
+        "emulator"
+      ],
+      "matches": true
+    },
+    {
+      "actual": [
+        "qemu-system-riscv-ame",
+        "qemu-system-riscv-rvp",
+        "qemu-system-riscv-upstream",
+        "qemu-user-riscv-ame",
+        "qemu-user-riscv-rvp",
+        "qemu-user-riscv-upstream",
+        "qemu-user-riscv-xthead"
+      ],
+      "expected": [
+        "qemu-system-riscv-ame",
+        "qemu-system-riscv-rvp",
+        "qemu-system-riscv-upstream",
+        "qemu-user-riscv-ame",
+        "qemu-user-riscv-rvp",
+        "qemu-user-riscv-upstream",
+        "qemu-user-riscv-xthead"
+      ],
+      "matches": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "matches": true
+    },
+    {
+      "actual": "Searching 'zZ-P3-Not-In-Index-491': No results found.",
+      "expected": "Searching 'zZ-P3-Not-In-Index-491': No results found.",
+      "matches": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "matches": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "matches": true
+    },
+    {
+      "actual": [
+        "analyzer",
+        "board-image",
+        "board-util",
+        "emulator",
+        "extra",
+        "toolchain"
+      ],
+      "expected": [
+        "analyzer",
+        "board-image",
+        "board-util",
+        "emulator",
+        "extra",
+        "toolchain"
+      ],
+      "matches": true
+    },
+    {
+      "actual": "",
+      "expected": "",
+      "matches": true
+    }
+  ],
+  "actions": [
+    [
+      "index"
+    ],
+    [
+      "observe",
+      "start"
+    ],
+    [
+      "click",
+      "Search Packages"
+    ],
+    [
+      "fill",
+      ".monaco-inputbox input",
+      "  QeMu  "
+    ],
+    [
+      "confirm"
+    ],
+    [
+      "observe",
+      "match"
+    ],
+    [
+      "expand",
+      "emulator"
+    ],
+    [
+      "observe",
+      "expanded"
+    ],
+    [
+      "click",
+      "Search Packages"
+    ],
+    [
+      "fill",
+      ".monaco-inputbox input",
+      "zZ-P3-Not-In-Index-491"
+    ],
+    [
+      "confirm"
+    ],
+    [
+      "observe",
+      "absent"
+    ],
+    [
+      "click",
+      "Clear Package Search"
+    ],
+    [
+      "observe",
+      "restored"
+    ]
+  ],
+  "timing": [
+    1798251346154,
+    1798251346155,
+    1798251347332,
+    1798251347630,
+    1798251347740,
+    1798251347832,
+    1798251349047,
+    1798251349398,
+    1798251350585,
+    1798251350854,
+    1798251350951,
+    1798251351037,
+    1798251352446,
+    1798251352681
+  ],
+  "hashes": {
+    "source": "97a8b7763e2e23e39adc46091a0b05c18952366c3902b588a39fb33c37b96eba",
+    "logic": "6fea5d7b1a00d8d16ffd20cddd316f42e872fb4d798b94bf4536c4cc94429081",
+    "assertions": "a6186008329aa79423473e9c6a340d6e36992c7371586f05677301235d9a14af",
+    "compiled": "be2524e0a8d7801cb156a8b444e9b41e988c7e5424278558748576383632f2ae"
+  },
+  "messages": [
+    {
+      "ms": 14035.199999999953,
+      "text": "Searching 'QeMu'"
+    },
+    {
+      "ms": 17236.099999999977,
+      "text": "Searching 'zZ-P3-Not-In-Index-491'"
+    },
+    {
+      "ms": 17437.199999999953,
+      "text": "Searching 'zZ-P3-Not-In-Index-491': No results found."
+    }
+  ],
+  "typed": [
+    "  QeMu  ",
+    "zZ-P3-Not-In-Index-491"
+  ]
+}

@@ -1,0 +1,398 @@
+[
+  {
+    "category": "board-image",
+    "name": "uboot-revyos-sipeed-lcon4a-8g"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-desktop-lite-spacemit-k1"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-desktop-lite-spacemit-k1-sd"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-sg2042-milkv-pioneer-base"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-desktop-lxqt-spacemit-k3"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-revyos-sipeed-lpi4a-16g"
+  },
+  {
+    "category": "board-image",
+    "name": "revyos-sipeed-lc4a"
+  },
+  {
+    "category": "board-image",
+    "name": "armbian-starfive-visionfive2-minimal"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-revyos-sipeed-lc4a-16g"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-revyos-sipeed-lc4a-8g"
+  },
+  {
+    "category": "board-image",
+    "name": "arduino-milkv-duo256m-sd"
+  },
+  {
+    "category": "board-image",
+    "name": "ubuntu-server-riscv64-sifive-unmatched"
+  },
+  {
+    "category": "board-image",
+    "name": "revyos-sipeed-laptop4a"
+  },
+  {
+    "category": "board-image",
+    "name": "rockos-milkv-megrez"
+  },
+  {
+    "category": "board-image",
+    "name": "buildroot-sdk-milkv-duo-python"
+  },
+  {
+    "category": "board-image",
+    "name": "arduino-milkv-duo-sd"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-starfive-visionfive2-base"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-sg2042-milkv-pioneer-xfce"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-revyos-sipeed-laptop4a-16g"
+  },
+  {
+    "category": "board-image",
+    "name": "armbian-spacemit-musepipro-minimal"
+  },
+  {
+    "category": "board-image",
+    "name": "canmv-linux-sdk-demo-canaan-k230d-rv64lp64"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-oerv-sipeed-lpi4a-16g"
+  },
+  {
+    "category": "board-image",
+    "name": "canmv-debian-sdk-canaan-k230"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-sifive-unmatched-base"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-starfive-visionfive2-xfce"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-revyos-milkv-meles-4g"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-revyos-sipeed-lcon4a-16g"
+  },
+  {
+    "category": "board-image",
+    "name": "revyos-sipeed-lpi4a"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-starfive-visionfive-base"
+  },
+  {
+    "category": "board-image",
+    "name": "armbian-orangepi-rv2-minimal"
+  },
+  {
+    "category": "board-image",
+    "name": "revyos-sipeed-lcon4a"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-sipeed-lpi4a-headless"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-revyos-milkv-meles-16g"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-minimal-spacemit-k1"
+  },
+  {
+    "category": "board-image",
+    "name": "buildroot-sdk-milkv-duo"
+  },
+  {
+    "category": "board-image",
+    "name": "debian-desktop-sdk-milkv-mars-cm-sd"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-starfive-visionfive-xfce"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-desktop-lxqt-uefi-spacemit-k3"
+  },
+  {
+    "category": "board-image",
+    "name": "revyos-milkv-meles"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-sipeed-lpi4a-xfce"
+  },
+  {
+    "category": "board-image",
+    "name": "redleafos-xiangshan-nanhu"
+  },
+  {
+    "category": "board-image",
+    "name": "zhihe-diskimage-a210-evb-debian"
+  },
+  {
+    "category": "board-image",
+    "name": "canmv-ubuntu-sdk-canaan-k230"
+  },
+  {
+    "category": "board-image",
+    "name": "buildroot-sdk-milkv-duo256m"
+  },
+  {
+    "category": "board-image",
+    "name": "buildroot-sdk-milkv-duo256m-python"
+  },
+  {
+    "category": "board-image",
+    "name": "buildroot-sdk-sipeed-licheervnano"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-desktop-lite-uefi-spacemit-k1"
+  },
+  {
+    "category": "board-image",
+    "name": "debian-desktop-sdk-milkv-mars-sd"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-desktop-lxqt-spacemit-k3-sd"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-minimal-spacemit-k3-sd"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-revyos-sipeed-lpi4a-8g"
+  },
+  {
+    "category": "board-image",
+    "name": "armbian-spacemit-musepipro-xfce"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-desktop-spacemit-k1"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-minimal-uefi-spacemit-k3"
+  },
+  {
+    "category": "board-image",
+    "name": "canmv-linux-sdk-demo-canaan-k230d-rv64ilp32"
+  },
+  {
+    "category": "board-image",
+    "name": "openkylin-riscv64-sifive-unmatched"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-desktop-lite-uefi-spacemit-k1-sd"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-desktop-spacemit-k1-sd"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-awol-d1-base"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-awol-d1-xfce"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-minimal-spacemit-k3"
+  },
+  {
+    "category": "board-image",
+    "name": "freebsd-riscv64-mini-live"
+  },
+  {
+    "category": "board-image",
+    "name": "revyos-milkv-pioneer"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-revyos-milkv-meles-8g"
+  },
+  {
+    "category": "board-image",
+    "name": "buildroot-sdk-milkv-duos-sd"
+  },
+  {
+    "category": "board-image",
+    "name": "oerv-sifive-unmatched-xfce"
+  },
+  {
+    "category": "board-image",
+    "name": "openbsd-riscv64-live"
+  },
+  {
+    "category": "board-image",
+    "name": "openwrt-sifive-unmatched"
+  },
+  {
+    "category": "board-image",
+    "name": "debian-fishwaldo-sg200x-sipeed-licheervnano"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-revyos-sipeed-laptop4a-8g"
+  },
+  {
+    "category": "board-image",
+    "name": "uboot-oerv-sipeed-lpi4a-8g"
+  },
+  {
+    "category": "board-image",
+    "name": "bianbu-minimal-spacemit-k1-sd"
+  },
+  {
+    "category": "board-image",
+    "name": "zhihe-br2image-a210-evb"
+  },
+  {
+    "category": "toolchain",
+    "name": "gnu-milkv-milkv-duo-musl-bin"
+  },
+  {
+    "category": "toolchain",
+    "name": "llvm-ruyisdk"
+  },
+  {
+    "category": "toolchain",
+    "name": "gnu-ruyisdk"
+  },
+  {
+    "category": "toolchain",
+    "name": "gnu-plct-xthead"
+  },
+  {
+    "category": "toolchain",
+    "name": "gnu-wch-mrs-toolchain-gcc12-bin"
+  },
+  {
+    "category": "toolchain",
+    "name": "gnu-plct"
+  },
+  {
+    "category": "toolchain",
+    "name": "xscc"
+  },
+  {
+    "category": "toolchain",
+    "name": "gnu-milkv-milkv-duo-bin"
+  },
+  {
+    "category": "toolchain",
+    "name": "gnu-plct-rv64ilp32-elf"
+  },
+  {
+    "category": "toolchain",
+    "name": "gnu-milkv-milkv-duo-elf-bin"
+  },
+  {
+    "category": "toolchain",
+    "name": "llvm-plct"
+  },
+  {
+    "category": "toolchain",
+    "name": "gnu-upstream"
+  },
+  {
+    "category": "toolchain",
+    "name": "gnu-wch-mrs-toolchain-gcc8-bin"
+  },
+  {
+    "category": "toolchain",
+    "name": "llvm-upstream"
+  },
+  {
+    "category": "emulator",
+    "name": "qemu-user-riscv-xthead"
+  },
+  {
+    "category": "emulator",
+    "name": "qemu-user-riscv-rvp"
+  },
+  {
+    "category": "emulator",
+    "name": "box64-upstream"
+  },
+  {
+    "category": "emulator",
+    "name": "qemu-system-riscv-upstream"
+  },
+  {
+    "category": "emulator",
+    "name": "qemu-system-riscv-ame"
+  },
+  {
+    "category": "emulator",
+    "name": "qemu-system-riscv-rvp"
+  },
+  {
+    "category": "emulator",
+    "name": "qemu-user-riscv-ame"
+  },
+  {
+    "category": "emulator",
+    "name": "qemu-user-riscv-upstream"
+  },
+  {
+    "category": "extra",
+    "name": "wps-office"
+  },
+  {
+    "category": "analyzer",
+    "name": "dynamorio-riscv"
+  },
+  {
+    "category": "board-util",
+    "name": "wlink"
+  },
+  {
+    "category": "editor",
+    "name": "ruyisdk-ide"
+  }
+]

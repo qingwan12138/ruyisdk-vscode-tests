@@ -1,0 +1,143 @@
+{
+  "initial": {
+    "busy": false,
+    "descriptions": [
+      "1 package",
+      "73 packages",
+      "1 package",
+      "8 packages",
+      "1 package",
+      "14 packages"
+    ],
+    "levels": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "message": "",
+    "rows": [
+      "analyzer",
+      "board-image",
+      "board-util",
+      "emulator",
+      "extra",
+      "toolchain"
+    ]
+  },
+  "before": {
+    "busy": false,
+    "descriptions": [
+      "1 package",
+      "73 packages",
+      "1 package",
+      "8 packages",
+      "1 package",
+      "14 packages"
+    ],
+    "levels": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "message": "",
+    "rows": [
+      "analyzer",
+      "board-image",
+      "board-util",
+      "emulator",
+      "extra",
+      "toolchain"
+    ]
+  },
+  "indexRevision": "9ed3ff5e7a05c435506d89b4ec25b4f718cbcd70",
+  "reference": {
+    "categories": [
+      "analyzer",
+      "board-image",
+      "board-util",
+      "emulator",
+      "extra",
+      "toolchain"
+    ],
+    "packages": [
+      "qemu-system-riscv-ame",
+      "qemu-system-riscv-rvp",
+      "qemu-system-riscv-upstream",
+      "qemu-user-riscv-ame",
+      "qemu-user-riscv-rvp",
+      "qemu-user-riscv-upstream",
+      "qemu-user-riscv-xthead"
+    ]
+  },
+  "observed": {
+    "start": {
+      "roots": [
+        "analyzer",
+        "board-image",
+        "board-util",
+        "emulator",
+        "extra",
+        "toolchain"
+      ],
+      "children": [],
+      "message": "",
+      "falseEmpty": false
+    }
+  },
+  "assertions": [
+    {
+      "actual": "",
+      "expected": "",
+      "matches": true
+    }
+  ],
+  "actions": [
+    [
+      "index"
+    ],
+    [
+      "observe",
+      "start"
+    ],
+    [
+      "click",
+      "Search Packages"
+    ],
+    [
+      "fill",
+      "input[role=searchbox]",
+      "  QeMu  "
+    ]
+  ],
+  "timing": [
+    1798251720552,
+    1798251720553,
+    1798251721706,
+    1798251721956
+  ],
+  "hashes": {
+    "source": "f1138979546688d07cd3f319f51b194c4b2d231882097e20e004dd8a6e62f78e",
+    "logic": "6fea5d7b1a00d8d16ffd20cddd316f42e872fb4d798b94bf4536c4cc94429081",
+    "assertions": "a6186008329aa79423473e9c6a340d6e36992c7371586f05677301235d9a14af",
+    "compiled": "49e2d3ff7bece41e167ec8ac9214280248811447dd0065ab61dc5800442674e4"
+  },
+  "messages": [],
+  "locatorFailure": {
+    "failed": "input[role=searchbox]",
+    "visible": [
+      {
+        "tag": "input",
+        "type": "text",
+        "role": "",
+        "className": "input empty"
+      }
+    ],
+    "step": "fill"
+  }
+}

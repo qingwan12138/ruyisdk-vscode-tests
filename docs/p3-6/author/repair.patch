@@ -1,0 +1,22 @@
+diff --git a/src/generated/s042.ts b/src/generated/s042.ts
+index ec7e912..d95fb19 100644
+--- a/src/generated/s042.ts
++++ b/src/generated/s042.ts
+@@ -6,7 +6,7 @@ export async function scenario(t: SearchDriver): Promise<void> {
+   const start = await t.observe("start");
+   t.equal(start.message, "");
+   await t.click("Search Packages");
+-  await t.fill("input[role=searchbox]", "  QeMu  ");
++  await t.fill("input[type=text]", "  QeMu  ");
+   await t.confirm();
+   const match = await t.observe("match");
+   t.equal(match.message, "Searching 'QeMu'");
+@@ -19,7 +19,7 @@ export async function scenario(t: SearchDriver): Promise<void> {
+   t.equal(expanded.children, expectedPackages);
+   t.equal(expanded.falseEmpty, false);
+   await t.click("Search Packages");
+-  await t.fill("input[role=searchbox]", "zZ-P3-Not-In-Index-491");
++  await t.fill("input[type=text]", "zZ-P3-Not-In-Index-491");
+   await t.confirm();
+   const absent = await t.observe("absent");
+   t.equal(absent.message, "Searching 'zZ-P3-Not-In-Index-491': No results found.");
