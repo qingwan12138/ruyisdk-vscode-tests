@@ -8,11 +8,12 @@ import {
   ReleaseQuality,
   WebView,
   By,
+  Key,
 } from "vscode-extension-tester";
 import { resolveHost } from "../hostDownload";
 import { host } from "../explore/protocol";
 import { installSite } from "./site";
-import {hidden} from "./lab-win";
+import { hidden } from "./lab-win";
 
 export const win = process.platform === "win32";
 export const output = resolve(
@@ -142,12 +143,16 @@ export async function enter(lab: Lab) {
   const d = lab.driver;
   await d.switchTo().defaultContent();
   assert.equal(await d.getWindowHandle(), lab.handle, "wrong window");
-  if(win) {
-     for(const selector of ["iframe.webview", "iframe#active-frame"]){
-       const frame=await d.wait(async()=> (await d.findElements(By.css(selector)))[0]||false,14000,"no hidden "+selector);
-       await d.switchTo().frame(frame);
-     }
-  }else await new WebView().switchToFrame(14000);
+  if (win) {
+    for (const selector of ["iframe.webview", "iframe#active-frame"]) {
+      const frame = await d.wait(
+        async () => (await d.findElements(By.css(selector)))[0] || false,
+        14000,
+        "no hidden " + selector,
+      );
+      await d.switchTo().frame(frame);
+    }
+  } else await new WebView().switchToFrame(14000);
   await d.wait(
     async () =>
       Boolean(
@@ -173,29 +178,69 @@ export async function session(work: (lab: Lab) => Promise<void>) {
   try {
     const workspace = isolate(root),
       code = await download(root);
-    const settings={
-        "workbench.colorTheme": "Default Light Modern",
-        "window.zoomLevel": 0,
-        "workbench.startupEditor": "none",
-        "window.restoreWindows": "none",
-        "telemetry.telemetryLevel": "off",
-        "chat.disableAIFeatures": true,
-        "extensions.autoCheckUpdates": false,
-        "extensions.autoUpdate": "off",
-        "workbench.tips.enabled": false,
-        "workbench.reduceMotion": "on",
-        "extensions.ignoreRecommendations": true,
-        "update.mode": "none",
-        "http.proxy": "http://127.0.0.1:1",
-        "http.proxySupport": "override",
+    const settings = {
+      "workbench.colorTheme": "Default Light Modern",
+      "window.zoomLevel": 0,
+      "workbench.startupEditor": "none",
+      "window.restoreWindows": "none",
+      "telemetry.telemetryLevel": "off",
+      "chat.disableAIFeatures": true,
+      "extensions.autoCheckUpdates": false,
+      "extensions.autoUpdate": "off",
+      "workbench.tips.enabled": false,
+      "workbench.reduceMotion": "on",
+      "extensions.ignoreRecommendations": true,
+      "update.mode": "none",
+      "http.proxy": "http://127.0.0.1:1",
+      "http.proxySupport": "override",
     };
-    const ready=async(lab:Lab)=>{
-       await lab.driver.wait(()=>events(root).some((e)=>e.event==="host"&&e.version===host&&e.theme===1),30000,"lab extension did not activate in light theme");
-       await enter(lab);
-       await work(lab);
+    const ready = async (lab: Lab) => {
+      await lab.driver.wait(
+        () =>
+          events(root).some(
+            (e) => e.event === "host" && e.version === host && e.theme === 1,
+          ),
+        30000,
+        "lab extension did not activate in light theme",
+      );
+      await enter(lab);
+      // A hidden Windows test has no X11 window manager. Close Explorer
+      // through its actual shortcut when the zoomed Webview would clip.
+      if (
+        win &&
+        (await lab.driver.executeScript<boolean>("return innerWidth < 880"))
+      ) {
+        const d = lab.driver;
+        await d.switchTo().defaultContent();
+        const sidebar = (await d.findElements(By.css(".part.sidebar")))[0];
+        if (sidebar && (await sidebar.isDisplayed())) {
+          await d
+            .actions()
+            .keyDown(Key.CONTROL)
+            .sendKeys("b")
+            .keyUp(Key.CONTROL)
+            .perform();
+          await d.wait(
+            async () =>
+              !(await d.findElements(By.css(".part.sidebar")))[0] ||
+              !(await d.findElement(By.css(".part.sidebar")).isDisplayed()),
+            5000,
+            "Explorer toggle",
+          );
+        }
+        await enter(lab);
+      }
+      await work(lab);
     };
-    if(win) return await hidden(root,code,workspace,settings,ready);
-    browser = new VSBrowser(host,ReleaseQuality.Stable,settings,undefined,undefined,"en");
+    if (win) return await hidden(root, code, workspace, settings, ready);
+    browser = new VSBrowser(
+      host,
+      ReleaseQuality.Stable,
+      settings,
+      undefined,
+      undefined,
+      "en",
+    );
     assert.equal(browser.isHiddenWindow, win, "Windows must be hidden");
     await browser.start(code, [workspace]);
     await browser.waitForWorkbench(45000);
@@ -203,13 +248,8 @@ export async function session(work: (lab: Lab) => Promise<void>) {
     await d.manage().setTimeouts({ implicit: 0, script: 10000 });
     await browser.setSize(1280, 900);
     await ready({ driver: d, handle: await d.getWindowHandle(), root });
-  } catch(error) {
-    console.error("observed",events(root));
-    if(win) {
-      const log=join(root,"chromedriver.log");
-      if(fs.existsSync(log))console.error(fs.readFileSync(log,"utf8").split("\n").filter(x=>/vision-lab|extensionDevelopment|fixture|Webview/.test(x)).slice(-8).map(x=>x.slice(0,220)));
-      for(const file of fs.globSync("settings/logs/*/*/exthost/exthost.log",{cwd:root}))console.error(fs.readFileSync(join(root,file),"utf8").split("\n").filter(x=>/fixture|error|vision-lab/i.test(x)).map(x=>x.slice(0,250)).slice(-10));
-    }
+  } catch (error) {
+    console.error("observed", events(root));
     throw error;
   } finally {
     try {

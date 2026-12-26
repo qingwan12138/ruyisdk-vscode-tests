@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import * as vscode from "vscode";
@@ -13,9 +13,13 @@ export async function run() {
     S018_OUT: out,
     S018_SESSION: session,
     S018_PORT: port,
+    S018_PROFILE: profile,
+    S018_START: start,
   } = process.env;
   if (
     !out ||
+    !profile ||
+    (start !== "1" && start !== "2") ||
     (locale !== "en" && locale !== "zh-cn") ||
     !session ||
     !/^[0-9a-f]{12}$/.test(session)
@@ -25,16 +29,54 @@ export async function run() {
     version = vscode.version;
   const rows: MarkerTrial[] = [],
     failures: string[] = [];
+  let restartForLanguage = false;
   const save = () =>
     writeFileSync(
-      join(out, locale + ".json"),
+      join(out, locale + "-start-" + start + ".json"),
       JSON.stringify(
-        { session, locale, language, version, rows, failures },
+        {
+          session,
+          locale,
+          language,
+          version,
+          start,
+          restartForLanguage,
+          rows,
+          failures,
+        },
         null,
         2,
       ),
     );
   save();
+  // A newly installed language pack may first be registered during this
+  // launch. Record the real English first start, before any clipboard event.
+  if (
+    version === host &&
+    locale === "zh-cn" &&
+    language === "en" &&
+    start === "1"
+  ) {
+    const end = Date.now() + 32000;
+    while (Date.now() < end) {
+      try {
+        const packs = JSON.parse(
+          readFileSync(join(profile, "languagepacks.json"), "utf8"),
+        );
+        if (packs["zh-cn"]) {
+          restartForLanguage = true;
+          save();
+          console.log(
+            "S018 initial host en, zh-cn package registered, no business action attempted",
+          );
+          return;
+        }
+      } catch {
+        /* VS Code may still be writing the cache. */
+      }
+      await delay(350);
+    }
+  }
   if (language !== locale || version !== host)
     throw Error("实际宿主语言或版本不符 " + language + " " + version);
   const view = await workbench(out, Number(port));

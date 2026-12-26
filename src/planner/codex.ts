@@ -12,7 +12,11 @@ export function childEnvironment(env: NodeJS.ProcessEnv) {
     Object.entries(env).filter(([key]) => allowed.test(key)),
   );
 }
-export function cliOptions(schema: string, last: string) {
+export function cliOptions(
+  schema: string,
+  last: string,
+  images: readonly string[] = [],
+) {
   return [
     "exec",
     "--ephemeral",
@@ -32,6 +36,7 @@ export function cliOptions(schema: string, last: string) {
       "shell_tool",
       "unified_exec",
     ].flatMap((k) => ["--disable", k]),
+    ...images.flatMap((file) => ["--image", file]),
     "--json",
     "--output-schema",
     schema,
@@ -130,65 +135,85 @@ function diagnosis(stderr: string, log: string) {
   return "Codex CLI 调用失败";
 }
 
-export const codex: PlannerProvider = {
-  name: "codex-cli",
-  async generate({ prompt, schema }) {
-    if (process.env.CI || process.env.GITHUB_ACTIONS)
-      throw Error("禁止在 CI 使用个人登录");
-    const bin = executable();
-    const dir = fs.mkdtempSync(join(os.tmpdir(), "ruyi-p3-"));
-    const options = {
-      cwd: dir,
-      encoding: "utf8",
-      env: childEnvironment(process.env),
-      windowsHide: true,
-      shell: false,
-      timeout: 15000,
-    } as const;
-    const schemaFile = join(dir, "schema.json"),
-      last = join(dir, "answer.json");
-    try {
-      const version = spawnSync(bin, ["--version"], options);
-      if (
-        version.status !== 0 ||
-        !/^codex-cli [\w.-]+$/.test(version.stdout.trim())
-      )
-        throw Error("Codex CLI 版本检查失败");
-      const auth = spawnSync(bin, ["login", "status"], options);
-      if (
-        auth.status !== 0 ||
-        !/Logged in using ChatGPT/i.test(auth.stdout + auth.stderr)
-      )
-        throw Error("仅接受本地 ChatGPT 登录，请先核查 codex login status");
-      fs.writeFileSync(schemaFile, JSON.stringify(schema));
-      const r = spawnSync(bin, cliOptions(schemaFile, last), {
-        ...options,
-        input: prompt,
-        timeout: 900_000,
-        maxBuffer: 4 * 1024 * 1024,
-        killSignal: "SIGKILL",
-      });
-      const code = (r.error as NodeJS.ErrnoException | undefined)?.code;
-      if (code === "ETIMEDOUT") throw Error("Codex 超过 15 分钟，停止本次规划");
-      if (r.status !== 0)
-        throw Error(
-          diagnosis(r.stderr ?? "", r.stdout ?? "") +
-            "，退出码 " +
-            (r.status ?? code ?? "unknown"),
-        );
-      const usage = parseEvents(r.stdout);
-      if (!fs.existsSync(last) || fs.statSync(last).size > 512 * 1024)
-        throw Error("Codex 最终回答缺失或过大");
-      let data: unknown;
+export const codex: PlannerProvider = localCodex();
+export function localCodex(images: readonly Buffer[] = []): PlannerProvider {
+  if (
+    images.length > 6 ||
+    images.some(
+      (b) =>
+        b.length > 1_000_000 ||
+        b.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
+        b.readUInt32BE(16) !== 680 ||
+        b.readUInt32BE(20) !== 402,
+    )
+  )
+    throw Error("只接受已复核的隔离截图");
+  const copies = images.map((b) => Buffer.from(b));
+  return {
+    name: copies.length ? "codex-cli-visual" : "codex-cli",
+    async generate({ prompt, schema }) {
+      if (process.env.CI || process.env.GITHUB_ACTIONS)
+        throw Error("禁止在 CI 使用个人登录");
+      const bin = executable();
+      const dir = fs.mkdtempSync(join(os.tmpdir(), "ruyi-p3-"));
+      const options = {
+        cwd: dir,
+        encoding: "utf8",
+        env: childEnvironment(process.env),
+        windowsHide: true,
+        shell: false,
+        timeout: 15000,
+      } as const;
+      const schemaFile = join(dir, "schema.json"),
+        last = join(dir, "answer.json");
+      const files = copies.map((_, i) => join(dir, "input-" + i + ".png"));
       try {
-        data = JSON.parse(fs.readFileSync(last, "utf8"));
-      } catch {
-        throw Error("Codex 最终回答不是 JSON");
+        const version = spawnSync(bin, ["--version"], options);
+        if (
+          version.status !== 0 ||
+          !/^codex-cli [\w.-]+$/.test(version.stdout.trim())
+        )
+          throw Error("Codex CLI 版本检查失败");
+        const auth = spawnSync(bin, ["login", "status"], options);
+        if (
+          auth.status !== 0 ||
+          !/Logged in using ChatGPT/i.test(auth.stdout + auth.stderr)
+        )
+          throw Error("仅接受本地 ChatGPT 登录，请先核查 codex login status");
+        fs.writeFileSync(schemaFile, JSON.stringify(schema));
+        for (const [i, image] of copies.entries())
+          fs.writeFileSync(files[i], image, { flag: "wx", mode: 0o600 });
+        const r = spawnSync(bin, cliOptions(schemaFile, last, files), {
+          ...options,
+          input: prompt,
+          timeout: 900_000,
+          maxBuffer: 4 * 1024 * 1024,
+          killSignal: "SIGKILL",
+        });
+        const code = (r.error as NodeJS.ErrnoException | undefined)?.code;
+        if (code === "ETIMEDOUT")
+          throw Error("Codex 超过 15 分钟，停止本次规划");
+        if (r.status !== 0)
+          throw Error(
+            diagnosis(r.stderr ?? "", r.stdout ?? "") +
+              "，退出码 " +
+              (r.status ?? code ?? "unknown"),
+          );
+        const usage = parseEvents(r.stdout);
+        if (!fs.existsSync(last) || fs.statSync(last).size > 512 * 1024)
+          throw Error("Codex 最终回答缺失或过大");
+        let data: unknown;
+        try {
+          data = JSON.parse(fs.readFileSync(last, "utf8"));
+        } catch {
+          throw Error("Codex 最终回答不是 JSON");
+        }
+        return { data, usage, client: version.stdout.trim(), model: null };
+      } finally {
+        for (const f of [schemaFile, last, ...files])
+          fs.rmSync(f, { force: true });
+        fs.rmdirSync(dir);
       }
-      return { data, usage, client: version.stdout.trim(), model: null };
-    } finally {
-      for (const f of [schemaFile, last]) fs.rmSync(f, { force: true });
-      fs.rmdirSync(dir);
-    }
-  },
-};
+    },
+  };
+}

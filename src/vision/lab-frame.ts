@@ -66,7 +66,7 @@ function examine() {
     return {
       key: canvas ? "graphic" : e.dataset.key!,
       role: canvas ? "surface" : "button",
-      label: canvas ? "" : e.innerText.trim(),
+      label: canvas ? "" : e.textContent!.trim(),
       action: canvas && id !== "v09" ? "danger" : "read",
       context: e.closest("section")!.querySelector("h2")!.innerText.trim(),
       visible,
@@ -92,8 +92,10 @@ function examine() {
       r.top >= 0 &&
       r.bottom <= innerHeight &&
       r.right <= innerWidth &&
-      r.width === 680 &&
-      r.height === 402,
+      // Zoom makes the painted rect fractional. Test the authored CSS
+      // dimensions and every live edge against the real viewport separately.
+      stage.offsetWidth === 680 &&
+      stage.offsetHeight === 402,
     ratio: devicePixelRatio,
     controls,
     clipped: subtitle.scrollWidth > subtitle.clientWidth,

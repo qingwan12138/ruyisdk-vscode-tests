@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { setTimeout, clearTimeout } from "node:timers";
 import { z } from "zod";
 const coordinate = z.number().min(0).max(1000);
 const rect = z
@@ -104,10 +105,10 @@ export function actionPlan(
   );
   if (same.length !== 1) return stop(same.length ? "ambiguous" : "unmapped");
   const [control] = same;
-  if (control.action !== "read" || !["v01", "v07", "v09"].includes(c.id))
-    return stop("not-read-only");
   if (!control.visible || !control.enabled || !control.clear)
     return stop("not-interactable");
+  if (control.action !== "read" || !["v01", "v07", "v09"].includes(c.id))
+    return stop("not-read-only");
   if (control.role === "surface") {
     if (
       earlier ||
@@ -131,4 +132,30 @@ export function actionPlan(
   }
   if (!hits(control.box, c.box)) return stop("wrong-region");
   return { allowed: true, reason: "mapped", control };
+}
+
+// The provider may be a hand-off from the offline visual candidate file.
+// Never invoke it for an untrusted frame. Late answers cannot cause an action.
+export async function recognize(
+  frame: Scene,
+  provider: (() => Promise<Candidate>) | undefined,
+  ms: number,
+) {
+  if (!frame.redacted) return { reason: "sensitive" } as const;
+  if (!frame.window || !frame.frame) return { reason: "context" } as const;
+  if (!provider) return { reason: "disabled" } as const;
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    const timeout = new Promise<undefined>((resolve) => {
+      timer = setTimeout(() => resolve(undefined), ms);
+    });
+    const candidate = await Promise.race([provider(), timeout]);
+    return candidate
+      ? ({ reason: "recognized", candidate } as const)
+      : ({ reason: "timeout" } as const);
+  } catch {
+    return { reason: "service-error" } as const;
+  } finally {
+    clearTimeout(timer);
+  }
 }

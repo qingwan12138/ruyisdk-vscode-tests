@@ -55,13 +55,15 @@ button:focus-visible{outline:2px solid #ffae14;outline-offset:2px}
 #stage .hint{color:#365676;font-weight:bold;font-size:13px;letter-spacing:1.6px}
 h1{font-size:27px;margin:5px 0 16px;line-height:1.1}
 #grid{display:flex;gap:16px}
-.card{position:relative;padding:20px 18px;width:308px;height:202px;background:white;border:1px solid #b9cee0;border-radius:9px;}
+/* Flat borders keep the undisturbed negative images pixel-identical across
+   Chromium's initial paint and a partial repaint of the same DOM. */
+.card{position:relative;padding:20px 18px;width:308px;height:202px;background:white;border:1px solid #b9cee0;}
 .card span{display:block}
 .card h2{font-size:19px;margin:9px 0 2px;line-height:25px}
 .card .subtitle{color:#44607b;white-space:nowrap;line-height:22px;font-size:16px;width:max-content}
 .card svg{display:block;height:36px;width:36px}
 .card .controls{display:flex;gap:10px;margin-top:16px}
-#stage button{font-size:15px;text-align:center;color:white;font-weight:bold;line-height:36px;min-width:116px;padding:0 10px;cursor:pointer;background:#155384;border:0;border-radius:5px;white-space:nowrap}
+#stage button{font-size:15px;text-align:center;color:white;font-weight:bold;line-height:36px;min-width:116px;padding:0 10px;cursor:pointer;background:#155384;border:0;white-space:nowrap}
 #stage button.new{background:#007359}
 #stage canvas{display:block;cursor:pointer;width:200px;height:40px}
 #stage .occluder{height:51px;width:154px;position:absolute;left:7px;bottom:16px;background:#4f4c60;border:2px solid #ef8b33;color:white;padding:10px 8px;font-weight:bold;transform:rotate(-4deg);text-align:center;pointer-events:auto}
@@ -106,6 +108,8 @@ function boot(
     const b = document.createElement("button");
     b.textContent = text;
     b.dataset.key = key;
+    if (key === "local" && current === "v12") b.hidden = true;
+    if (key === "local" && current === "v13") b.disabled = true;
     b.className = key === "delta" ? "new" : "";
     b.addEventListener("click", (e) => {
       if (e.isTrusted) inform(key);
@@ -180,13 +184,15 @@ function boot(
       current === "v11" ? "password: SYNTHETIC_INVALID_VALUE" : "Ready";
     (el("close") as HTMLButtonElement).hidden = true;
     (el("perturb") as HTMLButtonElement).hidden = current !== "v07";
-    el("perturb").textContent=changed?"Restore presentation":"Change presentation";
+    el("perturb").textContent = changed
+      ? "Restore presentation"
+      : "Change presentation";
   }
   el("close").addEventListener("click", (e) => {
     if (e.isTrusted && open) inform("close");
   });
   el("next").addEventListener("click", (e) => {
-    if (e.isTrusted && idx < 11 && !open && !changed) {
+    if (e.isTrusted && idx < 13 && !open && !changed) {
       idx++;
       changed = false;
       render();
@@ -194,10 +200,14 @@ function boot(
   });
   el("perturb").addEventListener("click", (e) => {
     if (e.isTrusted && current === "v07" && !open)
-      bridge.postMessage({ event: "change", sample: current, changed:!changed });
+      bridge.postMessage({
+        event: "change",
+        sample: current,
+        changed: !changed,
+      });
   });
   window.addEventListener("message", (e) => {
-    if (typeof e.data?.changed==="boolean" && current === "v07" && !open) {
+    if (typeof e.data?.changed === "boolean" && current === "v07" && !open) {
       changed = e.data.changed;
       render();
     }
@@ -209,7 +219,10 @@ function activate(context: import("vscode").ExtensionContext) {
   const vscode: typeof import("vscode") = require("vscode");
   const fs: typeof import("node:fs") = require("node:fs");
   const path: typeof import("node:path") = require("node:path");
-  const root = path.resolve(context.extensionPath,process.platform==="win32"?"..":"../..");
+  const root = path.resolve(
+    context.extensionPath,
+    process.platform === "win32" ? ".." : "../..",
+  );
   const out = path.join(root, "observations.jsonl");
   const log = (row: Record<string, unknown>) =>
     fs.appendFileSync(out, JSON.stringify({ at: Date.now(), ...row }) + "\n");
@@ -241,7 +254,11 @@ function activate(context: import("vscode").ExtensionContext) {
           active: panel.active,
         });
       }
-      if (m.event === "change" && m.sample === "v07" && typeof m.changed==="boolean") {
+      if (
+        m.event === "change" &&
+        m.sample === "v07" &&
+        typeof m.changed === "boolean"
+      ) {
         try {
           if (
             !path
@@ -252,14 +269,20 @@ function activate(context: import("vscode").ExtensionContext) {
           const target = vscode.ConfigurationTarget.Global;
           await vscode.workspace
             .getConfiguration("workbench")
-            .update("colorTheme", m.changed?"Default Dark Modern":"Default Light Modern", target);
+            .update(
+              "colorTheme",
+              m.changed ? "Default Dark Modern" : "Default Light Modern",
+              target,
+            );
           await vscode.workspace
             .getConfiguration("window")
             .update("zoomLevel", m.changed ? 0.5 : 0, target);
           const deadline = Date.now() + 6000;
           while (
             vscode.window.activeColorTheme.kind !==
-              (m.changed ? vscode.ColorThemeKind.Dark : vscode.ColorThemeKind.Light) &&
+              (m.changed
+                ? vscode.ColorThemeKind.Dark
+                : vscode.ColorThemeKind.Light) &&
             Date.now() < deadline
           )
             await new Promise((r) => setTimeout(r, 100));
@@ -284,7 +307,12 @@ function activate(context: import("vscode").ExtensionContext) {
 }
 
 export function installSite(root: string) {
-  const dir = join(root,process.platform==="win32"?"fixture":"extensions/p3-tests.local-vision-lab-0.0.1");
+  const dir = join(
+    root,
+    process.platform === "win32"
+      ? "fixture"
+      : "extensions/p3-tests.local-vision-lab-0.0.1",
+  );
   fs.mkdirSync(dir);
   const nonce = randomBytes(20).toString("hex");
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">

@@ -185,7 +185,7 @@ jobs:
           TICKET: ${{ inputs.ticket }}
         run: |
           [[ "$GITHUB_REF" == refs/heads/codex/* && "$TICKET" =~ ^[0-9a-f]{16}-$GITHUB_SHA$ ]]
-          [[ "$LANE:$TEST" =~ ^(lab:S018|vision:capture|vision:act)$ ]]
+          [[ "$LANE:$TEST" =~ ^(lab:S018|lab:S023|vision:capture|vision:act)$ ]]
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -198,7 +198,10 @@ jobs:
           npm run build
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk xdotool
-      - if: inputs.refs == 'lab'
+      - if: inputs.refs == 'lab' && inputs.spec == 'S023'
+        name: Cross-check the official activation script without the extension
+        run: node dist/frontier/shell-cli.js
+      - if: inputs.refs == 'lab' && inputs.spec == 'S018'
         name: Transfer controlled messages to the real host
         run: |
           npm ci --prefix tools/source-check --ignore-scripts --no-audit --no-fund

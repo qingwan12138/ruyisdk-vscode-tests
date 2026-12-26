@@ -6,6 +6,7 @@ import { thresholds, candidateSet } from "./lab-policy";
 import { digest, select, shot } from "./lab-frame";
 import { session, output, win, type Lab } from "./lab-session";
 import { ids, tasks, truth, surfaceHeight, surfaceWidth } from "./site";
+import { act } from "./lab-results";
 
 const seal = digest(JSON.stringify({ truth, thresholds, tasks }));
 const environment = {
@@ -99,11 +100,7 @@ async function main() {
   fs.mkdirSync(output, { recursive: true, mode: 0o700 });
   if (mode === "capture") return session(capture);
   const candidates = setup();
-  await session(async (lab) => {
-    void lab;
-    void candidates;
-    throw Error("act unavailable");
-  });
+  await session((lab) => act(lab, candidates, environment, seal));
 }
 if (require.main === module)
   main().catch((e) => {

@@ -11,28 +11,44 @@ import {
   type MarkerTrial,
 } from "./content-host-judge";
 
-test("S018 renderer observer excludes hidden, clipped, occluded and offscreen notices",()=>{
-  const label=(innerText:string,offset=0)=>({
+test("S018 renderer observer excludes hidden, clipped, occluded and offscreen notices", () => {
+  const label = (innerText: string, offset = 0) => ({
     innerText,
-    checkVisibility:()=>true,contains:()=>true, scrollWidth:64,clientWidth:64,scrollHeight:18,clientHeight:18,
-    getBoundingClientRect:()=>({left:offset,top:0,right:offset+64,bottom:18,width:64,height:18}),
+    checkVisibility: () => true,
+    contains: () => true,
+    scrollWidth: 64,
+    clientWidth: 64,
+    scrollHeight: 18,
+    clientHeight: 18,
+    getBoundingClientRect: () => ({
+      left: offset,
+      top: 0,
+      right: offset + 64,
+      bottom: 18,
+      width: 64,
+      height: 18,
+    }),
   });
-  const document={
-    elementFromPoint:()=>({}),
-    querySelectorAll:(sel:string)=> sel===".statusbar-item .statusbar-item-label"?
-      [label("branch"),label("S018 en news abc123")] : [
-      {...label("hidden"),checkVisibility:()=>false},
-      {...label("clipped"),scrollWidth:98},
-      {...label("covered"),contains:()=>false},
-      label("offscreen",950),
-      label("only visible toast"),
-    ],
+  const document = {
+    elementFromPoint: () => ({}),
+    querySelectorAll: (sel: string) =>
+      sel === ".statusbar-item .statusbar-item-label"
+        ? [label("branch"), label("S018 en news abc123")]
+        : [
+            { ...label("hidden"), checkVisibility: () => false },
+            { ...label("clipped"), scrollWidth: 98 },
+            { ...label("covered"), contains: () => false },
+            label("offscreen", 950),
+            label("only visible toast"),
+          ],
   };
-  const observed=runInNewContext("("+visibleNotices.toString()+")()",{
-    document, innerWidth:1000,innerHeight:700
+  const observed = runInNewContext("(" + visibleNotices.toString() + ")()", {
+    document,
+    innerWidth: 1000,
+    innerHeight: 700,
   });
-  assert.equal(observed.marker,"S018 en news abc123");
-  assert.deepEqual([...observed.messages],["only visible toast"]);
+  assert.equal(observed.marker, "S018 en news abc123");
+  assert.deepEqual([...observed.messages], ["only visible toast"]);
 });
 
 const rows: MarkerTrial[] = languages.flatMap((locale, l) =>

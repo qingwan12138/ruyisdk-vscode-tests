@@ -47,6 +47,14 @@ async function main() {
     attempt: process.env.GITHUB_RUN_ATTEMPT,
     commit: process.env.GITHUB_SHA,
     hostAttempts: [] as HostAttempt[],
+    starts: [] as {
+      locale: string;
+      language: string;
+      version: string;
+      file: string;
+      restartForLanguage: boolean;
+      observations: number;
+    }[],
     langpack: "",
   };
   const rows: MarkerTrial[] = [],
@@ -146,26 +154,61 @@ async function main() {
           if (!info.langpack) throw Error("未安装简体中文语言包");
         }
         stage = "启动 test-electron";
-        const port = await freePort();
-        const code = await runTests({
-          vscodeExecutablePath: binary,
-          extensionDevelopmentPath: extension,
-          extensionTestsPath: join(__dirname, "content-host-entry.js"),
-          extensionTestsEnv: {
-            S018_LOCALE: locale,
-            S018_OUT: out,
-            S018_SESSION: session,
-            S018_PORT: String(port),
-          },
-          launchArgs: [
-            ...flags,
-            "--disable-telemetry",
-            "--disable-gpu",
-            "--remote-debugging-address=127.0.0.1",
-            "--remote-debugging-port=" + port,
-          ],
-        });
-        if (code !== 0) failures.push(locale + " 宿主退出 " + code);
+        for (const start of ["1", "2"]) {
+          const port = await freePort();
+          const code = await runTests({
+            vscodeExecutablePath: binary,
+            extensionDevelopmentPath: extension,
+            extensionTestsPath: join(__dirname, "content-host-entry.js"),
+            extensionTestsEnv: {
+              S018_LOCALE: locale,
+              S018_OUT: out,
+              S018_SESSION: session,
+              S018_PORT: String(port),
+              S018_PROFILE: profile,
+              S018_START: start,
+            },
+            launchArgs: [
+              ...flags,
+              "--disable-telemetry",
+              "--disable-gpu",
+              "--remote-debugging-address=127.0.0.1",
+              "--remote-debugging-port=" + port,
+            ],
+          });
+          if (code !== 0) throw Error(locale + " 宿主退出 " + code);
+          const file = locale + "-start-" + start + ".json";
+          const current = JSON.parse(fs.readFileSync(join(out, file), "utf8"));
+          if (
+            current.session !== session ||
+            current.start !== start ||
+            current.locale !== locale ||
+            current.version !== host
+          )
+            throw Error("语言启动记录不匹配");
+          info.starts.push({
+            file,
+            locale,
+            language: current.language,
+            version: current.version,
+            restartForLanguage: current.restartForLanguage,
+            observations: current.rows.length,
+          });
+          save();
+          if (
+            start === "1" &&
+            locale === "zh-cn" &&
+            current.language === "en" &&
+            current.restartForLanguage === true &&
+            !current.rows.length &&
+            !current.failures.length
+          ) {
+            stage = "中文语言包已注册后首次重启";
+            continue;
+          }
+          fs.copyFileSync(join(out, file), join(out, locale + ".json"));
+          break;
+        }
       } catch (err) {
         failures.push(
           locale +
@@ -189,11 +232,17 @@ async function main() {
           throw Error("实际宿主、语言或批次不匹配");
         failures.push(...recorded.failures);
         for (const row of recorded.rows as MarkerTrial[]) {
-          if (row.locale !== locale || row.marker !== "S018 "+locale+" "+row.entry+" "+session)
+          if (
+            row.locale !== locale ||
+            row.marker !== "S018 " + locale + " " + row.entry + " " + session
+          )
             throw Error("本轮窗口标记与分语言记录不符");
-          for (const [stage,image] of [["before",row.before],["error",row.after]] as const) {
+          for (const [stage, image] of [
+            ["before", row.before],
+            ["error", row.after],
+          ] as const) {
             if (
-              image.file !== locale+"-"+row.entry+"-"+stage+".png" ||
+              image.file !== locale + "-" + row.entry + "-" + stage + ".png" ||
               !/^(?:en|zh-cn)-(?:board|home|news)-(?:before|error)\.png$/.test(
                 image.file,
               ) ||
