@@ -390,7 +390,7 @@ export async function readMatchingRun(
   }
 }
 async function watch(q: Request, id: string) {
-  const deadline = Date.now() + 18 * 60 * 1000;
+  const deadline = Date.now() + (q.refs === "frontier" ? 42 : q.refs === "lab" ? 30 : 18) * 60 * 1000;
   let status = "";
   do {
     const row = await readMatchingRun(q, id);

@@ -1,0 +1,85 @@
+{
+  "until": "2026-12-26T12:47:56.719Z",
+  "feed": {
+    "tags": [
+      {
+        "kind": "cli",
+        "version": "0.56.0-beta.20261217",
+        "time": "2026-12-17T10:48:25Z",
+        "asset": "sha256:f3d29d0943bdbeed56d5194aa3f1344abe5911c62ca33844258fafe66626445d",
+        "sha": "14e356a3b198b4079e461a9a825ca7b0a9fd3b6d"
+      },
+      {
+        "kind": "cli",
+        "version": "0.55.0",
+        "time": "2026-12-03T10:28:33Z",
+        "asset": "sha256:27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "sha": "a066e1b22ff42975cd33f7300bc80ff597cf1c77"
+      },
+      {
+        "kind": "extension",
+        "version": "0.1.9-beta.1",
+        "time": "2026-12-17T08:50:37Z",
+        "asset": "sha256:394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "sha": "b4c2e41986f11ec2824f10dd62154e07a3a31f66"
+      },
+      {
+        "kind": "extension",
+        "version": "0.1.8",
+        "time": "2026-11-13T06:43:33Z",
+        "asset": "sha256:4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+        "sha": "637f0c13f4f08d450726d5787195c47f818fcb01"
+      }
+    ],
+    "tickets": [
+      {
+        "number": 313,
+        "state": "open",
+        "digest": "bcf9673b83a58cc5750331958637a8d1debad1a02f81334e05b8b0ca6e2c6e74",
+        "updated": "2026-12-24T06:29:15Z"
+      },
+      {
+        "number": 312,
+        "state": "open",
+        "digest": "4f5b0dedf91301e4973b78de0d9b8504f554c8c6f326c36a772e07f3bf6a90e0",
+        "updated": "2026-12-24T06:29:30Z"
+      },
+      {
+        "number": 311,
+        "state": "open",
+        "digest": "ae9b717efdd3e3decbfa432af74db3a327d853a0917a8c7ed248d5acabcf1461",
+        "updated": "2026-12-24T06:29:41Z"
+      },
+      {
+        "number": 310,
+        "state": "open",
+        "digest": "f50ccb5ffeb37f3d7f267b225d88b2c9dc2c00ebd8290a9e985409d34bb4b447",
+        "updated": "2026-12-24T06:29:52Z"
+      },
+      {
+        "number": 309,
+        "state": "open",
+        "digest": "5bbf3c42d9ffd9a8d2fdf9a11715b29edfb46976cc84feda2bb1e82cba09a279",
+        "updated": "2026-12-24T06:30:02Z"
+      },
+      {
+        "number": 308,
+        "state": "open",
+        "digest": "d44d99e3b7a05539a45eb1937bcc573ba95974072d1502ee71ebdbe1259cb19f",
+        "updated": "2026-12-23T15:20:48Z"
+      },
+      {
+        "number": 307,
+        "state": "open",
+        "digest": "27d072b2b2f7898f1ce7b4944394c7267a0f426228d2920ebfcc7278dddc3774",
+        "updated": "2026-12-24T06:22:20Z"
+      },
+      {
+        "number": 304,
+        "state": "closed",
+        "digest": "8d6d0fd1f9191460f08847c749ef3306bb1559c9a79da3de22ffd72392931d29",
+        "updated": "2026-12-22T02:55:22Z"
+      }
+    ]
+  }
+}

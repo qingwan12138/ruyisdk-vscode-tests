@@ -44,7 +44,7 @@ import {
   type TreeView,
 } from "./venv-judge";
 
-async function openTree() {
+export async function openTree() {
   await openPackages();
   await stable((s) => s.rows.length > 0);
   await pane.collapse();
@@ -57,7 +57,7 @@ async function openTree() {
   await tree.expand();
   return tree;
 }
-async function view(tree: CustomTreeSection): Promise<TreeView> {
+export async function view(tree: CustomTreeSection): Promise<TreeView> {
   const d = browser.driver;
   let key = "",
     since = 0;
@@ -118,7 +118,7 @@ async function view(tree: CustomTreeSection): Promise<TreeView> {
     180,
   ) as Promise<TreeView>;
 }
-async function refresh(tree: CustomTreeSection) {
+export async function refresh(tree: CustomTreeSection) {
   const controls = await tree.getActions();
   for (const c of controls)
     if ((await c.getLabel()) === "Detect Venvs") {
@@ -144,7 +144,7 @@ async function activate(tree: CustomTreeSection, name: string) {
   return activated;
 }
 
-async function multiRoot(file: string, proof: any, shot: Shot, stage: string) {
+export async function multiRoot(file: string, proof: any, shot: Shot, stage: string) {
   await browser.quit();
   await Reflect.get(browser, "launch").call(browser, cfg.code, [file]);
   await browser.waitForWorkbench(45000);
