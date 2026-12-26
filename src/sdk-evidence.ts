@@ -1,4 +1,27 @@
 import assert from "node:assert/strict";
+import { Blocked } from "./results";
+
+export function mirrorReady(
+  commit: string,
+  refs: string,
+  exit: number | null,
+  signal: string | null,
+) {
+  if (exit !== null || signal !== null)
+    throw new Blocked("Git daemon 已退出 " + (signal ?? exit));
+  return refs.trim() === commit + "\trefs/heads/main";
+}
+
+export function bashUnavailable(
+  errors: (string | undefined)[],
+  shExit: number | null,
+) {
+  return (
+    shExit === 0 &&
+    errors.length === 3 &&
+    errors.every((code) => code === "ENOENT" || code === "EACCES")
+  );
+}
 export function roots(s: { rows: string[]; levels: number[] }) {
   assert.equal(s.rows.length, s.levels.length);
   return s.rows.filter((_, i) => s.levels[i] === 1).sort();

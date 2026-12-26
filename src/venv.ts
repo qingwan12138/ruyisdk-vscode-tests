@@ -2,6 +2,7 @@ import { rcompare } from "semver";
 import { query } from "./news";
 import { Key } from "vscode-extension-tester";
 import assert from "node:assert/strict";
+import { bashUnavailable } from "./sdk-evidence";
 import fs from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -266,7 +267,9 @@ export async function venv(id: string, a: any) {
       ["-c", '. "$1"', "probe", join(cfg.workspace, "seed/bin/ruyi-activate")],
       { encoding: "utf8" },
     );
-    const line = Number(check.stderr?.match(/(?:probe|ruyi-activate): (\d+):/)?.[1]);
+    const line = Number(
+      check.stderr?.match(/(?:probe|ruyi-activate): (\d+):/)?.[1],
+    );
     a.activation = {
       exit: check.status,
       stderr: check.stderr,
@@ -275,10 +278,20 @@ export async function venv(id: string, a: any) {
         .split("\n")[line - 1],
     };
 
+    // dash can resolve a masked path with command -v. Use the same spawn as build.service.ts.
+    a.bashProbes = ["bash", "/bin/bash", "/usr/bin/bash"].map((path) => {
+      const result = spawnSync(path, ["--version"]);
+      return {
+        path,
+        status: result.status,
+        error: (result.error as NodeJS.ErrnoException | undefined)?.code,
+      };
+    });
     if (
-      !a.shell?.includes("missing") ||
-      !a.shell.includes("/sh") ||
-      spawnSync("/bin/bash", ["--version"]).status === 0
+      !bashUnavailable(
+        a.bashProbes.map((probe: any) => probe.error),
+        spawnSync("sh", ["-c", "exit 0"]).status,
+      )
     )
       throw new Blocked("未能隔离 Bash");
   }

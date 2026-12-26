@@ -171,6 +171,7 @@ async function main() {
     out,
     requested: o,
     attempt: Number(process.env.P1_ATTEMPT ?? 1),
+    trial: Number(process.env.P3_TRIAL ?? 1),
     source: o.commit ?? o.vsix ?? o.version ?? "latest",
     node: process.version,
     platform: process.platform,
@@ -326,7 +327,9 @@ async function main() {
       selected.some((c) => c.id === "NEWS-02")
     )
       delete process.env.XDG_CACHE_HOME;
+    report.preflightStarted = new Date().toISOString();
     const ctx = backend(tools, report, o["ruyi-version"] ?? "0.55.0");
+    report.preflightCompleted = new Date().toISOString();
     const { ruyi, expected } = ctx;
     for (const c of report.cases) {
       if (c.id === "PKG-271")
@@ -372,7 +375,11 @@ async function main() {
     if (channels) {
       fs.mkdirSync(join(dir, "alternate"));
       try {
-        run("/usr/bin/python3", ["-m", "venv", join(dir, "python-env")]);
+        const python = process.env.pythonLocation
+          ? join(process.env.pythonLocation, "bin/python3")
+          : "/usr/bin/python3";
+        run(python, ["--version"]);
+        run(python, ["-m", "venv", join(dir, "python-env")]);
         run(join(pip, "python"), [
           "-m",
           "pip",
@@ -384,6 +391,8 @@ async function main() {
       } catch {
         throw new Blocked("PyPI 0.54.0 初始化失败，见 raw.log");
       }
+      // Keep the two test channels in PATH even with a login shell that resets PATH.
+      process.env.VSCODE_CLI = "1";
       process.env.PATH =
         pip + ":" + join(dir, "alternate") + ":" + process.env.PATH;
     }
@@ -673,6 +682,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
         process.execPath,
       ];
     }
+    report.launchStarted = new Date().toISOString();
     const test = run(
       launcher[0],
       [...launcher.slice(1), ...testArgs],

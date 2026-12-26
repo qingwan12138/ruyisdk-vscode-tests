@@ -54,17 +54,27 @@ elif [[ "$PROFILE" == release ]]; then
 fi
 if [[ -n "${CASE_ID:-}" ]]; then
   found=()
+  [[ "$CASE_ID" =~ ^[A-Z0-9-]+(,[A-Z0-9-]+){0,3}$ ]]
+  IFS=, read -ra requested <<< "$CASE_ID"
   for entry in "${cases[@]}"; do
-    if [[ "${entry#*:}" == "$CASE_ID" ]]; then found+=("$entry"); fi
+    for id in "${requested[@]}"; do
+      if [[ "${entry#*:}" == "$id" ]]; then found+=("$entry"); fi
+    done
   done
-  [[ ${#found[@]} == 1 ]]
+  [[ ${#found[@]} == ${#requested[@]} ]]
+  [[ $(printf '%s\n' "${found[@]}" | sort -u | wc -l) -eq ${#found[@]} ]]
   cases=("${found[@]}")
 fi
 printf '%s\n' "${cases[@]}" > reports/expected.txt
 rc=0
+trials=${TRIALS:-1}
+[[ "$trials" == 1 || ( "$trials" == 3 && -n "${CASE_ID:-}" ) ]]
+for ((trial=1; trial<=trials; trial++)); do
 for entry in "${cases[@]}"; do
-  echo "::group::$DISTRO $entry"
+  export P3_TRIAL=$trial
+  echo "::group::$DISTRO $entry trial $trial"
   node dist/cli.js "${entry%:*}" --version "$extension_version" --backend real --ruyi-version "$RUYI" --case "${entry#*:}" || rc=1
   echo '::endgroup::'
+done
 done
 exit "$rc"

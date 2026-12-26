@@ -8,5 +8,5 @@ if [[ "$DISTRO" == openeuler-* ]]; then
 fi
 docker run --rm --init --shm-size=1g -v "$PWD:/workspace" \
   -v "$(dirname "$(dirname "$(which node)")"):/opt/node:ro" \
-  -e DISTRO -e RUYI_SOURCE -e VERSION -e RUYI -e PROFILE -e CASE_ID -e GITHUB_RUN_ID -e GITHUB_SHA \
+  -e DISTRO -e RUYI_SOURCE -e VERSION -e RUYI -e PROFILE -e CASE_ID -e TRIALS -e GITHUB_RUN_ID -e GITHUB_SHA \
   "${extra[@]}" compat bash compat/run.sh

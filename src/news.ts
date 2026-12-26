@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { join, dirname, relative, isAbsolute } from "node:path";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
-import { EditorView, Key, By, InputBox } from "vscode-extension-tester";
+import { EditorView, By, InputBox } from "vscode-extension-tester";
 import { browser, cfg, frame, visible } from "./pages";
 import { Blocked } from "./results";
 export function query(...args: string[]) {
@@ -163,7 +163,11 @@ export async function news(id: string, a: any) {
     if (!fs.existsSync(folder))
       throw new Blocked("隔离缓存缺少新闻目录 " + folder);
     assert.match(target.id, /^[a-zA-Z0-9_.-]+$/);
-    a.cacheProbe = { path: relative(home, folder), markers: {} };
+    a.cacheProbe = {
+      path: relative(home, folder),
+      markers: {},
+      started: Date.now(),
+    };
     for (const locale of ["zh_CN", "en_US"]) {
       const file = join(folder, target.id + "." + locale + ".md");
       if (!fs.existsSync(file)) throw new Blocked("缺少缓存原文 " + locale);
@@ -221,28 +225,23 @@ export async function news(id: string, a: any) {
     );
     assert.match(a.zh_CN, /[\u4e00-\u9fff]/);
   });
+  if (a.cacheProbe) a.cacheProbe.observed = Date.now();
   a.read = cli().find((r) => r.ord === target.ord)?.is_read;
   assert.equal(a.read, true);
   for (let i = 0; i < 2; i++) {
-    if (process.platform === "darwin") {
+    {
       const editors = new EditorView();
       const tab = await editors.getActiveTab();
       assert.ok(tab, "没有活动新闻标签页");
       const title = await tab.getTitle();
       (a.closedTabs ??= []).push(title);
       await editors.closeEditor(title);
-    } else {
-      await browser.driver
-        .actions()
-        .keyDown(Key.CONTROL)
-        .sendKeys("w")
-        .keyUp(Key.CONTROL)
-        .perform();
     }
     if (i === 0) await frame(cards);
   }
   await open();
   a.reopened = (await rendered()).find((c) => c.no === target.ord);
+  if (a.cacheProbe) a.cacheProbe.reopened = Date.now();
   assert.equal(a.reopened.unread, false);
   assert.deepEqual(a.loading, {
     busy: true,

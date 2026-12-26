@@ -691,13 +691,10 @@ export async function exercise(id: string, a: any) {
       a.tabs = await editors.getOpenEditorTitles();
       if (a.tabs.includes("Ruyi News Cards"))
         await editors.closeEditor("Ruyi News Cards");
-      // On macOS extension Home may win startup before VS Code opens its
+      // Extension Home may win startup before VS Code opens its
       // welcome editor. Establish the manual case's starting page, without
       // selecting the extension guide or repeating a failed Home click.
-      if (
-        process.platform === "darwin" &&
-        (cfg.welcomeStartup || process.env.SDK08_PREPARE_WELCOME === "1")
-      ) {
+      if (cfg.welcomeStartup || process.env.SDK08_PREPARE_WELCOME === "1") {
         await wb.executeCommand("Help: Welcome");
         await visible(
           ".gettingStarted.showDetails,.gettingStarted.showCategories",
@@ -722,7 +719,10 @@ export async function exercise(id: string, a: any) {
           "base64",
         );
       }
+      a.navigation = [];
       const openGuide = async (key: string) => {
+        const event = { key, opened: Date.now(), clicked: 0, verified: 0 };
+        a.navigation.push(event);
         await wb.executeCommand("RuyiSDK: Show Home Page");
         await browser.driver.wait(
           async () =>
@@ -732,10 +732,12 @@ export async function exercise(id: string, a: any) {
           "等待首页成为活动编辑器",
         );
         await frame(async () => {
+          event.clicked = Date.now();
           await (await visible("button[onclick*=openWalkthrough]")).click();
         });
         try {
           await walkthrough(a, key);
+          event.verified = Date.now();
         } finally {
           fs.writeFileSync(
             join(cfg.out, "home-" + key + ".png"),

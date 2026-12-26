@@ -1,7 +1,24 @@
 import "./planner/checks";
-import { prepareIssue } from "./issue";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mirrorReady, bashUnavailable } from "./sdk-evidence";
+test("mirror requires the exact advertised branch and a live daemon", () => {
+  const oid = "c".repeat(40);
+  const refs = oid + "\trefs/heads/main";
+  assert.ok(mirrorReady(oid, refs, null, null));
+  for (const bad of [oid, refs + "2", "b" + refs, ""])
+    assert.ok(!mirrorReady(oid, bad, null, null));
+  assert.throws(() => mirrorReady(oid, refs, 128, null), /128/);
+  assert.throws(() => mirrorReady(oid, refs, null, "SIGTERM"), /SIGTERM/);
+});
+test("shell isolation checks the launch that the plugin actually performs", () => {
+  assert.ok(bashUnavailable(["EACCES", "EACCES", "ENOENT"], 0));
+  assert.ok(!bashUnavailable(["EACCES", undefined, "ENOENT"], 0));
+  assert.ok(!bashUnavailable(["EACCES", "EPERM", "EACCES"], 0));
+  assert.ok(!bashUnavailable(["ENOENT", "ENOENT", "ENOENT"], 127));
+  assert.ok(!bashUnavailable([], 0));
+});
+import { prepareIssue } from "./issue";
 import { validate, control } from "./target";
 import { select } from "./catalog";
 import { category, Blocked } from "./results";

@@ -1,4 +1,4 @@
-import { roots, verifyRefresh } from "./sdk-evidence";
+import { mirrorReady, roots, verifyRefresh } from "./sdk-evidence";
 import { InputBox, Workbench, ActivityBar, Key } from "vscode-extension-tester";
 import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -191,16 +191,48 @@ export async function mirrorInstall(a: any) {
       "--export-all",
       bare,
     ],
-    { stdio: "ignore" },
+    { stdio: ["ignore", "ignore", "pipe"] },
   );
+  const state = (a.daemon = {
+    pid: daemon.pid,
+    url,
+    started: Date.now(),
+    stderr: "",
+    error: "",
+    refs: "",
+    lastProbe: "",
+    ready: 0,
+    exit: null as string | number | null,
+  });
+  daemon.stderr.on("data", (chunk) => {
+    state.stderr = (state.stderr + chunk).slice(-2000);
+  });
+  daemon.on("error", (err) => {
+    state.error = String(err);
+  });
+  daemon.on("exit", (code, signal) => {
+    state.exit = code ?? signal;
+  });
   try {
-    await browser.driver.wait(() => {
-      try {
-        return git("ls-remote", url, "refs/heads/main").startsWith(a.commit);
-      } catch {
-        return false;
-      }
-    }, 5000);
+    await browser.driver.wait(
+      () => {
+        if (state.error) throw new Blocked(state.error);
+        try {
+          state.refs = git("ls-remote", url, "refs/heads/main");
+        } catch (e) {
+          state.lastProbe = String(e).slice(-500);
+        }
+        return mirrorReady(
+          a.commit,
+          state.refs,
+          daemon.exitCode,
+          daemon.signalCode,
+        );
+      },
+      5000,
+      "本地索引没有公布相同的 main 提交",
+    );
+    state.ready = Date.now();
     const spec = "board-util/wlink(==" + cfg.expected.versions.at(-1) + ")";
     async function refreshIndex() {
       const start = fs.readFileSync(cfg.calls, "utf8").length;
@@ -291,6 +323,12 @@ export async function mirrorInstall(a: any) {
       cli("repo", "remove", "mirror");
     }
   } finally {
-    daemon.kill();
+    if (daemon.exitCode === null && daemon.signalCode === null && daemon.pid) {
+      const done = new Promise<void>((resolve) =>
+        daemon.once("close", () => resolve()),
+      );
+      daemon.kill();
+      await done;
+    }
   }
 }
