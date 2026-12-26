@@ -6,6 +6,16 @@ on:
         type: choice
         options: [replay, probe, all, release, issues]
         default: replay
+      limit:
+        description: Total unique assignments including controls (0-64)
+        type: string
+        default: '40'
+      resume:
+        description: Optional run ID on the same ref and commit
+        type: string
+      refs:
+        description: Optional approved sources to diagnose (e.g. S013,I311)
+        type: string
   push:
     branches: [codex/p3-1-discovery, codex/p3-1-monitor]
     paths:
@@ -13,33 +23,65 @@ on:
       - .github/workflows/p3-replay.yml
 permissions:
   contents: read
+  actions: read
 jobs:
   prepare:
     if: inputs.scope && inputs.scope != 'replay'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-      count: ${{ steps.plan.outputs.count }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund && npm run checks
-      - id: plan
-        env:
-          P3_SCOPE: ${{ inputs.scope }}
-        run: node dist/explore/worker.js prepare
+    uses: ./.github/workflows/p3-phase.yml
+    with:
+      scope: ${{ inputs.scope }}
+      phase: 0
+      limit: ${{ inputs.limit }}
+      resume: ${{ inputs.resume }}
+      refs: ${{ inputs.refs }}
   initial:
     needs: prepare
-    if: needs.prepare.outputs.count > 0
+    if: always() && !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.count > 0
     uses: ./.github/workflows/p3-execute.yml
     with:
       matrix: ${{ needs.prepare.outputs.matrix }}
+  inspect:
+    needs: [prepare, initial]
+    if: always() && !cancelled() && needs.prepare.result == 'success'
+    uses: ./.github/workflows/p3-phase.yml
+    with:
+      scope: ${{ inputs.scope }}
+      phase: 1
+      limit: ${{ inputs.limit }}
+      resume: ${{ inputs.resume }}
+      refs: ${{ inputs.refs }}
+  supplement:
+    needs: inspect
+    if: always() && !cancelled() && needs.inspect.result == 'success' && needs.inspect.outputs.count > 0
+    uses: ./.github/workflows/p3-execute.yml
+    with:
+      matrix: ${{ needs.inspect.outputs.matrix }}
+  confirm:
+    needs: [inspect, supplement]
+    if: always() && !cancelled() && needs.inspect.result == 'success'
+    uses: ./.github/workflows/p3-phase.yml
+    with:
+      scope: ${{ inputs.scope }}
+      phase: 2
+      limit: ${{ inputs.limit }}
+      resume: ${{ inputs.resume }}
+      refs: ${{ inputs.refs }}
+  repeat:
+    needs: confirm
+    if: always() && !cancelled() && needs.confirm.result == 'success' && needs.confirm.outputs.count > 0
+    uses: ./.github/workflows/p3-execute.yml
+    with:
+      matrix: ${{ needs.confirm.outputs.matrix }}
+  report:
+    needs: [confirm, repeat]
+    if: always() && !cancelled() && needs.confirm.result == 'success'
+    uses: ./.github/workflows/p3-phase.yml
+    with:
+      scope: ${{ inputs.scope }}
+      phase: 3
+      limit: ${{ inputs.limit }}
+      resume: ${{ inputs.resume }}
+      refs: ${{ inputs.refs }}
   replay:
     if: "!inputs.scope || inputs.scope == 'replay'"
     runs-on: ubuntu-24.04

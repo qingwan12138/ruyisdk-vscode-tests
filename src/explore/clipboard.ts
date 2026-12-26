@@ -229,8 +229,22 @@ export async function probe(id: string, a: any) {
     .catch(() => assert.fail("Copy 未写入剪贴板"));
   a.clip = await clipboard.read();
   assert.equal(a.clip, a.selected);
-  await wb.executeCommand("File: New Text File");
-  await visible(".editor-instance .monaco-editor");
+  // The command palette also matches "New Text File Comparison" on newer Code.
+  await d
+    .actions()
+    .keyDown(Key.CONTROL)
+    .sendKeys("n")
+    .keyUp(Key.CONTROL)
+    .perform();
+  await d.wait(
+    async () => {
+      a.destination = await (await visible(".tab.active")).getText();
+      return /^Untitled-\d+$/.test(a.destination.trim());
+    },
+    12000,
+    "没有独立的未命名文本编辑器",
+  );
+  await visible(".editor-instance .monaco-editor.focused");
   await d
     .actions()
     .keyDown(Key.CONTROL)

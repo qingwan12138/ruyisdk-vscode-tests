@@ -181,22 +181,176 @@ test("published model output replays offline with intact prompts and typed actio
 });
 
 import { enroll, verifySlot, start, nextRound } from "./queue";
-test("P3 plans resolve by exact platform and version and preserve the missing recovery objective",()=>{
- const b=verifyBundle(fromDisk());
- const all=enroll(b,"all");
- const initial=start(all);
- assert.equal(initial.filter(s=>s.job.recipe==="cancel").length,2);
- assert.ok(!initial.some(s=>s.job.recipe==="recover"));
- assert.ok(all.some(s=>s.job.host==="1.134.0"&&s.job.cli.startsWith("0.56")&&s.refs.includes("I312")));
- assert.ok(initial.some(s=>s.refs.includes("S026")&&s.refs.includes("I304")));
- for(const s of initial)assert.deepEqual(verifySlot(s),s);
- assert.throws(()=>verifySlot({...initial[0],job:{...initial[0].job,steps:["shell"]}}));
- const first=initial.find(s=>s.job.recipe==="cancel")!;
- const receipts=[{slot:first,status:"failed" as const,signature:"#312",missing:["retry"]}];
- const next=nextRound(all,receipts,8);
- assert.ok(next.picked.some(s=>s.job.recipe==="recover"));
- assert.ok(next.picked.some(s=>s.job.recipe==="cancel"&&s.reason==="repeat"));
- assert.equal(nextRound(all,receipts,1).picked.length,0);
- assert.equal(nextRound(all,receipts,1).deferred.length,2);
- assert.equal(nextRound(all,[{...receipts[0],status:"script"}],8).picked.length,0);
+test("P3 plans resolve by exact platform and version and preserve the missing recovery objective", () => {
+  const b = verifyBundle(fromDisk());
+  const all = enroll(b, "all");
+  const initial = start(all);
+  assert.equal(initial.filter((s) => s.job.recipe === "cancel").length, 2);
+  assert.ok(!initial.some((s) => s.job.recipe === "recover"));
+  assert.ok(
+    all.some(
+      (s) =>
+        s.job.host === "1.134.0" &&
+        s.job.cli.startsWith("0.56") &&
+        s.refs.includes("I312"),
+    ),
+  );
+  assert.ok(
+    initial.some((s) => s.refs.includes("S026") && s.refs.includes("I304")),
+  );
+  for (const s of initial) assert.deepEqual(verifySlot(s), s);
+  assert.throws(() =>
+    verifySlot({ ...initial[0], job: { ...initial[0].job, steps: ["shell"] } }),
+  );
+  const first = initial.find((s) => s.job.recipe === "cancel")!;
+  const receipts = [
+    {
+      slot: first,
+      status: "failed" as const,
+      signature: "#312",
+      missing: ["retry"],
+    },
+  ];
+  const next = nextRound(all, receipts, 8);
+  assert.ok(next.picked.some((s) => s.job.recipe === "recover"));
+  assert.ok(
+    next.picked.some((s) => s.job.recipe === "cancel" && s.reason === "repeat"),
+  );
+  assert.equal(nextRound(all, receipts, 1).picked.length, 0);
+  assert.equal(nextRound(all, receipts, 1).deferred.length, 2);
+  assert.equal(
+    nextRound(all, [{ ...receipts[0], status: "script" }], 8).picked.length,
+    0,
+  );
+});
+
+import {
+  signature,
+  verifyIdentity,
+  summarize,
+  requirements,
+  type Evidence,
+} from "./ledger";
+import { makeJob } from "./protocol";
+import { slot } from "./queue";
+test("evidence is specific to job, commit, attempt and both binaries, no accidental Issue associations", () => {
+  const job = makeJob("cancel"),
+    s = slot(job, ["I312"], "first"),
+    id = { revision: "a".repeat(40), run: "12", attempt: "1" };
+  const b = verifyBundle(fromDisk());
+  const r = {
+    ...id,
+    mode: "ui",
+    platform: "linux",
+    arch: "x64",
+    exploration: job,
+    version: job.version,
+    backend: "real",
+    vscode: job.host,
+    sha256: b.release.vsix.slice(7),
+    installed: "ruyisdk.ruyisdk-vscode-extension@" + job.version,
+    requested: {
+      case: "PKG-312",
+      version: job.version,
+      backend: "real",
+      "ruyi-version": job.cli,
+    },
+    ruyi: {
+      version: job.cli,
+      sha256: "3".repeat(64),
+      expected: "sha256:" + "3".repeat(64),
+    },
+    cases: [{ id: "PKG-312", status: "failed" }],
+    exitCode: 1,
+    runnerExit: 1,
+  };
+  verifyIdentity(r, s, id, b);
+  for (const extra of [
+    { run: "13" },
+    { runnerExit: 2 },
+    { version: "0.1.8" },
+    { backend: "fixture" },
+    { vscode: "1.134.0" },
+    { revision: "b".repeat(40) },
+    { sha256: "1".repeat(64) },
+    { ruyi: { ...r.ruyi, sha256: "0".repeat(64) } },
+  ])
+    assert.throws(() => verifyIdentity({ ...r, ...extra }, s, id, b));
+  const actual = {
+    text: "Command cancelled",
+    notices: ["Failed to install package"],
+    activeBytes: [4, 88],
+  };
+  assert.equal(
+    signature("cancel", "#312 主动取消显示安装失败", actual),
+    "#312",
+  );
+  assert.notEqual(signature("cancel", "another failure", actual), "#312");
+  assert.notEqual(
+    signature("progress", "无可见下载进度", { progress: [] }),
+    "#304",
+  );
+  assert.notEqual(signature("board", "#311", {}), "#311");
+  assert.throws(() => requirements("recover", {}));
+});
+test("first failures survive passing rechecks, duplicate observations cannot increase coverage", () => {
+  const job = makeJob("cancel");
+  const first = {
+    status: "failed",
+    signature: "#312",
+    slot: slot(job, ["I312"], "first"),
+  } as Evidence;
+  const second = {
+    ...first,
+    status: "passed",
+    signature: "",
+    slot: slot(job, ["I312"], "repeat"),
+  } as Evidence;
+  const summary = summarize([first, second]);
+  assert.equal(summary.first.failed, 1);
+  assert.equal(summary.supplement.passed, 1);
+  assert.equal(summary.unique, 1);
+  assert.throws(() => summarize([first, first]));
+});
+
+import { reconcile, checkResume, type Context } from "./control";
+test("P3 bounded reconciliation stops, validates the checkpoint and resumes without recounting", () => {
+  const b = verifyBundle(fromDisk());
+  const context: Context = {
+    scope: "all",
+    limit: 1,
+    revision: "c".repeat(40),
+    run: "14",
+    attempt: "1",
+    branch: "topic",
+    digest: b.digest,
+  };
+  const read = (slot: any) =>
+    ({
+      slot,
+      status: "passed",
+      signature: "",
+      missing: [],
+      run: "14",
+      attempt: "1",
+      revision: context.revision,
+      hashes: { "raw.log": "d".repeat(64) },
+    }) as unknown as Evidence;
+  const x = reconcile(b, context, 1, read);
+  assert.equal(x.records.length, 1);
+  assert.ok(x.deferred.length >= 16);
+  assert.equal(x.next.length, 0);
+  const now = { ...context, run: "16", limit: 40 };
+  const prev = checkResume(x, now, read);
+  const y = reconcile(b, now, 0, read, prev);
+  assert.equal(y.next.length, 16);
+  assert.ok(y.next.every((s) => s.id !== x.records[0].slot.id));
+  assert.throws(() =>
+    checkResume(x, { ...now, revision: "e".repeat(40) }, read),
+  );
+  assert.throws(() => checkResume(x, { ...now, branch: "another" }, read));
+  assert.throws(() => checkResume(x, now, (s) => ({ ...read(s), hashes: {} })));
+  assert.throws(() =>
+    checkResume(x, now, (s) => ({ ...read(s), status: "script" })),
+  );
 });
