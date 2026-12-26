@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { archiveAuthor } from "./archive";
 import { codex } from "../planner/codex";
 import { save } from "../planner/run";
 import { authorRequest, generateCode, repairRequest } from "./model";
@@ -355,6 +356,7 @@ async function main() {
     }
     assert.equal(state.branch, "codex/p3-s042-" + base.slice(0, 12));
     if (state.stop) {
+      log("已复核存档 " + archiveAuthor(base));
       if (state.stop !== "done") process.exitCode = 1;
       log(
         state.stop + " · 已有运行 " + state.results.map((x) => x.run).join(" "),
@@ -525,6 +527,7 @@ async function main() {
       delete state.requested;
       save(file, state);
       if (state.stop) {
+        log("已生成存档 " + archiveAuthor(base));
         if (state.stop !== "done") process.exitCode = 1;
         return;
       }

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { readJson } from "../planner/input";
 import { hash } from "../target";
 import { spec, type Spec } from "./entry";
+import { compiledHash } from "./integrity";
 import { editorOnly, indexRevisions } from "./comparison";
 import { scenarioId, judge, stages } from "./judge";
 import { checkSource, header, locators } from "./guard";
@@ -82,6 +83,7 @@ export function inspect(
   const source = fs.readFileSync(join(root, "candidate.ts"), "utf8");
   assert.ok(source.startsWith(header));
   const audit = checkSource(source.slice(header.length));
+  assert.equal(js, compiledHash(source.slice(header.length)));
   assert.equal(audit.codeHash, s.source);
   assert.equal(audit.businessHash, s.business);
   assert.equal(audit.assertionHash, s.assertions);

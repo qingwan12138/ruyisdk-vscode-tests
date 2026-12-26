@@ -262,3 +262,25 @@ test("a separate index comparison needs exactly the same confirmed editor discre
     [800],
   );
 });
+
+import { compiledHash, assertCandidates } from "./integrity";
+import { sha } from "../planner/input";
+test("independent build digest, original and repaired sources must match the frozen candidate and its live trial", () => {
+  assert.equal(
+    compiledHash(source),
+    "be2524e0a8d7801cb156a8b444e9b41e988c7e5424278558748576383632f2ae",
+  );
+  const bad = induce(source),
+    fixed = checkSource(bad).rewritten('"input[type=text]"');
+  const rec = (typescript: string) => ({
+    typescript,
+    sourceHash: sha(typescript),
+    provider: "codex-cli",
+    stage: "repair",
+  });
+  assert.doesNotThrow(() => assertCandidates(source, bad, fixed, rec(fixed)));
+  assert.throws(() => assertCandidates(source, bad, fixed, rec(source)));
+  const risky = fixed.replace("false", "true");
+  assert.throws(() => assertCandidates(source, bad, risky, rec(risky)));
+  assert.throws(() => assertCandidates(source, bad, bad, rec(bad)));
+});

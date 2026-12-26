@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { z } from "zod";
 import { compileSource, filename, header } from "./guard";
+import { compiledHash } from "./integrity";
 import { profile } from "./comparison";
 import { scenarioId } from "./judge";
 import { hash } from "../target";
@@ -57,6 +58,11 @@ function main() {
   assert.equal(process.argv[2], "run");
   fs.mkdirSync("reports", { recursive: true });
   const js = hash("dist/generated/s042.js");
+  assert.equal(
+    js,
+    compiledHash(code.slice(header.length)),
+    "编译结果未通过独立复核",
+  );
   save("reports/patch.json", {
     ...input,
     branch,

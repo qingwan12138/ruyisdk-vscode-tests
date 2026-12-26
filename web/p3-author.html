@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' file:;script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>RuyiSDK · 自主测试与复测</title>
+<style>
+:root{--ink:#132e40;--slate:#4b6375;--teal:#00675e;--red:#a73e18;--line:#d8e3ea}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft Yahei",sans-serif}
+main,.bar{width:min(1200px,94%);margin:auto}
+header{background:#102f44;color:white} .bar,.row,nav,summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{min-height:56px;letter-spacing:.35px}.bar b{font-size:18px}
+header a{color:white}.bar span{color:#a6e4da} .end{margin-left:auto}
+h1{font-size:clamp(22px,3vw,31px);margin:24px 0 4px}h2,p{margin:0}h2{font-size:17px}
+small,.meta{color:var(--slate);font-size:14px}
+a{color:var(--teal);overflow-wrap:anywhere;text-underline-offset:3px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:18px 0}
+.tile,article,details{background:white;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.tile strong{display:block;font-size:23px;line-height:1.8;font-variant-numeric:tabular-nums}
+.ok{color:var(--teal)}.bad{color:var(--red)}
+nav{gap:7px;margin:17px 0 12px}
+button{font:inherit;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 14px}
+button[aria-pressed=true],button:hover{background:#123951;color:#fff}
+summary,button{cursor:pointer}
+summary{list-style:none;gap:12px;min-height:30px}summary::-webkit-details-marker{display:none}
+summary:before{content:"＋";font-weight:650}details[open] summary:before{content:"−"}
+details{margin-bottom:9px;padding:13px 18px}
+details[open] summary{padding-bottom:11px;border-bottom:1px solid var(--line);margin-bottom:10px}
+summary b{min-width:135px}summary small{min-width:190px}summary strong{min-width:106px;text-align:right}
+p{overflow-wrap:anywhere}
+.pill{display:inline-block;font:14px Consolas,monospace;border-radius:5px;background:#ecf2f6;padding:3px 6px}
+.row{margin-top:8px;gap:9px 17px}
+img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block;max-height:450px;object-fit:contain;object-position:left;background:#1e1e1e}
+.sample{margin:14px 0 4px;max-width:870px}
+code{word-break:break-all;font-size:13px}
+footer{margin:24px 0 42px;padding:16px 0;border-top:1px solid var(--line)}
+:focus-visible{outline:3px solid #e4a433;outline-offset:3px}
+@media(max-width:720px){.bar{padding:9px 0}.bar .end{margin-left:0}summary{display:grid;gap:4px;grid-template-columns:auto 1fr}summary:before{grid-row:1/5;align-self:start}summary>*{grid-column:2}summary .end{margin-left:0}summary strong{text-align:left}.tile{padding:11px 14px}.tiles{grid-template-columns:1fr 1fr}.tile strong{font-size:19px}.meta,small{font-size:13px}article{padding:15px}button{padding:6px 10px}}
+</style>
+<header><div class="bar"><b>◈　RuyiSDK</b><span>VS Code　/　自主测试</span><a class="end" href="original.json">原始生成记录</a><a href="report.json">JSON 报告</a></div></header>
+<main>
+<h1>软件包搜索与清除　·　S042</h1>
+<p class="meta">插件 0.1.9-beta.1　·　Ruyi 0.55.0　·　VS Code 1.149.0　·　Ubuntu 24.04 x64　·　真实 UI</p>
+<div class="tiles" id="counts"></div>
+<article><h2 id="summary"></h2><p id="note"></p></article>
+<nav id="filters" aria-label="试验范围"></nav>
+<section id="trials" aria-live="polite"></section>
+<footer class="meta"><p>每次运行保留单独的判定。故障演练仅核验脚本修复，历史索引不抵扣当前索引失败。</p>
+<div id="hash"></div></footer>
+</main>
+<script>
+"use strict";
+const data=/*AUDIT*/null;
+const el=id=>document.getElementById(id);
+function add(to,tag,text,cls=""){const n=document.createElement(tag);if(text!=null)n.textContent=text;n.className=cls;to.append(n);return n}
+function link(parent,label,url){const a=add(parent,"a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
+const all=data.trials, live=t=>t.lane==="original"&&t.index==="live", history=t=>t.lane==="original"&&!live(t), drill=t=>t.lane==="drill";
+const green=t=>t.status==="passed", number=(rows)=>rows.filter(green).length+" / "+rows.length;
+function tile(label,main,detail,c=""){const n=add(el("counts"),"div",null,"tile");add(n,"span",label);add(n,"strong",main,c);add(n,"small",detail)}
+const a=all.filter(live),b=all.filter(history),repairs=all.filter(r=>r.reason==="repair");
+tile("当前索引通过",number(a),"包含独立复验",a.every(green)?"ok":"bad");
+tile("历史对照通过",number(b),"真实官方索引");
+tile("脚本修复复测",number(repairs),"最多三轮，独立计数",repairs.length&&repairs.every(green)?"ok":"");
+tile("冻结断言",data.count+" 条","另有独立判定");
+const editorial=a.length>=2&&a.every(t=>t.editor);
+el("summary").textContent=editorial?"当前索引两次复现 editor 分类缺失":"独立核验结果";
+el("note").textContent=editorial?"Ruyi 列出了 editor/ruyisdk-ide。插件初始加载和清除搜索后都缺少 editor 分类。该现象待人工审核。":"严格核对分类、搜索词、匹配包、无结果提示与清除后的界面。展开记录可查看证据。";
+function render(test){
+ el("trials").replaceChildren();
+ all.forEach((r,i)=>{
+  if(!test(r))return;
+  const box=add(el("trials"),"details"),head=add(box,"summary");
+  add(head,"b",String(i+1).padStart(2,"0")+"　"+r.label);
+  add(head,"small",r.indexLabel+" · "+(r.revision||"未取到").slice(0,8));
+  add(head,"span","模型断言满足 "+r.passed+" / "+r.assertionCount,"end");
+  add(head,"strong",r.statusLabel,green(r)?"ok":"bad");
+  const pre=String(i)+"/";
+  if(r.error)add(box,"p",r.error.split("\n")[0],"bad");
+  add(box,"p","控件选择器　"+r.locators.join("　"),"meta");
+  if(r.eligibleLocator)add(box,"p","观察到的输入框　"+JSON.stringify(r.locator.visible),"meta");
+  if(r.summary.observed?.start)add(box,"p","起始分类　"+r.summary.observed.start.roots.join("、"));
+  const ln=add(box,"div",null,"row");
+  link(ln,"Actions #"+r.run,r.actions);
+  link(ln,"执行源码",pre+"candidate.ts");
+  if(r.hasChange)link(ln,"本次差异",pre+"change.patch");
+  if(r.hasIndex)link(ln,"完整 CLI 索引",pre+"cli-index.json");
+  link(ln,"判定记录",pre+"verdict.json");
+  if(r.eligibleLocator&&all[i+1]?.reason==="repair")link(ln,"模型修复记录",pre+"repair.json");
+  const media=add(box,"div",null,"row");
+  for(const f of r.screenshots)link(media,f.replace(/\.png$/,""),pre+f);
+  if(r.screenshots.length){
+    const name=r.eligibleLocator?r.screenshots.find(n=>n.includes("AUTO")):r.editor?"start.png":"expanded.png";
+    const fig=add(box,"div",null,"sample"),url=pre+(r.screenshots.includes(name)?name:r.screenshots[0]);
+    const pic=add(link(fig,"",url),"img");pic.loading="lazy";pic.alt=r.label+" · "+r.indexLabel;pic.src=url;
+  }
+ });
+}
+for(const [label,fn] of [["全部记录",()=>true],["当前索引",live],["历史对照",history],["故障演练",drill]]){
+ const btn=add(el("filters"),"button",label+" "+all.filter(fn).length);
+ btn.onclick=()=>{for(const n of el("filters").children)n.setAttribute("aria-pressed",String(n===btn));render(fn)}
+}
+el("filters").firstChild.click();
+for(const [title,value] of [["业务逻辑",data.business],["断言",data.assertions]]){
+ const p=add(el("hash"),"p",title+" SHA-256　");add(p,"code",value);
+}
+</script>
+</html>
