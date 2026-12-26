@@ -192,3 +192,65 @@ test("venv selection keeps the exact versions and verifies both sides of auto-di
   assert.throws(() => checkPostCreate(false, ["ruyi.venv.refresh"], []));
   assert.throws(() => checkPostCreate(false, [], ["missing"]));
 });
+
+import { validateTree } from "./search";
+test("S043–S044 reject stale names, quantities and empty-state claims", () => {
+  const ok = {
+    message: "Searching 'F'",
+    query: "F",
+    categories: ["extra"],
+    names: ["fresh"],
+    descriptions: ["1 package"],
+  };
+  validateTree(ok, ok);
+  for (const wrong of [
+    { query: "old" },
+    { message: "Failed to load packages." },
+    { names: ["old"] },
+    { descriptions: ["0 packages"] },
+    { categories: [] },
+  ])
+    assert.throws(() => validateTree({ ...ok, ...wrong }, ok));
+});
+
+import { validateResolution } from "./cleanup";
+import { validateChildEnvironment, verifyVersionProbe } from "./operations";
+test("venv validation must name a refused path and the deletion condition before reporting success", () => {
+  const target = "/space/tree";
+  const msg =
+    "Cannot remove " +
+    target +
+    " as a virtual environment: the target must be inside the workspace, must not contain a workspace folder, and bin/ruyi-activate must be a file.";
+  validateResolution(target, msg);
+  for (const wrong of [
+    "unknown",
+    msg.replace(target, "/else"),
+    msg.replace("workspace", "home"),
+    msg.replace("bin/ruyi-activate", "bin/file"),
+  ])
+    assert.throws(() => validateResolution(target, wrong));
+});
+test("CLI subprocess checks preserve the host environment, version probe checks terminal and retry states", () => {
+  const original = { RUYI_OVERRIDE_FETCHER: "custom", P3_SENTINEL: "control" };
+  const child = {
+    ...original,
+    RUYI_OVERRIDE_FETCHER: "requests",
+    RUYI_EXPERIMENTAL: "1",
+  };
+  validateChildEnvironment(original, [child, child]);
+  for (const bad of [
+    [child],
+    [original, child],
+    [child, { ...child, P3_SENTINEL: "bad" }],
+  ])
+    assert.throws(() => validateChildEnvironment(original, bad));
+  assert.throws(() => validateChildEnvironment(child, [child, child]));
+  verifyVersionProbe(2, 2, true, 0);
+  for (const args of [
+    [1, 2, true, 0],
+    [2, 3, true, 0],
+    [2, 2, false, 0],
+    [2, 2, true, 1],
+  ] as const)
+    assert.throws(() => verifyVersionProbe(args[0], args[1], args[2], args[3]));
+});

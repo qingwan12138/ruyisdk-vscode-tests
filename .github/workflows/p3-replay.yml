@@ -4,7 +4,7 @@ on:
     inputs:
       scope:
         type: choice
-        options: [replay, probe, all, release, issues, generated, cycle, sources, gaps, controls]
+        options: [replay, probe, all, release, issues, generated, cycle, sources, gaps, edges, controls]
         default: replay
       until:
         description: Optional UTC end for historical event catch-up (cycle only)
@@ -224,10 +224,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   sources:
-    if: inputs.scope == 'sources' || inputs.scope == 'gaps'
+    if: inputs.scope == 'sources' || inputs.scope == 'gaps' || inputs.scope == 'edges'
     env:
       PROBE: ${{ inputs.scope }}
-      OUT: reports/p3-source/${{ inputs.scope == 'gaps' && 'vscode-gaps' || 'vscode' }}
+      OUT: reports/p3-source/${{ inputs.scope == 'edges' && 'vscode-edges' || inputs.scope == 'gaps' && 'vscode-gaps' || 'vscode' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -263,6 +263,7 @@ jobs:
         run: |
           args=(--host)
           if [[ "$PROBE" == gaps ]]; then args+=(--gaps); fi
+          if [[ "$PROBE" == edges ]]; then args+=(--edges); fi
           xvfb-run -a npm run p3:sources -- "${args[@]}" 2>&1 | tee "$OUT/run.log"
       - name: Summarize source-level checks
         if: always() && hashFiles('reports/p3-source/*/summary.md') != ''
@@ -276,7 +277,7 @@ jobs:
           if-no-files-found: error
   prepare:
     needs: feed
-    if: always() && !cancelled() && inputs.scope && inputs.scope != 'replay' && inputs.scope != 'generated' && inputs.scope != 'sources' && inputs.scope != 'gaps' && inputs.scope != 'controls' && (inputs.scope != 'cycle' || (needs.feed.result == 'success' && needs.feed.outputs.count > 0))
+    if: always() && !cancelled() && inputs.scope && inputs.scope != 'replay' && inputs.scope != 'generated' && inputs.scope != 'sources' && inputs.scope != 'gaps' && inputs.scope != 'edges' && inputs.scope != 'controls' && (inputs.scope != 'cycle' || (needs.feed.result == 'success' && needs.feed.outputs.count > 0))
     uses: ./.github/workflows/p3-phase.yml
     with:
       scope: ${{ inputs.scope == 'cycle' && 'all' || inputs.scope }}

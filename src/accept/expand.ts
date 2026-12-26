@@ -57,8 +57,11 @@ export function feedback(raw: unknown, ids: string[]) {
 }
 export const file = "docs/p3-6/expansion.json";
 export function approved() {
-  const snapshot = readJson(file) as any;
-  const design = readJson("docs/p3-2/0.1.9-beta.1/evidence.json") as any;
+  const root = join(__dirname, "../..");
+  const snapshot = readJson(join(root, file)) as any;
+  const design = readJson(
+    join(root, "docs/p3-2/0.1.9-beta.1/evidence.json"),
+  ) as any;
   assert.equal(snapshot.target, design.plan.release.target);
   const rows = feedback(
     { backlog: snapshot.plan.backlog, samples: snapshot.plan.samples },

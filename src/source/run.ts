@@ -13,12 +13,12 @@ import {
 } from "./reference";
 import { syncTrial } from "./translation";
 import { fixtures, fixtureIds } from "./fixtures";
-import { gapTests, gapsPlan, gapModules } from "./gaps";
+import { gapTests, gapsPlan, gapModules, edgePlan, edgeModules } from "./gaps";
 import { record, results, tally, Trial } from "./records";
 import { host } from "../explore/protocol";
 import { sha } from "../planner/input";
 
-async function inHost(extra: boolean) {
+async function inHost(extra: boolean, edges: boolean) {
   const root = fs.mkdtempSync(join(os.tmpdir(), "p3-fixture-"));
   const file = join(root, "observations.json");
   try {
@@ -43,7 +43,7 @@ async function inHost(extra: boolean) {
       extensionTestsPath: join(__dirname, "host.js"),
       extensionTestsEnv: {
         P3_FIXTURE_OUTPUT: file,
-        P3_GAP_TESTS: extra ? "1" : "0",
+        P3_GAP_TESTS: edges ? "2" : extra ? "1" : "0",
       },
       launchArgs: [
         "--user-data-dir=" + join(root, "data"),
@@ -57,6 +57,10 @@ async function inHost(extra: boolean) {
         "--skip-release-notes",
       ],
     });
+    if (fs.existsSync(file + ".error"))
+      throw Error(
+        "测试宿主执行异常 " + fs.readFileSync(file + ".error", "utf8"),
+      );
     if (status !== 0 || !fs.existsSync(file))
       throw Error("测试宿主缺少证据，退出 " + status);
     const report = JSON.parse(fs.readFileSync(file, "utf8")) as ReturnType<
@@ -64,7 +68,7 @@ async function inHost(extra: boolean) {
     >;
     const found = Object.entries(report.blobs);
     if (
-      found.length !== (extra ? gapModules : 11) ||
+      found.length !== (edges ? edgeModules : extra ? gapModules : 11) ||
       !found.every(
         ([file, digest]) =>
           file.startsWith(revisions.target + ":") &&
@@ -117,16 +121,18 @@ export function missing(rows: Trial[], plan = expected) {
 async function main() {
   const args = process.argv.slice(2);
   if (
-    args.some((x) => !["--host", "--gaps"].includes(x)) ||
+    (args.includes("--edges") && args.includes("--gaps")) ||
+    args.some((x) => !["--host", "--gaps", "--edges"].includes(x)) ||
     new Set(args).size !== args.length
   )
-    throw Error("用法 npm run p3:sources [-- --host --gaps]");
+    throw Error("用法 npm run p3:sources [-- --host --gaps|--edges]");
   const useHost = args.includes("--host");
-  const extra = args.includes("--gaps"),
-    plan = extra ? gapsPlan : expected;
+  const edges = args.includes("--edges"),
+    extra = edges || args.includes("--gaps"),
+    plan = edges ? edgePlan : extra ? gapsPlan : expected;
   const dir = resolve(
     "reports/p3-source",
-    (useHost ? "vscode" : "local") + (extra ? "-gaps" : ""),
+    (useHost ? "vscode" : "local") + (edges ? "-edges" : extra ? "-gaps" : ""),
   );
   fs.mkdirSync(dir, { recursive: true });
   const rows: Trial[] = [];
@@ -179,14 +185,16 @@ async function main() {
   }
   try {
     const report = useHost
-      ? await inHost(extra)
-      : await (extra ? gapTests : fixtures)((s, ...args) =>
-          s.replace(/\{(\d+)\}/g, (_, n) => args[+n]),
+      ? await inHost(extra, edges)
+      : await (extra ? gapTests : fixtures)(
+          (s, ...args) => s.replace(/\{(\d+)\}/g, (_, n) => args[+n]),
+          undefined,
+          edges,
         );
     runtime = report.runtime;
     rows.push(...report.rows);
   } catch (err) {
-    for (const id of extra ? Object.keys(gapsPlan) : fixtureIds) {
+    for (const id of extra ? Object.keys(plan) : fixtureIds) {
       rows.push(
         await record(
           id,

@@ -94,7 +94,15 @@ function make(
   t: Translate,
   e: Trial["evidence"],
   native: boolean,
+  extra = false,
 ) {
+  const hostEnv: Record<string, string> = extra
+    ? { P3_SENTINEL: "control", RUYI_OVERRIDE_FETCHER: "custom" }
+    : {};
+  const spawns: { args: string[]; env: Record<string, string> }[] = [];
+  const confirmed: string[] = [],
+    marked: string[] = [];
+  if (extra) Object.assign(e, { spawns, confirmed, marked });
   const tasks: Child[] = [],
     timers = new Map<number, { at: number; fn: () => void }>(),
     commands = new Map<string, (...args: any[]) => Promise<boolean>>();
@@ -127,6 +135,7 @@ function make(
     spawn: (filepath: string, args: string[], options: any) => {
       assert.equal(filepath, "/isolated/ruyi");
       assert.equal(options.shell, false);
+      if (extra) spawns.push({ args: [...args], env: { ...options.env } });
       const child = new Child([...args], trace);
       tasks.push(child);
       trace.push("start " + args.join(" "));
@@ -138,7 +147,7 @@ function make(
     },
   };
   const clockBindings = {
-    process: { env: {} },
+    process: { env: hostEnv },
     setTimeout: (fn: () => void, ms: number) => {
       const id = ++counter;
       timers.set(id, { at: clock + ms, fn });
@@ -147,6 +156,8 @@ function make(
     clearTimeout: (id: number) => timers.delete(id),
   };
   const provider = {
+    markPackageInstalling: (name: string, v: string) =>
+      marked.push(name + "@" + v),
     unmarkPackageInstalling: (name: string, v: string) =>
       cleared.push(name + "@" + v),
     shallowRefresh: async () => {
@@ -155,10 +166,19 @@ function make(
   };
   const vscode = {
     ProgressLocation: { Notification: 15 },
+    EventEmitter: native
+      ? require("vscode").EventEmitter
+      : class {
+          event = () => {};
+          dispose() {}
+        },
     FileType: { Directory: 2 },
     l10n: { t },
     Uri: { file: (fsPath: string) => ({ fsPath, scheme: "file" }) },
     workspace: {
+      ...(extra
+        ? { workspaceFolders: [{ uri: { fsPath: root, scheme: "file" } }] }
+        : {}),
       fs: { stat: async () => ({ type: 2 }) },
       openTextDocument: async (doc: Document) => doc,
     },
@@ -173,7 +193,16 @@ function make(
     },
     window: {
       showQuickPick: async (items: string[]) => items[0],
-      showInformationMessage: async (message: string) => {
+      onDidCloseTerminal: () => ({ dispose() {} }),
+      showInformationMessage: async (
+        message: string,
+        _?: unknown,
+        yes?: string,
+      ) => {
+        if (extra && yes === "Install") {
+          confirmed.push(message);
+          return yes;
+        }
         infos.push(message);
         terminal.push("success");
       },
@@ -244,12 +273,13 @@ function make(
     "../common/notification.helper": load("common/notification.helper", {
       vscode,
     }),
-    "./package-tree.provider": {},
+    "./package-tree.provider": { VersionItem: class {} },
   };
   const install = load("packages/install.command", deps);
   const extract = load("packages/extract.command", deps);
   const refresh = load("packages/refresh.command", deps);
   refresh.default({ subscriptions: [] }, provider);
+  if (extra) install.default({ subscriptions: [] }, provider);
   function all(cmd: string) {
     return tasks.filter((child) => child.args.includes(cmd));
   }
@@ -284,6 +314,27 @@ function make(
     task,
     advance,
     choice,
+    hostEnv,
+    spawns,
+    confirmed,
+    marked,
+    list: () => sdk.default.list(),
+    fromCommand: () =>
+      commands.get("ruyi.packages.install")!([sample, version]),
+    refresh: provider.shallowRefresh,
+    create: async () => {
+      const service = serviceFor(vscode, helpers, sdk, {}, trace);
+      const updates: object[] = [];
+      (e.venvProgress ??= []).push(updates);
+      try {
+        return await service.createVenv(
+          { profile: "generic", path: "./venv", toolchains: ["gnu"] },
+          { report: (v: object) => updates.push(v) },
+        );
+      } finally {
+        service.dispose();
+      }
+    },
     hold: (hold: boolean) => {
       waiting = hold;
     },
@@ -510,4 +561,136 @@ export async function operations(
       assert.equal(h.trace.filter((s) => s === "tree refresh").length, 1);
       assert.ok(h.reports.every((r) => !r.open));
     });
+}
+
+import { serviceFor } from "./cleanup";
+export const operationPlan = { S027: 1, S033: 12, S038: 1 };
+type Env = Record<string, string>;
+export function validateChildEnvironment(host: Env, children: Env[]) {
+  const expected = { RUYI_OVERRIDE_FETCHER: "custom", P3_SENTINEL: "control" };
+  assert.deepEqual(host, expected);
+  assert.equal(children.length, 2);
+  for (const child of children)
+    assert.deepEqual(child, {
+      ...expected,
+      RUYI_OVERRIDE_FETCHER: "requests",
+      RUYI_EXPERIMENTAL: "1",
+    });
+}
+export function verifyVersionProbe(
+  probes: number,
+  starts: number,
+  complete: boolean,
+  busy: number,
+) {
+  assert.equal(probes, 2);
+  assert.equal(starts, 2);
+  assert.ok(complete);
+  assert.equal(busy, 0);
+}
+export async function operationEdges(
+  run: Check,
+  load: Loader,
+  en: Translate,
+  native: boolean,
+) {
+  const check = (
+    id: string,
+    variant: string,
+    fn: (h: ReturnType<typeof make>, e: Trial["evidence"]) => Promise<void>,
+  ) =>
+    run(id, variant, async (e) => {
+      const h = make(load, en, e, native, true);
+      try {
+        await fn(h, e);
+      } finally {
+        h.close();
+      }
+    });
+  await check("S027", "列表 · 安装 · 父环境", async (h, e) => {
+    e.before = { ...h.hostEnv };
+    const list = await h.list();
+    const op = h.install();
+    await settle();
+    h.task(command).exit(0);
+    const ok = await bounded(op);
+    e.after = { ...h.hostEnv };
+    const selected = h.spawns.filter((x) =>
+      x.args.some((s) => s === "list" || s === command),
+    );
+    assert.equal(list.code, 0);
+    assert.equal(ok, true);
+    assert.deepEqual(e.after, e.before);
+    validateChildEnvironment(
+      e.after,
+      selected.map((s) => s.env),
+    );
+  });
+  for (const kind of ["install", "extract", "venv"] as const)
+    for (const mode of ["empty", "delay", "nonzero", "error"]) {
+      await check("S033", kind + " · " + mode, async (h, e) => {
+        h.pause(true);
+        const act =
+          kind === "install"
+            ? h.install
+            : kind === "extract"
+              ? h.extract
+              : h.create;
+        const first = act();
+        await settle();
+        const probe = h.task("--version");
+        h.advance(mode === "delay" ? 7800 : 20);
+        e.beforeFirst = h.all(kind).length;
+        if (mode === "error")
+          probe.emit("error", Error("P3_EARLY_PROBE_ERROR"));
+        else if (mode === "nonzero") probe.exit(1, "", "P3_VERSION_MISSING");
+        else probe.exit(0, mode === "delay" ? versionData : "");
+        await settle();
+        h.task(kind).exit(0);
+        const one = await bounded(first);
+        await settle();
+        e.firstClosed = h.reports.every((r) => !r.open);
+        h.pause(false);
+        const retry = act();
+        await settle();
+        h.task(kind).exit(0);
+        const two = await bounded(retry);
+        e.results = [one, two];
+        assert.equal(e.beforeFirst, 0);
+        assert.ok(e.firstClosed);
+        if (kind === "extract") {
+          assert.equal(h.terminal.filter((s) => s === "success").length, 2);
+          assert.equal(h.terminal.includes("error"), false);
+        }
+        verifyVersionProbe(
+          h.all("--version").length,
+          h.all(kind).length,
+          kind === "extract" || (one === true && two === true),
+          h.reports.filter((r) => r.open).length,
+        );
+      });
+    }
+  await check("S038", "同一命令确认后重复发起安装", async (h, e) => {
+    const first = h.fromCommand();
+    await settle();
+    h.task(command);
+    const second = h.fromCommand();
+    await settle();
+    await h.refresh();
+    e.active = h.reports.filter((r) => r.open).length;
+    e.marksDuring = h.marked.slice();
+    const starts = h.all(command).length;
+    for (const c of h.all(command)) c.exit(0);
+    e.results = await bounded(Promise.all([first, second]));
+    e.writeCount = h.all(command).length;
+    assert.ok(h.confirmed.length >= 1);
+    assert.ok(e.results[0]);
+    assert.equal(e.writeCount, starts);
+    exclusiveInstall({
+      starts,
+      ended: h.reports.every((r) => !r.open),
+      cleared: h.cleared.includes(sample + "@" + version),
+    });
+    assert.deepEqual(e.marksDuring, [sample + "@" + version]);
+  });
 }
