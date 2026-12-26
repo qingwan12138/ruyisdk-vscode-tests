@@ -75,7 +75,11 @@ const artifacts = new Set([
   "p3-round-3",
   "p3-source-checks",
 ]);
-export async function fetchRun(run: string, workflow: string, offline: boolean) {
+export async function fetchRun(
+  run: string,
+  workflow: string,
+  offline: boolean,
+) {
   const dir = root(run);
   fs.mkdirSync(dir, { recursive: true });
   const path = join(dir, "context.json");
@@ -109,7 +113,8 @@ export async function fetchRun(run: string, workflow: string, offline: boolean) 
   const fetch = async (name: string) => {
     assert.ok(
       artifacts.has(name) ||
-        (workflow === "p3-replay" && /^p3-verify-S(?:035|038|061)$/.test(name)) ||
+        (workflow === "p3-replay" &&
+          /^p3-verify-(?:S035|S038|S061|I312|I313)$/.test(name)) ||
         /^p3-raw-[a-z]+-[a-f0-9]{16}$/.test(name) ||
         /^p3-independent-PKG-27[12]$/.test(name),
     );

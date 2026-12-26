@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { readJson } from "../planner/input";
 import { contract, subjects, type subject } from "./contract";
+import { originalChecks } from "./original-contract";
+import { originalHost, preview, beta } from "../explore/protocol";
 
 type Metadata = {
   id: string;
@@ -29,24 +31,30 @@ const yes = (value: unknown) =>
 // Artifacts can contain URLs, file paths, terminal output and exception strings.
 // Only opt-in, typed observations may appear in the public Actions summary.
 export function summary(meta: Metadata, raw?: any) {
-  const id = meta.id as subject;
-  assert.ok(subjects.includes(id));
+  const id = meta.id as subject | keyof typeof originalChecks;
+  const original = id === "I312" || id === "I313";
+  assert.ok(original || subjects.includes(id));
   assert.match(meta.run, /^[1-9]\d{7,15}$/);
   assert.match(meta.commit, /^[0-9a-f]{40}$/);
   assert.ok(
     meta.version === "0.1.9-beta.1" ||
       (id === "S038" && meta.version === "0.1.8"),
   );
-  assert.equal(meta.ruyi, id === "S061" ? "0.54.0" : "0.55.0");
+  if (original) assert.equal(meta.version, beta);
+  assert.equal(
+    meta.ruyi,
+    original ? preview : id === "S061" ? "0.54.0" : "0.55.0",
+  );
   const lines = [
     "## " + id + " · 真实界面定向复验",
     "",
-    contract[id].checks,
+    original ? originalChecks[id].checks : contract[id].checks,
     "",
     "目标 VSIX " +
       meta.version +
       " · Ruyi " +
       meta.ruyi +
+      (original ? " · VS Code " + originalHost : "") +
       (id === "S061" ? " 与 0.55.0" : "") +
       " · 提交 " +
       meta.commit.slice(0, 9),
@@ -63,8 +71,16 @@ export function summary(meta: Metadata, raw?: any) {
       raw.cases.length,
       raw.cases[0].id,
     ],
-    [meta.run, meta.commit, "ui", "real", 1, "P3-VERIFY-" + id],
+    [
+      meta.run,
+      meta.commit,
+      "ui",
+      "real",
+      1,
+      original ? "P3-ISSUE-" + id.slice(1) : "P3-VERIFY-" + id,
+    ],
   );
+  if (original && raw.vscode != null) assert.equal(raw.vscode, originalHost);
   if (raw.version != null) assert.equal(raw.version, meta.version);
   if (raw.ruyi?.version != null) assert.equal(raw.ruyi.version, meta.ruyi);
   const c = raw.cases[0],
@@ -72,6 +88,35 @@ export function summary(meta: Metadata, raw?: any) {
   const label = states.get(c.status);
   assert.ok(label);
   lines.push("**本批状态 · " + label + "**", "", "|观察项|记录|", "|---|---|");
+  if (original) {
+    lines.push("|操作前传输字节|" + count(a.activeTransfer?.bytes) + "|");
+    if (id === "I312")
+      lines.push(
+        "|取消后显示安装失败|" +
+          yes(
+            typeof a.cancelNotice === "string"
+              ? a.cancelNotice.startsWith("Failed to install package")
+              : undefined,
+          ) +
+          "|",
+        "|详情明确显示取消|" +
+          yes(
+            typeof a.details === "string"
+              ? a.details.includes("Command cancelled")
+              : undefined,
+          ) +
+          "|",
+      );
+    else
+      lines.push(
+        "|通知仍在进行|" + yes(a.stillRunning) + "|",
+        "|版本行忙碌或安装已禁用|" + yes(a.busy) + "|",
+      );
+    lines.push(
+      "|最终 CLI 已安装|" + yes(a.afterRefreshCli?.installed) + "|",
+      "|最终版本行已安装|" + yes(a.afterRefresh?.installed) + "|",
+    );
+  }
   if (id === "S035")
     lines.push(
       "|取消后安装入口调用（含启动器）|" + count(a.lateLaunch) + "|",

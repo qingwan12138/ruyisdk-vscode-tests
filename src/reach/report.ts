@@ -214,7 +214,7 @@ export function cacheConflict(
     ...(removal.index === 0 && { checksumAttempt: 1 as const }),
   };
 }
-function inspect(dir: string, ctx: any, id: subject) {
+export function evidenceFiles(dir: string) {
   assert.ok(fs.lstatSync(dir).isDirectory());
   const files: Record<string, string> = {};
   function proof(name: string) {
@@ -241,6 +241,10 @@ function inspect(dir: string, ctx: any, id: subject) {
       .trim()
       .split(/\r?\n/)
       .map((s) => JSON.parse(s));
+  return { files, proof, text, png, rows };
+}
+function inspect(dir: string, ctx: any, id: subject) {
+  const { files, proof, text, png, rows } = evidenceFiles(dir);
   const r = readJson(proof("report.json")) as any;
   const c = r.cases[0],
     a = c.actual;

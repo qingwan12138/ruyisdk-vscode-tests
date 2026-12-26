@@ -357,6 +357,20 @@ describe("RuyiSDK Packages", function () {
         actual.initial = await stable((s) => !!s.message || s.rows.length > 0);
         await action("Clear Package Search");
         actual.before = await stable((s) => !s.message && s.rows.length > 0);
+        if (id.startsWith("P3-ISSUE-")) {
+          this.timeout(840000);
+          const { restoreOriginal } =
+            await import("./reach/original-contract.js");
+          const task = restoreOriginal(cfg.original.key, cfg.original.spec);
+          assert.deepEqual(task, cfg.original);
+          assert.equal(id, task.id);
+          actual.proposal = task.hash;
+          await (
+            await import("./reach/original-ui.js")
+          ).originalUI(task.key, task.ops, actual);
+          result.status = "passed";
+          return;
+        }
         if (id.startsWith("P3-VERIFY-")) {
           this.timeout(310000);
           await (

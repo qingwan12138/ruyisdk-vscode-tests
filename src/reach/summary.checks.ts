@@ -32,6 +32,32 @@ const raw = {
   ruyi: { version: meta.ruyi },
   cases: [row],
 };
+test("original Issue reports keep the original CLI and never transfer a related scenario result", () => {
+  const header = { ...meta, id: "I312", ruyi: "0.56.0-beta.20261217" };
+  const original = {
+    ...raw,
+    ruyi: { version: header.ruyi },
+    vscode: "1.134.0",
+    cases: [
+      {
+        id: "P3-ISSUE-312",
+        status: "failed",
+        actual: {
+          cancelNotice: "Failed to install package <bad>",
+          details: "Command cancelled",
+          afterRefreshCli: { installed: false },
+        },
+      },
+    ],
+  };
+  const out = summary(header, original);
+  assert.match(out, /取消/);
+  assert.match(out, /断言失败/);
+  assert.match(out, /1\.134\.0/);
+  assert.doesNotMatch(out, /S035|bad|重复安装/);
+  assert.throws(() => summary(header, { ...original, vscode: "1.149.0" }));
+  assert.throws(() => summary(header, raw));
+});
 test("scoped Actions summary retains blocked status and only shows safe observations", () => {
   const md = summary(meta, raw);
   assert.match(md, /阻塞/);

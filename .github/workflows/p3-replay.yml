@@ -19,7 +19,7 @@ on:
         type: boolean
         default: false
       spec:
-        description: Signed-off generated case or S038 control (0.1.8, 0.1.9-beta.1, live or live-0.1.8) for verify
+        description: Signed-off generated case, S038 control or I312/I313 capture selection for verify
         type: string
       limit:
         description: Total unique assignments including controls (0-64)
@@ -180,11 +180,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: ${{ inputs.refs == 'S035' && fromJSON('["S035"]') || inputs.refs == 'S038' && fromJSON('["S038"]') || inputs.refs == 'S061' && fromJSON('["S061"]') || fromJSON('["S035","S038","S061"]') }}
+        scenario: ${{ inputs.refs == 'I312' && fromJSON('["I312"]') || inputs.refs == 'I313' && fromJSON('["I313"]') || inputs.refs == 'S035' && fromJSON('["S035"]') || inputs.refs == 'S038' && fromJSON('["S038"]') || inputs.refs == 'S061' && fromJSON('["S061"]') || fromJSON('["S035","S038","S061"]') }}
     env:
       CASE: ${{ matrix.scenario }}
       VERSION: ${{ (inputs.spec == '0.1.8' || inputs.spec == 'live-0.1.8') && '0.1.8' || '0.1.9-beta.1' }}
-      RUYI: ${{ matrix.scenario == 'S061' && '0.54.0' || '0.55.0' }}
+      RUYI: ${{ (matrix.scenario == 'I312' || matrix.scenario == 'I313') && '0.56.0-beta.20261217' || matrix.scenario == 'S061' && '0.54.0' || '0.55.0' }}
       BACKEND: real
       MODE: ui
     steps:
@@ -198,7 +198,12 @@ jobs:
             [[ "$GITHUB_REF" == refs/heads/codex/* && "$TICKET" =~ ^[0-9a-f]{16}-$GITHUB_SHA$ ]]
           fi
           [[ "$REQUEST" == S035,S038,S061 || "$REQUEST" == "$CASE" ]]
-          [[ -z "$CONTROL" || ( "$REQUEST" == S038 && ( "$CONTROL" == 0.1.8 || "$CONTROL" == 0.1.9-beta.1 || "$CONTROL" == live || "$CONTROL" == live-0.1.8 ) ) ]]
+          if [[ "$CASE" == I312 || "$CASE" == I313 ]]; then
+            [[ "$REQUEST" == "$CASE" && -n "$TICKET" ]]
+            [[ "$CONTROL" =~ ^original-${CASE#I}-[01]{6,7}$ ]]
+          else
+            [[ -z "$CONTROL" || ( "$REQUEST" == S038 && ( "$CONTROL" == 0.1.8 || "$CONTROL" == 0.1.9-beta.1 || "$CONTROL" == live || "$CONTROL" == live-0.1.8 ) ) ]]
+          fi
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -221,12 +226,19 @@ jobs:
         run: node dist/prefetch.js
       - name: Verify user-visible behavior with the official VSIX and CLI
         env:
+          CAPTURES: ${{ inputs.spec }}
           P1_RELEASE_CACHE: "1"
           VERIFY_LIVE: ${{ (inputs.spec == 'live' || inputs.spec == 'live-0.1.8') && '1' || '0' }}
           VERIFY_SHARED: ${{ inputs.spec && '1' || '0' }}
         run: |
           test -z "$GH_TOKEN" && test -z "$GITHUB_TOKEN"
-          xvfb-run -a node dist/cli.js ui --version "$VERSION" --backend real --ruyi-version "$RUYI" --case "P3-VERIFY-$CASE"
+          target="P3-VERIFY-$CASE"
+          if [[ "$CASE" == I312 || "$CASE" == I313 ]]; then
+            unset VERIFY_LIVE VERIFY_SHARED
+            export P3_ORIGINAL="$CAPTURES"
+            target="P3-ISSUE-${CASE#I}"
+          fi
+          xvfb-run -a node dist/cli.js ui --version "$VERSION" --backend real --ruyi-version "$RUYI" --case "$target"
       - name: Summarize scoped UI evidence
         if: always() && hashFiles('dist/reach/summary.js') != ''
         run: node dist/reach/summary.js

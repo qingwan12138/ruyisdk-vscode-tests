@@ -86,6 +86,14 @@ export function focus(
 // Closed grammar. Never import, transpile to executable JavaScript, or eval
 // untrusted source. Only validated operation names reach the UI adapter.
 export function decode(id: subject, body: string) {
+  return decodeUI(id, body, contract[id].actions);
+}
+export function decodeUI(
+  id: string,
+  body: string,
+  required: readonly string[],
+) {
+  assert.match(id, /^(?:S035|S038|S061|I312|I313)$/);
   const head = "export async function " + id + "(ui: Driver): Promise<void>";
   const text = body.trim();
   assert.ok(text.startsWith(head) && text.length < 1800);
@@ -99,7 +107,6 @@ export function decode(id: subject, body: string) {
     ops.push(match[1]);
     input = input.slice(match[0].length).trim();
   }
-  const required = contract[id].actions;
   assert.deepEqual(
     ops.filter((x) => x !== "capture"),
     required,

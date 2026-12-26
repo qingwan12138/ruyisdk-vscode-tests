@@ -268,7 +268,7 @@ export function inspectPairs(
   }
 }
 
-const git = (...args: string[]) =>
+export const git = (...args: string[]) =>
   execFileSync("git", args, {
     encoding: "utf8",
     windowsHide: true,
@@ -291,7 +291,7 @@ function call(args: string[], timeout = 27000) {
   });
   return raw.trim() ? JSON.parse(raw) : null;
 }
-async function get(path: string) {
+export async function get(path: string) {
   for (let i = 0; ; i++) {
     try {
       return call([path]);
@@ -410,6 +410,32 @@ function resumeState(state: Session) {
   return bind(state.branch, state.commit, planFor(options), state.salt);
 }
 
+export async function checkDispatch(state: { branch: string; commit: string }) {
+  assert.ok(!process.env.GITHUB_ACTIONS && !process.env.CI, "只能在本机派发");
+  assert.equal(
+    git("remote", "get-url", "origin"),
+    "https://github.com/" + repository + ".git",
+  );
+  assert.equal(git("branch", "--show-current"), state.branch);
+  assert.equal(git("rev-parse", "HEAD"), state.commit);
+  assert.equal(
+    git("status", "--porcelain", "--untracked-files=no"),
+    "",
+    "请先提交受信源码的修改",
+  );
+  assert.equal(
+    (await get("repos/" + repository + "/git/ref/heads/" + state.branch)).object
+      .sha,
+    state.commit,
+    "远端分支与本地不一致",
+  );
+}
+export async function dispatch(dir: string, q: Request, execute: boolean) {
+  const id = await once(dir, q, execute, post, recover);
+  console.log("已关联", q.refs, id);
+  await watch(q, id);
+  return id;
+}
 async function cli(args: string[]) {
   const options = parseProbe(args);
   if (options.help) {
@@ -456,37 +482,14 @@ async function cli(args: string[]) {
     !process.env.GITHUB_ACTIONS && !process.env.CI,
     "调度器仅供本机使用",
   );
-  if (options.execute) {
-    assert.equal(
-      git("remote", "get-url", "origin"),
-      "https://github.com/" + repository + ".git",
-    );
-    assert.equal(git("branch", "--show-current"), state.branch);
-    assert.equal(git("rev-parse", "HEAD"), state.commit);
-    assert.equal(
-      git("status", "--porcelain", "--untracked-files=no"),
-      "",
-      "请先提交受信源码的修改",
-    );
-    assert.equal(
-      (await get("repos/" + repository + "/git/ref/heads/" + state.branch))
-        .object.sha,
-      state.commit,
-      "远端分支与本地不一致",
-    );
-  }
+  if (options.execute) await checkDispatch(state);
   fs.mkdirSync(dir, { recursive: true });
   const file = join(dir, "session.json");
   if (fs.existsSync(file))
     assert.deepEqual(resumeState(readJson(file) as Session), { id, requests });
   else fs.writeFileSync(file, JSON.stringify(state, null, 2), { flag: "wx" });
   console.log("恢复命令 npm run p3:probe -- --resume " + id);
-  const run = async (q: Request) => {
-    const run = await once(dir, q, !!options.execute, post, recover);
-    console.log("已关联", q.refs, run);
-    await watch(q, run);
-    return run;
-  };
+  const run = (q: Request) => dispatch(dir, q, !!options.execute);
   const { verifyBatches } = await import("./report.js");
   const { buildBoard } = await import("./board.js");
   const collect = async (

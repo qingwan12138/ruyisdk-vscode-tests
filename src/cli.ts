@@ -16,6 +16,7 @@ import { finish, Blocked } from "./results";
 import { resolveHost } from "./hostDownload";
 import { identifyControl } from "./controls/contract";
 import { focus } from "./reach/contract";
+import { selectIssue } from "./reach/original-contract";
 import { decodeJob, recipes, originalHost, host } from "./explore/protocol";
 const win = process.platform === "win32";
 const read = (file: string) => fs.readFileSync(file, "utf8");
@@ -51,9 +52,17 @@ async function main() {
   )
     throw Error("cli、recovery、channels 和 offline 模式必须使用 real");
   validate(o, mode === "baseline");
-  const exploration = process.env.P3_JOB
-    ? decodeJob(JSON.parse(process.env.P3_JOB))
-    : undefined;
+  const original = selectIssue(
+    mode,
+    o,
+    process.env.P3_ORIGINAL,
+    !!(process.env.P3_JOB || process.env.P3_AUTHORED || process.env.P0_CODE),
+  );
+  const exploration =
+    original?.job ??
+    (process.env.P3_JOB
+      ? decodeJob(JSON.parse(process.env.P3_JOB))
+      : undefined);
   const authored = process.env.P3_AUTHORED === "1";
   if (
     authored &&
@@ -97,7 +106,10 @@ async function main() {
         steps: ["查询索引", "匹配", "展开", "无匹配", "清除"],
         checks: "单分类命中不误报，未命中时为空，清除恢复 CLI 分类",
       }
-    : (reach ?? sample ?? (exploration && recipes[exploration.recipe]));
+    : (original ??
+      reach ??
+      sample ??
+      (exploration && recipes[exploration.recipe]));
   if (
     exploration &&
     (mode !== "ui" ||
@@ -261,6 +273,7 @@ async function main() {
     language: locale,
     expectedCode: vscode,
     exploration,
+    original,
     ...(authored ? { generated: process.env.P3_SOURCE } : {}),
     log: "raw.log",
     cases: selected.map((c) => ({ ...c, status: "not-run" })),
@@ -727,6 +740,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
       next,
       welcomeStartup,
       ruyiVersion: report.ruyi?.version,
+      original,
       binary: ctx.binary,
       compiler,
       setupError,

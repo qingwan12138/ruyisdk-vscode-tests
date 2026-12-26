@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "stage": "author",
+  "provider": "codex-cli",
+  "template": "v1",
+  "promptHash": "2ddc93867fa7fa83ba4ba6c20e5b841490d7b8bbd38dceaf342d4391149d6ad4",
+  "schemaHash": "846c66688266a30f85e114b5f000acc80d840df3ba2566f7744985e7bb9acc12",
+  "inputBytes": 7722,
+  "executable": false,
+  "reviewRequired": true,
+  "testsExecuted": 0,
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "model": null,
+  "usage": {
+    "input_tokens": 10966,
+    "cached_input_tokens": 0,
+    "output_tokens": 750
+  },
+  "started": "2026-12-26T11:04:17.037Z",
+  "finished": "2026-12-26T11:04:46.866Z",
+  "target": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+  "sourceHash": "c861864b4aac6a4a8f4117694cb46e38a0e27e642d9659d0ec5e78e981b52fa8",
+  "tests": [
+    {
+      "id": "I312",
+      "sources": [
+        "I312.T",
+        "I312.B2",
+        "I312.B4",
+        "I312.B5"
+      ],
+      "typescript": "export async function I312(ui: Driver): Promise<void> {\n  await ui.selectPackage();\n  await ui.capture();\n  await ui.install();\n  await ui.observeTransfer();\n  await ui.capture();\n  await ui.cancel();\n  await ui.readNotice();\n  await ui.capture();\n  await ui.readDetails();\n  await ui.capture();\n  await ui.checkState();\n  await ui.capture();\n  await ui.verify();\n}",
+      "hypothesis": "在所列环境中，选择尚未安装的 qemu-system-riscv-upstream 11.0.0，确认安装并在真实下载期间点击进度通知中的 Cancel。进度应关闭，通知应明确表达安装已取消，CLI 和对应版本行均应显示未安装。",
+      "counterexample": "若通知报告安装失败，而 View Details 显示 Command cancelled，且 CLI 和版本行均显示未安装，则取消反馈被错误归类。若进度未关闭、CLI 显示已安装或版本行与 CLI 不一致，则分别记录进度、实际安装结果或界面同步异常。",
+      "limitation": "截图覆盖初始版本行、真实传输、取消后通知、详情和最终状态。仅在存在错误详情入口时依据其内容判断错误原因。未确认真实下载或取消时安装已完成，均不足以验证该假设。CLI 未安装不能证明下载缓存和临时文件已全部清除。",
+      "rawHash": "85de1179e817c38db621ed5692ae56ac1d7043292923597185973bb524c3ad62",
+      "hash": "85de1179e817c38db621ed5692ae56ac1d7043292923597185973bb524c3ad62",
+      "spec": "original-312-1010111",
+      "ops": [
+        "selectPackage",
+        "capture",
+        "install",
+        "observeTransfer",
+        "capture",
+        "cancel",
+        "readNotice",
+        "capture",
+        "readDetails",
+        "capture",
+        "checkState",
+        "capture",
+        "verify"
+      ],
+      "issueDigest": "4f5b0dedf91301e4973b78de0d9b8504f554c8c6f326c36a772e07f3bf6a90e0"
+    },
+    {
+      "id": "I313",
+      "sources": [
+        "I313.T",
+        "I313.B2",
+        "I313.B4",
+        "I313.B6",
+        "I313.B8"
+      ],
+      "typescript": "export async function I313(ui: Driver): Promise<void> {\n  await ui.selectPackage();\n  await ui.capture();\n  await ui.install();\n  await ui.observeTransfer();\n  await ui.capture();\n  await ui.inspectRow();\n  await ui.capture();\n  await ui.waitForFinish();\n  await ui.capture();\n  await ui.checkState();\n  await ui.capture();\n  await ui.verify();\n}",
+      "hypothesis": "在所列环境中，选择尚未安装的 gnu-milkv-milkv-duo-bin 对应版本并确认安装一次。真实传输期间，右下角进度通知应可见，左侧同一版本行应显示安装中文字、旋转指示或禁用安装入口。安装成功后，CLI 和版本行应均显示已安装，忙碌状态应清除。",
+      "counterexample": "若真实传输仍在进行且通知显示进度，同一版本行却没有忙碌提示且安装入口仍可用，则推翻传输期间的状态假设。若安装成功后忙碌提示持续存在，或 CLI 与版本行未同时显示已安装，则记录完成后的状态异常。",
+      "limitation": "截图覆盖初始版本行、传输通知、传输期间的版本行、安装结束和最终状态。仅凭普通安装图标不能断定入口可用。全程只提交一次安装，无法据此判断是否允许重复提交。若检查版本行时传输已经结束，则缺少判断传输期间忙碌状态的证据。",
+      "rawHash": "0f075d774b726f737b85db4b969f28eb349bdb8c316247c91cb22fdf0a48fcdd",
+      "hash": "0f075d774b726f737b85db4b969f28eb349bdb8c316247c91cb22fdf0a48fcdd",
+      "spec": "original-313-101111",
+      "ops": [
+        "selectPackage",
+        "capture",
+        "install",
+        "observeTransfer",
+        "capture",
+        "inspectRow",
+        "capture",
+        "waitForFinish",
+        "capture",
+        "checkState",
+        "capture",
+        "verify"
+      ],
+      "issueDigest": "bcf9673b83a58cc5750331958637a8d1debad1a02f81334e05b8b0ca6e2c6e74"
+    }
+  ]
+}
