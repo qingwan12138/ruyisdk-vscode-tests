@@ -119,3 +119,37 @@ test("S061 needs two distinct installed snapshots, a prior update, ordered relea
   assert.ok(judge("S061", { ...ok, late: old }).length);
   assert.ok(judge("S061", { ...ok, final: { ...now, offer: true } }).length);
 });
+
+import { selectVersion } from "./judge";
+test("use the CLI latest marker on actual Ruyi versions, require a unique available release in the preflight set", () => {
+  const semver = "0.1.2-ruyi.20260501";
+  const good = {
+    semver,
+    remarks: ["latest"],
+    download_size_host_bytes: 883939,
+    is_installed: false,
+    is_downloaded: false,
+  };
+  const pkg = {
+    name: "wlink",
+    category: "board-util",
+    vers: [
+      good,
+      { ...good, semver: "0.1.1-ruyi.20250524+git.217f0e51", remarks: [] },
+    ],
+  };
+  assert.equal(selectVersion([pkg], [semver]), semver);
+  for (const bad of [
+    [],
+    [{ ...pkg, vers: [good, good] }],
+    [
+      {
+        ...pkg,
+        vers: [{ ...good, remarks: ["latest", "no-binary-for-current-host"] }],
+      },
+    ],
+    [{ ...pkg, vers: [{ ...good, semver: "0.1.2-s'\n" }] }],
+  ])
+    assert.throws(() => selectVersion(bad, [semver]));
+  assert.throws(() => selectVersion([pkg], ["0.1.2"]));
+});

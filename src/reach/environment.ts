@@ -51,7 +51,9 @@ export function prepareProbe(
       next,
       stableDigest,
     );
-    const staged = join(root, "staged");
+    // Ruyi uses argv[0] to distinguish the CLI from its toolchain mux.
+    fs.mkdirSync(join(root, "staged"));
+    const staged = join(root, "staged", "ruyi");
     fs.copyFileSync(next, staged, fs.constants.COPYFILE_EXCL);
     fs.chmodSync(staged, 0o755);
     assert.equal(hash(staged), stableDigest);

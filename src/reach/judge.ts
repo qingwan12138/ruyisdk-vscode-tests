@@ -88,3 +88,24 @@ export function judge(id: subject, a: Record<string, any>) {
   }
   return faults;
 }
+
+import semver from "semver";
+export function selectVersion(rows: any[], before: string[]): string {
+  const candidates = rows
+    .filter((p) => p.name === "wlink" && p.category === "board-util")
+    .flatMap((p) => p.vers)
+    .filter((v) => v.remarks?.includes("latest"));
+  need(candidates.length === 1, "真实索引没有唯一的 wlink 最新版本");
+  const v = candidates[0];
+  need(
+    typeof v.semver === "string" &&
+      semver.valid(v.semver) &&
+      before.includes(v.semver) &&
+      v.download_size_host_bytes > 0 &&
+      !v.remarks.includes("no-binary-for-current-host") &&
+      v.is_installed === false &&
+      v.is_downloaded === false,
+    "真实最新版本与预检、平台或安装前提不符",
+  );
+  return v.semver;
+}

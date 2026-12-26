@@ -17,7 +17,7 @@ import { query } from "../news";
 import { Blocked } from "../results";
 import { sha } from "../planner/input";
 import { program } from "./plan";
-import { executions, judge, need } from "./judge";
+import { executions, judge, need, selectVersion } from "./judge";
 import { hash } from "../target";
 import { stableDigest } from "./environment";
 const now = () => Date.now() / 1000;
@@ -188,7 +188,7 @@ export async function verifyUI(key: string, a: any) {
   const d = browser.driver,
     gate = join(root, "gate"),
     resume = join(root, "resume");
-  const v = String(cfg.expected.versions.at(-1));
+  let v = "";
   const arm = () => fs.writeFileSync(gate, "0", { flag: "wx" });
   const release = () => fs.writeFileSync(resume, "ok", { flag: "wx" });
   const hold = async (ms: number) => {
@@ -229,7 +229,10 @@ export async function verifyUI(key: string, a: any) {
   const handlers: Record<string, () => Promise<void>> = {
     capture: snap,
     selectPackage: async () => {
-      need(/^\d+\.\d+\.\d+$/.test(v), "索引中缺少 wlink");
+      v = selectVersion(
+        query("list", "--name-contains", "wlink"),
+        cfg.expected.versions,
+      );
       a.version = v;
       a.before = cliState(v);
       need(
@@ -394,7 +397,11 @@ export async function verifyUI(key: string, a: any) {
       const bin = join(process.env.HOME!, ".local", "bin");
       fs.mkdirSync(bin, { recursive: true });
       const dest = join(bin, "ruyi");
-      fs.copyFileSync(join(root, "staged"), dest, fs.constants.COPYFILE_EXCL);
+      fs.copyFileSync(
+        join(root, "staged", "ruyi"),
+        dest,
+        fs.constants.COPYFILE_EXCL,
+      );
       fs.chmodSync(dest, 0o755);
       a.newHash = hash(dest);
       assert.equal(a.newHash, stableDigest);
