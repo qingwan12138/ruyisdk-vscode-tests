@@ -54,6 +54,61 @@ function prepareDisabled(root: string) {
     throw new Blocked("未能在独立缓存副本上准备禁用仓库 " + String(e));
   }
 }
+function fingerprint() {
+  const f = join(cfg.profile, "User/settings.json");
+  const b = fs.readFileSync(f, "utf8");
+  const obj = JSON.parse(b);
+  const sum = (s: string) => createHash("sha256").update(s).digest("hex");
+  return {
+    at: Date.now(),
+    bytes: sum(b),
+    keys: Object.fromEntries(
+      Object.keys(obj)
+        .sort()
+        .map((k) => [k, sum(JSON.stringify(obj[k]))]),
+    ),
+  };
+}
+async function awaitProfile(a: any) {
+  a.startup = [fingerprint()];
+  // First activation may finish writing VS Code's own profile while the
+  // explorer and menus are already interactive. Retain both observations.
+  await browser.driver.wait(
+    async () => {
+      const status = await visible(".part.statusbar", 4000);
+      if (!(await status.getText()).includes("Ruyi 0.55.0")) return false;
+      const calls = fs
+        .readFileSync(cfg.calls, "utf8")
+        .split("\n")
+        .slice(0, -1)
+        .map((t) => JSON.parse(t));
+      return calls.some(
+        (c) =>
+          c.binary === cfg.binary &&
+          c.parent?.endsWith("/code") &&
+          c.args.includes("--version") &&
+          c.exit === 0,
+      );
+    },
+    30000,
+    "尚未证实真实 Ruyi 已在状态栏完成初始化",
+  );
+  let last = fingerprint();
+  a.startup.push(last);
+  await browser.driver.wait(
+    () => {
+      const now = fingerprint();
+      if (last.bytes !== now.bytes) {
+        a.startup.push(now);
+        last = now;
+      }
+      return now.at - last.at >= 2300;
+    },
+    12500,
+    "初始配置持续变化，无法记录基准",
+  );
+  a.beforeSettings = fingerprint();
+}
 function config() {
   const sha = (f: string) =>
     fs.existsSync(f)
@@ -251,6 +306,7 @@ export async function menuUI(id: "S007" | "S008", a: any) {
   a.seed = seed();
   need(a.seed, "未准备真实 seed 环境");
   if (id === "S008") prepareDisabled(root);
+  if (id === "S007") await awaitProfile(a);
   a.before = config();
   need(
     a.before.repos.some((r: any) => r.id === "ruyisdk" && r.active === true),
@@ -259,7 +315,7 @@ export async function menuUI(id: "S007" | "S008", a: any) {
   let opened = false;
   const side = async () => {
     if (!opened) {
-      await openSide();
+      await openSide(a);
       opened = true;
     }
   };
@@ -313,6 +369,7 @@ export async function menuUI(id: "S007" | "S008", a: any) {
         },
         verify: async () => {
           finalState(1);
+          a.afterSettings = fingerprint();
           a.faults = paletteFaults(a.palette, cfg.locale, a.baseline);
           if (
             a.seedAfter !== a.seed ||

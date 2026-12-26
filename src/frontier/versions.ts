@@ -111,7 +111,7 @@ export async function versionsUI(a: any) {
   await checkLanguage(a);
   const ops = patch("S051", a);
   need(ops.includes("openByProduct"), "未授权视觉入口");
-  await openSide();
+  await openSide(a);
   a.initial = setting();
   a.path = cfg.ruyi;
   a.raw = execFileSync(cfg.binary, ["--version"], {

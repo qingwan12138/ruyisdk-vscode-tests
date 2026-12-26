@@ -312,6 +312,7 @@ export async function act(
     sha256: Record<string, string> = {};
   const started = Date.now(),
     d = lab.driver;
+  let rowStarted = started;
   const input = {
     manifestSha256: digest(fs.readFileSync(join(output, "capture.json"))),
     canonicalCandidatesSha256: digest(
@@ -409,6 +410,7 @@ export async function act(
         files: [],
       };
       const start = Date.now();
+      rowStarted = start;
       rows.push(row);
       report();
       const frame = await select(lab, id);
@@ -604,6 +606,14 @@ export async function act(
           target.key,
           store,
           id === "v07" ? target : undefined,
+          (step) => {
+            const trail = (row.details.probeTrace ??= []) as Record<
+              string,
+              unknown
+            >[];
+            trail.push(step);
+            report();
+          },
         );
         if (id === "v07")
           row.details.restoration = await restorePresentation(lab, frame);
@@ -670,7 +680,23 @@ export async function act(
     if (!result.passed) process.exitCode = 1;
   } catch (error) {
     const row = rows.find((r) => r.verdict === "started");
-    if (row) row.verdict = "harness-error";
+    if (row) {
+      row.elapsedMs = Date.now() - rowStarted;
+      row.verdict = "harness-error";
+      // Preserve diagnostics without another click. Use the same privacy and
+      // viewport gate as the initial evidence, even while handling a failure.
+      try {
+        const state = await inspect(lab, row.id);
+        if (state.redacted && state.window && state.frame && state.viewport) {
+          row.details.failureFrame = state;
+          row.files.push(
+            save(row.id + ".failure.png", await shot(lab, row.id)),
+          );
+        }
+      } catch {
+        row.details.failureFrameWithheld = true;
+      }
+    }
     report(false, error);
     throw error;
   }

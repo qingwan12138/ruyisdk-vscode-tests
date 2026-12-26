@@ -1,4 +1,5 @@
 import { patch } from "./repair";
+import { localized, classification, localePatch } from "./locale-repair";
 import fs from "node:fs";
 import { join } from "node:path";
 import { By, InputBox, Key } from "vscode-extension-tester";
@@ -258,7 +259,7 @@ async function row(name: string) {
           for (const label of await el.findElements(By.css(".label-name")))
             if (
               (await label.isDisplayed()) &&
-              (await label.getText()).trim() === name
+              (await label.getText()).trim() === localized(name, cfg.locale)
             )
               return el;
         }
@@ -289,9 +290,18 @@ async function select(name: string) {
   );
   return node;
 }
-export async function openSide() {
+export async function openSide(a: any) {
+  if (cfg.locale === "zh-cn")
+    need(localePatch(cfg.frontier.id, a), "未启用二轮语言核实");
   await (await visible(".activitybar [aria-label*='Ruyi' i]", 20000)).click();
-  await row("emulator");
+  const category = await row("emulator");
+  a.categoryLabel = (
+    await (await category.findElement(By.css(".label-name"))).getText()
+  ).trim();
+  need(
+    classification(a.categoryLabel, cfg.locale) === "emulator",
+    "分类键与固定语言资源不一致",
+  );
 }
 export async function chooseSeed(a: any) {
   const node = await select("seed");
@@ -345,6 +355,10 @@ export async function chooseVersion(a: any) {
     },
     selected,
   );
+  a.rawBranch = [...branch];
+  const category = classification(branch[0], cfg.locale);
+  need(category, "可见分类路径与 CLI 目标不符");
+  branch[0] = category;
   a.branch = branch;
   need(
     branch.join("/") === a.pkg &&

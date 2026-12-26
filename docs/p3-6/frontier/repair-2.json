@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "stage": "repair",
+  "provider": "codex-cli",
+  "template": "v1",
+  "promptHash": "eb12103f7c2ac1458e0df319b3580bbaba71cfbab372c4fff58c567ea9bffaa1",
+  "schemaHash": "e124de08467509afcbd7eefcf54612551074b09df93855323ccf329a1779adf4",
+  "inputBytes": 2667,
+  "executable": false,
+  "reviewRequired": true,
+  "testsExecuted": 0,
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "model": null,
+  "usage": {
+    "input_tokens": 9912,
+    "cached_input_tokens": 0,
+    "output_tokens": 275
+  },
+  "started": "2026-12-26T12:54:59.957Z",
+  "finished": "2026-12-26T12:55:12.846Z",
+  "samples": [
+    {
+      "run": "51949872083",
+      "key": "S007-zh",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "prior": "789c2684d3685cf2ff5093213aeaa39043e08b5d631588a5316e54e52a4cc943",
+      "digest": "70bed0f2551405561e1c72be19bf2bbfb9487af5fa6985f82f21bec488b20f29",
+      "round": 2,
+      "raw": "environment",
+      "report": "7cd887d04ffcfc198317ecc5c623c0690b4f53a72ddf48fe92de2ba8686b91f5",
+      "dom": "68ba63e58ae6171efe4b6c660814de868da5190a285e47212484d98c339cc882",
+      "screenshot": "543dc0fee3e9ce09c1eb017f4b1586408e8a3ca3526fb93f0b8b614ad6748424",
+      "expected": "emulator",
+      "actual": "emulator（模拟器） 8 个软件包"
+    },
+    {
+      "run": "51949872083",
+      "key": "S007-base-zh",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "prior": "789c2684d3685cf2ff5093213aeaa39043e08b5d631588a5316e54e52a4cc943",
+      "digest": "70bed0f2551405561e1c72be19bf2bbfb9487af5fa6985f82f21bec488b20f29",
+      "round": 2,
+      "raw": "environment",
+      "report": "66bbaf92f4bf586b297863dc069d14c2701c41234e86560e118b737cd7155658",
+      "dom": "2a2b43a76eb9e6511563a02f39ac48b64cfc21625b3ad4e9c02546c3003913cf",
+      "screenshot": "1f10a0f46573521546087ae4932a508e881d5926575bfe0411b399fb57292e12",
+      "expected": "emulator",
+      "actual": "emulator（模拟器） 8 个软件包"
+    },
+    {
+      "run": "51949872083",
+      "key": "S051-zh",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "prior": "16989e4a6c6b037d91cbb59eb54b18cd0ab3787d940c203ca8069436d5783c94",
+      "digest": "1e4b06fb362b6a4bdd4994c1e86b6303430549d59133f9aaf744725221db136f",
+      "round": 2,
+      "raw": "environment",
+      "report": "4f319d3c54f645ccad41a5701379a2d550c662c87a96e64a2ba679504b42eba9",
+      "dom": "a6593c79bdfb886c97829c4bcfea5257acd9cf23b3da9c9eceeaccadd9ec88f2",
+      "screenshot": "8728f1a4c004c45df0e88ffe10d2c254b863141ecc5a5f7a87da90c0c6868c1c",
+      "expected": "emulator",
+      "actual": "emulator（模拟器） 8 个软件包"
+    }
+  ],
+  "changes": [
+    {
+      "id": "S007",
+      "decision": "repair",
+      "typescript": "export async function S007(ui: Driver): Promise<void> {\n  await ui.localizedCategory();\n  await ui.capture();\n  await ui.verify();\n}",
+      "reason": "中文界面与中文基线均显示“emulator（模拟器） 8 个软件包”，真实分类键与预期一致。脚本直接使用 CLI 分类键匹配中文可见标签导致前置条件失败。采用固定语言资源映射并保留 CLI 反查、取证及原判定。"
+    },
+    {
+      "id": "S051",
+      "decision": "repair",
+      "typescript": "export async function S051(ui: Driver): Promise<void> {\n  await ui.localizedCategory();\n  await ui.capture();\n  await ui.verify();\n}",
+      "reason": "中文 DOM 中的“emulator（模拟器） 8 个软件包”包含预期分类键及本地化说明，前置条件因脚本未适配中文可见标签而失败。采用等价精确标签映射并保留 CLI 反查、取证及原判定，英文配置摘要变化仍另行调查。"
+    }
+  ]
+}

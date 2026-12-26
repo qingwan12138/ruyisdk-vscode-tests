@@ -185,7 +185,7 @@ jobs:
           TICKET: ${{ inputs.ticket }}
         run: |
           [[ "$GITHUB_REF" == refs/heads/codex/* && "$TICKET" =~ ^[0-9a-f]{16}-$GITHUB_SHA$ ]]
-          [[ "$LANE:$TEST" =~ ^(lab:S018|lab:S023|vision:capture|vision:act)$ ]]
+          [[ "$LANE:$TEST" =~ ^(lab:S018|lab:S023|vision:capture|vision:act|vision:recheck)$ ]]
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -298,6 +298,12 @@ jobs:
           BACKEND: real
           MODE: ui
         run: node dist/prefetch.js
+      - name: Install Chinese fonts before taking UI evidence
+        if: endsWith(matrix.name, '-zh')
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fc-match -f '%{family}' ':lang=zh-cn' | grep -i 'Noto'
       - name: Prepare S074 compiler observation
         if: matrix.name == 'S074'
         run: |

@@ -1,0 +1,566 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "issue-270",
+      "kind": "历史问题",
+      "level": "真实界面与模拟 CLI",
+      "risk": "medium",
+      "summary": "旧版在 curl 固定流中显示 1.9 MiB，未达到 1.99 MiB 的总量要求。",
+      "scope": "0.1.8 的 curl 与 9c1d909 的 JSON 测试使用不同协议。历史对照只复核旧表现，不能用于证明真实安装进度正常。",
+      "verify": "保存安装参数，用对应固定流分别核对悬浮提示和两次下载总量。真实下载另测 SDK-DOWNLOAD。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/270",
+      "relation": "direct",
+      "issues": [270],
+      "modules": ["sdk", "packages"],
+      "scenarios": ["S028", "S030"],
+      "cases": ["SDK-07", "SDK-07-CURL"],
+      "paths": [
+        "src/common/curl.helper.ts",
+        "src/common/helpers.ts",
+        "src/packages/install.command.ts"
+      ],
+      "archive": "docs/sdk-refresh-progress.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50001715993",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50001799971",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50001776629"
+      ]
+    },
+    {
+      "id": "issue-271",
+      "kind": "历史问题",
+      "level": "真实界面与新旧版对照",
+      "risk": "high",
+      "summary": "0.1.8 搜索 qemu 时错误提示无匹配。",
+      "scope": "Ruyi 0.55.0 下旧版九环境 PKG-271 失败，0.1.9-beta.1 基础组通过。当前版本须另验。",
+      "verify": "先用 CLI 确认索引中存在 qemu，再输入搜索词，同时检查命中项、全局提示和清除后的分类。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/271",
+      "relation": "direct",
+      "issues": [271],
+      "modules": ["packages"],
+      "scenarios": ["S042"],
+      "cases": ["PKG-271"],
+      "paths": [
+        "src/packages/package-tree.provider.ts",
+        "src/packages/package.service.ts",
+        "src/packages/search.command.ts"
+      ],
+      "archive": "docs/p3-1-final.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51621322003",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51621330829"
+      ]
+    },
+    {
+      "id": "issue-272",
+      "kind": "历史问题",
+      "level": "真实界面与新旧版对照",
+      "risk": "medium",
+      "summary": "旧插件未列出 board-util，wlink 也无法搜到。",
+      "scope": "使用支持该分类的 Ruyi 0.55.0。0.1.8 的安装链路缺分类，0.1.9-beta.1 同提交基础组通过。其他新增分类须独立核查。",
+      "verify": "核对 CLI 的 board-util/wlink 及真实版本，分别检查分类、搜索和展开。索引中无目标时保留前置条件。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/272",
+      "relation": "direct",
+      "issues": [272],
+      "modules": ["packages"],
+      "scenarios": ["S045"],
+      "cases": ["PKG-272", "PKG-04"],
+      "paths": [
+        "src/packages/package-tree.provider.ts",
+        "src/ruyi/index.ts",
+        "src/packages/search.command.ts"
+      ],
+      "archive": "docs/p3-1-final.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51621322003",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51621330829"
+      ]
+    },
+    {
+      "id": "issue-304",
+      "kind": "修复对照",
+      "level": "真实界面与修复提交对照",
+      "risk": "high",
+      "summary": "配合 Ruyi 0.55.0 下载时 CLI 有进度，侧栏通知缺少实时进度。",
+      "scope": "0.1.9-beta.1 未包含修复 e4ead03。修复提交只在 Ubuntu 24.04 x64 验证，不能把旧标签重现记作修后复发。",
+      "verify": "先核对目标是否包含修复，再固定 VSIX 和 CLI，检查同一下载的原始字节、可见中间进度、总量及最终状态。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/304",
+      "relation": "direct",
+      "issues": [304],
+      "modules": ["packages", "sdk"],
+      "scenarios": ["S026", "S030"],
+      "cases": ["SDK-DOWNLOAD"],
+      "paths": [
+        "src/common/curl.helper.ts",
+        "src/common/helpers.ts",
+        "src/packages/install.command.ts",
+        "src/ruyi/index.ts",
+        "src/ruyi/types.ts"
+      ],
+      "archive": "docs/p3-1-final.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51621823942",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51624395080"
+      ]
+    },
+    {
+      "id": "issue-231",
+      "kind": "已知限制",
+      "level": "Windows 历史升级对照",
+      "risk": "medium",
+      "summary": "Windows 扩展升级后，通知或侧栏按钮触发的重启可能显示中英文混排。",
+      "scope": "真实 VS Code 与固定 CLI。仅对 0.1.5 升至 0.1.6-beta.1 有历史证据，命令行正常，按钮重启后混排，完整重启后恢复。不能抵扣当前版本的检查。",
+      "verify": "在隔离配置对照命令行、升级通知和侧栏三种重启路径，保存完整重启前后的语言和界面。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/231",
+      "relation": "direct",
+      "issues": [231],
+      "modules": ["sdk"],
+      "scenarios": [],
+      "cases": ["SDK-13"],
+      "paths": ["l10n/bundle.l10n.json", "l10n/bundle.l10n.zh-cn.json"],
+      "archive": "docs/archive/P1-acceptance.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496"
+      ]
+    },
+    {
+      "id": "issue-307",
+      "kind": "历史问题",
+      "level": "真实界面与双 CLI 对照",
+      "risk": "high",
+      "summary": "缺少 Bash 时，激活和构建的 Shell 兼容性需要分别验证。",
+      "scope": "0.1.9-beta.1 搭配 0.55.0 和 0.56.0-beta.20261217 均复现。仅在隔离环境改变 Bash 可用性。",
+      "verify": "用 Bash 和 sh 分别加载原始激活脚本，记录解释器、退出码、错误行和实际目标架构。不要把激活失败归为路径空格问题。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/307",
+      "relation": "direct",
+      "issues": [307],
+      "modules": ["build", "venv"],
+      "scenarios": ["S022", "S023", "S025"],
+      "cases": ["BUILD-307"],
+      "paths": ["src/build/build.service.ts", "src/venv/venv.service.ts"],
+      "archive": "docs/beta1-issues.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51799733825",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51799739474"
+      ]
+    },
+    {
+      "id": "issue-308",
+      "kind": "历史问题",
+      "level": "真实界面与双 CLI 对照",
+      "risk": "medium",
+      "summary": "依赖侧栏上下文的激活与停用命令出现在命令面板。",
+      "scope": "0.1.9-beta.1 两种真实 CLI 均复现。命令面板可见性和对象菜单可用性是两个判定。",
+      "verify": "先搜索已知首页命令确认面板可用，再分别搜索激活和停用命令，同时核对合法对象菜单入口。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/308",
+      "relation": "direct",
+      "issues": [308],
+      "modules": ["venv", "sdk"],
+      "scenarios": ["S007", "S008"],
+      "cases": ["SDK-308"],
+      "paths": ["package.json", "src/venv/clean.command.ts"],
+      "archive": "docs/beta1-issues.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51799261900",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51799510954"
+      ]
+    },
+    {
+      "id": "issue-309",
+      "kind": "历史问题",
+      "level": "真实界面与双 CLI 对照",
+      "risk": "high",
+      "summary": "创建虚拟环境时，同一目标元组的两种工具链未在选择阶段被拦截。",
+      "scope": "仅对已安装且 CLI 确认冲突的两种工具链成立。S067 的同名多版本互斥是相邻检查。",
+      "verify": "先用真实 CLI 复核主机可用性及目标冲突，再在向导选择并检查拦截时机。缺少第二种工具链时记录前置不足。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/309",
+      "relation": "direct",
+      "issues": [309],
+      "modules": ["venv"],
+      "scenarios": ["S067"],
+      "cases": ["VENV-309"],
+      "paths": ["src/venv/create.command.ts", "src/venv/venv.helper.ts"],
+      "archive": "docs/beta1-issues.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51799607710",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51799602083"
+      ]
+    },
+    {
+      "id": "issue-310",
+      "kind": "历史问题",
+      "level": "真实界面与双 CLI 对照",
+      "risk": "medium",
+      "summary": "只使用本地路径时，添加仓库向导未成功注册仓库。",
+      "scope": "0.1.9-beta.1 两种真实 CLI 下均复现。以真实索引副本和临时配置为限。",
+      "verify": "先用 CLI 在隔离配置中验证本地路径可注册和移除，再在向导留空 URL，核对真实仓库清单。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/310",
+      "relation": "direct",
+      "issues": [310],
+      "modules": ["packages", "sdk"],
+      "scenarios": [],
+      "cases": ["PKG-310"],
+      "paths": [
+        "src/repo/add.command.ts",
+        "src/repo/repo.helper.ts",
+        "src/ruyi/index.ts"
+      ],
+      "archive": "docs/beta1-issues.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51798842501",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51799515758"
+      ]
+    },
+    {
+      "id": "issue-311",
+      "kind": "历史问题",
+      "level": "真实界面与双 CLI 对照",
+      "risk": "high",
+      "summary": "开发板文档正文的右键菜单缺少 Copy。",
+      "scope": "实测对象是开发板文档 Webview，首页与新闻正文需分开验证。",
+      "verify": "在真实内嵌页内选择不同文本，右击并用可见 Copy 操作，核对粘贴结果和原选区。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/311",
+      "relation": "direct",
+      "issues": [311],
+      "modules": ["sdk", "webview"],
+      "scenarios": ["S009", "S017"],
+      "cases": ["SDK-311"],
+      "paths": ["src/board-docs/board-docs-webview.provider.ts"],
+      "archive": "docs/beta1-issues.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51798849342",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51799520564"
+      ]
+    },
+    {
+      "id": "issue-312",
+      "kind": "历史问题",
+      "level": "真实界面与进程取证",
+      "risk": "high",
+      "summary": "真实下载中点击 Cancel 后，插件把主动取消提示为安装失败。",
+      "scope": "VS Code 1.134.0、0.1.9-beta.1、Ruyi 0.56.0-beta.20261217。只触发一次安装，结束后未安装。S035 测试更早的取消时机。",
+      "verify": "确认同一下载的字节增长后再取消，检查通知及详情、进度消失、版本行与 CLI 未安装状态。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/312",
+      "relation": "direct",
+      "issues": [312],
+      "modules": ["packages"],
+      "scenarios": ["S034", "S036"],
+      "cases": ["PKG-312"],
+      "paths": [
+        "src/packages/install.command.ts",
+        "src/ruyi/index.ts",
+        "src/common/notification.helper.ts"
+      ],
+      "archive": "docs/p3-6/original.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51939670702"
+      ]
+    },
+    {
+      "id": "issue-313",
+      "kind": "历史问题",
+      "level": "真实界面与进程取证",
+      "risk": "high",
+      "summary": "安装期间右下角有进度，同一版本行仍提供可用的安装按钮。",
+      "scope": "VS Code 1.134.0、0.1.9-beta.1、Ruyi 0.56.0-beta.20261217。原问题只安装一次，不能由此推断已启动重复进程。",
+      "verify": "保留安装前、中、后三个状态，查验忙碌标志和按钮可用性，最后比对通知、CLI 和版本行。重复提交另查 S038。",
+      "reference": "https://github.com/ruyisdk/ruyisdk-vscode-extension/issues/313",
+      "relation": "direct",
+      "issues": [313],
+      "modules": ["packages"],
+      "scenarios": ["S038"],
+      "cases": ["PKG-313"],
+      "paths": [
+        "src/packages/install.command.ts",
+        "src/packages/package-tree.provider.ts"
+      ],
+      "archive": "docs/p3-6/original.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51939536864"
+      ]
+    },
+    {
+      "id": "S035",
+      "kind": "限定时序",
+      "level": "真实界面与进程取证",
+      "risk": "high",
+      "summary": "版本探测结束前取消后，仍观察到一次真实安装进程启动。",
+      "scope": "仅对 0.1.9-beta.1 的延迟响应时序成立。包未安装且重试成功。#312 关注取消反馈，两者分开。",
+      "verify": "分隔取消、释放版本响应和重试三个时点，核对官方二进制启动、安装状态和同版本重试。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899319989",
+      "relation": "related",
+      "issues": [312],
+      "modules": ["packages"],
+      "scenarios": ["S035"],
+      "cases": [],
+      "paths": [
+        "src/common/helpers.ts",
+        "src/packages/install.command.ts",
+        "src/ruyi/index.ts"
+      ],
+      "archive": "docs/p3-6/reach/verified.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899319989"
+      ]
+    },
+    {
+      "id": "S038",
+      "kind": "已确认回归",
+      "level": "真实界面与新旧版对照",
+      "risk": "high",
+      "summary": "同一版本再次确认安装会出现两个重叠的 Ruyi 进程。",
+      "scope": "同提交对照中 0.1.8 仅启动一个进程，0.1.9-beta.1 启动两个。#313 的单次安装观测单列，未认定缓存必然损坏。",
+      "verify": "固定包、索引和 CLI，用全新配置比较两版。只在按钮真实可用时再次确认，取证进程时间线、退出码、刷新后树和 CLI。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51904586077",
+      "relation": "related",
+      "issues": [313],
+      "modules": ["packages"],
+      "scenarios": ["S038"],
+      "cases": [],
+      "paths": [
+        "src/packages/install.command.ts",
+        "src/packages/package-tree.provider.ts"
+      ],
+      "archive": "docs/p3-6/probes.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51904586077",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51904595562"
+      ]
+    },
+    {
+      "id": "S061",
+      "kind": "限定时序",
+      "level": "真实界面与独立复验",
+      "risk": "high",
+      "summary": "较早的普通检查迟到时，已满足的升级建议重新出现。",
+      "scope": "仅改变隔离 HOME 中可见的安装集合，保留真实远程响应。没有证据推广到主动升级或远端版本乱序。",
+      "verify": "核对实际稳定版，交错两次普通检查，捕获新扫描、迟到的旧扫描和再次扫描后的建议与安装清单。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899319989",
+      "relation": "none",
+      "issues": [],
+      "modules": ["sdk"],
+      "scenarios": ["S061"],
+      "cases": [],
+      "paths": ["src/setup/manage.service.ts", "src/setup/setup.command.ts"],
+      "archive": "docs/p3-6/reach/verified.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899319989",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899481350"
+      ]
+    },
+    {
+      "id": "S070",
+      "kind": "误报纠正",
+      "level": "真实界面与模拟 CLI",
+      "risk": "high",
+      "summary": "插件命令未单独通知，但 VS Code 弹窗已向用户显示工具链查询的具体原因。",
+      "scope": "0.1.9-beta.1 的向导使用受控 Ruyi。只排除用户完全没有提示的说法，底层异常检查的失败仍保留。",
+      "verify": "同时采集 VS Code 与插件通知，核对具体原因、未误报空列表及下一次恢复。宿主判定与真实界面分列。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51892537645",
+      "relation": "none",
+      "issues": [],
+      "modules": ["venv"],
+      "scenarios": ["S070"],
+      "cases": ["P3-S070"],
+      "paths": [
+        "src/venv/create.command.ts",
+        "src/venv/venv.helper.ts",
+        "src/common/notification.helper.ts"
+      ],
+      "archive": "docs/p3-final.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51892537645",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51892706507"
+      ]
+    },
+    {
+      "id": "S042",
+      "kind": "生成场景",
+      "level": "真实界面与索引对照",
+      "risk": "high",
+      "summary": "自主生成的 13 条搜索断言满足，但独立对照发现 CLI 有 editor，插件缺少该分类。",
+      "scope": "0.1.9-beta.1 加 Ruyi 0.55.0。索引加入 editor 前后结论不同。#272 涉及 board-util，未认定原问题复发。",
+      "verify": "冻结生成断言，并用同一真实索引核对搜索前后完整分类。对比引入 editor 的索引和父提交，保留生成与独立两层结果。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51882538512",
+      "relation": "related",
+      "issues": [272],
+      "modules": ["packages"],
+      "scenarios": ["S042"],
+      "cases": [],
+      "paths": [
+        "src/packages/package-tree.provider.ts",
+        "src/packages/package.service.ts",
+        "src/packages/search.command.ts"
+      ],
+      "archive": "docs/p3-6/author/README.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51882538512",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51882718103",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51882911740",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51883066790"
+      ]
+    },
+    {
+      "id": "S042-repair",
+      "kind": "脚本演练",
+      "level": "隔离故障与修复复测",
+      "risk": "medium",
+      "summary": "输入框定位器故障的演练验证了修复路径，未修改业务断言。",
+      "scope": "仅在已通过的旧索引 9ed3ff5 注入错误角色选择器。修复后通过仅代表演练恢复，不能抵消当前索引的分类缺失。",
+      "verify": "重放定位器失效，保留原图与实测角色，限制修复范围。比较输入、真实后端、索引、业务断言及摘要。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51883251714",
+      "relation": "none",
+      "issues": [],
+      "modules": ["packages", "host"],
+      "scenarios": ["S042"],
+      "cases": [],
+      "paths": ["src/author/", "src/generated/"],
+      "archive": "docs/p3-6/author/README.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51883251714",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51883431070"
+      ]
+    },
+    {
+      "id": "S043",
+      "kind": "待核实",
+      "level": "真实界面与模拟 CLI",
+      "risk": "high",
+      "summary": "模拟列表读取失败时，真实侧栏显示正常无匹配的文案。",
+      "scope": "两次均复现于受控故障。真实 Ruyi 的可达性与频率尚无证据。",
+      "verify": "对照正常无匹配、列表失败和恢复。分别保存故障当时与恢复后的界面和日志，再独立验证真实 CLI 条件。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51894524159",
+      "relation": "none",
+      "issues": [],
+      "modules": ["packages"],
+      "scenarios": ["S043"],
+      "cases": ["P3-S043"],
+      "paths": [
+        "src/packages/package-tree.provider.ts",
+        "src/packages/package.service.ts",
+        "src/packages/refresh.command.ts"
+      ],
+      "archive": "docs/p3-6/index-refresh.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51894524159",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51894755747"
+      ]
+    },
+    {
+      "id": "SDK-03",
+      "kind": "误报纠正",
+      "level": "真实界面与新旧版对照",
+      "risk": "medium",
+      "summary": "用 board-util 判断仓库刷新会把旧版已有的分类缺失误判为刷新失败。",
+      "scope": "0.1.8 重启用后恢复原有 5 类，9c1d909 恢复 6 类。分类完整性继续由 PKG-272 独立执行。",
+      "verify": "先保存完整包清单及初始分类，禁用后核对两侧清空，重新启用时核对两侧恢复，全程不手动刷新。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50002046276",
+      "relation": "related",
+      "issues": [272],
+      "modules": ["sdk", "packages"],
+      "scenarios": [],
+      "cases": ["SDK-03"],
+      "paths": [
+        "src/repo/disable.command.ts",
+        "src/repo/enable.command.ts",
+        "src/packages/package-tree.provider.ts"
+      ],
+      "archive": "docs/sdk-refresh-progress.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50002046276",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/50001770126"
+      ]
+    },
+    {
+      "id": "releases-quota",
+      "kind": "环境异常",
+      "level": "原始阻塞与独立调度演练",
+      "risk": "medium",
+      "summary": "GitHub 发行元数据限流会阻塞在线检查，换机演练与自然阻塞应分列。",
+      "scope": "历史记录用于识别限流。独立换机演练提高了额度门槛，没有人为耗尽服务额度。",
+      "verify": "先保存请求状态和剩余额度，确认阻塞仅因限流再限次重试。保留原件，不能用镜像或模拟响应替换插件的联网断言。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496",
+      "relation": "none",
+      "issues": [],
+      "modules": ["sdk"],
+      "scenarios": [],
+      "cases": ["SDK-CHANNELS", "SDK-BOUNDARY"],
+      "paths": [
+        "src/setup/manage.command.ts",
+        "src/setup/manage.service.ts",
+        "src/setup/setup.command.ts",
+        "src/setup/setup.helper.ts"
+      ],
+      "archive": "docs/archive/stability.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49827351496",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49834651902",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/49840861001"
+      ]
+    },
+    {
+      "id": "macos-path",
+      "kind": "平台差异",
+      "level": "路径实验与平台复测",
+      "risk": "high",
+      "summary": "macOS ARM64 的临时路径别名使框架受限子进程无法加载候选。",
+      "scope": "首批 52 项未执行。路径规范化后两组均获得业务判定，仍有 6 项断言失败。",
+      "verify": "比较别名与真实路径，确认加载器及只读权限传入同一规范路径，父目录和相邻文件仍不可读，再检查平台业务任务。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51888510757",
+      "relation": "none",
+      "issues": [],
+      "modules": ["host"],
+      "scenarios": [],
+      "cases": [],
+      "paths": ["src/author/sandbox.ts"],
+      "archive": "docs/p3-6/macos.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51888510757",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51893540171",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51893699385",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51893714445"
+      ]
+    },
+    {
+      "id": "SDK-08",
+      "kind": "复发待核",
+      "level": "真实界面与跨平台观察",
+      "risk": "medium",
+      "summary": "openEuler 引导页从通过变为失败，Debian 12 和 Fedora 44 也观察到默认引导页。",
+      "scope": "51816092041 记录了状态变化。原因可能涉及页面选择，现有证据不足以认定插件缺陷复发。",
+      "verify": "从全新配置启动，核对活动标签页、当前引导标题和 Install Ruyi 步骤。逐平台比较，禁止用空白页代替预期页面。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51816092041",
+      "relation": "none",
+      "issues": [],
+      "modules": ["sdk"],
+      "scenarios": [],
+      "cases": ["SDK-08"],
+      "paths": ["src/home/home-webview.provider.ts", "package.json"],
+      "archive": "docs/p3-1-11.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51816092041"
+      ]
+    },
+    {
+      "id": "NEWS-06",
+      "kind": "环境异常",
+      "level": "平台未执行记录",
+      "risk": "medium",
+      "summary": "ARM64 正式组的 systemd 隔离任务超时，未获得新闻业务判定。",
+      "scope": "51816092041 的超时与功能失败分开。不能沿用前一批通过结果。",
+      "verify": "核对隔离任务的进程、退出状态和时限，再在同架构执行同一离线断言并保留两轮记录。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51816092041",
+      "relation": "none",
+      "issues": [],
+      "modules": ["news"],
+      "scenarios": [],
+      "cases": ["NEWS-06"],
+      "paths": ["src/news/news.helper.ts", "src/news/news.service.ts"],
+      "archive": "docs/p3-1-11.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51816092041"
+      ]
+    }
+  ]
+}

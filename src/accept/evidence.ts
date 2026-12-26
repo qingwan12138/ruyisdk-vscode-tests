@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { repository } from "../author/evidence";
 import { hash } from "../target";
+import { variants, followups } from "../frontier/catalog";
 import { readJson, sha } from "../planner/input";
 import { save } from "../planner/run";
 import { gapsPlan, gapModules, edgePlan, edgeModules } from "../source/gaps";
@@ -101,6 +102,11 @@ export async function fetchRun(
       repository,
       conclusion: m.conclusion,
       at: m.updated_at,
+      ...(workflow === "p3-replay" &&
+      typeof m.display_title === "string" &&
+      /^P3 verify (?:vision|lab|frontier) /.test(m.display_title)
+        ? { title: m.display_title }
+        : {}),
     });
   }
   const ctx = read(run, "context.json");
@@ -113,6 +119,17 @@ export async function fetchRun(
   const fetch = async (name: string) => {
     assert.ok(
       artifacts.has(name) ||
+        (workflow === "p3-replay" &&
+          ([
+            "p3-lab-S018",
+            "p3-lab-S023",
+            "p3-vision-act",
+            "p3-vision-capture",
+            "p3-front-controls",
+          ].includes(name) ||
+            [...variants, ...followups].some(
+              (key) => name === "p3-front-" + key,
+            ))) ||
         (workflow === "p3-replay" &&
           /^p3-verify-(?:S035|S038|S061|I312|I313)$/.test(name)) ||
         /^p3-raw-[a-z]+-[a-f0-9]{16}$/.test(name) ||

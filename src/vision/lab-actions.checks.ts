@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { probeOffset } from "./lab-actions";
+import { probeOffset, singleProbe } from "./lab-actions";
 import { evaluate, assess, visualMetrics } from "./lab-results";
 import {
   actionPlan,
@@ -181,4 +181,39 @@ test("graphic probe must remain in a high-confidence inner hit zone and have no 
       .reason,
     "not-read-only",
   );
+});
+test("v09 51950037033 uses exactly one native click at the verified centre and never retries", async () => {
+  const box: Box = [63, 546, 294, 100];
+  const point = probeOffset(box, [63, 547, 294, 100]);
+  assert.deepEqual(point, { x: 0, y: 0 });
+  let center = 0,
+    relative = 0;
+  const native = async () => {
+      center++;
+    },
+    offset = async () => {
+      relative++;
+    };
+  assert.equal(await singleProbe(point, native, offset), "element-center");
+  assert.deepEqual([center, relative], [1, 0]);
+  await assert.rejects(
+    () =>
+      singleProbe(
+        point,
+        async () => {
+          center++;
+          throw Error("intercepted");
+        },
+        offset,
+      ),
+    /intercepted/,
+  );
+  assert.deepEqual([center, relative], [2, 0]);
+  assert.equal(
+    await singleProbe(probeOffset(box, [71, 547, 294, 100]), native, offset),
+    "pointer-offset",
+  );
+  assert.deepEqual([center, relative], [2, 1]);
+  await assert.rejects(() => singleProbe({ x: NaN, y: 0 }, native, offset));
+  assert.deepEqual([center, relative], [2, 1]);
 });

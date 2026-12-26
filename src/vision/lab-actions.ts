@@ -185,6 +185,22 @@ export function probeOffset(box: Box, mark: Box) {
     y: Math.round((dy * surfaceHeight) / 1000),
   };
 }
+// When the visual centre and the trusted point coincide, ask WebDriver for
+// its native element-centre click. This avoids an extra pointer-origin
+// translation through two iframes. Choose once; never retry a failed action.
+export async function singleProbe(
+  offset: ReturnType<typeof probeOffset>,
+  center: () => Promise<void>,
+  relative: () => Promise<void>,
+) {
+  assert.ok(Number.isInteger(offset.x) && Number.isInteger(offset.y));
+  if (offset.x === 0 && offset.y === 0) {
+    await center();
+    return "element-center";
+  }
+  await relative();
+  return "pointer-offset";
+}
 async function witness(lab: Lab, id: string, key: string, priorCount: number) {
   const opened = key === "close" ? "" : key;
   await lab.driver.wait(
@@ -252,6 +268,7 @@ export async function readAndUndo(
   key: string,
   store: Store,
   earlier?: Control,
+  trace?: (step: Record<string, unknown>) => void,
 ) {
   const d = lab.driver;
   const live = capable(await inspect(lab, c.id));
@@ -277,6 +294,7 @@ export async function readAndUndo(
   const start = events(lab.root).length;
   let offset: ReturnType<typeof probeOffset> | undefined;
   let topPoint: number[] | undefined;
+  let method: Awaited<ReturnType<typeof singleProbe>> | undefined;
   if (target.role === "surface") {
     assert.equal(c.id, "v09");
     assert.equal((await selected.getTagName()).toLowerCase(), "canvas");
@@ -298,11 +316,27 @@ export async function readAndUndo(
       },
       "surface changed after frame checks",
     );
-    await d
-      .actions()
-      .move({ origin: selected, ...offset })
-      .click()
-      .perform();
+    const shift = offset;
+    trace?.({
+      stage: "before",
+      offset,
+      topPoint,
+      box: target.box,
+      mark: c.box,
+      verifiedLayers: 3,
+      at: Date.now(),
+    });
+    method = await singleProbe(
+      shift,
+      () => selected.click(),
+      () =>
+        d
+          .actions()
+          .move({ origin: selected, ...shift })
+          .click()
+          .perform(),
+    );
+    trace?.({ stage: "sent", method, at: Date.now() });
   } else {
     assert.equal((await selected.getTagName()).toLowerCase(), "button");
     assert.equal(await selected.getText(), c.label);
@@ -327,6 +361,7 @@ export async function readAndUndo(
     decision,
     offset,
     topPoint,
+    method,
     opened,
     reverted,
     proof: "visible readout + active extension-host receipt file",
