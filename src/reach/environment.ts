@@ -30,7 +30,7 @@ export function prepareProbe(
   if (unpaused)
     assert.ok(
       id === "S038" &&
-        report.version === "0.1.9-beta.1" &&
+        ["0.1.9-beta.1", "0.1.8"].includes(report.version) &&
         process.env.VERIFY_SHARED === "1",
     );
   const spec = { id, binary: ctx.binary, out: report.out, unpaused };
