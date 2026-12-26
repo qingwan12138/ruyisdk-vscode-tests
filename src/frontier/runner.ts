@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { save } from "../planner/run";
-import { details, selection } from "./catalog";
+import { details, selection, cliVersion } from "./catalog";
 import { category } from "../results";
 import { hash } from "../target";
 import { blobs, revisions } from "../source/reference";
@@ -84,7 +84,7 @@ async function main() {
         "--backend",
         "real",
         "--ruyi-version",
-        "0.55.0",
+        cliVersion(name),
       ],
       {
         env: { ...process.env, P3_FRONTIER: d.key },

@@ -1,16 +1,21 @@
 import { cfg, openPackages, stable } from "../pages";
 import { Blocked } from "../results";
-import { details } from "./catalog";
+import { details, cliVersion } from "./catalog";
 import assert from "node:assert/strict";
 export async function frontUI(id: string, a: any) {
   const t = details(cfg.frontier.key);
   assert.deepEqual(t, cfg.frontier);
   assert.deepEqual(
     [id, cfg.version, cfg.ruyiVersion, cfg.locale, process.platform],
-    [t.id, t.version, "0.55.0", t.locale, t.platform],
+    [t.id, t.version, cliVersion(t.key), t.locale, t.platform],
   );
   if (cfg.setupError) throw new Blocked("前置安装失败 " + cfg.setupError);
   a.origin = { digest: t.digest, key: t.key };
+  if (id === "X001") {
+    await openPackages();
+    await stable((s) => s.rows.length > 0);
+    return (await import("./repository.js")).repositoryUI(a);
+  }
   if (id === "S001") return (await import("./minimum.js")).upgradeMinimum(a);
   if (id === "S007" || id === "S008")
     return (await import("./menu.js")).menuUI(id, a);

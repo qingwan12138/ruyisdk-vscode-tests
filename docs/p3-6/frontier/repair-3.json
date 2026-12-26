@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "stage": "repair",
+  "provider": "codex-cli",
+  "template": "v1",
+  "promptHash": "6619e7758b98a8f77c99204c6a6248de8847d39f7a9a6cc9d9b028dd81e42517",
+  "schemaHash": "9b576394eeb233fd530f2b1ba3b1fd78e7185bdb5539af0a909f970f9bcea6b8",
+  "inputBytes": 1694,
+  "executable": false,
+  "reviewRequired": true,
+  "testsExecuted": 0,
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "model": null,
+  "usage": {
+    "input_tokens": 9428,
+    "cached_input_tokens": 0,
+    "output_tokens": 129
+  },
+  "started": "2026-12-26T13:05:05.944Z",
+  "finished": "2026-12-26T13:05:28.303Z",
+  "sample": {
+    "runs": [
+      "51948421480",
+      "51949872083",
+      "51951063711"
+    ],
+    "previous": "66a7fae4af8cd5183ede5824f6c197e72eef11ad3fc04d4d02c94f487bcb0a7b",
+    "contract": "1e4b06fb362b6a4bdd4994c1e86b6303430549d59133f9aaf744725221db136f",
+    "round": 3,
+    "observed": {
+      "label": "ruyi (0.55.0)",
+      "details": [
+        "版本：0.55.0"
+      ],
+      "restart": true,
+      "picker": true,
+      "orphan": true,
+      "observed": [
+        "autoDetect"
+      ],
+      "language": "zh-cn"
+    },
+    "commit": "522454dfe7f57bcd9128d5167e25c4bb5f8978b9",
+    "report": "fdbc58796a801d4b423a12b6f47ab8b70b12d86d3dffc1c37e570d1a1ff44e0d",
+    "log": "99c6661bf9caa6beb68895007b264d9a68c4605d3e91d83f88b17c4245b182d4",
+    "screenshot": "9adf7345de8deaefdc5db718157454159a71a0d2c23188059d50d2fa756b9ff6"
+  },
+  "change": {
+    "id": "S051",
+    "decision": "repair",
+    "typescript": "export async function S051(ui: Driver): Promise<void> {\n  await ui.currentSession();\n  await ui.capture();\n  await ui.verify();\n}",
+    "reason": "语言切换触发实际重启，原 driver 已失效且日志定位到 quit。实时会话中自动探测项可见，证据足以判定为脚本捕获旧会话的问题。仅需在语言初始化后重新获取会话，保留原截图和断言。"
+  }
+}

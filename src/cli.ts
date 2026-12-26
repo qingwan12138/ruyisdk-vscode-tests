@@ -862,7 +862,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
           "node_modules/mocha/bin/mocha.js",
           "--fail-zero",
           "--timeout",
-          includes("NEWS-02") || includes("SDK-05") ? "210000" : "120000",
+          includes("NEWS-02") || includes("SDK-05") || frontier?.id === "X001" ? "210000" : "120000",
           "dist/ui.test.js",
         ]
       : ["node_modules/@vscode/test-cli/out/bin.mjs", "--fail-zero"];
@@ -870,8 +870,8 @@ echo "$1" >> "$TEST_RESOURCES/opened"
       reach?.key === "S035"
         ? (await import("./reach/environment.js")).auditedLaunch(ctx, out)
         : [process.execPath];
-    const restrictBash = includes("BUILD-307") || frontier?.key === "S023-sh";
-    const offlineNews = frontier?.id === "S019" || frontier?.id === "S020";
+    const restrictBash = includes("BUILD-307") || (frontier?.id === "S023" && frontier.shell === "sh");
+    const offlineNews = frontier?.id === "S019" || frontier?.id === "S020" || frontier?.id === "X001";
     if (offlineNews && process.platform === "darwin") {
       launcher = [
         "/usr/bin/sandbox-exec",

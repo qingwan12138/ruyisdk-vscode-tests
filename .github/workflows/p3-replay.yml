@@ -174,7 +174,7 @@ jobs:
   lab:
     if: inputs.scope == 'verify' && (inputs.refs == 'lab' || inputs.refs == 'vision')
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
+    timeout-minutes: ${{ inputs.refs == 'lab' && inputs.spec == 'X002' && 25 || 16 }}
     permissions:
       contents: read
     env:
@@ -185,7 +185,7 @@ jobs:
           TICKET: ${{ inputs.ticket }}
         run: |
           [[ "$GITHUB_REF" == refs/heads/codex/* && "$TICKET" =~ ^[0-9a-f]{16}-$GITHUB_SHA$ ]]
-          [[ "$LANE:$TEST" =~ ^(lab:S018|lab:S023|vision:capture|vision:act|vision:recheck)$ ]]
+          [[ "$LANE:$TEST" =~ ^(lab:S018|lab:S023|lab:X002|vision:capture|vision:act|vision:recheck)$ ]]
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -197,7 +197,16 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends fonts-noto-cjk xdotool
+          if [[ "$LANE:$TEST" == lab:X002 ]]; then
+            sudo apt-get install -y --no-install-recommends strace util-linux tar zstd
+          else
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk xdotool
+          fi
+      - if: inputs.refs == 'lab' && inputs.spec == 'X002'
+        name: Exercise real CLI recovery inside private per-case directories
+        run: |
+          command -v prlimit strace tar zstd
+          node dist/frontier/storage.js
       - if: inputs.refs == 'lab' && inputs.spec == 'S023'
         name: Cross-check the official activation script without the extension
         run: node dist/frontier/shell-cli.js
@@ -294,7 +303,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ contains(matrix.name, '-base-') && '0.1.8' || '0.1.9-beta.1' }}
-          RUYI: '0.55.0'
+          RUYI: ${{ endsWith(matrix.name, '-preview') && '0.56.0-beta.20261217' || '0.55.0' }}
           BACKEND: real
           MODE: ui
         run: node dist/prefetch.js

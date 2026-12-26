@@ -22,6 +22,7 @@ export function activationResult(
   script: string,
   cc: string,
   source: string,
+  expected: "ruyi-activate" | "ruyi-activate.sh" = "ruyi-activate",
 ) {
   const line =
     Number(
@@ -32,7 +33,7 @@ export function activationResult(
   const [active, resolved, target] = data.slice(-3);
   const ok =
     exit === 0 &&
-    active + "/bin/ruyi-activate" === script &&
+    active + "/bin/" + expected === script &&
     cc === active + "/bin/" + cc.split("/").at(-1) &&
     resolved === cc &&
     /^riscv(?:32|64)-[\w.-]+$/.test(target);
@@ -219,8 +220,9 @@ function main() {
           cc,
           scriptHeader: source.split(/\r?\n/, 1)[0],
           venvExportLine:
-            source.split(/\r?\n/).findIndex((s) => /^export RUYI_VENV$/.test(s)) +
-              1 || null,
+            source
+              .split(/\r?\n/)
+              .findIndex((s) => /^export RUYI_VENV$/.test(s)) + 1 || null,
           activation: {
             exit: first.status!,
             stdout: first.stdout,

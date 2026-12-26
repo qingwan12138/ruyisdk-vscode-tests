@@ -2,6 +2,40 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { selection, variants, schema, validateUI, details } from "./catalog";
+import { cliVersion } from "./catalog";
+test("supplements keep the frozen denominator, backend and release pairs", () => {
+  for (const k of ["X001", "S023-sh-preview", "S023-bash-preview"]) {
+    assert.ok(!variants.includes(k));
+    const task = details(k);
+    const expected = k === "X001" ? "0.55.0" : "0.56.0-beta.20261217";
+    assert.equal(cliVersion(k), expected);
+    assert.equal(task.shell, k === "S023-sh-preview" ? "sh" : "bash");
+    const o = {
+      case: "P3-FRONT-" + task.id,
+      version: "0.1.9-beta.1",
+      backend: "real",
+      "ruyi-version": expected,
+    };
+    assert.equal(validateUI("ui", o, k, false)?.task, task);
+    assert.throws(() =>
+      validateUI(
+        "ui",
+        {
+          ...o,
+          "ruyi-version":
+            expected === "0.55.0" ? "0.56.0-beta.20261217" : "0.55.0",
+        },
+        k,
+        false,
+      ),
+    );
+    assert.throws(() =>
+      validateUI("ui", { ...o, backend: "fixture" }, k, false),
+    );
+  }
+  assert.throws(() => selection("S023-sh-preview,S023-sh-preview"));
+  assert.throws(() => selection("S037-preview"));
+});
 
 test("the 25 frozen gaps resolve to explicit independent attempts", () => {
   const a = JSON.parse(readFileSync("docs/p3-6/acceptance.json", "utf8"));

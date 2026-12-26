@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { join } from "node:path";
-import { details, variants, followups, schema, selection } from "./catalog";
+import { linux64 } from "../explore/events";
+import {
+  cliVersion,
+  details,
+  variants,
+  followups,
+  schema,
+  selection,
+} from "./catalog";
 import { fetchRun } from "../accept/evidence";
 import { pinned, hash } from "../target";
 import { betaDigest, stableDigest } from "../reach/environment";
@@ -188,11 +196,13 @@ function attestUI(row: any, ctx: Context, dir: string) {
     r.sha256,
     t.version === "0.1.8" ? pinned.get(t.version) : betaDigest,
   );
-  assert.equal(r.ruyi.version, "0.55.0");
+  assert.equal(r.ruyi.version, cliVersion(t.key));
   assert.equal(
     r.ruyi.sha256,
     t.platform === "linux"
-      ? stableDigest
+      ? cliVersion(t.key) === "0.55.0"
+        ? stableDigest
+        : linux64[cliVersion(t.key)].slice(7)
       : "cc5a2070d87eb27823bcf2c7e7b21b55d79439e43adb51098dcb0d4bbaf0dad2",
   );
   assert.equal(r.vscode, t.minimum ? "1.88.0" : host);

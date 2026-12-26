@@ -19,6 +19,8 @@ import {
 } from "../pages";
 import { Blocked } from "../results";
 import { bashUnavailable } from "../sdk-evidence";
+import { cliVersion } from "./catalog";
+import { activationResult } from "./shell-cli";
 import { expectBuild, type BuildResult } from "./build-judge";
 
 const project = "构建 环境";
@@ -211,11 +213,11 @@ export async function buildUI(id: string, a: any) {
     !process.getuid?.() ||
     process.platform !== "linux" ||
     cfg.version !== "0.1.9-beta.1" ||
-    cfg.ruyiVersion !== "0.55.0" ||
+    cfg.ruyiVersion !== cliVersion(cfg.frontier.key) ||
     cfg.backend !== "real"
   )
     throw new Blocked(
-      "构建用例要求 Linux 普通账户与真实目标插件和 Ruyi 0.55.0",
+      "构建用例要求 Linux 普通账户与真实目标插件和清单指定的 Ruyi",
     );
   if (cfg.setupError) throw new Blocked(cfg.setupError);
   const root = cfg.workspace;
@@ -247,6 +249,52 @@ export async function buildUI(id: string, a: any) {
   shells(a);
   if (id === "S023" && !["bash", "sh"].includes(a.shell))
     throw new Blocked("必须明确指定所测 Shell 条件");
+  if (id === "S023" && cfg.frontier.key.endsWith("-preview")) {
+    // Probe both vendor scripts independently. Never change what the extension sources.
+    a.cliProbe = (["ruyi-activate", "ruyi-activate.sh"] as const).map(
+      (name) => {
+        const path = join(bin, name);
+        if (!fs.existsSync(path)) return { name, available: false };
+        const stat = fs.lstatSync(path);
+        if (
+          !stat.isFile() ||
+          stat.nlink !== 1 ||
+          fs.realpathSync(path) !== path
+        )
+          throw new Blocked("非独立激活脚本 " + name);
+        const src = fs.readFileSync(path, "utf8");
+        const shell = "/bin/" + a.shell;
+        const r = spawnSync(
+          shell,
+          [
+            "-c",
+            '. "$1" && printenv RUYI_VENV && command -v "$2" && "$2" -dumpmachine',
+            "probe",
+            path,
+            tool,
+          ],
+          { timeout: 17000, cwd: root, encoding: "utf8" },
+        );
+        if (r.error || r.status === null) throw new Blocked("CLI 激活诊断中断");
+        assert.equal(fs.readFileSync(path, "utf8"), src);
+        return {
+          name,
+          available: true,
+          sha256: createHash("sha256").update(src).digest("hex"),
+          shell: fs.realpathSync(shell),
+          ...activationResult(
+            r.stdout,
+            r.stderr,
+            r.status,
+            path,
+            join(bin, tool),
+            src,
+            name,
+          ),
+        };
+      },
+    );
+  }
   await activate(a);
   fs.writeFileSync(join(root, "observe.py"), probe, { flag: "wx" });
   const c = "int probe(void) { return 123; }\n";

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
+import { sessionPatch } from "./session-repair";
 import { patch } from "./repair";
 import { By, InputBox } from "vscode-extension-tester";
 import { cfg, browser, visible } from "../pages";
@@ -100,15 +101,16 @@ async function close() {
   );
 }
 export async function versionsUI(a: any) {
-  const d = browser.driver,
-    zh = cfg.locale === "zh-cn";
+  const zh = cfg.locale === "zh-cn";
+  await checkLanguage(a);
+  if (zh) need(sessionPatch(a).includes("currentSession"), "未授权切换会话");
+  const d = browser.driver;
   const shot = async (label: string) =>
     fs.writeFileSync(
       join(cfg.out, "S051-" + label + ".png"),
       await d.takeScreenshot(),
       "base64",
     );
-  await checkLanguage(a);
   const ops = patch("S051", a);
   need(ops.includes("openByProduct"), "未授权视觉入口");
   await openSide(a);

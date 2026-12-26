@@ -198,7 +198,10 @@ export async function selectRepo(
       ? "选择要管理的存储库"
       : "Select a repository to manage";
   await visible(quick + " input[placeholder='" + title + "']", 18000);
-  const [observer] = patch(cfg.frontier.id, obs);
+  const [observer] =
+    cfg.frontier.id === "X001"
+      ? ["readLabelName"]
+      : patch(cfg.frontier.id, obs);
   const repo = await choice(
     (label) =>
       label.endsWith("(" + id + ")") || label.includes("(" + id + ") "),

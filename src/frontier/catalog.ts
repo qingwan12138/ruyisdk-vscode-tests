@@ -31,7 +31,16 @@ export const schema: Record<string, string[]> = {
   S079: [""],
   S081: [""],
 };
-export const followups = ["S079-active", "S079-base-active"];
+const previewPair = ["S023-sh-preview", "S023-bash-preview"];
+export const followups = [
+  "S079-active",
+  "S079-base-active",
+  "X001",
+  ...previewPair,
+];
+export function cliVersion(key: string) {
+  return previewPair.includes(key) ? "0.56.0-beta.20261217" : "0.55.0";
+}
 export const variants = Object.entries(schema).flatMap(([id, parts]) =>
   parts.map((p) => (p ? id + "-" + p : id)),
 );
@@ -44,7 +53,9 @@ function parse(key: string) {
   );
   const id = key.slice(0, 4);
   const md = readFileSync(
-    "docs/p3-2/0.1.9-beta.1/scenarios.md",
+    id === "X001"
+      ? "docs/p3-6/frontier/continuity.md"
+      : "docs/p3-2/0.1.9-beta.1/scenarios.md",
     "utf8",
   ).replaceAll("\r\n", "\n");
   const record = md
@@ -78,7 +89,7 @@ function parse(key: string) {
     version: key.includes("-base-") ? "0.1.8" : "0.1.9-beta.1",
     locale: key.endsWith("-zh") ? "zh-cn" : "en",
     platform: key === "S019-mac" ? "darwin" : "linux",
-    shell: key === "S023-sh" ? "sh" : "bash",
+    shell: key === "S023-sh" || key === "S023-sh-preview" ? "sh" : "bash",
     minimum: id === "S001",
     recordVideo: ["S016", "S049"].includes(id),
   };
@@ -132,7 +143,7 @@ export function validateUI(
   const d = details(key);
   assert.deepEqual(
     [d.layer, o.backend, o.case, o.version, o["ruyi-version"]],
-    ["ui-real", "real", "P3-FRONT-" + d.id, d.version, "0.55.0"],
+    ["ui-real", "real", "P3-FRONT-" + d.id, d.version, cliVersion(key)],
   );
   return { id: o.case!, steps: d.steps, checks: d.checks, task: d };
 }
