@@ -69,6 +69,8 @@ function main() {
     cc: string;
     activation: { exit: number; stdout: string; stderr: string };
     compilerProbe: boolean;
+    scriptHeader: string;
+    venvExportLine: number | null;
   })[] = [];
   const report = {
     id: "S023",
@@ -215,6 +217,10 @@ function main() {
           script,
           sha256,
           cc,
+          scriptHeader: source.split(/\r?\n/, 1)[0],
+          venvExportLine:
+            source.split(/\r?\n/).findIndex((s) => /^export RUYI_VENV$/.test(s)) +
+              1 || null,
           activation: {
             exit: first.status!,
             stdout: first.stdout,
