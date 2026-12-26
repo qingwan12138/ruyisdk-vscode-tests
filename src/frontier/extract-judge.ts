@@ -6,6 +6,108 @@ export const destinationLabels = [
   "Manually select...",
 ];
 export type Destination = { label: string; description: string; text: string };
+export type Paint = {
+  text: string;
+  box: number[];
+  glyphs: number;
+  clipped: number;
+  hidden: number;
+  covered: number;
+  overflow: boolean;
+};
+export type Reveal = {
+  index: number;
+  method: "hover" | "keyboard";
+  selected: boolean;
+  text?: Paint;
+  suffix: string;
+};
+export type PathProof = {
+  geometry: number[];
+  labels: Paint[];
+  name: Paint;
+  details: Paint[];
+  actions: Reveal[];
+};
+
+export function readable(v: Paint | undefined, expected: string) {
+  return (
+    !!v &&
+    !!expected &&
+    v.text === expected &&
+    v.box.length === 4 &&
+    v.box.every(Number.isFinite) &&
+    v.box[2] > 0 &&
+    v.box[3] > 0 &&
+    v.glyphs === [...expected.replace(/\s/gu, "")].length &&
+    v.overflow === false &&
+    v.clipped === 0 &&
+    v.hidden === 0 &&
+    v.covered === 0
+  );
+}
+
+export function verifyReadablePaths(
+  v: PathProof,
+  base: string,
+  name: string,
+  label: string,
+  screens: { file: string }[],
+) {
+  const [width, height, pickerWidth, pickerHeight, scale] = v.geometry;
+  assert.ok(
+    [width, height, pickerWidth, pickerHeight, scale].every(
+      (x) => Number.isFinite(x) && x > 0,
+    ) &&
+      pickerWidth <= width &&
+      pickerHeight <= height,
+    "缺少常规选择器尺寸",
+  );
+  const checkShot = (suffix: string) =>
+    assert.equal(
+      screens.filter((s) => s.file === label + "-" + suffix + ".png").length,
+      1,
+      "缺少独立截图 " + suffix,
+    );
+  checkShot("picker");
+  assert.equal(v.labels.length, destinationLabels.length);
+  for (const [i, expected] of destinationLabels.entries())
+    assert.ok(
+      readable(v.labels[i], expected),
+      label + " 选项名称被裁切或遮挡 " + expected,
+    );
+  assert.ok(readable(v.name, name), label + " 新子目录名称未独立完整显示");
+  assert.equal(v.details.length, 2);
+  for (const [i, pathName] of [base, path.join(base, name)].entries()) {
+    const expected = "Extracted path: " + pathName;
+    const attempts = v.actions.filter((action) => action.index === i);
+    const key = i ? "nested" : "current";
+    assert.equal(v.details[i].text, expected, label + " 详情与实际目标不符");
+    if (readable(v.details[i], expected)) {
+      assert.equal(attempts.length, 0);
+      continue;
+    }
+    assert.deepEqual(
+      attempts.map((t) => t.method),
+      attempts.length === 1 ? ["hover"] : ["hover", "keyboard"],
+      "截断后缺少真实悬停记录",
+    );
+    for (const attempt of attempts) {
+      assert.equal(attempt.suffix, "path-" + key + "-" + attempt.method);
+      checkShot(attempt.suffix);
+    }
+    assert.ok(
+      attempts.some((t) => t.selected === true && readable(t.text, expected)),
+      label +
+        " " +
+        destinationLabels[i] +
+        " 详情被裁切或遮挡，正常操作后仍无法核对完整路径 " +
+        pathName,
+    );
+  }
+  assert.ok(v.actions.every((x) => x.index === 0 || x.index === 1));
+}
+
 export function verifyDestinations(
   rows: Destination[],
   base: string,

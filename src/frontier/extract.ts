@@ -14,6 +14,7 @@ import {
 import { browser, cfg, notice, openPackages, stable, visible } from "../pages";
 import { query } from "../news";
 import { Blocked } from "../results";
+import { cjkCoverage, observePaths } from "./extract-visible";
 import {
   destinationLabels,
   manifestDelta,
@@ -21,6 +22,7 @@ import {
   verifyDenial,
   verifyDestinations,
   verifyExtraction,
+  verifyReadablePaths,
   type Destination,
   type Manifest,
 } from "./extract-judge";
@@ -353,6 +355,23 @@ async function perform(
   r.created = !fs.existsSync(dest);
   r.source = a.source;
   await picker(a, r, base);
+  if (a.s048Fonts) {
+    try {
+      await observePaths(
+        browser.driver,
+        base,
+        a.subfolder,
+        (suffix) => shot(r, suffix),
+        (proof) => {
+          r.visibility = proof;
+        },
+      );
+    } catch (e) {
+      // Keep the initial shot and every probe. Finish all three extractions
+      // before classifying a missing observation as a harness error.
+      r.observationError = String(e).slice(0, 500);
+    }
+  }
   check(a, () => verifyDestinations(r.destinations, base, a.subfolder));
   if (index === 2) await manual(r, dest);
   else await choose(index);
@@ -446,6 +465,7 @@ export async function extractUI(id: string, a: any) {
       !/[\u4e00-\u9fff]/.test(root)
     )
       throw new Blocked("要求包含中文和空格的较长工作区路径");
+    a.s048Fonts = cjkCoverage(root);
     for (const dir of folders) fs.mkdirSync(dir);
   }
   await openPackages();
@@ -487,5 +507,40 @@ export async function extractUI(id: string, a: any) {
   }
   a.guard = fs.readFileSync(guard, "utf8");
   assert.equal(a.guard, "existing file");
+  if (id === "S048") {
+    assert.deepEqual(
+      a.steps.map((s: any) => s.label),
+      ["current", "nested", "manual"],
+    );
+    const fonts = a.s048Fonts as ReturnType<typeof cjkCoverage>;
+    const missing =
+      !fonts.length || fonts.some((f) => f.exit !== 0 || !f.family);
+    const errors: string[] = [];
+    for (const step of a.steps) {
+      if (step.observationError || !step.visibility)
+        errors.push(
+          step.label + " " + (step.observationError ?? "缺少初始可见性记录"),
+        );
+      else if (!missing)
+        check(a, () =>
+          verifyReadablePaths(
+            step.visibility,
+            step.base,
+            a.subfolder,
+            step.label,
+            step.screens,
+          ),
+        );
+    }
+    // A fault in extraction or an independently verified unreadable path
+    // takes precedence over any other incomplete observation.
+    if (!a.faults.length) {
+      if (missing)
+        throw new Blocked(
+          "无法确认工作区中文字符的字体覆盖，不能由详情文本推断可读",
+        );
+      if (errors.length) throw Error(errors.join("；"));
+    }
+  }
   assert.deepEqual(a.faults, [], a.faults.join("；"));
 }

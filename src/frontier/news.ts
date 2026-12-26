@@ -4,7 +4,8 @@ import { dirname, join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import { createConnection } from "node:net";
-import { By } from "vscode-extension-tester";
+import { By, Key, TextEditor } from "vscode-extension-tester";
+import { verifyPasted } from "./visible-evidence";
 import type { WebElement } from "selenium-webdriver";
 import { browser, cfg, frame, openPackages, visible } from "../pages";
 import { Blocked } from "../results";
@@ -169,6 +170,56 @@ async function copySelection(probe: string, a: any, name: string) {
   checkClipboard(a);
 }
 
+async function pasteSelection(a: any, title: string) {
+  const d = browser.driver,
+    clipboard = (await import("clipboardy")).default;
+  const tab = async () =>
+    (await (await visible(".tab.active")).getText()).trim();
+  const current = await tab();
+  const ctrl = async (key: string) =>
+    d.actions().keyDown(Key.CONTROL).sendKeys(key).keyUp(Key.CONTROL).perform();
+  await ctrl("n");
+  await d.wait(
+    async () => /^Untitled-\d+$/.test((a.destination = await tab())),
+    11000,
+    "需要新建空白文本编辑器",
+  );
+  const target = ".editor-instance .monaco-editor.focused";
+  await visible(target);
+  a.blank = await d.executeScript<boolean>((s: string) => {
+    const lines = [
+      ...document.querySelectorAll<HTMLElement>(s + " .view-line"),
+    ].filter((e) => e.offsetHeight > 0);
+    return lines.length === 1 && !lines[0].innerText.trim();
+  }, target);
+  if (!a.blank) throw new Blocked("不能证实粘贴目标为空白编辑器");
+  assert.equal(await clipboard.read(), a.clipboard, "粘贴前剪贴板内容发生变化");
+  await ctrl("v");
+  await d.wait(
+    () =>
+      d.executeScript<boolean>(
+        (s: string) =>
+          [...document.querySelectorAll<HTMLElement>(s + " .view-line")].some(
+            (e) => e.offsetHeight > 0 && e.innerText.trim().length > 0,
+          ),
+        target,
+      ),
+    6000,
+    "粘贴后编辑器仍为空",
+  );
+  a.pasteCapture = await shot(title + "-paste");
+  // An unchanged copy buffer cannot prove a paste. Read the actual editor.
+  await clipboard.write("P3-empty-" + randomUUID());
+  a.pasted = await new TextEditor().getText();
+  verifyPasted(a);
+  await ctrl(Key.TAB);
+  await d.wait(
+    async () => (await tab()) === current,
+    11000,
+    "未返回同一篇新闻",
+  );
+}
+
 async function inspectToolbar(a: any) {
   const d = browser.driver;
   await traceContext();
@@ -244,9 +295,9 @@ async function readArticle(
   await d.sleep(1300);
   current.loaded = [];
   current.body = [];
-  await frame(async () => {
-    for (const f of round.files) {
-      const title = id + "-" + round.ord + "-" + f.locale;
+  for (const f of round.files) {
+    const title = id + "-" + round.ord + "-" + f.locale;
+    await frame(async () => {
       const btn = await visible('.lang-btn[data-locale="' + f.locale + '"]');
       if (!(await btn.getAttribute("class"))?.split(" ").includes("active"))
         await btn.click();
@@ -268,16 +319,26 @@ async function readArticle(
           .filter((v) => v !== f.marker),
       });
       current.loaded.push(f.locale);
-      if (id === "S016")
+      if (id === "S016") {
         await copySelection(f.probe, (sample.copy = {}), title);
+        if (f === round.files.at(-1))
+          await inspectToolbar((current.toolbar = {}));
+      }
+    });
+    if (id === "S016") {
+      if (f === round.files.at(-1))
+        current.toolbar.outside = await menuLabels(
+          ".context-view .action-menu-item .action-label,.context-view .monaco-menu .action-label",
+        );
+      await pasteSelection(current.body.at(-1).copy, title);
     }
-    if (id === "S016") await inspectToolbar((current.toolbar = {}));
-  });
+  }
   if (id === "S016") {
-    const a = current.toolbar;
-    a.outside = await menuLabels(
-      ".context-view .action-menu-item .action-label,.context-view .monaco-menu .action-label",
+    assert.notEqual(
+      current.body[0].copy.destination,
+      current.body[1].copy.destination,
     );
+    const a = current.toolbar;
     assert.equal(a.event.prevented, true);
     assert.deepEqual(a.menu, []);
     assert.ok(!a.outside.includes("Copy"));

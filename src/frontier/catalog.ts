@@ -43,6 +43,7 @@ export const followups = [
   "S024-diagnostic",
   "S024-base-diagnostic",
   "S043-index",
+  "S011-article",
   ...previewPair,
 ];
 export function cliVersion(key: string) {

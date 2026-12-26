@@ -11,6 +11,11 @@ export async function frontUI(id: string, a: any) {
   );
   if (cfg.setupError) throw new Blocked("前置安装失败 " + cfg.setupError);
   a.origin = { digest: t.digest, key: t.key };
+  if (t.key === "S011-article") {
+    await openPackages();
+    await stable((s) => s.rows.length > 0);
+    return (await import("./article.js")).articleUI(a);
+  }
   if (t.key === "S043-index") {
     await openPackages();
     await stable((s) => s.rows.length > 0);

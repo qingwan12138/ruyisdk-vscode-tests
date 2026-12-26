@@ -587,6 +587,7 @@ async function main() {
       ...(frontier || includes("VENV-06")
         ? { "window.dialogStyle": "custom" }
         : {}),
+      ...(frontier?.minimum ? { "terminal.integrated.copyOnSelection": true } : {}),
       "chat.disableAIFeatures": true,
     };
     fs.mkdirSync(workspace);

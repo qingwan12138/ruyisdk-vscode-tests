@@ -2,7 +2,13 @@ import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { join } from "node:path";
-import { ActivityBar, CustomTreeSection, By } from "vscode-extension-tester";
+import {
+  ActivityBar,
+  CustomTreeSection,
+  By,
+  BottomBarPanel,
+  Key,
+} from "vscode-extension-tester";
 import {
   cfg,
   browser,
@@ -15,6 +21,7 @@ import {
 import { openNews, query } from "../news";
 import { Blocked } from "../results";
 import { hash } from "../target";
+import { hostCommand, verifyVersionView } from "./visible-evidence";
 function cli(...args: string[]) {
   return execFileSync(
     cfg.cli,
@@ -52,7 +59,10 @@ async function inspect(phase: string, e: any) {
     .toLowerCase()
     .split(/\r?\n/)
     .find((s) => s.startsWith(cfg.id + "@"));
-  e.host = cli("--version").split(/\s/)[0];
+  const [host, revision, arch] = cli("--version").split(/\s+/);
+  e.host = host;
+  assert.equal(arch, "x64");
+  const version = phase === "before" ? "0.1.8" : "0.1.9-beta.1";
   e.config = config();
   await openPackages();
   e.categories = (await stable((r) => r.rows.length > 0)).rows;
@@ -136,21 +146,86 @@ async function inspect(phase: string, e: any) {
   const box = await visible(
     ".extensions-viewlet textarea, .extensions-viewlet input, .extensions-viewlet-content textarea, .extensions-viewlet-content input, .extensions-viewlet .native-edit-context",
     5000,
-  ).catch(() => undefined);
-  if (box) {
-    await box.sendKeys("@installed ruyisdk");
-    await d.sleep(1800);
-    for (const r of await d.findElements(
-      By.css(".part.sidebar .monaco-list-row"),
-    )) {
-      if ((await r.isDisplayed()) && /ruyisdk/i.test(await r.getText())) {
-        await r.click();
-        await d.sleep(1100);
-        break;
+  );
+  await box.click();
+  await box.sendKeys(
+    Key.chord(Key.CONTROL, "a"),
+    Key.BACK_SPACE,
+    "@installed ruyisdk",
+  );
+  // The search persists across restarts. Match a unique installed extension
+  // and wait for the version actually rendered by its details editor.
+  const row = await d.wait(
+    async () => {
+      const matches = [];
+      try {
+        for (const item of await d.findElements(
+          By.css(".part.sidebar .monaco-list-row"),
+        )) {
+          if (
+            (await item.isDisplayed()) &&
+            /^RuyiSDK(?:\s|$)/.test((await item.getText()).trim())
+          )
+            matches.push(item);
+        }
+        return matches.length === 1 ? matches[0] : false;
+      } catch (e) {
+        if (e instanceof Error && e.name === "StaleElementReferenceError")
+          return false;
+        throw e;
       }
-    }
-  }
+    },
+    14000,
+    "未能唯一定位已安装的 RuyiSDK",
+  );
+  assert.ok(row, "未找到扩展详情行");
+  await row.click();
+  const text = await d.wait(
+    async () =>
+      d.executeScript<{ badge: string; name: string } | null>(() => {
+        for (const title of document.querySelectorAll<HTMLElement>(
+          ".extension-editor .header .title",
+        )) {
+          const read = (selector: string) => {
+            const x = title.querySelector<HTMLElement>(selector);
+            if (
+              !x ||
+              !x.offsetWidth ||
+              !x.offsetHeight ||
+              getComputedStyle(x).visibility !== "visible"
+            )
+              return "";
+            const r = x.getBoundingClientRect();
+            if (
+              !x.contains(
+                document.elementFromPoint(
+                  r.x + r.width / 2,
+                  r.y + r.height / 2,
+                ),
+              )
+            )
+              return "";
+            return x.innerText.trim();
+          };
+          const name = read(".name"),
+            badge = read(".version");
+          if (name === "RuyiSDK" && badge) return { name, badge };
+        }
+        return null;
+      }),
+    11000,
+    "没有可见的版本标记",
+  );
   await shot("extension");
+  const t = await new BottomBarPanel().openTerminalView();
+  const command = hostCommand(cfg.code, cfg.cli);
+  await t.executeCommand(command, 13000);
+  await d.sleep(1100);
+  await shot("host");
+  const terminal = await t.getText(5000);
+  e.view = { ...text, version, host, revision, terminal };
+  verifyVersionView(e.view);
+  await t.killTerminal();
 }
 export async function upgradeMinimum(a: any) {
   a.before = {};
