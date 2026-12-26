@@ -3,6 +3,7 @@ import "./explore/checks";
 import "./author/checks";
 import "./explore/cycleChecks";
 import "./source/checks";
+import "./accept/checks";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mirrorReady, bashUnavailable } from "./sdk-evidence";
