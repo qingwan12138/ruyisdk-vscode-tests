@@ -1,0 +1,689 @@
+{
+  "batches": "51898433144:three,51898722641:three,51898786894:S038,51899319989:three,51899344698:S038,51899370512:S038,51899481350:S061,51899850750:S038,51900276595:S038",
+  "counts": {
+    "passed": 2,
+    "failed": 7,
+    "blocked": 5,
+    "not-run": 1,
+    "script": 0,
+    "environment": 0,
+    "known-limit": 0,
+    "skipped": 0
+  },
+  "conclusions": [
+    {
+      "id": "S035",
+      "summary": "取消后仍启动官方安装进程，已在延迟版本响应的真实插件路径复现。",
+      "runs": [
+        "51899319989"
+      ]
+    },
+    {
+      "id": "S038",
+      "summary": "同包同版本的旧版对照只启动一次，测试版允许重复安装，确认插件回归。",
+      "runs": [
+        "51899344698",
+        "51899370512",
+        "51899850750",
+        "51900276595"
+      ]
+    },
+    {
+      "id": "S061",
+      "summary": "普通检查乱序时已满足的升级建议重新出现。仅验证本机安装集合变化。",
+      "runs": [
+        "51899319989",
+        "51899481350"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S035",
+      "run": "51898433144",
+      "commit": "ea9f23eac5bffee3074ec69debbeb91894163afe",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898433144",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "fda0585b828f83be52553552a74a9f8c2707656fda2c1c2a5206838f5301f1b4",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "blocked",
+      "files": {
+        "report.json": "1927d9f8938ec45a8453cb6e7d983abb76f36e2185ea516e3b94db0960c62d07",
+        "raw.log": "d0c23e7a470c05451af3627809707d81dd527d5edeb438a9de51d78f2a15e677",
+        "preflight.jsonl": "f9afa03bf3ff43946da80df03026e2afd29b1da23c4649e51b50f2aec36b3e53",
+        "0.1.9-beta.1-P3-VERIFY-S035.png": "069348c668aaaad04322d8b49bd824b9c103c73c4aded4de5ac1672e7b34b395",
+        "P3-VERIFY-S035.json.result": "db11c342839202a4ae1c7c0c902871d9dcfad019af08a6cfd2f7eda962fbcc23"
+      },
+      "cause": "脚本错误",
+      "summary": "脚本错误"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S038",
+      "run": "51898433144",
+      "commit": "ea9f23eac5bffee3074ec69debbeb91894163afe",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898433144",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "9720753c3d9c4dbc6b05bce0e5e0ecc26a494aa17d4f8bfb7a158bdd2bc93f05",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "blocked",
+      "files": {
+        "report.json": "fd9435e1adf840faa7bcb23baa5f5beca7ddcef93b57dbff8786945f8538947d",
+        "raw.log": "62628054f381e137917023ef80966d5b07b192f5fe80968182e3393000b61ce4",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "0.1.9-beta.1-P3-VERIFY-S038.png": "069348c668aaaad04322d8b49bd824b9c103c73c4aded4de5ac1672e7b34b395",
+        "P3-VERIFY-S038.json.result": "e95f4c68af9b2ae7f1d7f15d0eb57b25163c1dd3319116edd8f617dc2d2153cf"
+      },
+      "cause": "脚本错误",
+      "summary": "脚本错误"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S061",
+      "run": "51898433144",
+      "commit": "ea9f23eac5bffee3074ec69debbeb91894163afe",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898433144",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.54.0",
+      "ruyiDigest": "8c5aa27a46fa7b65642c578bd6590a2f5310fe90db7841dbab135aea9ef3ef6e",
+      "program": "eb227b93414bed74dc8750c7e6d84dbef1223112f17fc36f4525b007dc39fde9",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "status": "not-run",
+      "files": {
+        "report.json": "3d5fc0af4170d0070129b35273588e83d55f9dda3353e00b9e0d549dc87622ec",
+        "raw.log": "f05a900d4a93074606367a3955a055599cff63a7773ad5c516bbaea0364c0293",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07"
+      },
+      "cause": "脚本错误",
+      "summary": "脚本错误"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S035",
+      "run": "51898722641",
+      "commit": "c1a037b5140c0d8c046a8e2555df2a2b01b6a8f1",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898722641",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "fda0585b828f83be52553552a74a9f8c2707656fda2c1c2a5206838f5301f1b4",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "failed",
+      "files": {
+        "report.json": "2197ea5afe5a9decc314ed6cf2a726c79cbb077ec320b205e545231e39e5ab19",
+        "raw.log": "f12c5fae58c6b85780f8eb3826f6abe9aa92a58110fd855ee49f9c707dfe0587",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "0.1.9-beta.1-P3-VERIFY-S035.png": "5a28b2d299b676f2b6516782c98837e692d79c1297a8fced76c483ae968af236",
+        "P3-VERIFY-S035.json.result": "ea175faa7fb93c74c240f86bea9653cac5b440ff4d1e978ec6b2018d4b915f9c",
+        "S035-1-pendingVersion.png": "c234df6c48553d4d780f36e8c70b922d27b5ff896a98b43fd1ed569cbbb3ef15",
+        "S035-2-cancel.png": "a8b256cf84deda6a33ea57be08c009fb0b090667c6857fe9c3d5dba2400db257",
+        "S035-3-observeStop.png": "cd9491a5c00d8dfaa64d6d2c61564e3c7590059bc2879ac94cf77ddb6cfd272a",
+        "S035-4-retry.png": "117446928caaa3ff617c44ac52eba44138e237912ae83c3efaaad2006e8cb893",
+        "S035-5-observeRetry.png": "5a28b2d299b676f2b6516782c98837e692d79c1297a8fced76c483ae968af236",
+        "timing.jsonl": "7200f7af47613245026992cefa506566862874ad88e3a96b7a7b3bbd0333237d",
+        "calls.jsonl": "ffba377111537eb4f099b7a5d1c46a1cede07b33197445b6e0a1919bdf7708c6",
+        "launches.log": "eedb9e65ad159b1ce20033de4297a53b212d1c9a7c574f0f6888e5a247bf7aaa"
+      },
+      "faults": [
+        "取消后仍启动安装命令"
+      ],
+      "cause": "真实界面断言失败",
+      "pkg": "board-util/wlink@0.1.2-ruyi.20260501",
+      "direct": false,
+      "cancelAt": 1798260493.179,
+      "releaseAt": 1798260493.5903444,
+      "late": [
+        1798260493.603674
+      ],
+      "retryAt": 1798260496.381,
+      "real": [
+        1798260498.959291
+      ],
+      "afterCancel": {
+        "installed": false,
+        "downloaded": false
+      },
+      "notice": "Failed to install package \"wlink\".",
+      "retry": true,
+      "summary": "取消后调用 1 次，重试前官方二进制启动 0 次，重试成功"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S038",
+      "run": "51898722641",
+      "commit": "c1a037b5140c0d8c046a8e2555df2a2b01b6a8f1",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898722641",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "9720753c3d9c4dbc6b05bce0e5e0ecc26a494aa17d4f8bfb7a158bdd2bc93f05",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "failed",
+      "files": {
+        "report.json": "ba49a387d4b5083710806344ffbdf3f87c78dc252a978d297ec18cb5baacf0e0",
+        "raw.log": "327a2e6a5d388b46d885a8cddb2029d2cd0f35008688e0144372d898c90b8704",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "0.1.9-beta.1-P3-VERIFY-S038.png": "7e26887953cfb9e1830ae0d6cd757ae73f57ace0361aac7f9c61d32d3e174811",
+        "P3-VERIFY-S038.json.result": "c42c5a5c55fe7dcfc2ad6edbe30e7e797ab6acfe1ee766ae8fce1c287c36cd37",
+        "S038-1-selectPackage.png": "60cffdd39b906ec24a5cd734180483ff224fd5ac1b3091235138d96bc3819ecb",
+        "S038-2-observeBusy.png": "667d1cd8cd38d702bdbd0c6e9078cd56364ed1141f282af0c599ff948d153be1",
+        "S038-3-repeatIfEnabled.png": "72dbc9be5da5ad873a39716a7d8c4e0b985839cc53d6b9c1d2fcccd24ddca63d",
+        "S038-4-observeFinish.png": "dee15f98f93bd26b9767bf90b4b15dd5c9e3b7aed7c67bf682b8bfa8f87d6932",
+        "S038-5-refreshAndCheck.png": "bb4a427a33f116cd9af5efa5a8df743dfe3e48dd8fd553ea994048ed1d421e41",
+        "timing.jsonl": "7646c62e8cd6a747f844ce93fd8a689263b6ad233bd3532d0b180fe9934597d8",
+        "calls.jsonl": "6683c5e3c970f3c07e9585835c16dd22415cd69fca4b116a7ba6fdad1d6ec374",
+        "install-1.stderr": "e3bd2b29e7ae212f00fd3d5b9d71dd384a70253f4106475aa6d6cf2a6e3edc0b",
+        "install-2.stderr": "6bdd05ec4be84502e3a254121f64af9683a5a95465db0bdc9ff6024441582a58"
+      },
+      "faults": [
+        "版本行没有安装中状态",
+        "同版本重复进入真实安装进程"
+      ],
+      "cause": "真实界面断言失败",
+      "pkg": "board-util/wlink@0.1.2-ruyi.20260501",
+      "busy": false,
+      "repeat": true,
+      "unpaused": false,
+      "exits": [
+        {
+          "child": 2806,
+          "code": 1,
+          "conflict": true
+        },
+        {
+          "child": 2813,
+          "code": 0,
+          "conflict": false
+        }
+      ],
+      "installed": true,
+      "summary": "暂停首次进程，启动 2 个进程，退出码按发起顺序为 1、0，发生同目录写入冲突"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S061",
+      "run": "51898722641",
+      "commit": "c1a037b5140c0d8c046a8e2555df2a2b01b6a8f1",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898722641",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.54.0",
+      "ruyiDigest": "8c5aa27a46fa7b65642c578bd6590a2f5310fe90db7841dbab135aea9ef3ef6e",
+      "program": "eb227b93414bed74dc8750c7e6d84dbef1223112f17fc36f4525b007dc39fde9",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "blocked",
+      "files": {
+        "report.json": "7051dc0ade8f9abe5ed9c81e41b756bb4e28e2fe31843db8d0722a01694960bb",
+        "raw.log": "d35bd8c6277eca4f6938f5ff4ab166b22aa932f4e42e6c4981c332c637098a16",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "0.1.9-beta.1-P3-VERIFY-S061.png": "ed6d0ea12288832b8444ba8eb74125d4bd048481c4cb8f32de299f7d0511071c",
+        "P3-VERIFY-S061.json.result": "0856d0c470d2c879f3f0b9c1d1b2b0a3f2015e9aafcd03eb04984584da1534d9"
+      },
+      "cause": "脚本错误",
+      "summary": "脚本错误"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S038",
+      "run": "51898786894",
+      "commit": "c1a037b5140c0d8c046a8e2555df2a2b01b6a8f1",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51898786894",
+      "version": "0.1.8",
+      "sha256": "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "9720753c3d9c4dbc6b05bce0e5e0ecc26a494aa17d4f8bfb7a158bdd2bc93f05",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "blocked",
+      "files": {
+        "report.json": "082fdab164183f3a5e3708168659f946c3157200c8d9072b0182439c46795be0",
+        "raw.log": "2260046707da608dfbffce560461eebdce3eef64521cf16c7ac574cb0502db6f",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "0.1.8-P3-VERIFY-S038.png": "98547535e5e42119541a9bcec7a103848562ed6150842c4046341e3e39a1f9a0",
+        "P3-VERIFY-S038.json.result": "bd37aab5bf9a03423ce6cb0dea7ae736a8d683781fd6e4b5526ae0f618a3205a"
+      },
+      "cause": "旧版缺少对照入口",
+      "summary": "旧版缺少对照入口"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S035",
+      "run": "51899319989",
+      "commit": "eb914f44b1a538a74ca0af9577130740ca326f3a",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899319989",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "fda0585b828f83be52553552a74a9f8c2707656fda2c1c2a5206838f5301f1b4",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "failed",
+      "files": {
+        "report.json": "50bba938adb0221abc1af42b9673dca445bf51dba8a0341b6c0a917f72df56d4",
+        "raw.log": "f37725dfa0ed01a075f508faa48bfeb306e19e2cc20f31c996c48c24c961a271",
+        "preflight.jsonl": "f9afa03bf3ff43946da80df03026e2afd29b1da23c4649e51b50f2aec36b3e53",
+        "0.1.9-beta.1-P3-VERIFY-S035.png": "5a28b2d299b676f2b6516782c98837e692d79c1297a8fced76c483ae968af236",
+        "P3-VERIFY-S035.json.result": "a23567e91f8a13fe3a913c587f9c956b69a9e1e36162392594f7c6a7c86040ff",
+        "S035-1-pendingVersion.png": "c234df6c48553d4d780f36e8c70b922d27b5ff896a98b43fd1ed569cbbb3ef15",
+        "S035-2-cancel.png": "a8b256cf84deda6a33ea57be08c009fb0b090667c6857fe9c3d5dba2400db257",
+        "S035-3-observeStop.png": "cd9491a5c00d8dfaa64d6d2c61564e3c7590059bc2879ac94cf77ddb6cfd272a",
+        "S035-4-retry.png": "117446928caaa3ff617c44ac52eba44138e237912ae83c3efaaad2006e8cb893",
+        "S035-5-observeRetry.png": "5a28b2d299b676f2b6516782c98837e692d79c1297a8fced76c483ae968af236",
+        "timing.jsonl": "18b9a04a11ac30aaed25567d821e66d8e7bbe98b4f89d73801de75fd95d6292d",
+        "calls.jsonl": "d94ce33145519123a2734e13b2b55c17f2ed32b1c063d6ab00ef6e722c4cb655",
+        "launches.log": "d30e68dd3a8e6ca457e9849038652489e49ef787ad7d1f3eca3c435344b7ff94"
+      },
+      "faults": [
+        "取消后仍启动安装命令"
+      ],
+      "cause": "真实界面断言失败",
+      "pkg": "board-util/wlink@0.1.2-ruyi.20260501",
+      "direct": true,
+      "cancelAt": 1798260845.375,
+      "releaseAt": 1798260845.8617778,
+      "late": [
+        1798260845.872575
+      ],
+      "retryAt": 1798260848.548,
+      "real": [
+        1798260845.872575,
+        1798260850.766664
+      ],
+      "afterCancel": {
+        "installed": false,
+        "downloaded": false
+      },
+      "notice": "Failed to install package \"wlink\".",
+      "retry": true,
+      "summary": "取消后调用 1 次，重试前官方二进制启动 1 次，重试成功"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S038",
+      "run": "51899319989",
+      "commit": "eb914f44b1a538a74ca0af9577130740ca326f3a",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899319989",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "9720753c3d9c4dbc6b05bce0e5e0ecc26a494aa17d4f8bfb7a158bdd2bc93f05",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "failed",
+      "files": {
+        "report.json": "b0ebfb140f658ffb7a894c2fd8bd97418cbb116cd1e3f0a2c3c2b852a2d9dfe5",
+        "raw.log": "83ba009888af9ea1e2ee589a343566493067557e97ee9c6f5cb1352b7a8bd523",
+        "preflight.jsonl": "f9afa03bf3ff43946da80df03026e2afd29b1da23c4649e51b50f2aec36b3e53",
+        "0.1.9-beta.1-P3-VERIFY-S038.png": "bb4a427a33f116cd9af5efa5a8df743dfe3e48dd8fd553ea994048ed1d421e41",
+        "P3-VERIFY-S038.json.result": "5f73bd0b547960db730a651c721ff58cd473d3456164196852ff60e3103bbbff",
+        "S038-1-selectPackage.png": "60cffdd39b906ec24a5cd734180483ff224fd5ac1b3091235138d96bc3819ecb",
+        "S038-2-observeBusy.png": "667d1cd8cd38d702bdbd0c6e9078cd56364ed1141f282af0c599ff948d153be1",
+        "S038-3-repeatIfEnabled.png": "72dbc9be5da5ad873a39716a7d8c4e0b985839cc53d6b9c1d2fcccd24ddca63d",
+        "S038-4-observeFinish.png": "dee15f98f93bd26b9767bf90b4b15dd5c9e3b7aed7c67bf682b8bfa8f87d6932",
+        "S038-5-refreshAndCheck.png": "d15de598b72b018e78521a662e59338b917e907a68a092c22970137f984f006e",
+        "timing.jsonl": "24bd38de9f86d00f56525522a3a5775a80165bceb856ea3ca0f39665017319a6",
+        "calls.jsonl": "fac9a5a75d3bfc7cc5033fb1e07715b2200ccde6b4a8e2a60396e9ba42cc069d",
+        "install-1.stderr": "7095fb729e2a8a027328722db92a3f738aae375d642a2bcf62ae6dceb553d25c",
+        "install-2.stderr": "441a88a30d2333d46a642cc80299c5cb5554fe5e73b353d2dbe885919207e99b"
+      },
+      "faults": [
+        "版本行没有安装中状态",
+        "同版本重复进入真实安装进程"
+      ],
+      "cause": "真实界面断言失败",
+      "pkg": "board-util/wlink@0.1.2-ruyi.20260501",
+      "busy": false,
+      "repeat": true,
+      "unpaused": false,
+      "exits": [
+        {
+          "child": 2739,
+          "code": 0,
+          "conflict": false
+        },
+        {
+          "child": 2748,
+          "code": 1,
+          "conflict": true
+        }
+      ],
+      "installed": true,
+      "summary": "暂停首次进程，启动 2 个进程，退出码按发起顺序为 0、1，发生同目录写入冲突"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S061",
+      "run": "51899319989",
+      "commit": "eb914f44b1a538a74ca0af9577130740ca326f3a",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899319989",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.54.0",
+      "ruyiDigest": "8c5aa27a46fa7b65642c578bd6590a2f5310fe90db7841dbab135aea9ef3ef6e",
+      "program": "eb227b93414bed74dc8750c7e6d84dbef1223112f17fc36f4525b007dc39fde9",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "failed",
+      "files": {
+        "report.json": "7fbd95fd2699086cf58a50c4bb7711061100ee57abfd5ff5dc38fcb2403773b9",
+        "raw.log": "79b74c02166065abce67089b14b1d0ac7c230d0a9970c99ee4f93b7ed8c3dd84",
+        "preflight.jsonl": "f9afa03bf3ff43946da80df03026e2afd29b1da23c4649e51b50f2aec36b3e53",
+        "0.1.9-beta.1-P3-VERIFY-S061.png": "ad737bf3f101fd35f7003bcf0141c86337601e357d77c513cac2df757498bf73",
+        "P3-VERIFY-S061.json.result": "2888d2e36ff37241a3e31476187835402f0d71ebb0e4a99b6df7ce187c37e633",
+        "S061-1-observeOld.png": "80d512a089c492d7a8f6647457eb30506e56ed02069c5459eac4cbf241c4695d",
+        "S061-2-openFirst.png": "6dc3ba6e5049174404f2a88074ddbf32be65c669977575d8e189f7d0ddf762ba",
+        "S061-3-readNew.png": "be182d13892e07b34007929dbbf2723118bd7c648ddaf729d0dd31b3d9d9ce49",
+        "S061-4-readLate.png": "80d512a089c492d7a8f6647457eb30506e56ed02069c5459eac4cbf241c4695d",
+        "S061-5-confirmLatest.png": "ad737bf3f101fd35f7003bcf0141c86337601e357d77c513cac2df757498bf73",
+        "timing.jsonl": "ad0edced7b3b57515a007d8bf6787a85e7b9b5fdd036b03457db53d134e5d97e",
+        "calls.jsonl": "853e39a76b887a87025f3c910c8c9e882092f14ae58cb4e210963f2949eed031",
+        "20261226T045341-window1-exthost-RuyiSDK.ruyisdk-vscode-extension-RuyiSDK.log": "843d3396f1c7e50ca6a18fae9ca95ce9ef82670d6d55cbd32629b90edeab2044",
+        "choices.jsonl": "e3adb8ece9298186693afd65c4c191c4dcca6af9f63c357c570ee3fd8ccf3931"
+      },
+      "faults": [
+        "迟到的普通检查再次显示已满足的更新建议"
+      ],
+      "cause": "真实界面断言失败",
+      "counts": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "offers": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "additional": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "summary": "升级建议依次为 有 → 无 → 有 → 无"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S038",
+      "run": "51899344698",
+      "commit": "eb914f44b1a538a74ca0af9577130740ca326f3a",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899344698",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "9720753c3d9c4dbc6b05bce0e5e0ecc26a494aa17d4f8bfb7a158bdd2bc93f05",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "failed",
+      "files": {
+        "report.json": "4db900ab309ce41b76077a5e2a4e5fe46abc5ef23945ec04d91ea458cfee360f",
+        "raw.log": "c46089e7fe305729537e9971bfa31d1f4b2d4a654e71e901eda9ab8ca25f8e98",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "0.1.9-beta.1-P3-VERIFY-S038.png": "4df550e466b91a1817a1cfba68406aaefa36da9d9b962f23eda5e6d322a1c3b7",
+        "P3-VERIFY-S038.json.result": "c5b1011c983477eba2b3c2e8413231bddfcfac31e52981d20b5dfed12921aaf1",
+        "S038-1-selectPackage.png": "d284213be4af4362363917df04d8fb477e0eca5ff86d4134a9edba722d8b7485",
+        "S038-2-observeBusy.png": "457cc4d7b5188c5689f559c6856338301377c367804c1ca68f02ea8d5300b837",
+        "S038-3-repeatIfEnabled.png": "16f9fe1d6ea3b4a22e2891dc070be927cb16be481ecb324a7e593a40e822c963",
+        "S038-4-observeFinish.png": "3c4751aa2c587750bf06705c3494b09408994fed2ad9388c4f002247ebba405a",
+        "S038-5-refreshAndCheck.png": "4df550e466b91a1817a1cfba68406aaefa36da9d9b962f23eda5e6d322a1c3b7",
+        "timing.jsonl": "14ba12a5dad518735eadbc4aa5cac38d11fd48efa1445b445edc8abf4fc929ef",
+        "calls.jsonl": "a7197f79fb4f6013f044d0f84c8bf3dbfc420eae1ca0841e231310c3265b692a",
+        "install-1.stderr": "6837238434c521877d0a68bb3a7a088f02b3c7ea1c272c54dc0357052a97e6ab",
+        "install-2.stderr": "261f136bb665efee75acf270ea983923df9d7ed36ed3be221c183e34e8e21720"
+      },
+      "faults": [
+        "版本行没有安装中状态",
+        "同版本重复进入真实安装进程"
+      ],
+      "cause": "真实界面断言失败",
+      "pkg": "emulator/qemu-user-riscv-upstream@11.0.0-ruyi.20260421",
+      "busy": false,
+      "repeat": true,
+      "unpaused": false,
+      "exits": [
+        {
+          "child": 2662,
+          "code": 1,
+          "conflict": true
+        },
+        {
+          "child": 2669,
+          "code": 0,
+          "conflict": false
+        }
+      ],
+      "installed": true,
+      "summary": "暂停首次进程，启动 2 个进程，退出码按发起顺序为 1、0，发生同目录写入冲突"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S038",
+      "run": "51899370512",
+      "commit": "eb914f44b1a538a74ca0af9577130740ca326f3a",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899370512",
+      "version": "0.1.8",
+      "sha256": "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "9720753c3d9c4dbc6b05bce0e5e0ecc26a494aa17d4f8bfb7a158bdd2bc93f05",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "passed",
+      "files": {
+        "report.json": "8ed5d34d219ab3d03d35506213b38ab8e0d52ab883c9f128ea7c40e615e52d63",
+        "raw.log": "95f0543ea56d2618751f1c32331156ecc567ffc5f99753c0c5590c7eb7ac01be",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "0.1.8-P3-VERIFY-S038.png": "723c7d4b99747b7c80dc53e086967c2ba9bd987aa1011eb77afd919000c157f9",
+        "P3-VERIFY-S038.json.result": "6ad5b1aa3795413ba16727e1c8a464bf2de2ec28162a68758a125d6b30ee6f7f",
+        "S038-1-selectPackage.png": "d72ea246e85dc0ec9ddbe7ae335106f87322951c9f04295aa385bcae413a646b",
+        "S038-2-observeBusy.png": "5437725ab83d52bd9f03726e719e78757da8538ff0632ad1176de556f1ea6b4a",
+        "S038-3-repeatIfEnabled.png": "cd7c7de542bc94173ad0b388251eefdab4568b893c1dccf5015d594565079e11",
+        "S038-4-observeFinish.png": "ef32d754f0c4ad68179877d3658582eebba7cd68854e65cd00fe209fd4d077fd",
+        "S038-5-refreshAndCheck.png": "723c7d4b99747b7c80dc53e086967c2ba9bd987aa1011eb77afd919000c157f9",
+        "timing.jsonl": "9899961401b439ea4fdc4aea23f948b22995b5cd1a3338c381bbd6cd1ae36cae",
+        "calls.jsonl": "267ca2ba7e1ca750976920c8146948762059391a035106cda26335016eb7825f",
+        "install-1.stderr": "833740420936d54b41f24a0a9ab55591f7a77e93bcb51eda14b96434a99044e4"
+      },
+      "faults": [],
+      "cause": "真实界面通过",
+      "pkg": "emulator/qemu-user-riscv-upstream@11.0.0-ruyi.20260421",
+      "busy": true,
+      "repeat": false,
+      "unpaused": false,
+      "exits": [
+        {
+          "child": 2654,
+          "code": 0,
+          "conflict": false
+        }
+      ],
+      "installed": true,
+      "summary": "暂停首次进程，启动 1 个进程，退出码按发起顺序为 0"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S061",
+      "run": "51899481350",
+      "commit": "eb914f44b1a538a74ca0af9577130740ca326f3a",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899481350",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.54.0",
+      "ruyiDigest": "8c5aa27a46fa7b65642c578bd6590a2f5310fe90db7841dbab135aea9ef3ef6e",
+      "program": "eb227b93414bed74dc8750c7e6d84dbef1223112f17fc36f4525b007dc39fde9",
+      "observer": "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "failed",
+      "files": {
+        "report.json": "3f436b816b4fafa8926080a5627a28454581922d1ff8f90d1d677e9b0b20f4f4",
+        "raw.log": "9a5a4820c0f794c64133a820a672f8b08de9e5a4b3fa27fb3888f13ff8b8d6c0",
+        "preflight.jsonl": "f9afa03bf3ff43946da80df03026e2afd29b1da23c4649e51b50f2aec36b3e53",
+        "0.1.9-beta.1-P3-VERIFY-S061.png": "a9cda44e991eb803f373fa94d18ccbca8fbbbf7dd5bad7c440bd282a245d334c",
+        "P3-VERIFY-S061.json.result": "34fa666582367426ab8573f794eb2b9931dce0d4189c2e91704b98c3b6a62eff",
+        "S061-1-observeOld.png": "4e6ea816d5b16847ccf2d14630946ee8dc020c564d575e14df43dbf6b3bfe204",
+        "S061-2-openFirst.png": "37295af488df03b1564d81d7bc6a459d8f7c12864b416acda03fc0c79c9a41a0",
+        "S061-3-readNew.png": "912e45d78293815f81266d92bdf097d409e60e7458fef1110b93ac9646661bd1",
+        "S061-4-readLate.png": "4e6ea816d5b16847ccf2d14630946ee8dc020c564d575e14df43dbf6b3bfe204",
+        "S061-5-confirmLatest.png": "a9cda44e991eb803f373fa94d18ccbca8fbbbf7dd5bad7c440bd282a245d334c",
+        "timing.jsonl": "131d2d8916e5708b5c3a10cd9783fdb8007040be8926037014ea7fdfb2c65f1f",
+        "calls.jsonl": "2af5507489d4a273b2d4b67532d0b58df92ddaa2179b514de20dbb0fe3dc1873",
+        "20261226T045518-window1-exthost-RuyiSDK.ruyisdk-vscode-extension-RuyiSDK.log": "856416240f595e42ed30a276534f4ad021d367d66b688ebce2596065dc08f9ef",
+        "choices.jsonl": "ca9426c0d1140ca255e228900035f7efc539760d83d0924d8775fc5852987127"
+      },
+      "faults": [
+        "迟到的普通检查再次显示已满足的更新建议"
+      ],
+      "cause": "真实界面断言失败",
+      "counts": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "offers": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "additional": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "summary": "升级建议依次为 有 → 无 → 有 → 无"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S038",
+      "run": "51899850750",
+      "commit": "f5ff525027c16a75c71235a8c4d06d38eaf603cb",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51899850750",
+      "version": "0.1.9-beta.1",
+      "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "9720753c3d9c4dbc6b05bce0e5e0ecc26a494aa17d4f8bfb7a158bdd2bc93f05",
+      "observer": "f9b069cf6a71dba760b278041ab8453871bae795bde48fd652c392f157a12986",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "blocked",
+      "files": {
+        "report.json": "a3c9310d0aa5caeb679ef14238fa94b5bc21d0e043961c203561cf8babb75b9b",
+        "raw.log": "6c26297ae9d0c7dad75de03edf217a075fc7463f26ff83815936ceddd5ce344e",
+        "preflight.jsonl": "f9afa03bf3ff43946da80df03026e2afd29b1da23c4649e51b50f2aec36b3e53",
+        "0.1.9-beta.1-P3-VERIFY-S038.png": "95c7fb02b991ea55522085bf9182ae3d20179af1d551ca5efa0a09d8deb0e280",
+        "P3-VERIFY-S038.json.result": "793a654ced0248eaedb594e8beeefda4f6b1ce56a162f29d13981bd6153b8f5e",
+        "S038-1-selectPackage.png": "b8265205b8774c3b9b50294fb48d7315c310a15a974d87d5cd4467f7c823938a",
+        "S038-2-observeBusy.png": "00c20555787d69141294bfaf4dbc90469f85f1a4dde010a3febbf8b21553f193",
+        "S038-3-repeatIfEnabled.png": "2d2dd51c935c0fde21f66c351a23e71fdf0e3834be8c60dd9b156744b2beb805",
+        "timing.jsonl": "e077f96a60d5235d8ab7cbba77dc57ac8235cc2413217edfb9a93d0f2aec00e8",
+        "calls.jsonl": "2cc08489e1d30569ab3e0517f2561fe57d7170c4443dcd215344fdef13429818",
+        "install-1.stderr": "7f66e20bb0416dacd4fe081185f0be2973745961a83c81a06e5d866b6e19846b",
+        "install-2.stderr": "77fd1496f42ffe801917b1d34a3027356077bba2df03f925972f70fdf89bc8b0"
+      },
+      "cause": "终态未判定",
+      "pkg": "emulator/qemu-system-riscv-upstream@11.0.0-ruyi.20260421",
+      "exits": [
+        {
+          "child": 2718,
+          "code": 1,
+          "conflict": false
+        },
+        {
+          "child": 2726,
+          "code": 1,
+          "conflict": false
+        }
+      ],
+      "busy": false,
+      "repeat": true,
+      "unpaused": true,
+      "collision": {
+        "bytes": 95720659,
+        "secondDone": 1798261174900839,
+        "deleted": 1798261175145562,
+        "firstDone": 1798261199462493
+      },
+      "summary": "自然并发双进程均失败，终态未判定。同一缓存文件校验失败后删除，随后报缺失"
+    },
+    {
+      "indexRowsSha256": "a544c66f47f172ef95af909a2e68962b40ffc2df163f66df501ee2a21fcdda2a",
+      "id": "S038",
+      "run": "51900276595",
+      "commit": "8ba027be0cb4a5e89b01d7ca8a558474b29efdae",
+      "url": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51900276595",
+      "version": "0.1.8",
+      "sha256": "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+      "ruyi": "0.55.0",
+      "ruyiDigest": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+      "program": "9720753c3d9c4dbc6b05bce0e5e0ecc26a494aa17d4f8bfb7a158bdd2bc93f05",
+      "observer": "f9b069cf6a71dba760b278041ab8453871bae795bde48fd652c392f157a12986",
+      "vscode": "1.149.0",
+      "extester": "8.32.0",
+      "status": "passed",
+      "files": {
+        "report.json": "03a670b6fe22332cc8098f6aa315c9f672c28bf58cae725d9a7fee20fce4fb97",
+        "raw.log": "75d72e15bf62dbe0b922a645de3546850f2c9e0a23ebfba6b787c09289ff1c59",
+        "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+        "0.1.8-P3-VERIFY-S038.png": "d74053ce5f4bd4a763219e7591aa9d8dba32e8af9c6c5297f8ab8f2968abd2f9",
+        "P3-VERIFY-S038.json.result": "1a6a5b86729ca2f99c3a0a4e102cd9226f03fc9f984579b2c5153c0dec6c09fd",
+        "S038-1-selectPackage.png": "3b6c4f2171a0424b90a0a4a5be6223f990b1a00040b60bd3b20e43b9e5a8ca74",
+        "S038-2-observeBusy.png": "852249665b0b12baab35cca10b3dc776d73155c8b99d11a814a96d13273d563d",
+        "S038-3-repeatIfEnabled.png": "34df1ac46ed3a92e0f8254b8909f75b5ab064d949917527bf10047f171a20361",
+        "S038-4-observeFinish.png": "0ac247bc84d058d0bde1b5ef31314ed1471edf0a33c29ca073d251284a48573b",
+        "S038-5-refreshAndCheck.png": "d74053ce5f4bd4a763219e7591aa9d8dba32e8af9c6c5297f8ab8f2968abd2f9",
+        "timing.jsonl": "0d4821ee0fdff0fbf06db11dccf1ce6681073e83d10c0791b9d7787bc1f78cdb",
+        "calls.jsonl": "75abeacd93750cc5e05f3228edabd38efc67925be6d62c705a43c672519d61a3",
+        "install-1.stderr": "da5b5f3ba79dee84fee9774a96056e8dec9397336ccd10b277b650854fe9eb41"
+      },
+      "faults": [],
+      "cause": "真实界面通过",
+      "pkg": "emulator/qemu-system-riscv-upstream@11.0.0-ruyi.20260421",
+      "busy": true,
+      "repeat": false,
+      "unpaused": true,
+      "exits": [
+        {
+          "child": 3130,
+          "code": 0,
+          "conflict": false
+        }
+      ],
+      "installed": true,
+      "summary": "自然运行，启动 1 个进程，退出码按发起顺序为 0"
+    }
+  ]
+}

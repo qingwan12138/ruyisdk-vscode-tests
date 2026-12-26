@@ -220,3 +220,160 @@ test("S038 unpaused evidence requires an overlapping child, real exit and a live
   ])
     assert.throws(() => judge("S038", { ...live, ...change }), Blocked);
 });
+
+import { batches, checkScans, childWindow } from "./report";
+test("targeted evidence only accepts enumerated first-attempt batches", () => {
+  assert.deepEqual(
+    batches("51898722641:three,51899370512:S038").map((b) => b.cases),
+    [["S035", "S038", "S061"], ["S038"]],
+  );
+  for (const v of [
+    "",
+    "51898722641:all",
+    "51898722641:S039",
+    "51898722641:S035,51898722641:S038",
+    "../secret:S061",
+  ])
+    assert.throws(() => batches(v));
+});
+test("S061 must match four independent discovery pairs and real release fetches", () => {
+  const log = [1, 1, 1, 2, 2, 1, 2, 2]
+    .map(
+      (n) =>
+        "Fetched 30 releases from GitHub\nFound " + n + " Ruyi installation(s)",
+    )
+    .join("\n");
+  assert.deepEqual(checkScans(log), [1, 1, 1, 2, 2, 1, 2, 2]);
+  for (const bad of [
+    log.replace("Fetched", "no fetch"),
+    log.replace("Found 2", "Found 1"),
+    log + "\nFailed to fetch GitHub releases",
+  ])
+    assert.throws(() => checkScans(bad));
+});
+test("S038 rejects a repeated PID, a missing CLI exit or a sequential retry", () => {
+  const a = {
+    gate: { at: 1, child: 123, pid: 30 },
+    released: { at: 3 },
+    starts: 2,
+  };
+  const t = [
+    { event: "concurrent-exec", at: 2, pid: 31, child: 456 },
+    { event: "exit", at: 4, pid: 31 },
+    { event: "exit", at: 5, pid: 30 },
+  ];
+  assert.deepEqual(childWindow(a, t), [123, 456]);
+  for (const bad of [
+    t.slice(0, 2),
+    [{ ...t[0], child: 123 }, ...t.slice(1)],
+    [{ ...t[0], at: 3.1 }, ...t.slice(1)],
+  ])
+    assert.throws(() => childWindow(a, bad));
+});
+
+import { cacheConflict } from "./report";
+test("S038 cache removal requires ordered records of two complete transfers to the same file", () => {
+  const path = "/home/.cache/ruyi/distfiles/sample",
+    sha = "f".repeat(64);
+  const intro = JSON.stringify({
+    ty: "log-v1",
+    t: 1,
+    msg: "downloading https://example.invalid/test to " + path,
+  });
+  const done = (id: string, t: number) =>
+    JSON.stringify({
+      ty: "downloadprogress-v1",
+      t,
+      done: true,
+      error: null,
+      progress_bytes: 99,
+      total_bytes: 99,
+      req_id: id,
+    });
+  const deleted = JSON.stringify({
+    ty: "log-v1",
+    t: 4,
+    msg:
+      "file " +
+      path +
+      " is corrupt: wrong sha256 checksum: want " +
+      sha +
+      ", got " +
+      "a".repeat(64) +
+      "; deleting",
+  });
+  const first = [
+    intro,
+    done("a", 5),
+    "FileNotFoundError: [Errno 2] No such file or directory: '" + path + "'",
+  ].join("\n");
+  const second = [intro, done("b", 3), deleted].join("\n");
+  assert.equal(cacheConflict(first, second)?.bytes, 99);
+  for (const bad of [
+    second.replaceAll(path, "other"),
+    second.replace('"t":4', '"t":7'),
+    second.replace('"b"', '"a"'),
+    second.replace("deleting", "retrying"),
+    second.replace('"done":true', '"done":false'),
+  ])
+    assert.equal(cacheConflict(first, bad), undefined);
+});
+
+import { findings } from "./report";
+test("attribution never promotes launcher-only, unmatched controls or a single update observation", () => {
+  const base = {
+    version: "0.1.9-beta.1",
+    run: "1",
+    status: "failed",
+    indexRowsSha256: "x",
+    program: "p",
+    observer: "o",
+    vscode: "v",
+    extester: "e",
+    ruyiDigest: "r",
+  };
+  const cancel = {
+    ...base,
+    id: "S035",
+    direct: true,
+    late: [4],
+    real: [4, 8],
+    releaseAt: 3,
+    retryAt: 7,
+  };
+  const repeat = {
+    ...base,
+    id: "S038",
+    pkg: "emulator/qemu@1",
+    busy: false,
+    repeat: true,
+    unpaused: false,
+    exits: [{ code: 0 }, { code: 1, conflict: true }],
+  };
+  const old = {
+    ...repeat,
+    version: "0.1.8",
+    run: "2",
+    status: "passed",
+    busy: true,
+    repeat: false,
+    exits: [{ code: 0 }],
+  };
+  const scan = { ...base, id: "S061", offers: [true, false, true, false] };
+  assert.deepEqual(
+    findings([
+      { ...cancel, direct: false },
+      repeat,
+      { ...old, indexRowsSha256: "y" },
+      scan,
+      scan,
+    ]).map((f) => f.id),
+    [],
+  );
+  assert.deepEqual(
+    findings([cancel, repeat, old, scan, { ...scan, run: "3" }]).map(
+      (f) => f.id,
+    ),
+    ["S035", "S038", "S061"],
+  );
+});
