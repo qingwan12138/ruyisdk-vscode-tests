@@ -155,6 +155,7 @@ function article(
 export function renderOriginal(
   cards: OriginalCard[],
   pictures: Map<string, Buffer>,
+  archived = false,
 ): string {
   const records = cards.map((c, i) => article(c, i, pictures)).join("");
   const nav = cards
@@ -175,7 +176,7 @@ export function renderOriginal(
     <main><div class="line"><h1>软件包安装 · 原问题复验</h1>
       <strong>${new Set(cards.map((c) => c.id)).size} 个原问题 · ${cards.length} 条记录</strong></div>
     <p>原问题环境 · Linux x86_64 · 插件 0.1.9-beta.1 · VS Code 1.134.0 · Ruyi 0.56.0-beta.20261217</p>
-    <p>断言失败可能有多种原因。是否复现原问题，请查看各次复核归因。</p>
+    <p>${archived ? "离线归档 · 仅展示历史记录，本次未执行测试。" : ""}断言失败可能有多种原因。是否复现原问题，请查看各次复核归因。</p>
     <nav aria-label="按记录跳转">${nav}</nav>
     ${records || "<p>暂无复验记录。</p>"}
     <footer id="scope"><div class="line"><h2>复验范围</h2><a href="#top">回到顶部 ↑</a></div>

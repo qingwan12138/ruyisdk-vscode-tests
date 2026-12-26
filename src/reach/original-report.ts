@@ -11,7 +11,7 @@ import { betaDigest } from "./environment";
 import { timeline } from "./evidence";
 import { evidenceFiles } from "./report";
 import { originalFaults, verifyOriginalObservations } from "./original-judge";
-import { originalCause } from "./original-session";
+import { originalCause, programs } from "./original-session";
 import { renderOriginal, type OriginalCard } from "./original-view";
 import type { OriginalProgram } from "./original-contract";
 
@@ -202,6 +202,7 @@ export async function collectOriginal(
   state: { commit: string; branch: string },
   offline: boolean,
   out: string,
+  expectedCards?: OriginalCard[],
 ) {
   assert.ok(
     tasks.length &&
@@ -245,6 +246,8 @@ export async function collectOriginal(
       );
     }
   }
+  if (expectedCards)
+    assert.deepEqual(cards, expectedCards, "原始证据与归档不一致，停止输出");
   fs.mkdirSync(out, { recursive: true });
   const dest = join(out, "verified.json");
   if (fs.existsSync(dest))
@@ -286,4 +289,64 @@ export async function collectOriginal(
   );
   console.log("原例复核看板", join(out, "board.html"));
   return cards;
+}
+
+// The small, reviewed archive is enough to see the findings. To reproduce a
+// verdict, independently re-read the original logs and compare every digest.
+export async function readOriginalArchive(recheck: boolean, offline: boolean) {
+  const root = join("docs", "p3-6", "reach", "issues");
+  const cards = readJson(join(root, "verified.json")) as OriginalCard[];
+  const tasks = programs();
+  assert.deepEqual(
+    cards.map((c) => c.id),
+    ["I312", "I313"],
+  );
+  assert.equal(new Set(cards.map((c) => c.commit)).size, 1);
+  assert.equal(new Set(cards.map((c) => c.run)).size, 2);
+  const pictures = new Map<string, Buffer>();
+  const { proof, png, files } = evidenceFiles(root);
+  for (const [i, c] of cards.entries()) {
+    const t = tasks[i];
+    assert.match(c.run, /^[1-9]\d{7,15}$/);
+    assert.match(c.commit, /^[a-f0-9]{40}$/);
+    assert.deepEqual(
+      [c.id, c.hash, c.version, c.vscode, c.ruyi],
+      [t.key, t.hash, t.job.version, t.job.host, t.job.cli],
+    );
+    assert.equal(c.cause, originalCause(t.key, c.status, c.faults));
+    assert.equal(c.status, c.faults.length ? "failed" : "passed");
+    const screens = t.ops.flatMap((op, k) =>
+      op === "capture" ? [t.ops[k - 1]] : [],
+    );
+    assert.deepEqual(
+      c.screens,
+      screens.map((stage, k) => ({
+        stage,
+        file: t.key + "-" + (k + 1) + "-" + stage + ".png",
+      })),
+    );
+    for (const { file } of c.screens) {
+      png(file);
+      assert.equal(files[file], c.files[file], "归档截图摘要不匹配 " + file);
+      pictures.set(files[file], fs.readFileSync(proof(file)));
+    }
+  }
+  const out = join("reports", "p3-reach", "issues");
+  if (recheck) {
+    const state = { commit: cards[0].commit, branch: "codex/beta1-issues" };
+    await collectOriginal(
+      tasks,
+      cards.map((c) => c.run),
+      state,
+      offline,
+      join(out, "rechecked-" + state.commit.slice(0, 12)),
+      cards,
+    );
+    return cards.every((c) => c.status === "passed") ? 0 : 1;
+  }
+  fs.mkdirSync(out, { recursive: true });
+  const path = join(out, "sample.html");
+  fs.writeFileSync(path, renderOriginal(cards, pictures, true));
+  console.log("离线归档，未执行新测试", path);
+  return 0;
 }

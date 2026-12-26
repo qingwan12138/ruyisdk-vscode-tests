@@ -86,6 +86,8 @@ export function parseOriginal(args: string[]) {
     strict: true,
     options: {
       issue: { type: "string" },
+      sample: { type: "boolean" },
+      recheck: { type: "boolean" },
       execute: { type: "boolean" },
       offline: { type: "boolean" },
       resume: { type: "string" },
@@ -98,6 +100,15 @@ export function parseOriginal(args: string[]) {
   assert.equal(keys.length, new Set(keys).size, "选项不可重复");
   if (v.help) {
     assert.equal(keys.length, 1);
+    return v;
+  }
+  if (v.sample || v.recheck) {
+    assert.ok(
+      keys.every(
+        (k) => k === (v.sample ? "sample" : "recheck") || k === "offline",
+      ),
+      "归档入口仅允许只读复核",
+    );
     return v;
   }
   if (v.resume !== undefined) {

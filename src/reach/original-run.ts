@@ -17,11 +17,13 @@ import {
 } from "./original-contract";
 import { originalSession, programs, parseOriginal } from "./original-session";
 import { checkDispatch, git, dispatch, waitForGroup } from "./probe";
-import { collectOriginal } from "./original-report";
+import { collectOriginal, readOriginalArchive } from "./original-report";
 
 const root = join("reports", "p3-reach", "issues");
 type Session = ReturnType<typeof originalSession>;
 const help = [
+  "npm run p3:issue -- --sample              用仓库内归档生成离线看板，不执行测试",
+  "  --recheck [--offline]                    按原始日志复核归档，退出码保留业务结果",
   "npm run p3:issue -- --issue 312,313         只读核对原文，显示计划",
   "  --issue <编号、#编号或上游链接>           可用逗号连接，最多 10 条",
   "  --offline                               查看审核过的本地样本",
@@ -192,6 +194,8 @@ export async function originalCLI(args: string[]) {
     return 0;
   }
   assert.ok(!process.env.CI && !process.env.GITHUB_ACTIONS, "仅本机调度或读取");
+  if (v.sample || v.recheck)
+    return readOriginalArchive(!!v.recheck, !!v.offline);
   const plan = v.resume
     ? originalSession(readJson(join(root, v.resume, "session.json")))
     : await start(v);

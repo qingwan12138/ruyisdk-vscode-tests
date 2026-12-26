@@ -8,7 +8,8 @@
 |---|---|---|
 |核对已审核的规划和样本|`p3:bundle --verify`、`p3:expand --verify`|否|
 |读新版变更或已筛选的 Issue|`p3:discover`、`issues`、`p3:plan`、`p3:bundle`|只读上游。显式启用模型会向 Codex 服务发送筛选后的文本|
-|按 Issue 或用例复验|`p3:probe` 预览，`p3:board -- --sample` 离线查看对照|只在 `p3:probe` 明确指定 `--execute` 时调度，恢复已有任务可只读|
+|[按上游原文复验](original.md)|`p3:issue -- --sample` 查看两条原例，`--recheck` 核对真实日志|预览和复核不派发，执行只允许已核对的 #312、#313 并需明确指定 `--execute`|
+|复验相邻场景或对照旧版|`p3:probe` 预览，`p3:board -- --sample` 离线查看对照|只在 `p3:probe` 明确指定 `--execute` 时调度，恢复已有任务可只读|
 |复测特定动作或事件|`p3-replay.yml` 的 `scope`、`refs`、`limit`|调度测试仓库的 Actions|
 |复现生成补丁和受限修复|`p3:author` 默认只做预检|只有显式执行才推送隔离分支、调度和下载|
 |审核、核验、查看看板|`p3:review`、`p3:archive`、`p3:accept`|审核记录和报告留在本地，未缓存的证据需要下载|

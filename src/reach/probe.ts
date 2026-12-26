@@ -365,12 +365,35 @@ async function recover(q: Request, phase: "check" | "recover") {
     if (match) return match;
   }
 }
+// The dispatch response may precede evaluation of GitHub's run-name.
+// Re-read only this exact run. Never adopt a provisional or mismatched title.
+export async function readMatchingRun(
+  q: Request,
+  id: string,
+  read = get,
+  pause: (ms: number) => Promise<void> = delay,
+) {
+  assert.match(id, runId);
+  for (let i = 0; ; i++) {
+    const row = await read(api + "/runs/" + id);
+    ensureRun(row, q.commit, q.branch, id);
+    if (row.display_title === nameOf(q)) return row;
+    if (
+      i === 3 ||
+      !["requested", "pending", "waiting", "queued", "in_progress"].includes(
+        row.status,
+      ) ||
+      String(row.display_title).startsWith("P3 verify ")
+    )
+      throw Error("请求编号不匹配，未采信运行 " + id);
+    await pause(1000 * (i + 1));
+  }
+}
 async function watch(q: Request, id: string) {
   const deadline = Date.now() + 18 * 60 * 1000;
   let status = "";
   do {
-    const row = await get(api + "/runs/" + id);
-    accepts(q, row, id);
+    const row = await readMatchingRun(q, id);
     if (row.status !== status) {
       status = row.status;
       console.log(

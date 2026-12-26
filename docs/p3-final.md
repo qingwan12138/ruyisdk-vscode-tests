@@ -6,6 +6,17 @@
 
 验收独立测试仓库从真实版本或 Issue 发现到本地 Codex CLI 规划、查重、生成 TypeScript、隔离构建、Actions 执行、证据复核、修复、补测与审核的全过程。首轮、复验、历史对照及演练分别保留。缺少必要证据时不计通过，已知产品问题不会因脚本修复变绿。生成代码不得操作凭据、仓库、工作流、判定器或上游。每项脚本最多修复三轮。本阶段保留以后切换模型提供方的接口，不启用付费 API。
 
+## 2026-12-26 · 原始 Issue 定向验收
+
+新增 [#312、#313 原例及十张截图](p3-6/original.md)。本机 Codex CLI 生成两条受限 TypeScript 测试，Actions 在同一开发提交 `be2d7ab` 上各执行一次。插件 `0.1.9-beta.1`、Ruyi `0.56.0-beta.20261217`、VS Code `1.134.0`，均为 Linux x64 真实 UI。
+
+|原问题|结论|证据|
+|---|---|---|
+|#312|用户取消后出现安装失败通知，详情写着命令已取消，终态未安装|[真实运行](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51939670702) · [通知](p3-6/reach/issues/I312-3-readNotice.png) · [详情](p3-6/reach/issues/I312-4-readDetails.png)|
+|#313|下载中未标记忙碌，侧栏安装入口仍可用，最终安装成功|[真实运行](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51939536864) · [下载中的侧栏](p3-6/reach/issues/I313-3-inspectRow.png)|
+
+两项均为已知问题复现，**0 通过、2 断言失败、0 阻塞**。仅复验原始操作，不推断当前最新版本或首次引入版本。S035、S038 的扩展场景独立统计。未增加 82 条设计中的覆盖数，未重跑完整回归。
+
 ## 2026-12-26 · 阶段实测
 
 **本机 Codex CLI 生成、受信执行、取证和一次受限修复均有真实运行记录。产品回归仍有失败，新功能还未达到“探索充分”的标准。** 本次从插件 `0.1.8` 到 [`0.1.9-beta.1`](https://github.com/ruyisdk/ruyisdk-vscode-extension/commit/b4c2e41986f11ec2824f10dd62154e07a3a31f66) 取样。固定回归与规划器各自运行。用例提议、执行记录、未覆盖项及演练各自保留，不自动合并或向上游发帖。

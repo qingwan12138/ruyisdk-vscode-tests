@@ -1,5 +1,7 @@
 # 从 Issue 到真实 VS Code 复验
 
+此页的 `p3:probe --issue` 选择相邻场景，对照插件版本。要按原文核对取消后的提示或安装中的版本行，请用 [p3:issue 原问题复验](original.md)。
+
 [三项首次调查](reach.md) · [本轮证据摘要和文件哈希](reach/probe.json) · [P3 验收](../p3-final.md)
 
 ## 2026-12-26 同提交对照

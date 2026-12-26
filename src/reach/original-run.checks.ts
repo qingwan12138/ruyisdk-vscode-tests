@@ -1,23 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import * as direct from "./original-session";
-const api = () => direct;
+import {
+  originalSession,
+  programs,
+  originalCause,
+  parseOriginal,
+} from "./original-session";
 const branch = "codex/beta1-issues",
   commit = "b".repeat(40);
 test("a selection has stable individual receipts across grouping, distinct approvals and replays", () => {
-  const { originalSession, programs } = api();
-  assert.equal(
-    typeof originalSession,
-    "function",
-    "missing original session selector",
-  );
   const [a, b] = programs();
   const both = originalSession({ branch, commit, specs: [a.spec, b.spec] });
   const single = originalSession({ branch, commit, specs: [b.spec] });
   assert.deepEqual(single.requests[0], both.requests[1]);
   assert.notEqual(single.id, both.id);
   assert.deepEqual(
-    both.requests.map((r: any) => r.refs),
+    both.requests.map((r) => r.refs),
     ["I312", "I313"],
   );
   assert.equal(single.requests[0].ticket.endsWith("-" + commit), true);
@@ -42,8 +40,6 @@ test("a selection has stable individual receipts across grouping, distinct appro
   assert.notEqual(sampled.requests[0].ticket, single.requests[0].ticket);
 });
 test("read-only paths reject hidden scheduling and invalid source combinations", () => {
-  const { parseOriginal } = api();
-  assert.equal(typeof parseOriginal, "function", "missing original Issue CLI");
   for (const args of [
     [],
     ["--all"],
@@ -60,13 +56,20 @@ test("read-only paths reject hidden scheduling and invalid source combinations",
   assert.ok(!parseOriginal(["--issue", "312"]).execute);
   assert.equal(parseOriginal(["--issue", "312", "--execute"]).execute, true);
 });
+test("archived evidence may be read but never schedules or asks a model", () => {
+  assert.equal(parseOriginal(["--sample"]).sample, true);
+  assert.equal(parseOriginal(["--recheck", "--offline"]).recheck, true);
+  for (const args of [
+    ["--sample", "--execute"],
+    ["--recheck", "--new"],
+    ["--sample", "--recheck"],
+    ["--recheck", "--issue", "312"],
+    ["--sample", "--provider", "codex-cli"],
+    ["--sample", "--resume", "b".repeat(16)],
+  ])
+    assert.throws(() => parseOriginal(args));
+});
 test("original evidence classifies an unrelated failure separately and cannot rebind a run", () => {
-  const { originalCause } = api();
-  assert.equal(
-    typeof originalCause,
-    "function",
-    "missing issue-specific attribution",
-  );
   assert.match(
     originalCause("I312", "failed", ["#312 主动取消显示安装失败"]),
     /复现/,

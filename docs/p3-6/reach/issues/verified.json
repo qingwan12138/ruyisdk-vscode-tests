@@ -1,0 +1,166 @@
+[
+  {
+    "id": "I312",
+    "run": "51939670702",
+    "commit": "be2d7abe7624292ad881d31dc64d8878864dfc81",
+    "version": "0.1.9-beta.1",
+    "vscode": "1.134.0",
+    "ruyi": "0.56.0-beta.20261217",
+    "status": "failed",
+    "cause": "原问题已复现",
+    "facts": [
+      {
+        "name": "同一请求连续进度",
+        "value": "966656 → 1916928 字节"
+      },
+      {
+        "name": "操作时已下载",
+        "value": "2883584 / 95720659 字节"
+      },
+      {
+        "name": "取消后通知",
+        "value": "Failed to install package \"qemu-system-riscv-upstream\"."
+      },
+      {
+        "name": "详情",
+        "value": "Command cancelled"
+      },
+      {
+        "name": "终态 CLI / 版本行",
+        "value": "未安装 / 未安装"
+      },
+      {
+        "name": "进度通知",
+        "value": "已关闭"
+      }
+    ],
+    "faults": [
+      "#312 主动取消显示安装失败"
+    ],
+    "hash": "85de1179e817c38db621ed5692ae56ac1d7043292923597185973bb524c3ad62",
+    "files": {
+      "report.json": "0bf956b38f01a8c289d9fa3897df5cd6776566b3723a8614b31972d4481f2eec",
+      "raw.log": "2a8103c926bc953257777b2662ac414f54ee43f520aa83ea07575bdacc133b59",
+      "P3-ISSUE-312.json.result": "ba44c0bba74229f22a2936c6ad74ec83beb2de8d5b095bec891caa20ac89d4eb",
+      "0.1.9-beta.1-P3-ISSUE-312.png": "6cbdd90f77b52abbe955a68cfbeffd5e7cc94eefe833fb28e0b981f313f1daa0",
+      "I312-1-selectPackage.png": "12324af1de5c2a790d37a4526cd6ce5c3b90a7c352b2703ab4fb78aa541b9f81",
+      "I312-2-observeTransfer.png": "5a3c865dad8cc0d3b1d460897ec26017eb6e6970a6e077a3229864cddbac557f",
+      "I312-3-readNotice.png": "89fbbaee9690f532646a95c9a31e55d76161e84fc36d51c898ca8809696f0848",
+      "I312-4-readDetails.png": "57589340eec870bfc3ae773651b0d0fe6e9af5d70006b7c85ebb7a899b6d227e",
+      "I312-5-checkState.png": "6cbdd90f77b52abbe955a68cfbeffd5e7cc94eefe833fb28e0b981f313f1daa0",
+      "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+      "before.jsonl": "32305d779ea24392ff6c7d9a6333eff71b9e488cd89a9df1f75e67971f093e2d",
+      "afterInstall.jsonl": "32305d779ea24392ff6c7d9a6333eff71b9e488cd89a9df1f75e67971f093e2d",
+      "afterRefreshCli.jsonl": "32305d779ea24392ff6c7d9a6333eff71b9e488cd89a9df1f75e67971f093e2d",
+      "calls.jsonl": "3027549cf24454f7f2f265485a518f81ad44686a2bbb45f88cdc4db9885d06ed",
+      "install.stderr": "973f27d94e167f95db591dcb0e0119afcdc0cc67625891f102dfa6fe187f63f0"
+    },
+    "screens": [
+      {
+        "stage": "selectPackage",
+        "file": "I312-1-selectPackage.png"
+      },
+      {
+        "stage": "observeTransfer",
+        "file": "I312-2-observeTransfer.png"
+      },
+      {
+        "stage": "readNotice",
+        "file": "I312-3-readNotice.png"
+      },
+      {
+        "stage": "readDetails",
+        "file": "I312-4-readDetails.png"
+      },
+      {
+        "stage": "checkState",
+        "file": "I312-5-checkState.png"
+      }
+    ],
+    "pkg": "emulator/qemu-system-riscv-upstream@11.0.0-ruyi.20260421"
+  },
+  {
+    "id": "I313",
+    "run": "51939536864",
+    "commit": "be2d7abe7624292ad881d31dc64d8878864dfc81",
+    "version": "0.1.9-beta.1",
+    "vscode": "1.134.0",
+    "ruyi": "0.56.0-beta.20261217",
+    "status": "failed",
+    "cause": "原问题已复现",
+    "facts": [
+      {
+        "name": "同一请求连续进度",
+        "value": "3112960 → 6209536 字节"
+      },
+      {
+        "name": "操作时已下载",
+        "value": "9306112 / 309989522 字节"
+      },
+      {
+        "name": "安装按钮",
+        "value": "可用"
+      },
+      {
+        "name": "安装中标记",
+        "value": "未见"
+      },
+      {
+        "name": "完成通知",
+        "value": "✓ Successfully installed gnu-milkv-milkv-duo-bin 0.20240731.0+git.67688c7335e7"
+      },
+      {
+        "name": "终态 CLI / 版本行",
+        "value": "已安装 / 已安装"
+      },
+      {
+        "name": "进度通知",
+        "value": "已关闭"
+      }
+    ],
+    "faults": [
+      "#313 安装中仍显示可用安装按钮"
+    ],
+    "hash": "0f075d774b726f737b85db4b969f28eb349bdb8c316247c91cb22fdf0a48fcdd",
+    "files": {
+      "report.json": "3f39e296e885e55ed50bc64756dd97becc1a3b1a92049aee053d55e7454e0c65",
+      "raw.log": "2a175302a5565b1056044f4b65247459a4a489ecb3ecce370788459e47efb69d",
+      "P3-ISSUE-313.json.result": "a32d597b2b9e770cec712a1200280c256841dccd3e432a35917c24bff47337f7",
+      "0.1.9-beta.1-P3-ISSUE-313.png": "30940075effe7d08d26e1c026b5d2d430c706357cad5e9e8d29c825308e821b3",
+      "I313-1-selectPackage.png": "ad6c744adfe6750a0f564ffef24123a9ab45d334c234eb0fcb569bcdadf88b29",
+      "I313-2-observeTransfer.png": "308ecfa88b07079784f045479acbb9428d8901b75b93a510dbb82a4d8517632b",
+      "I313-3-inspectRow.png": "7c3b69403aa77f61786f25395526d1121bb65a409fd605a192c2ae85e57d94da",
+      "I313-4-waitForFinish.png": "a1ce1c3ce79c0fd4921b01304cf9d3c53d290dee7963733e679af2dc6ad52763",
+      "I313-5-checkState.png": "30940075effe7d08d26e1c026b5d2d430c706357cad5e9e8d29c825308e821b3",
+      "preflight.jsonl": "3b2951e1a475eeb745b10b33e23aa54247dd63515f25e80dd639d1ddda4d7a07",
+      "before.jsonl": "dcb2e5103fa8bdf439b7e547778b000a04a6a39546106c81b93cfc19953937a5",
+      "afterInstall.jsonl": "55a09ca3e8307eac2ac4b6ba5b82467f4aad0ccb234f2a5eb34f43714461fbbb",
+      "afterRefreshCli.jsonl": "55a09ca3e8307eac2ac4b6ba5b82467f4aad0ccb234f2a5eb34f43714461fbbb",
+      "calls.jsonl": "c8b6d4030ffba8b923e6571fe24e25c899c85fe4b8ed05bca8c82a4a66f29a09",
+      "install.stderr": "11129be4f72bd9ada5a926f0d6f917b41bca168986c89bd31c074ae4fd4cf044"
+    },
+    "screens": [
+      {
+        "stage": "selectPackage",
+        "file": "I313-1-selectPackage.png"
+      },
+      {
+        "stage": "observeTransfer",
+        "file": "I313-2-observeTransfer.png"
+      },
+      {
+        "stage": "inspectRow",
+        "file": "I313-3-inspectRow.png"
+      },
+      {
+        "stage": "waitForFinish",
+        "file": "I313-4-waitForFinish.png"
+      },
+      {
+        "stage": "checkState",
+        "file": "I313-5-checkState.png"
+      }
+    ],
+    "pkg": "toolchain/gnu-milkv-milkv-duo-bin@0.20240731.0+git.67688c7335e7"
+  }
+]

@@ -10,6 +10,7 @@ import {
   bind,
   pickRun,
   findTicket,
+  readMatchingRun,
   once,
   nameOf,
   accepts,
@@ -102,6 +103,63 @@ test("recovery only adopts one matching ticket on exactly this scenario and comm
   ])
     assert.throws(() => pickRun(q, [{ ...run(), ...bad }]));
   assert.throws(() => accepts(q, run(different), "51800000001"));
+});
+test("a pending GitHub title may settle without loosening identity checks or posting again", async () => {
+  const id = String(run().id),
+    sleep = async () => {};
+  const queued = {
+    ...run(),
+    display_title: "P3 discovery replay",
+    status: "queued",
+    conclusion: null,
+  };
+  const paths: string[] = [];
+  const result = await readMatchingRun(
+    q,
+    id,
+    async (path: string) => {
+      paths.push(path);
+      return paths.length < 3 ? queued : run();
+    },
+    sleep,
+  );
+  assert.equal(result.display_title, nameOf(q));
+  assert.equal(paths.length, 3);
+  assert.equal(new Set(paths).size, 1);
+  assert.ok(paths[0].endsWith("/runs/" + id));
+  for (const row of [
+    { ...queued, head_sha: "c".repeat(40) },
+    { ...queued, head_branch: "main" },
+    { ...queued, display_title: nameOf(ref.requests[1]) },
+    { ...queued, status: "completed" },
+  ]) {
+    let reads = 0;
+    await assert.rejects(
+      readMatchingRun(
+        q,
+        id,
+        async () => {
+          reads++;
+          return row;
+        },
+        sleep,
+      ),
+    );
+    assert.equal(reads, 1);
+  }
+  let reads = 0;
+  await assert.rejects(
+    readMatchingRun(
+      q,
+      id,
+      async () => {
+        reads++;
+        return queued;
+      },
+      sleep,
+    ),
+  );
+  assert.equal(reads, 4);
 });
 test("one lost dispatch response never turns into an automatic second POST", async () => {
   const dir = mkdtempSync(join(tmpdir(), "probe-once-"));
