@@ -37,6 +37,9 @@
     "p3:archive": "node dist/author/archive.js",
     "p3:reach": "node dist/reach/plan.js",
     "p3:verify": "node dist/reach/report.js",
+    "p3:probe": "node dist/reach/probe.js",
+    "p3:board": "node dist/reach/board.js",
+    "p3:checks": "node --test dist/reach/checks.js \"dist/reach/*.checks.js\"",
     "p3:author": "node dist/author/controller.js"
   },
   "devDependencies": {

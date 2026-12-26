@@ -16,6 +16,11 @@ import {
   selectVersion,
 } from "./judge";
 import { program } from "./plan";
+import { installRecords, requireInstallEvidence } from "./install";
+import {
+  cancellation, installation, interruption, packageUI, processTrace,
+  snapshots, timeline,
+} from "./evidence";
 
 export function batches(input: string) {
   const seen = new Set<string>();
@@ -54,20 +59,22 @@ export function childWindow(a: any, trace: any[]) {
   for (const t of extras) assert.ok(a.gate.at < t.at && t.at < a.released.at);
   const rows = [a.gate, ...extras],
     children = rows.map((t) => t.child);
-  assert.ok(children.every((n) => Number.isInteger(n) && n > 0));
-  assert.equal(new Set(children).size, a.starts);
-  assert.equal(new Set(rows.map((t) => t.pid)).size, a.starts);
-  for (const t of rows)
-    assert.equal(
-      trace.filter((e) => e.event === "exit" && e.pid === t.pid && e.at > t.at)
-        .length,
-      1,
-    );
+  const ids = rows.flatMap((t) => [t.pid, t.child]);
+  assert.ok(ids.every((n) => Number.isSafeInteger(n) && n > 0));
+  assert.equal(new Set(ids).size, ids.length);
+  const exits = trace.filter((e) => e.event === "exit");
+  assert.equal(exits.length, a.starts);
+  for (const t of rows) {
+    const exit = exits.find((e) => e.pid === t.pid);
+    assert.ok(exit && exit.at > t.at && (t !== a.gate || exit.at >= a.released.at));
+  }
   return children;
 }
 // A partially observed run stays blocked, even if the raw records prove that
 // an independent failure already occurred before the final refresh.
-export function cacheConflict(first: string, second: string) {
+export function cacheConflict(first: string, second: string, source?: {
+  distfiles: any[], root: string, requests: any[], trace: any[]
+}) {
   function data(log: string) {
     const entries = log
       .split(/\r?\n/)
@@ -85,7 +92,8 @@ export function cacheConflict(first: string, second: string) {
         e.total_bytes === e.progress_bytes,
     );
     const start = messages.find((m) => m.text.startsWith("downloading "));
-    return { messages, done: done.length === 1 ? done[0] : null, start };
+    const requests = entries.filter((r) => r.ty === "downloadrequest-v1");
+    return { messages, done: done.length === 1 ? done[0] : null, start, requests };
   }
   const one = data(first),
     two = data(second);
@@ -110,6 +118,8 @@ export function cacheConflict(first: string, second: string) {
     !a ||
     !b ||
     !removal ||
+    ![a.req_id, b.req_id].every((id) => typeof id === "string" && id.length) ||
+    ![a.t, b.t, removal.at, one.start?.at, two.start?.at, a.total_bytes].every(Number.isSafeInteger) ||
     a.req_id === b.req_id ||
     a.total_bytes !== b.total_bytes ||
     !(
@@ -120,6 +130,21 @@ export function cacheConflict(first: string, second: string) {
     )
   )
     return;
+  if (source) {
+    const file = source.distfiles.find((f) =>
+      path === source.root + "/home/.cache/ruyi/distfiles/" + f.name && f.size === a.total_bytes);
+    const hashes = /want ([0-9a-f]{64}), got ([0-9a-f]{64}); deleting$/.exec(removal.text);
+    if (!file || !hashes || hashes[1] !== file.checksums?.sha256 || hashes[1] === hashes[2]) return;
+    for (const [i, part] of [one, two].entries()) {
+      const req = part.requests.filter((r) => r.req_id === part.done.req_id);
+      const process = source.requests[i];
+      const exit = source.trace.find((t) => t.event === "exit" && t.pid === process.pid);
+      if (req.length !== 1 || req[0].dest_path !== path ||
+          part.start?.text !== "downloading " + req[0].url + " to " + path ||
+          !(part.start.at >= process.at * 1e6 && part.done.t < exit.at * 1e6) ||
+          (i === 1 && removal.at >= exit.at * 1e6)) return;
+    }
+  }
   return {
     bytes: a.total_bytes,
     secondDone: b.t,
@@ -128,15 +153,24 @@ export function cacheConflict(first: string, second: string) {
   };
 }
 function inspect(dir: string, ctx: any, id: subject) {
+  assert.ok(fs.lstatSync(dir).isDirectory());
   const files: Record<string, string> = {};
   function proof(name: string) {
     assert.match(name, /^[A-Za-z0-9][A-Za-z0-9._-]*$/);
     const f = join(dir, name);
-    assert.ok(fs.lstatSync(f).isFile() && fs.statSync(f).size > 0, name);
+    const stat = fs.lstatSync(f);
+    assert.ok(stat.isFile() && stat.size > 0 && stat.size <= 32 * 1024 * 1024, name);
     files[name] = hash(f);
     return f;
   }
   const text = (n: string) => fs.readFileSync(proof(n), "utf8");
+  function png(name: string) {
+    const buf = fs.readFileSync(proof(name));
+    assert.ok(buf.length > 1000);
+    assert.equal(buf.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    assert.equal(buf.subarray(12, 16).toString(), "IHDR");
+    assert.equal(buf.subarray(-12).toString("hex"), "0000000049454e44ae426082");
+  }
   const rows = (n: string) =>
     text(n)
       .trim()
@@ -149,6 +183,13 @@ function inspect(dir: string, ctx: any, id: subject) {
   assert.equal(r.run, ctx.run);
   assert.equal(r.revision, ctx.commit);
   assert.equal(r.attempt, 1);
+  assert.equal(r.trial, 1);
+  assert.deepEqual(r.requested, {
+    version: r.version, backend: "real", "ruyi-version": r.ruyi.version, case: c.id,
+  });
+  assert.equal(r.counts[c.status], 1);
+  assert.ok(Object.entries(r.counts).every(([s, n]) => s === c.status || n === 0));
+  assert.equal(r.exitCode, c.status === "passed" ? 0 : c.status === "failed" ? 1 : 2);
   assert.deepEqual(
     [
       r.mode,
@@ -167,14 +208,23 @@ function inspect(dir: string, ctx: any, id: subject) {
   assert.equal(r.reach.id, id);
   assert.deepEqual(r.reach.ops, t.ops);
   assert.equal(r.reach.hash, sha(t.typescript));
+  // Both observer versions in the reviewed corpus. The first predates natural runs.
+  const prior = "1fb2cbd5584a3238d258f81e3ac71d04ff1c955b2f382bb7a3d3e203ca171738";
+  const current = sha(fs.readFileSync("src/reach/observe.py", "utf8").replaceAll("\r\n", "\n"));
+  assert.ok(r.reach.observer === current || (r.reach.observer === prior && !r.reach.unpaused));
+  assert.ok(r.reach.unpaused === undefined || typeof r.reach.unpaused === "boolean");
+  assert.ok(!r.reach.unpaused || id === "S038");
   const old = r.version === "0.1.8";
   assert.ok(old ? id === "S038" : r.version === "0.1.9-beta.1");
   assert.equal(r.sha256, old ? pinned.get("0.1.8") : betaDigest);
   assert.equal(r.ruyi.sha256, id === "S061" ? oldDigest : stableDigest);
   assert.equal(r.ruyi.version, id === "S061" ? "0.54.0" : "0.55.0");
+  assert.ok(!r.ruyi.simulated);
+  assert.equal(r.ruyi.expected, "sha256:" + r.ruyi.sha256);
   assert.ok(r.ruyi.actual.startsWith("Ruyi " + r.ruyi.version + "\n"));
-  proof("raw.log");
+  const rawLog = text("raw.log");
   const preflight = rows("preflight.jsonl");
+  assert.equal(preflight.length, r.preflight.count);
   const common = {
     indexRowsSha256: sha(
       preflight
@@ -197,14 +247,15 @@ function inspect(dir: string, ctx: any, id: subject) {
     status: c.status,
     files,
   };
-  if (c.screenshot) {
-    assert.equal(c.screenshot, r.version + "-" + c.id + ".png");
-    proof(c.screenshot);
-  }
   if (c.status !== "not-run") {
     const raw = readJson(proof(c.id + ".json.result")) as any;
     assert.deepEqual(raw.actual, a);
     assert.equal(raw.status, c.status);
+    for (const k of ["error", "durationMs", "screenshot"]) assert.deepEqual(raw[k], c[k]);
+  }
+  if (c.screenshot || ["passed", "failed"].includes(c.status)) {
+    assert.equal(c.screenshot, r.version + "-" + c.id + ".png");
+    png(c.screenshot);
   }
   const partial =
     id === "S038" &&
@@ -213,57 +264,30 @@ function inspect(dir: string, ctx: any, id: subject) {
     a.starts === 2 &&
     a.firstAlive === true &&
     a.released?.event === "exit" &&
-    String(c.error).includes("两次安装都未能完成");
+    c.error === "Error: 两次安装都未能完成，需复核 stderr 和下载状态";
   if (!partial && !["passed", "failed"].includes(c.status)) {
-    const msg = String(c.error || r.error || "");
-    const cause =
-      c.status === "environment"
-        ? "环境异常"
-        : c.status === "script"
-          ? "脚本错误"
-          : /索引中缺少 wlink|toolchain mux is not configured|最新稳定版不再是该实验的目标/.test(
-                msg,
-              ) && ["ea9f23eac", "c1a037b51"].includes(ctx.commit.slice(0, 9))
-            ? "脚本错误"
-            : old && /缺少 wlink 所在分类/.test(msg)
-              ? "旧版缺少对照入口"
-              : "证据不足";
+    const cause = interruption(r, rawLog, preflight, () => JSON.parse(text(c.id + ".dom.json")));
     return { ...common, cause, summary: cause };
   }
+  assert.ok(c.screenshot);
+  assert.equal(r.runnerExit, c.status === "passed" ? 0 : 1);
+  assert.equal(r.vscode, r.expectedCode);
+  assert.match(r.extester, /^\d+\.\d+\.\d+$/);
   assert.equal(r.installed, "ruyisdk.ruyisdk-vscode-extension@" + r.version);
   assert.equal(a.proposal, r.reach.hash);
   const expectedOps = partial
     ? t.ops.slice(0, t.ops.indexOf("observeFinish") + 1)
     : t.ops;
-  assert.deepEqual(
-    a.actions.map((x: any) => x.op),
-    expectedOps,
-  );
-  assert.equal(
-    a.screens.length,
-    expectedOps.filter((n) => n === "capture").length,
-  );
+  const clock = timeline(a, expectedOps);
   for (const [i, s] of a.screens.entries()) {
     assert.equal(s.file, id + "-" + (i + 1) + "-" + s.stage + ".png");
-    const buf = fs.readFileSync(proof(s.file));
-    assert.equal(buf.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    png(s.file);
   }
   const trace = rows("timing.jsonl"),
     calls = rows("calls.jsonl");
   assert.deepEqual(a.trace, trace);
-  assert.ok(!trace.some((e) => e.event === "expired"));
-  assert.deepEqual(
-    trace.find((e) => e.event === (a.unpaused ? "active" : "held")),
-    a.gate,
-  );
-  assert.deepEqual(
-    trace.find(
-      (e) =>
-        e.pid === a.gate.pid && e.event === (a.unpaused ? "exit" : "released"),
-    ),
-    a.released,
-  );
-  assert.ok(a.gate.parent.endsWith("/code"));
+  assert.equal(a.unpaused ?? false, r.reach.unpaused ?? false);
+  const starts = processTrace(id, a, trace, calls);
   assert.ok(
     calls.some(
       (l) =>
@@ -291,25 +315,14 @@ function inspect(dir: string, ctx: any, id: subject) {
 
   if (id === "S061") {
     assert.equal(r.reach.additional.sha256, stableDigest);
+    assert.ok(r.reach.additional.version.startsWith("Ruyi 0.55.0\n"));
     assert.equal(a.newHash, stableDigest);
-    assert.ok(
-      a.gate.n === 3 &&
-        a.gate.at < a.availableAt &&
-        a.availableAt < a.secondAt &&
-        a.released.at < a.lateAt,
-    );
     const log = fs.readdirSync(dir).filter((f) => f.endsWith("RuyiSDK.log"));
     assert.equal(log.length, 1);
-    const counts = checkScans(text(log[0]));
+    const logText = text(log[0]);
+    const counts = checkScans(logText);
     const choices = rows("choices.jsonl");
-    assert.equal(choices.length, 4);
-    assert.ok(
-      choices[0].at < a.gate.at &&
-        choices[1].at >= a.availableAt &&
-        choices[1].at < a.released.at &&
-        choices[2].at > a.released.at &&
-        choices[2].at < choices[3].at,
-    );
+    snapshots(a, choices, logText, starts, clock);
     const offers = ["initial", "newer", "late", "final"].map((key, i) => {
       const visible = readChoices(choices[i].text, choices[i].labels);
       assert.deepEqual(visible, a[key]);
@@ -325,15 +338,19 @@ function inspect(dir: string, ctx: any, id: subject) {
     };
   }
   const shared = a.package?.shared ?? false;
+  assert.equal(typeof shared, "boolean");
+  assert.ok((!shared || id === "S038") && (!a.unpaused || shared));
   const { name, category } = selectedPackage(shared, !!a.unpaused);
   if (a.package) assert.deepEqual(a.package, { name, category, shared });
   const version = selectVersion(preflight, [a.version], shared, !!a.unpaused);
   assert.deepEqual(a.before, { installed: false, downloaded: false });
   const pkg = category + "/" + name + "@" + version;
+  packageUI(a, pkg, partial);
   if (id === "S035") {
     const system = text("launches.log");
     const path = a.gate.binary.replace(/\/bin\/ruyi$/, "/trace/ruyi");
     assert.notEqual(path, a.gate.binary);
+    cancellation(a, system, path, clock);
     const launches = executions(system, path, version);
     assert.deepEqual(launches, a.launches);
     if (a.direct) {
@@ -386,30 +403,25 @@ function inspect(dir: string, ctx: any, id: subject) {
     };
   }
   const children = childWindow(a, trace);
-  const requests = trace.filter((t) => t.event === "requested");
+  const requests = starts;
+  installation(a, trace, requests, pkg, clock);
   assert.equal(requests.length, a.starts);
   assert.deepEqual(
     a.attempts,
     requests.map((t) => t.args),
   );
-  assert.equal(a.firstStillHeld ?? a.firstAlive, true);
-  assert.equal(
-    a.busy,
-    /codicon-loading|codicon-modifier-spin|aria-busy="true"|installing/i.test(
-      a.during.html,
-    ),
-  );
-  if (!partial)
+  if (!partial) {
+    assert.equal(a.finalBusy, a.afterRefresh.meta.busy);
+    if (a.installEvidence) {
+      assert.equal(a.afterRefreshCli.installed, a.afterInstall.installed);
+      assert.equal(typeof a.afterRefreshCli.downloaded, "boolean");
+    }
     assert.equal(
       a.finish,
       a.afterInstall.installed && a.afterRefresh.installed,
     );
-  assert.equal(!!a.unpaused, !!r.reach.unpaused);
-  if (a.unpaused)
-    assert.ok(!trace.some((t) => ["held", "released"].includes(t.event)));
+  }
   const exits = requests.map((e, i) => {
-    assert.equal(e.parent, a.gate.parent);
-    assert.equal(e.binary, a.gate.binary);
     assert.equal(e.n, i + 1);
     assert.deepEqual(e.args, [
       ...(old ? [] : ["--porcelain"]),
@@ -417,13 +429,6 @@ function inspect(dir: string, ctx: any, id: subject) {
       category + "/" + name + "(==" + version + ")",
     ]);
     const exit = trace.find((t) => t.event === "exit" && t.pid === e.pid);
-    assert.ok(
-      exit &&
-        calls.some(
-          (l) =>
-            l.pid === e.pid && l.exit === exit.code && l.binary === e.binary,
-        ),
-    );
     const err = text("install-" + e.n + ".stderr");
     return {
       child: children[i],
@@ -433,22 +438,24 @@ function inspect(dir: string, ctx: any, id: subject) {
         err.includes("/" + name + "-" + version),
     };
   });
+  if (a.installEvidence) {
+    const reconstructed = installRecords(a, trace, old, (n) => text("install-" + n + ".stderr"));
+    const { errors, ...observed } = a.installEvidence;
+    assert.deepEqual({ ...observed, errors: [] }, reconstructed.installEvidence);
+    assert.ok(Array.isArray(errors));
+    requireInstallEvidence(a);
+  }
   if (partial) {
     assert.ok(
-      a.gate.at < a.concurrentAt[0] &&
-        a.concurrentAt[0] < a.aliveAt &&
-        a.aliveAt < a.released.at,
+      exits.every((e) => e.code !== 0) && a.afterInstall.installed === false &&
+      typeof a.afterInstall.downloaded === "boolean" && !a.afterRefresh && !a.faults,
     );
-    assert.deepEqual(
-      a.concurrentAt,
-      trace.filter((e) => e.event === "concurrent-exec").map((e) => e.at),
-    );
-    assert.ok(
-      exits.every((e) => e.code !== 0) && a.afterInstall.installed === false,
-    );
+    const release = preflight.find((p) => p.name === name && p.category === category)
+      .vers.find((v: any) => v.semver === version);
     const collision = cacheConflict(
       text("install-1.stderr"),
       text("install-2.stderr"),
+      {distfiles: release.pm.distfiles, root: a.gate.binary.slice(0, -"/bin/ruyi".length), requests, trace},
     );
     return {
       ...checked,
@@ -557,19 +564,14 @@ export function findings(rows: Record<string, any>[]) {
     });
   return confirmed;
 }
-async function main() {
-  const [requested, mode, ...rest] = process.argv.slice(2);
-  assert.ok(
-    requested && (!mode || mode === "--offline") && !rest.length,
-    "提供 批次号:场景，多个用逗号分隔，可追加 --offline",
-  );
+export async function verifyBatches(
+  requested: string,
+  offline: boolean,
+  out = join("reports", "p3-reach"),
+) {
   const rows: ReturnType<typeof inspect>[] = [];
   for (const { run, cases } of batches(requested)) {
-    const { ctx, fetch } = await fetchRun(
-      run,
-      "p3-replay",
-      mode === "--offline",
-    );
+    const { ctx, fetch } = await fetchRun(run, "p3-replay", offline);
     for (const id of cases) {
       const name = "p3-verify-" + id;
       await fetch(name);
@@ -580,7 +582,6 @@ async function main() {
       rows.push(inspect(join(base, dirs[0]), ctx, id));
     }
   }
-  const out = join("reports", "p3-reach");
   fs.mkdirSync(out, { recursive: true });
   const counts = Object.fromEntries(
     [
@@ -599,12 +600,8 @@ async function main() {
     rows.length,
   );
   const conclusions = findings(rows);
-  save(join(out, "verified.json"), {
-    batches: requested,
-    counts,
-    conclusions,
-    rows,
-  });
+  const report = { batches: requested, counts, conclusions, rows };
+  save(join(out, "verified.json"), report);
   fs.writeFileSync(
     join(out, "verified.md"),
     [
@@ -648,6 +645,15 @@ async function main() {
       "",
     ].join("\n"),
   );
+  return report;
+}
+async function main() {
+  const [requested, mode, ...rest] = process.argv.slice(2);
+  assert.ok(
+    requested && (!mode || mode === "--offline") && !rest.length,
+    "提供 批次号:场景，多个用逗号分隔，可追加 --offline",
+  );
+  const { counts, rows } = await verifyBatches(requested, mode === "--offline");
   console.log(counts);
   // Evidence collection success is distinct from business acceptance.
   if (rows.some((r) => r.status !== "passed")) process.exitCode = 1;
