@@ -16,9 +16,8 @@ import { control, validate, prepare, hash, id } from "./target";
 import { select, catalog } from "./catalog";
 import { realPlatform, backend, verifyCalls, isolate } from "./ruyi";
 import { finish, Blocked } from "./results";
-const win = process.platform === "win32",
-  vscode = "1.149.0",
-  driver = "150.0.7871.124";
+import { decodeJob, recipes, originalHost, host } from "./explore/protocol";
+const win = process.platform === "win32";
 const read = (file: string) => fs.readFileSync(file, "utf8");
 const json = (file: string) => JSON.parse(read(file));
 const cache = resolve(".cache");
@@ -52,16 +51,51 @@ async function main() {
   )
     throw Error("cli、recovery、channels 和 offline 模式必须使用 real");
   validate(o, mode === "baseline");
+  const exploration = process.env.P3_JOB
+    ? decodeJob(JSON.parse(process.env.P3_JOB))
+    : undefined;
+  const chain = exploration && recipes[exploration.recipe];
+  if (
+    exploration &&
+    (mode !== "ui" ||
+      process.platform !== "linux" ||
+      process.arch !== "x64" ||
+      !/^ID=ubuntu$/m.test(read("/etc/os-release")) ||
+      !/^VERSION_ID="24\.04"$/m.test(read("/etc/os-release")) ||
+      o.version !== exploration.version ||
+      o["ruyi-version"] !== exploration.cli ||
+      o.case !== chain?.id ||
+      o.backend !== "real" ||
+      o.module ||
+      o.commit ||
+      o.vsix ||
+      process.env.P0_CODE)
+  )
+    throw Error("探索环境或参数与批准的动作不一致");
+  const vscode = exploration?.host ?? host,
+    legacyHost = vscode === originalHost,
+    driver = legacyHost ? "42.8.1" : "150.0.7871.124";
   const selectedCases = () =>
-    select(mode, o).filter(
-      (c) =>
-        !(
-          process.env.P1_CORE === "1" &&
-          !o.case &&
-          o.backend === "fixture" &&
-          releaseChecks.includes(c.id)
-        ),
-    );
+    chain && chain.id.startsWith("P3-")
+      ? [
+          {
+            id: chain.id,
+            module: "explore",
+            steps: chain.steps.join(" → "),
+            expected: chain.checks,
+            kind: "ui",
+            backend: "real",
+          },
+        ]
+      : select(mode, o).filter(
+          (c) =>
+            !(
+              process.env.P1_CORE === "1" &&
+              !o.case &&
+              o.backend === "fixture" &&
+              releaseChecks.includes(c.id)
+            ),
+        );
   if (mode === "setup" || mode === "offline") {
     if (mode === "setup" && o.backend !== "fixture")
       throw Error("启动场景需要 fixture");
@@ -183,6 +217,7 @@ async function main() {
     started: new Date().toISOString(),
     language: locale,
     expectedCode: vscode,
+    exploration,
     log: "raw.log",
     cases: selected.map((c) => ({ ...c, status: "not-run" })),
   };
@@ -564,9 +599,11 @@ echo "$1" >> "$TEST_RESOURCES/opened"
             : "linux64";
       const zip = join(cache, "driver-" + platform + "-" + driver + ".zip");
       fetch(
-        armLinux
-          ? "https://github.com/electron/electron/releases/download/v43.0.0/chromedriver-v43.0.0-linux-arm64.zip"
-          : "https://storage.googleapis.com/chrome-for-testing-public/" +
+        legacyHost
+          ? "https://github.com/electron/electron/releases/download/v42.8.1/chromedriver-v42.8.1-linux-x64.zip"
+          : armLinux
+            ? "https://github.com/electron/electron/releases/download/v43.0.0/chromedriver-v43.0.0-linux-arm64.zip"
+            : "https://storage.googleapis.com/chrome-for-testing-public/" +
               driver +
               "/" +
               platform +
@@ -574,12 +611,15 @@ echo "$1" >> "$TEST_RESOURCES/opened"
               platform +
               ".zip",
         zip,
-        armLinux
-          ? "d27138c4de54fa77845596a7f887fad074a96968aad76c94bbf26c6e16713d26"
-          : undefined,
+        legacyHost
+          ? "f8839cedadeae394dda47306a35ac156d15f6d0612af01c9d04ddfd51a5537c5"
+          : armLinux
+            ? "d27138c4de54fa77845596a7f887fad074a96968aad76c94bbf26c6e16713d26"
+            : undefined,
       );
-      const dest = armLinux ? join(dir, "chromedriver-" + platform) : dir;
-      if (armLinux) fs.mkdirSync(dest);
+      const dest =
+        armLinux || legacyHost ? join(dir, "chromedriver-" + platform) : dir;
+      if (armLinux || legacyHost) fs.mkdirSync(dest);
       run(
         win ? "tar" : "unzip",
         win ? ["-xf", zip, "-C", dir] : ["-q", zip, "-d", dest],
@@ -592,7 +632,8 @@ echo "$1" >> "$TEST_RESOURCES/opened"
         ),
         ["--version"],
       ).stdout.trim();
-      if (armLinux) assert.match(report.driver, /^ChromeDriver 150\./);
+      if (legacyHost) assert.match(report.driver, /^ChromeDriver 148\./);
+      else if (armLinux) assert.match(report.driver, /^ChromeDriver 150\./);
       else assert.equal(report.driver.split(" ")[1], driver);
       report.extester = json(
         "node_modules/vscode-extension-tester/package.json",

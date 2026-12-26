@@ -1,6 +1,11 @@
 name: P3 discovery replay
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        type: choice
+        options: [replay, probe, all, release, issues]
+        default: replay
   push:
     branches: [codex/p3-1-discovery, codex/p3-1-monitor]
     paths:
@@ -9,7 +14,34 @@ on:
 permissions:
   contents: read
 jobs:
+  prepare:
+    if: inputs.scope && inputs.scope != 'replay'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run checks
+      - id: plan
+        env:
+          P3_SCOPE: ${{ inputs.scope }}
+        run: node dist/explore/worker.js prepare
+  initial:
+    needs: prepare
+    if: needs.prepare.outputs.count > 0
+    uses: ./.github/workflows/p3-execute.yml
+    with:
+      matrix: ${{ needs.prepare.outputs.matrix }}
   replay:
+    if: "!inputs.scope || inputs.scope == 'replay'"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

@@ -179,3 +179,24 @@ test("published model output replays offline with intact prompts and typed actio
   wrong.tickets[0].sections[0].text = "edited";
   assert.throws(() => verifyBundle(wrong));
 });
+
+import { enroll, verifySlot, start, nextRound } from "./queue";
+test("P3 plans resolve by exact platform and version and preserve the missing recovery objective",()=>{
+ const b=verifyBundle(fromDisk());
+ const all=enroll(b,"all");
+ const initial=start(all);
+ assert.equal(initial.filter(s=>s.job.recipe==="cancel").length,2);
+ assert.ok(!initial.some(s=>s.job.recipe==="recover"));
+ assert.ok(all.some(s=>s.job.host==="1.134.0"&&s.job.cli.startsWith("0.56")&&s.refs.includes("I312")));
+ assert.ok(initial.some(s=>s.refs.includes("S026")&&s.refs.includes("I304")));
+ for(const s of initial)assert.deepEqual(verifySlot(s),s);
+ assert.throws(()=>verifySlot({...initial[0],job:{...initial[0].job,steps:["shell"]}}));
+ const first=initial.find(s=>s.job.recipe==="cancel")!;
+ const receipts=[{slot:first,status:"failed" as const,signature:"#312",missing:["retry"]}];
+ const next=nextRound(all,receipts,8);
+ assert.ok(next.picked.some(s=>s.job.recipe==="recover"));
+ assert.ok(next.picked.some(s=>s.job.recipe==="cancel"&&s.reason==="repeat"));
+ assert.equal(nextRound(all,receipts,1).picked.length,0);
+ assert.equal(nextRound(all,receipts,1).deferred.length,2);
+ assert.equal(nextRound(all,[{...receipts[0],status:"script"}],8).picked.length,0);
+});

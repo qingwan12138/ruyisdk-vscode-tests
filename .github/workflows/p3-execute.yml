@@ -1,0 +1,47 @@
+name: Validated P3 execution
+on:
+  workflow_call:
+    inputs:
+      matrix:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    name: '${{ matrix.spec.reason }} · ${{ matrix.spec.job.recipe }} · ${{ matrix.spec.job.version }} / ${{ matrix.spec.job.cli }} / ${{ matrix.spec.job.host }}'
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJSON(inputs.matrix) }}
+    env:
+      P3_SLOT: ${{ toJSON(matrix.spec) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node dist/explore/worker.js check
+      - name: Resolve the two verified release assets
+        env:
+          MODE: ui
+          BACKEND: real
+          VERSION: ${{ matrix.spec.job.version }}
+          RUYI: ${{ matrix.spec.job.cli }}
+          GH_TOKEN: ${{ github.token }}
+        run: node dist/prefetch.js
+      - name: Execute a validated path with a clean UI and real Ruyi
+        run: node dist/explore/worker.js run
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: p3-raw-${{ matrix.spec.id }}
+          path: reports/
+          retention-days: 21
+          if-no-files-found: error

@@ -39,7 +39,7 @@ async function cards() {
     })),
   );
 }
-async function open() {
+export async function openNews() {
   const item = await browser.driver.findElement(
     By.xpath(
       "//*[contains(@class,'statusbar-item')]//*[contains(.,'Read RuyiNews')]",
@@ -64,7 +64,7 @@ export async function news(id: string, a: any) {
     rows = cli();
   }
   if (!rows.length) throw new Blocked("CLI 没有新闻");
-  await open();
+  await openNews();
   const initial = await rendered();
   a.cards = initial;
   assert.deepEqual(
@@ -82,7 +82,7 @@ export async function news(id: string, a: any) {
       timeout: 20000,
     });
     assert.equal(cli().find((r) => r.ord === a.ord).is_read, true);
-    await open();
+    await openNews();
     a.after = (await rendered()).find((c) => c.no === a.ord);
     assert.equal(a.after.unread, false);
     execFileSync(cfg.binary, ["self", "clean", "--news-read-status"], {
@@ -91,7 +91,7 @@ export async function news(id: string, a: any) {
     const reset = cli();
     assert.equal(reset.length, rows.length);
     assert.ok(reset.every((r) => !r.is_read));
-    await open();
+    await openNews();
     a.afterClean = await rendered();
     assert.deepEqual(numbers(a.afterClean), numbers(initial));
     assert.ok(a.afterClean.every((c: Card) => c.unread));
@@ -239,7 +239,7 @@ export async function news(id: string, a: any) {
     }
     if (i === 0) await frame(cards);
   }
-  await open();
+  await openNews();
   a.reopened = (await rendered()).find((c) => c.no === target.ord);
   if (a.cacheProbe) a.cacheProbe.reopened = Date.now();
   assert.equal(a.reopened.unread, false);

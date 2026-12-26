@@ -155,6 +155,34 @@ if outage:
     for key in ('HTTP_PROXY','HTTPS_PROXY','http_proxy','https_proxy'):
         os.environ[key]='http://127.0.0.1:1'
     os.environ['no_proxy']=os.environ['NO_PROXY']=''
+if capture and op == 'install' and ${["recover", "cancel"].includes(report.exploration?.recipe) ? "True" : "False"}:
+    # Keep the plugin's direct signal target. The child only copies stderr; it never owns Ruyi.
+    main = os.getpid()
+    marker = str(main) + '-' + str(time.time_ns())
+    read_end, write_end = os.pipe()
+    observer = os.fork()
+    if observer == 0:
+        os.close(write_end)
+        os.close(0)
+        os.close(1)
+        forwarding = True
+        with open(os.path.join(capture, 'install.stderr'), 'wb', buffering=0) as evidence:
+            while chunk := os.read(read_end, 16384):
+                evidence.write(chunk)
+                if forwarding:
+                    try:
+                        sys.stderr.buffer.write(chunk)
+                        sys.stderr.buffer.flush()
+                    except BrokenPipeError:
+                        forwarding = False
+        os._exit(0)
+    os.close(read_end)
+    os.dup2(write_end,2)
+    os.close(write_end)
+    with open(trace, 'a') as f:
+        print(json.dumps(dict(event='exec',pid=main,observer=observer,marker=marker,binary=exe,parent=parent,args=args,started=start)), file=f)
+    os.environ['P3_TRANSFER_ID']=marker
+    os.execv(exe,[exe,*args])
 if capture and op:
     p = subprocess.Popen([exe, *args], stderr=subprocess.PIPE)
     with open(os.path.join(capture, op + '.stderr'), 'wb') as evidence:

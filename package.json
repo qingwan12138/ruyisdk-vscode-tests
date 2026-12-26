@@ -27,7 +27,8 @@
     "report:matrix": "node dist/matrix.js",
     "p2:plan": "node dist/discover.js",
     "p3:discover": "node dist/p3.js",
-    "p3:plan": "node dist/planner/cli.js"
+    "p3:plan": "node dist/planner/cli.js",
+    "p3:bundle": "node dist/explore/bundle.js"
   },
   "devDependencies": {
     "@types/mocha": "10.0.10",
@@ -38,6 +39,7 @@
     "@types/vscode": "1.100.0",
     "@vscode/test-cli": "0.0.11",
     "@vscode/test-electron": "3.1.0",
+    "clipboardy": "5.3.2",
     "mocha": "11.7.4",
     "prettier": "3.10.3",
     "selenium-webdriver": "4.55.0",

@@ -180,7 +180,9 @@ async function compareError(a: any, op: string) {
 
 async function install(id: string, a: any) {
   const real = cfg.backend === "real",
-    transfer = ["SDK-DOWNLOAD", "PKG-312", "PKG-313"].includes(id),
+    transfer = ["SDK-DOWNLOAD", "PKG-312", "PKG-313", "P3-RECOVER"].includes(
+      id,
+    ),
     desc = id === "BUILD-DESC" || transfer;
   const offline = id === "PKG-03" && cfg.mode === "offline";
   const mac = id === "PKG-MAC";
@@ -313,6 +315,12 @@ async function install(id: string, a: any) {
   if (id === "PKG-313") a.beforeButton = await button.getAttribute("outerHTML");
   await button.click();
   await notice(/Install .*\?/, a, "Install");
+  if (id === "P3-RECOVER")
+    return (await import("./explore/recover.js")).recover(
+      a,
+      selected!,
+      details,
+    );
   if (id === "PKG-312" || id === "PKG-313") {
     const watch = new TransferWatch();
     const start = performance.now();
@@ -922,6 +930,12 @@ export async function exercise(id: string, a: any) {
       return conflict(a);
     case "BUILD-307":
       return venv(id, a);
+    case "P3-BOARD":
+    case "P3-HOME":
+    case "P3-READONLY":
+    case "P3-CARDS":
+      return (await import("./explore/clipboard.js")).probe(id, a);
+    case "P3-RECOVER":
     case "PKG-312":
     case "PKG-313":
     case "SDK-DOWNLOAD":
