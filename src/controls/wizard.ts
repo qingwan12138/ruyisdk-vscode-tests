@@ -1,0 +1,366 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { join, dirname } from "node:path";
+import { By, Workbench, InputBox, TextEditor } from "vscode-extension-tester";
+import { cfg, browser, visible, notice } from "../pages";
+import { controls, validateQueryFailure, validateSelection } from "./contract";
+const widget = ".quick-input-widget";
+const toolPrompt = "one or more toolchains";
+async function box(prompt: string) {
+  await visible(widget + " input[placeholder*='" + prompt + "']", 18000);
+  return InputBox.create(8000);
+}
+async function pick(prompt: string, text: string) {
+  const b = await box(prompt);
+  await b.setText(text);
+  await b.confirm();
+}
+async function start() {
+  await new Workbench().executeCommand("RuyiSDK: Create a New Venv");
+}
+async function profile() {
+  await start();
+  await pick("Select a profile", "generic");
+}
+type Tool = { name: string; checked: boolean };
+async function choices() {
+  const rows = await browser.driver.findElements(
+    By.css(widget + " .monaco-list-row"),
+  );
+  const visibleTools: Tool[] = [];
+  for (const row of rows) {
+    if (!(await row.isDisplayed())) continue;
+    const plain = (await row.getText()).replace(/\s+/g, " ");
+    const cells = await row.findElements(By.css(".monaco-checkbox"));
+    if (cells.length !== 1 || !(await cells[0].isDisplayed())) continue;
+    const checked = await cells[0].getAttribute("aria-checked");
+    if (checked !== "true" && checked !== "false")
+      throw Error("看不到工具链勾选状态 " + checked);
+    visibleTools.push({ name: plain, checked: checked === "true" });
+  }
+  return visibleTools;
+}
+async function stableTools() {
+  await box(toolPrompt);
+  let before = "";
+  return browser.driver.wait(
+    async () => {
+      try {
+        const list = await choices(),
+          now = JSON.stringify(list);
+        if (list.length && now === before) return list;
+        before = now;
+        return false;
+      } catch (e) {
+        if (e instanceof Error && e.name === "StaleElementReferenceError")
+          return false;
+        throw e;
+      }
+    },
+    13000,
+    "未取得稳定可见的工具链版本",
+    350,
+  ) as Promise<Tool[]>;
+}
+const key = (row: Tool) => {
+  const m = /\b(gnu|llvm|partial)\b.*?\bv(\d+\.0\.0)\b/.exec(row.name);
+  if (!m) throw Error("无法区分界面名称与版本 " + row.name);
+  return m[1] + "@" + m[2];
+};
+const g1 = "gnu@1.0.0",
+  g2 = "gnu@2.0.0",
+  l7 = "llvm@7.0.0";
+function verifyChoices(rows: Tool[], selected: string[]) {
+  assert.deepEqual(rows.map(key).sort(), [g1, g2, l7]);
+  assert.ok(rows.every((r) => r.name.includes("Installed")));
+  assert.deepEqual(
+    rows
+      .filter((r) => r.checked)
+      .map(key)
+      .sort(),
+    selected,
+  );
+}
+async function toggle(version: string) {
+  const rows = await browser.driver.findElements(
+    By.css(widget + " .monaco-list-row"),
+  );
+  for (const row of rows) {
+    if (!(await row.isDisplayed())) continue;
+    const name = (await row.getText()).replace(/\s+/g, " ");
+    if (key({ name, checked: false }) === version) {
+      const button = await row.findElement(By.css(".monaco-checkbox"));
+      assert.ok(await button.isDisplayed());
+      await button.click();
+      return;
+    }
+  }
+  throw Error("缺少真实候选 " + version);
+}
+async function finish(path: string, kind = "Disabled") {
+  await pick("Path to create", path);
+  await pick("Include a sysroot", kind);
+  if (kind === "Disabled") await (await box("Specifier of extra")).cancel();
+}
+async function closed() {
+  await browser.driver.wait(
+    async () => {
+      for (const p of await browser.driver.findElements(By.css(widget))) {
+        if (await p.isDisplayed()) return false;
+      }
+      return true;
+    },
+    6500,
+    "先前的选择器仍然可见",
+  );
+}
+async function message(pattern: RegExp) {
+  return browser.driver.wait(
+    async () => {
+      for (const note of await new Workbench().getNotifications()) {
+        try {
+          const text = await note.getMessage();
+          if (pattern.test(text))
+            return {
+              text,
+              buttons: await Promise.all(
+                (await note.getActions()).map((b) => b.getText()),
+              ),
+            };
+        } catch (err) {
+          if (!(
+            err instanceof Error && err.name === "StaleElementReferenceError"
+          ))
+            throw err;
+        }
+      }
+      return false;
+    },
+    17000,
+    "没有取得可见通知 " + pattern,
+  ) as Promise<{ text: string; buttons: string[] }>;
+}
+type Reply = { kind: string; args: string[]; reply: string; code: number };
+export async function wizardProbe(id: string, a: any) {
+  assert.ok(
+    Object.hasOwn(controls, id) &&
+      cfg.backend === "fixture" &&
+      cfg.version === "0.1.9-beta.1",
+  );
+  assert.equal(cfg.ruyiVersion, "0.55.0");
+  const dir = dirname(cfg.ruyi),
+    file = join(dir, "p3-wizard"),
+    trace = join(dir, "p3-queries.jsonl");
+  const mode = (k: string) => fs.writeFileSync(file, k);
+  const calls = (): Reply[] =>
+    fs.existsSync(trace)
+      ? fs
+          .readFileSync(trace, "utf8")
+          .trim()
+          .split(/\n/)
+          .filter(Boolean)
+          .map((s) => JSON.parse(s))
+      : [];
+  const creates = () => calls().filter((c) => c.args.includes("venv"));
+  a.steps = [];
+  const shot = async (stage: string, data: unknown) => {
+    const image = id + "-" + stage + ".png";
+    fs.writeFileSync(
+      join(cfg.out, image),
+      await browser.driver.takeScreenshot(),
+      "base64",
+    );
+    a.steps.push({ stage, data, image });
+  };
+  const candidates = async (stage: string, expected: string[]) => {
+    const rows = await stableTools();
+    await shot(stage, rows);
+    verifyChoices(rows, expected);
+  };
+  const selectOne = async () => {
+    await candidates("available", []);
+    await toggle(g2);
+    await candidates("selected", [g2]);
+    await (await box(toolPrompt)).confirm();
+  };
+  const failure =
+    /P3_QUERY_|Failed to create venv|No toolchains|Failed to get toolchains|resulted in an error|Error running command/i;
+  try {
+    mode(id);
+    if (["S065", "S066"].includes(id)) {
+      for (const sample of id === "S065" ? ["empty", "foreign"] : ["S066"]) {
+        mode(sample);
+        await profile();
+        const note = await message(/No toolchains|Failed to create venv/);
+        await shot(sample, note);
+        if (id === "S065")
+          assert.equal(
+            note.text,
+            "No toolchains are available on the current host.",
+          );
+        else
+          assert.match(
+            note.text,
+            /No toolchains provide required quirks.*generic/,
+          );
+        await closed();
+        const current = calls().filter((row) => row.kind === sample);
+        assert.ok(current.some((row) => row.args.includes("toolchain")));
+        assert.equal(creates().length, 0);
+        for (const n of await new Workbench().getNotifications())
+          if ((await n.getMessage()) === note.text) await n.dismiss();
+      }
+      mode("recovered");
+    }
+    if (id === "S069") await start();
+    else await profile();
+    if (["S064", "S065", "S066"].includes(id)) {
+      await candidates("available", []);
+      await (await box(toolPrompt)).cancel();
+      await closed();
+      assert.equal(creates().length, 0);
+      return;
+    }
+    if (id === "S067") {
+      await candidates("before", []);
+      await toggle(g1);
+      await toggle(l7);
+      await candidates("two", [g1, l7]);
+      await toggle(g2);
+      await candidates("upgrade", [g2, l7]);
+      const picker = await box(toolPrompt);
+      await picker.setText("gnu");
+      const matches = await stableTools();
+      await shot("filter", matches);
+      assert.deepEqual(matches.map(key).sort(), [g1, g2]);
+      await toggle(g1);
+      await picker.setText("");
+      await candidates("restore", [g1, l7]);
+      await picker.confirm();
+      await pick("Include an emulator", "No");
+      await finish("./p3-venv");
+      await notice(/Venv created successfully/, a);
+      assert.equal(creates().length, 1);
+      validateSelection(creates()[0].args);
+      return;
+    }
+    if (id === "S068") {
+      await candidates("before", []);
+      const selectAll = await visible(widget + " .quick-input-check-all");
+      await selectAll.click();
+      const rows = await stableTools();
+      await shot("all", rows);
+      const selected = rows.filter((r) => r.checked).map(key);
+      assert.equal(selected.length, 2);
+      assert.ok(
+        selected.includes(l7) && selected.some((v) => v === g1 || v === g2),
+      );
+      await (await box(toolPrompt)).cancel();
+      await closed();
+      await profile();
+      await candidates("reopen", []);
+      await toggle(l7);
+      await toggle(l7);
+      await candidates("cleared", []);
+      await (await box(toolPrompt)).confirm();
+      await closed();
+      assert.equal(creates().length, 0);
+      return;
+    }
+    if (["S071", "S072", "S073"].includes(id)) {
+      await selectOne();
+      await pick("Include an emulator", id === "S071" ? "Yes" : "No");
+      if (id === "S072") await finish("./p3-first", "Select a Package");
+      if (id === "S073") {
+        await finish("./p3-first");
+        const pending = await message(/Creating venv/);
+        await shot("pending", pending);
+      }
+    }
+    a.errorNotice = await message(failure);
+    await shot("error", a.errorNotice);
+    await closed();
+    const errors = calls().filter((c) => c.code !== 0);
+    assert.equal(errors.length, 1);
+    assert.equal(creates().length, id === "S073" ? 1 : 0);
+    const openDetails = async () => {
+      await notice(/Failed to create venv/, a, "View Details");
+      a.detail = await browser.driver.wait(
+        async () => {
+          try {
+            const text = await new TextEditor().getText();
+            if (text.trim()) return text;
+          } catch (e) {
+            if (!(
+              e instanceof Error && /StaleElement|NoSuchElement/.test(e.name)
+            ))
+              throw e;
+          }
+          return false;
+        },
+        10000,
+        "详情不可见",
+      );
+      await shot("details", a.detail);
+    };
+    if (id !== "S073" && a.errorNotice.buttons.includes("View Details"))
+      await openDetails();
+    // Re-enter with the same HOME, workbench and extension process.
+    mode(["S072", "S073"].includes(id) ? "retry-create" : "recovered");
+    if (id === "S073") {
+      const shown = await new Workbench().getNotifications();
+      const texts = await Promise.all(shown.map((n) => n.getMessage()));
+      assert.ok(creates()[0].args.includes("./p3-first"));
+      a.beforeRetry = texts;
+      assert.ok(
+        texts.every((v) => !/Venv created successfully|Creating venv/.test(v)),
+      );
+    }
+    await profile();
+    await candidates("retry", []);
+    if (id === "S071" || id === "S072" || id === "S073") {
+      await toggle(g2);
+      await (await box(toolPrompt)).confirm();
+      await pick("Include an emulator", id === "S071" ? "Yes" : "No");
+      if (id === "S071") {
+        const picker = await box("Select an emulator");
+        a.emulators = await (await visible(widget)).getText();
+        await shot("retry-emulator", a.emulators);
+        assert.match(a.emulators, /qemu/);
+        await picker.cancel();
+      } else if (id === "S072") {
+        await pick("Path to create", "./new");
+        await pick("Include a sysroot", "Disabled");
+        const extra = await box("Specifier of extra");
+        await extra.cancel();
+        await notice(/Venv created successfully/, a);
+        const last = creates().at(-1)!;
+        assert.ok(
+          last.args.includes("./new") &&
+            last.args.includes("--without-sysroot"),
+        );
+        assert.equal(creates().length, 1);
+      } else {
+        await finish("./p3-next");
+        await notice(/Venv created successfully/, a);
+        assert.equal(creates().length, 2);
+        assert.ok(creates()[1].args.includes("./p3-next"));
+        await new Workbench().executeCommand(
+          "Notifications: Show Notifications",
+        );
+        await openDetails();
+        assert.ok(!a.detail.includes("p3-next"));
+      }
+    } else await (await box(toolPrompt)).cancel();
+    await closed();
+    validateQueryFailure(id, a.errorNotice.text, a.detail ?? "");
+  } finally {
+    a.trace = calls();
+    fs.rmSync(file, { force: true });
+    const log = fs.readFileSync(cfg.calls, "utf8");
+    a.unexpected = log
+      .split(/\n/)
+      .filter((s) => s && JSON.parse(s).args.includes("install"));
+    if (a.unexpected.length) assert.fail("受控创建操作意外请求安装依赖");
+  }
+}

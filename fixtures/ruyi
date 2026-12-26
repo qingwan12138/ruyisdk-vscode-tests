@@ -3,6 +3,7 @@
 const rows = require('./index.json');
 const args = process.argv.slice(2);
 require('node:fs').appendFileSync(__dirname + '/calls.jsonl', JSON.stringify({script:__filename,args})+'\n')
+if (require('node:fs').existsSync(__dirname+'/p3-wizard') && require('./p3-venv.cjs')(args)) return;
 if (require('node:fs').existsSync(__dirname+'/empty-tools') && args.includes('list')) {
   if (args.includes('entity')) {
     console.log(JSON.stringify({data:{'profile-v1':{id:'generic',display_name:'generic'}}}));

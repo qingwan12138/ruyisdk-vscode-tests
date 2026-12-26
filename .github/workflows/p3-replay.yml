@@ -4,7 +4,7 @@ on:
     inputs:
       scope:
         type: choice
-        options: [replay, probe, all, release, issues, generated, cycle, sources, gaps]
+        options: [replay, probe, all, release, issues, generated, cycle, sources, gaps, controls]
         default: replay
       until:
         description: Optional UTC end for historical event catch-up (cycle only)
@@ -167,6 +167,61 @@ jobs:
           path: reports/
           retention-days: 30
           if-no-files-found: error
+  controls:
+    if: inputs.scope == 'controls'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ inputs.refs && fromJSON('["focus"]') || fromJSON('["filter","selection","query","create"]') }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+      - name: Prefetch public VSIX metadata
+        env:
+          MODE: ui
+          BACKEND: fixture
+          VERSION: 0.1.9-beta.1
+          GH_TOKEN: ${{ github.token }}
+        run: node dist/prefetch.js
+      - name: Real VSIX and real wizard, simulated CLI
+        env:
+          GROUP: ${{ matrix.group }}
+          FOCUS: ${{ inputs.refs }}
+        run: |
+          case "$GROUP" in
+            filter) ids=(S064 S065 S066);;
+            selection) ids=(S067 S068);;
+            query) ids=(S069 S070 S071);;
+            create) ids=(S072 S073);;
+            focus)
+              [[ "$FOCUS" =~ ^S0(6[4-9]|7[0-3])(,S0(6[4-9]|7[0-3]))*$ ]] || exit 2
+              IFS=, read -ra ids <<< "$FOCUS"
+              test "${#ids[@]}" -le 10
+              ;;
+            *) exit 2;;
+          esac
+          rc=0
+          for id in "${ids[@]}"; do
+            xvfb-run -a node dist/cli.js ui --version 0.1.9-beta.1 --backend fixture --case "P3-$id" || rc=1
+          done
+          exit "$rc"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: p3-controls-${{ matrix.group }}
+          path: reports/p1-ui-*/
+          if-no-files-found: error
+          retention-days: 14
   sources:
     if: inputs.scope == 'sources' || inputs.scope == 'gaps'
     env:
@@ -220,7 +275,7 @@ jobs:
           if-no-files-found: error
   prepare:
     needs: feed
-    if: always() && !cancelled() && inputs.scope && inputs.scope != 'replay' && inputs.scope != 'generated' && inputs.scope != 'sources' && inputs.scope != 'gaps' && (inputs.scope != 'cycle' || (needs.feed.result == 'success' && needs.feed.outputs.count > 0))
+    if: always() && !cancelled() && inputs.scope && inputs.scope != 'replay' && inputs.scope != 'generated' && inputs.scope != 'sources' && inputs.scope != 'gaps' && inputs.scope != 'controls' && (inputs.scope != 'cycle' || (needs.feed.result == 'success' && needs.feed.outputs.count > 0))
     uses: ./.github/workflows/p3-phase.yml
     with:
       scope: ${{ inputs.scope == 'cycle' && 'all' || inputs.scope }}

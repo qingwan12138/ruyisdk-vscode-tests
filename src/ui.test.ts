@@ -396,7 +396,11 @@ describe("RuyiSDK Packages", function () {
             this.timeout(840000);
           else if (id === "SDK-DOWNLOAD") this.timeout(maxTransferMs + 120_000);
           else if (cfg.mode === "recovery") this.timeout(320000);
-          await exercise(id, actual);
+          if (/^P3-S\d{3}$/.test(id)) {
+            this.timeout(210000);
+            const { wizardProbe } = await import("./controls/wizard.js");
+            await wizardProbe(id.slice(3), actual);
+          } else await exercise(id, actual);
           if (id === "SDK-11") {
             await restart();
             actual.reloaded = await driver.wait(async () => {

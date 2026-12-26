@@ -14,6 +14,7 @@ import { select, catalog } from "./catalog";
 import { realPlatform, backend, verifyCalls, isolate } from "./ruyi";
 import { finish, Blocked } from "./results";
 import { resolveHost } from "./hostDownload";
+import { identifyControl } from "./controls/contract";
 import { decodeJob, recipes, originalHost, host } from "./explore/protocol";
 const win = process.platform === "win32";
 const read = (file: string) => fs.readFileSync(file, "utf8");
@@ -70,13 +71,20 @@ async function main() {
       !/^VERSION_ID="24\.04"$/m.test(read("/etc/os-release")))
   )
     throw Error("隔离补丁仅允许指定版本和真实 Ubuntu 后端");
+  const sample = identifyControl(
+    mode,
+    o,
+    !!(exploration || authored || process.env.P0_CODE),
+  );
+  if (sample && (process.platform !== "linux" || process.arch !== "x64"))
+    throw Error("受控向导专项仅支持 Linux x64");
   const chain = authored
     ? {
         id: "P3-AUTO-S042",
         steps: ["查询索引", "匹配", "展开", "无匹配", "清除"],
         checks: "单分类命中不误报，未命中时为空，清除恢复 CLI 分类",
       }
-    : exploration && recipes[exploration.recipe];
+    : (sample ?? (exploration && recipes[exploration.recipe]));
   if (
     exploration &&
     (mode !== "ui" ||
@@ -106,7 +114,7 @@ async function main() {
             steps: chain.steps.join(" → "),
             expected: chain.checks,
             kind: "ui",
-            backend: "real",
+            backend: sample ? "fixture" : "real",
           },
         ]
       : select(mode, o).filter(
@@ -405,6 +413,15 @@ async function main() {
     const includes = (key: string) => selected.some((c) => c.id === key);
     const alt = join(dir, "alternate", "ruyi");
     if (o.backend === "fixture") {
+      if (sample) {
+        report.fixture =
+          "模拟 Ruyi 0.55.0 和受控向导响应，真实 VSIX 与 VS Code";
+        report.ruyi.version = "0.55.0";
+        fs.writeFileSync(
+          join(dir, "fixtures", "boundary"),
+          report.ruyi.version,
+        );
+      }
       if (includes("SDK-07")) {
         report.fixture =
           "固定索引，模拟 Ruyi 0.56.0，按实际安装参数输出 JSON 或 curl";

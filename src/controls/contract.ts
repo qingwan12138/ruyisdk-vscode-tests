@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+export const controls: Record<string, string> = {
+  S064: "按主机可用性、多个必要特性筛选同名版本，核对实际选择器",
+  S065: "区分空索引与无当前主机二进制，恢复后重新选择",
+  S066: "不匹配时指明配置与缺失的特性，兼容路径可恢复",
+  S067: "增选、筛选、反向切换同名版本，检查 CLI 收到的参数",
+  S068: "批量选中后去重，取消或空选不会创建，下一次不继承",
+  S069: "配置查询异常后有可追溯到原始原因的详情，恢复后可重新选择",
+  S070: "工具链查询失败的原因在界面可见，不能误报空列表，恢复可用",
+  S071: "模拟器查询失败保留诊断，恢复后可选择模拟器",
+  S072: "系统根目录查询失败保留诊断，恢复后可选择其他选项",
+  S073: "创建失败不会误报成功，旧通知未处理时可重新操作，详情仍对应原目标",
+};
+export function identifyControl(
+  mode: string,
+  opts: {
+    backend: string;
+    case?: string;
+    version?: string;
+    module?: string;
+    vsix?: string;
+    commit?: string;
+  },
+  conflict: boolean,
+) {
+  if (!opts.case?.startsWith("P3-S")) return;
+  const key = opts.case.slice(3);
+  if (
+    !Object.hasOwn(controls, key) ||
+    mode !== "ui" ||
+    conflict ||
+    opts.backend !== "fixture" ||
+    opts.version !== "0.1.9-beta.1" ||
+    opts.module ||
+    opts.commit ||
+    opts.vsix
+  )
+    throw Error("增量受控输入仅支持目标 VSIX、单项 UI 和独立 fixture");
+  return {
+    id: opts.case,
+    steps: ["打开真实创建向导", "核对控件、通知及模拟命令记录"],
+    checks: controls[key],
+  };
+}
+export function validateQueryFailure(
+  id: string,
+  message: string,
+  details: string,
+) {
+  assert.doesNotMatch(message, /No toolchains|available on the current host/i);
+  if (id === "S070") {
+    // VS Code itself can display the error thrown by the registered command.
+    // A generic failure or an error found only in the run log is insufficient.
+    assert.match(
+      message + "\n" + details,
+      /Failed to get toolchains:\s*P3_QUERY_TOOLCHAIN/,
+    );
+    return;
+  }
+  assert.equal(message, "Failed to create venv");
+  const pattern: Record<string, RegExp> = {
+    S069: /Ruyi failed to list virtual environment profiles:\s*P3_QUERY_PROFILE/,
+    S071: /Failed to get emulators:\s*P3_QUERY_EMULATOR/,
+    S072: /Failed to get sysroot packages:[\s\S]*P3_QUERY_SYSROOT/,
+    S073: /P3_CREATE_FAILURE.*p3-first/,
+  };
+  assert.match(details, pattern[id]);
+}
+export function validateSelection(args: string[]) {
+  assert.ok(["venv", "generic", "./p3-venv"].every((s) => args.includes(s)));
+  const specs = args.flatMap((key, i) =>
+    key === "--toolchain" ? [args[i + 1]] : [],
+  );
+  assert.deepEqual(specs.sort(), ["gnu(==1.0.0)", "llvm(==7.0.0)"]);
+}

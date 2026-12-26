@@ -36,3 +36,71 @@ test("no proof is a gap, a locator drill cannot cure a failed independent busine
   );
   assert.throws(() => sourceOutcome([{ status: "success" }], 1));
 });
+
+import {
+  validateSelection,
+  validateQueryFailure,
+  controls,
+  identifyControl,
+} from "../controls/contract";
+test("UI controls cannot select a real backend, a different release or an exploration contract", () => {
+  const request = {
+    backend: "fixture",
+    case: "P3-S070",
+    version: "0.1.9-beta.1",
+  };
+  assert.equal(identifyControl("ui", request, false)?.id, request.case);
+  assert.equal(
+    identifyControl("ui", { ...request, case: "PKG-271" }, false),
+    undefined,
+  );
+  for (const change of [
+    { backend: "real" },
+    { version: "0.1.8" },
+    { module: "sdk" },
+    { case: "P3-S098" },
+  ])
+    assert.throws(() =>
+      identifyControl("ui", { ...request, ...change }, false),
+    );
+  assert.throws(() => identifyControl("host", request, false));
+  assert.throws(() => identifyControl("ui", request, true));
+  assert.equal(Object.keys(controls).length, 10);
+});
+test("venv UI proof requires both a visible diagnosis and the exact selected versions", () => {
+  const msg = "Command failed: Failed to get toolchains: P3_QUERY_TOOLCHAIN";
+  validateQueryFailure("S070", msg, "");
+  assert.throws(() =>
+    validateQueryFailure(
+      "S070",
+      "No toolchains are available",
+      "P3_QUERY_TOOLCHAIN",
+    ),
+  );
+  assert.throws(() => validateQueryFailure("S070", "Error", ""));
+  assert.throws(() =>
+    validateQueryFailure("S070", "Something", "P3_QUERY_TOOLCHAIN"),
+  );
+  validateQueryFailure(
+    "S069",
+    "Failed to create venv",
+    "Ruyi failed to list virtual environment profiles: P3_QUERY_PROFILE",
+  );
+  assert.throws(() =>
+    validateQueryFailure("S069", "Failed to create venv", "P3_QUERY_PROFILE"),
+  );
+  const req = [
+    "venv",
+    "--toolchain",
+    "gnu(==1.0.0)",
+    "--toolchain",
+    "llvm(==7.0.0)",
+    "generic",
+    "./p3-venv",
+  ];
+  validateSelection(req);
+  assert.throws(() =>
+    validateSelection([...req, "--toolchain", "gnu(==2.0.0)"]),
+  );
+  assert.throws(() => validateSelection(req.slice(2)));
+});
