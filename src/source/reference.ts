@@ -26,6 +26,11 @@ const pinnedFiles = [
   "src/common/curl.helper.ts",
   "src/news/news.helper.ts",
   "src/news/news.service.ts",
+  "src/ruyi/index.ts",
+  "src/common/notification.helper.ts",
+  "src/packages/install.command.ts",
+  "src/packages/extract.command.ts",
+  "src/packages/refresh.command.ts",
 ];
 export function source(
   filename: string,

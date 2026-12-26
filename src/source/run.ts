@@ -55,7 +55,7 @@ async function inHost() {
     >;
     const found = Object.entries(report.blobs);
     if (
-      found.length !== 5 ||
+      found.length !== 11 ||
       !found.every(
         ([file, digest]) =>
           file.startsWith(revisions.target + ":") &&
@@ -88,6 +88,11 @@ export const expected: Record<string, number> = {
   S030: 4,
   S031: 10,
   S032: 3,
+  S035: 1,
+  S036: 5,
+  S040: 1,
+  S041: 4,
+  S047: 2,
 };
 export function missing(rows: Trial[]) {
   return Object.entries(expected)

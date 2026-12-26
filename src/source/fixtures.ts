@@ -1,3 +1,4 @@
+import { operations } from "./operations";
 import vm from "node:vm";
 import path from "node:path";
 import ts from "typescript";
@@ -11,7 +12,7 @@ type Translate = (s: string, ...args: string[]) => string;
 const compiled = new Map<string, vm.Script>();
 // Only reviewed modules at the immutable upstream object ID. VM supplies a
 // controllable clock and platform. It is not a sandbox for arbitrary JS.
-function load(file: string, modules: Inject, bindings: Inject = {}) {
+export function load(file: string, modules: Inject, bindings: Inject = {}) {
   const filename = "src/" + file + ".ts";
   if (!compiled.has(filename)) {
     const output = ts.transpileModule(source(filename), {
@@ -109,7 +110,19 @@ export const event = (
     progress_bytes: received,
     total_bytes: total,
   });
-export const fixtureIds = ["S021", "S028", "S029", "S030", "S031", "S032"];
+export const fixtureIds = [
+  "S021",
+  "S028",
+  "S029",
+  "S030",
+  "S031",
+  "S032",
+  "S035",
+  "S036",
+  "S040",
+  "S041",
+  "S047",
+];
 export async function fixtures(t: Translate, host?: string) {
   const layer = host ? "host-fixture" : "node-fixture";
   const rows: Trial[] = [];
@@ -306,6 +319,7 @@ export async function fixtures(t: Translate, host?: string) {
     );
     assert.equal(points[4].current, 100);
   });
+  await operations(run, load, t, !!host);
   return results(
     rows,
     host

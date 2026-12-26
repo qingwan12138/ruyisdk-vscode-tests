@@ -113,7 +113,7 @@ test("source runs distinguish assertion, unavailable host, missing evidence, scr
   assert.deepEqual(missing(all), []);
   assert.deepEqual(missing(all.slice(1)), ["S002"]);
   all.at(-1)!.variant = all.at(-2)!.variant;
-  assert.deepEqual(missing(all), ["S032"]);
+  assert.deepEqual(missing(all), ["S047"]);
   assert.throws(() => source("../unsafe.js"));
 });
 test("download samples preserve the Ruyi protocol and never manufacture success on an error", () => {
@@ -130,4 +130,31 @@ test("download samples preserve the Ruyi protocol and never manufacture success 
       failed.req_id === done.req_id &&
       done.req_id !== incomplete.req_id,
   );
+});
+
+import { singleTerminal, onlySelected, exclusiveInstall } from "./operations";
+test("command contracts detect conflicting notices, late launches and preview reuse", () => {
+  singleTerminal(["success"], "success");
+  assert.throws(() => singleTerminal(["error", "cancel"], "cancel"));
+  assert.throws(() => singleTerminal(["failure"], "cancel"));
+  assert.throws(() => singleTerminal([], "success"));
+  exclusiveInstall({ starts: 1, ended: true, cleared: true });
+  for (const starts of [0, 2])
+    assert.throws(() =>
+      exclusiveInstall({ starts, ended: true, cleared: true }),
+    );
+  assert.throws(() =>
+    exclusiveInstall({ starts: 1, ended: false, cleared: true }),
+  );
+  const document = {
+    content: "first\nsecond",
+    language: "text",
+    preview: false,
+  };
+  onlySelected([document], document.content);
+  assert.throws(() => onlySelected([document], "first"));
+  assert.throws(() =>
+    onlySelected([{ ...document, preview: true }], document.content),
+  );
+  assert.throws(() => onlySelected([document, document], document.content));
 });
