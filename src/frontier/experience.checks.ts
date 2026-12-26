@@ -35,11 +35,11 @@ test("direct issue evidence precedes adjacent results without conflating symptom
     const result = recommend({ issues: [n, "#" + n] });
     assert.deepEqual(
       result.map((x) => x.id),
-      ["issue-" + n, next],
+      ["issue-" + n, next, ...(n === 312 ? ["S039-cancel"] : [])],
     );
     assert.deepEqual(
       result.map((x) => x.relation),
-      ["direct", "related"],
+      ["direct", "related", ...(n === 312 ? ["related"] : [])],
     );
     assert.deepEqual(recommend({ issues: [result[0].reference] }), result);
   }

@@ -1,0 +1,4290 @@
+{
+  "schema": 1,
+  "prior": [
+    {
+      "id": "S002",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "static",
+          "status": "passed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "static",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S003",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "static",
+          "status": "passed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "static",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S004",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "tool",
+          "status": "passed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "tool",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S005",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "tool",
+          "status": "failed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "tool",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S006",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "static",
+          "status": "passed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "static",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S009",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51888179898",
+          "layer": "ui-real",
+          "status": "failed"
+        },
+        {
+          "run": "51888179898",
+          "layer": "ui-real-repeat",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S013",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888179898",
+          "layer": "ui-real",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S014",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888179898",
+          "layer": "ui-real",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S015",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888179898",
+          "layer": "ui-real",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S017",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888179898",
+          "layer": "ui-real",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S021",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S022",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51888179898",
+          "layer": "ui-real",
+          "status": "failed"
+        },
+        {
+          "run": "51888179898",
+          "layer": "ui-real-repeat",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S026",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51888179898",
+          "layer": "ui-real",
+          "status": "failed"
+        },
+        {
+          "run": "51888179898",
+          "layer": "ui-real-repeat",
+          "status": "failed"
+        },
+        {
+          "run": "51888179898",
+          "layer": "ui-real-baseline",
+          "status": "failed"
+        },
+        {
+          "run": "51888179898",
+          "layer": "ui-real-alternate",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S027",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51895817758",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51895822272",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S028",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S029",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S030",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S031",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S032",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S033",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51895817758",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51895822272",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S034",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888179898",
+          "layer": "ui-real-missing",
+          "status": "passed"
+        },
+        {
+          "run": "51888179898",
+          "layer": "ui-real-confirm",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S035",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S036",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S038",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51895817758",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51895822272",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S039",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51888179898",
+          "layer": "ui-real",
+          "status": "failed"
+        },
+        {
+          "run": "51888179898",
+          "layer": "ui-real-repeat",
+          "status": "failed"
+        },
+        {
+          "run": "51888179898",
+          "layer": "ui-real-baseline",
+          "status": "failed"
+        },
+        {
+          "run": "51888179898",
+          "layer": "ui-real-alternate",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S040",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S041",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S042",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51882538512",
+          "layer": "ui-real-generated",
+          "status": "failed"
+        },
+        {
+          "run": "51882718103",
+          "layer": "ui-real-generated",
+          "status": "failed"
+        },
+        {
+          "run": "51882911740",
+          "layer": "ui-real-generated-control",
+          "status": "failed"
+        },
+        {
+          "run": "51883066790",
+          "layer": "ui-real-generated-control",
+          "status": "passed"
+        },
+        {
+          "run": "51883251714",
+          "layer": "ui-drill",
+          "status": "script"
+        },
+        {
+          "run": "51883431070",
+          "layer": "ui-drill",
+          "status": "passed"
+        },
+        {
+          "run": "51888179898",
+          "layer": "ui-real",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S043",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51894524159",
+          "layer": "ui-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51894755747",
+          "layer": "ui-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51895817758",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51895822272",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S044",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51895817758",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51895822272",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S045",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888179898",
+          "layer": "ui-real",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S046",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51895817758",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51895822272",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S047",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51888164589",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51888327704",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S052",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S054",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S055",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S056",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S057",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S058",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S059",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S060",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S061",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S062",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S063",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "id": "S064",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891781465",
+          "layer": "ui-fixture",
+          "status": "script"
+        },
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892175371",
+          "layer": "ui-fixture",
+          "status": "not-run"
+        },
+        {
+          "run": "51892537645",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892706507",
+          "layer": "ui-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S065",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891781465",
+          "layer": "ui-fixture",
+          "status": "script"
+        },
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892175371",
+          "layer": "ui-fixture",
+          "status": "not-run"
+        },
+        {
+          "run": "51892537645",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892706507",
+          "layer": "ui-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S066",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891781465",
+          "layer": "ui-fixture",
+          "status": "script"
+        },
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892175371",
+          "layer": "ui-fixture",
+          "status": "not-run"
+        },
+        {
+          "run": "51892537645",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892706507",
+          "layer": "ui-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S067",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891781465",
+          "layer": "ui-fixture",
+          "status": "script"
+        },
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892175371",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892537645",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892706507",
+          "layer": "ui-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S068",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891781465",
+          "layer": "ui-fixture",
+          "status": "script"
+        },
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892175371",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892537645",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892706507",
+          "layer": "ui-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S069",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891781465",
+          "layer": "ui-fixture",
+          "status": "script"
+        },
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892175371",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892537645",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892706507",
+          "layer": "ui-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S070",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51891781465",
+          "layer": "ui-fixture",
+          "status": "environment"
+        },
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51892175371",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892537645",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892706507",
+          "layer": "ui-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S071",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891781465",
+          "layer": "ui-fixture",
+          "status": "script"
+        },
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892175371",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892537645",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892706507",
+          "layer": "ui-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S072",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891781465",
+          "layer": "ui-fixture",
+          "status": "script"
+        },
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892175371",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892537645",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892706507",
+          "layer": "ui-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S073",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891781465",
+          "layer": "ui-fixture",
+          "status": "script"
+        },
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892175371",
+          "layer": "ui-fixture",
+          "status": "environment"
+        },
+        {
+          "run": "51892537645",
+          "layer": "ui-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51892706507",
+          "layer": "ui-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S076",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51891793051",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51891916049",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S080",
+      "seen": "pass-only",
+      "evidence": [
+        {
+          "run": "51895817758",
+          "layer": "host-fixture",
+          "status": "passed"
+        },
+        {
+          "run": "51895822272",
+          "layer": "host-fixture",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "S082",
+      "seen": "with-failure",
+      "evidence": [
+        {
+          "run": "51895817758",
+          "layer": "host-fixture",
+          "status": "failed"
+        },
+        {
+          "run": "51895822272",
+          "layer": "host-fixture",
+          "status": "failed"
+        }
+      ]
+    }
+  ],
+  "rawReport": "72291b626f2ec583d84285f2ee7d4f0b904184bc848c0983a40b10267f5e77cc",
+  "context": [
+    {
+      "run": "51947571104",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T12:32:23Z",
+      "title": "P3 verify frontier S001,S010,S011,S012,S018,S024,S053,S016,S019-linux,S019-mac,S020,S023-bash,S023-sh,S025,S048,S049,S050,S074,S075,S077,S078,S079,S081 7eb7eee551ef679a-015bd5569a7eb186d3ca8f212b3d4807e0d46c9c"
+    },
+    {
+      "run": "51948421480",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T13:11:41Z",
+      "title": "P3 verify frontier S007-en,S007-zh,S007-base-en,S007-base-zh,S008,S051-en,S051-zh,S019-mac 8384e636d4cbc00d-bc2ecba59255b842dfa7c9b883f3eebe6c057194"
+    },
+    {
+      "run": "51949872083",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T12:52:00Z",
+      "title": "P3 verify frontier S007-en,S007-zh,S007-base-en,S007-base-zh,S008,S051-en,S051-zh,S074,S037,S079-active,S079-base-active ad4a8816e54b3ac0-0ba3b57fddf66261e2a435f0b40b133cf6126b21"
+    },
+    {
+      "run": "51951063711",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "522454dfe7f57bcd9128d5167e25c4bb5f8978b9",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T13:07:29Z",
+      "title": "P3 verify frontier S007-en,S007-zh,S007-base-zh,S051-zh 3d70556c547c4f7f-522454dfe7f57bcd9128d5167e25c4bb5f8978b9"
+    },
+    {
+      "run": "51952108519",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "feb6be33768a38db3f8e7169f42539d78cd8d8ee",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "success",
+      "at": "2026-12-26T13:09:50Z",
+      "title": "P3 verify frontier S051-zh,X001 17e269d1860629ef-feb6be33768a38db3f8e7169f42539d78cd8d8ee"
+    },
+    {
+      "run": "51952853566",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "acd42322a127572a805d49cdad48fd06c991f240",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T13:15:39Z",
+      "title": "P3 verify frontier S023-bash-preview,S023-sh-preview 981849a6c0e469b8-acd42322a127572a805d49cdad48fd06c991f240"
+    },
+    {
+      "run": "51954098067",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "92043d58cee913d42d81572956ebb00704514c9d",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T13:27:42Z",
+      "title": "P3 verify frontier S077-link,S078-swap,S053-real 70d12f8d3bebdb42-92043d58cee913d42d81572956ebb00704514c9d"
+    },
+    {
+      "run": "51954968221",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "221356db3ad7c74d8e058200fe267d6967aea8df",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T13:34:22Z",
+      "title": "P3 verify frontier S024-shell 1fac62e7fbceb1f8-221356db3ad7c74d8e058200fe267d6967aea8df"
+    },
+    {
+      "run": "51955931689",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "231775184a3651b589261aff488cda9bfb29dceb",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T13:43:27Z",
+      "title": "P3 verify frontier S043-index,S024-diagnostic,S024-base-diagnostic d095cd0b8ec08835-231775184a3651b589261aff488cda9bfb29dceb"
+    },
+    {
+      "run": "51956757978",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "0fa3139fa2012c4356dd95463097ff85d923e600",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T13:50:44Z",
+      "title": "P3 verify frontier S043-index c25b589cc35790ef-0fa3139fa2012c4356dd95463097ff85d923e600"
+    },
+    {
+      "run": "51957809641",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "d21c006cbe0193c272b6a6cc707c05584297cea4",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T14:00:58Z",
+      "title": "P3 verify frontier S001,S011-article,S016,S048 127439bb5128df46-d21c006cbe0193c272b6a6cc707c05584297cea4"
+    },
+    {
+      "run": "51959987231",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "b09853f865c48c9039e0542f5af7db545a526ff8",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T14:24:51Z",
+      "title": "P3 verify frontier S039-finish,S039-cancel 89fb29fe85e2caa2-b09853f865c48c9039e0542f5af7db545a526ff8"
+    },
+    {
+      "run": "51960063102",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "b09853f865c48c9039e0542f5af7db545a526ff8",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T14:20:19Z",
+      "title": "P3 verify frontier S001,S011-article,S016,S048,S020 e281b7a77c802277-b09853f865c48c9039e0542f5af7db545a526ff8"
+    },
+    {
+      "run": "51961784789",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "3e21b2fb23a0d21ecc60b237fcf195588c6b00a0",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T14:35:19Z",
+      "title": "P3 verify frontier S017-edge,S011-article e5cdf64edb2c62c4-3e21b2fb23a0d21ecc60b237fcf195588c6b00a0"
+    },
+    {
+      "run": "51962891077",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "52983abd8ce3f751d0411599b720568de8ef2a5c",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T14:44:37Z",
+      "title": "P3 verify frontier S017-edge 2a4f9246ca4f9ae9-52983abd8ce3f751d0411599b720568de8ef2a5c"
+    },
+    {
+      "run": "51963969197",
+      "workflow": "p3-replay",
+      "branch": "codex/beta1-issues",
+      "commit": "f6f4e340f9e4367765be569e3632a8060ade48f7",
+      "repository": "qingwan12138/ruyisdk-vscode-tests",
+      "conclusion": "failure",
+      "at": "2026-12-26T14:54:21Z",
+      "title": "P3 verify frontier S017-edge 6ed3ac31f63ebe63-f6f4e340f9e4367765be569e3632a8060ade48f7"
+    }
+  ],
+  "rows": [
+    {
+      "id": "S001",
+      "key": "S001",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S001",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S001",
+      "raw": "20f889efbaa0af6ed0b36d0c42a22e47b6dca8eebb6ff357979407ada01f4c31",
+      "proof": {
+        "file": "p1-ui-JYypEo/report.json",
+        "report": "13b48b38aa03ab06e68afd31d795284fe2543f662196e14660dd91c645d2fc35",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.88.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 120.0.6099.291",
+        "calls": 18,
+        "listCalls": 4,
+        "images": 9,
+        "raw": "21e874f5932100bd528ae808dbf62a3b6400a2b43530e2ec9044472fe09f302c",
+        "trace": "84cab64a7499e6b9f2a18a4f2361d169f59f21d7202216f773e240efa84d8506",
+        "capture": "0.1.9-beta.1-P3-FRONT-S001.png",
+        "screenshot": "789df95a2249e61cb27b8efad954676f76ea4c787b1b13dd250809c94c439c05"
+      }
+    },
+    {
+      "id": "S010",
+      "key": "S010",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "controls",
+      "layer": "source-controlled",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-controls",
+      "raw": "f27d8989a04a4d4ba2a3dd704c64b068dbfd37c3c2fcc16a00091315647a0033",
+      "proof": {
+        "source": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+        "observation": "30700d419b250837bbaba6dc4717cae7cfe584067b2716a6ab92e7838ca44699",
+        "blobs": "3fb52945c86fd70ce3f246b911635cb26c480a501823a00f1b1b1c92059f187a",
+        "faultCount": 0
+      }
+    },
+    {
+      "id": "S011",
+      "key": "S011",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "controls",
+      "layer": "source-controlled",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-controls",
+      "raw": "f27d8989a04a4d4ba2a3dd704c64b068dbfd37c3c2fcc16a00091315647a0033",
+      "proof": {
+        "source": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+        "observation": "74b923e49aa4fc5077d33bce94a21dbf6e4689f787a621d4b55e4b29d3c8792a",
+        "blobs": "3fb52945c86fd70ce3f246b911635cb26c480a501823a00f1b1b1c92059f187a",
+        "faultCount": 2
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 无关窗口影响了当前文档的选区；无关窗口触发了助手记录替身"
+    },
+    {
+      "id": "S012",
+      "key": "S012",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "controls",
+      "layer": "source-controlled",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-controls",
+      "raw": "f27d8989a04a4d4ba2a3dd704c64b068dbfd37c3c2fcc16a00091315647a0033",
+      "proof": {
+        "source": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+        "observation": "fb1008aee70f3ddffcc8f616065922beaf5b98e9219316a165285f4fdca7234c",
+        "blobs": "3fb52945c86fd70ce3f246b911635cb26c480a501823a00f1b1b1c92059f187a",
+        "faultCount": 0
+      }
+    },
+    {
+      "id": "S018",
+      "key": "S018",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "controls",
+      "layer": "source-controlled",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-controls",
+      "raw": "f27d8989a04a4d4ba2a3dd704c64b068dbfd37c3c2fcc16a00091315647a0033",
+      "proof": {
+        "source": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+        "observation": "ffc9882cc344ea0ae5029e62c22933d684146046b40aa87fbee4ee10f889d309",
+        "blobs": "bff8657e4e7583e368c0b1b509ca6b538f99e9463a7e505f1edb075c48379282",
+        "faultCount": 0
+      }
+    },
+    {
+      "id": "S024",
+      "key": "S024",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "controls",
+      "layer": "source-controlled",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-controls",
+      "raw": "f27d8989a04a4d4ba2a3dd704c64b068dbfd37c3c2fcc16a00091315647a0033",
+      "proof": {
+        "source": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+        "observation": "b36ca04c6f0a7aab96535dae5d1e6e20cd7ba20737f6ca171d4362307332c493",
+        "blobs": "d38b3721964947a3bfd7274b7d838883418c74fef9b35ae868a8ceccbf741435",
+        "faultCount": 1
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 受控 Shell 可用性与恢复不符，非零退出回退策略待确认"
+    },
+    {
+      "id": "S053",
+      "key": "S053",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "controls",
+      "layer": "source-controlled",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-controls",
+      "raw": "f27d8989a04a4d4ba2a3dd704c64b068dbfd37c3c2fcc16a00091315647a0033",
+      "proof": {
+        "source": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+        "observation": "c4fa735d5106aadfb64d948bb66e8384fc5b47d4229eaad157656a33a53c79d1",
+        "blobs": "bef564f81b243c8dbdc8f3fa23201fc71f905d8a379ea7631bb9e704a8a98a8c"
+      }
+    },
+    {
+      "id": "S016",
+      "key": "S016",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S016",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S016",
+      "raw": "6c892c6eeadc1402c210a779f0239952b2236ebe8d6c6c62421998eccaf517e4",
+      "proof": {
+        "file": "p1-ui-YQ7e0z/report.json",
+        "report": "5259f6bfde7ce40313c4d7e23337ed1769b048acb85b554f0b15eef3db13689f",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 11,
+        "listCalls": 2,
+        "images": 6,
+        "raw": "8d32ad5bf77a76171676532f82bd778870df71715be2b4b540882361b291ca41",
+        "trace": "ae2a327db8e925c69a44495bdd73896152d061bf3ab8686144109f6aad3d273a",
+        "capture": "0.1.9-beta.1-P3-FRONT-S016.png",
+        "screenshot": "c78af1bf4a45144addc57d5308c2c604a7d85b3bf8ef43fd8970e78a2b95bad8",
+        "video": "6cbea4a823f0603b1a34803060c0784421631507b2b91413ae9cfc797fedb3bb"
+      }
+    },
+    {
+      "id": "S019",
+      "key": "S019-linux",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S019-linux",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S019-linux",
+      "raw": "bdabccf90a1821ff68f971ec5208ec6daf3417e24c8a9b4017b795a101f37af5",
+      "proof": {
+        "file": "p1-ui-xO1X4G/report.json",
+        "report": "e52c6c10d09d7b35570401173cc8edd99787e3eb017b6bc35af50b6eb242e68c",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 1,
+        "images": 3,
+        "raw": "25e9ff91685e2b7420219fb2f57e1d00878aa51881389c318508e4817d743634",
+        "trace": "6fca961bbe7e44cc45349864af63de5c5d96527064856ab7fd37d0221fe5b13f",
+        "capture": "0.1.9-beta.1-P3-FRONT-S019.png",
+        "screenshot": "879cb2c27bda7680ac48be71a36f262c9d5d33e8d3d4907fb4c50b3008564720"
+      }
+    },
+    {
+      "id": "S019",
+      "key": "S019-mac",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S019-mac",
+      "layer": "ui-real",
+      "status": "not-run",
+      "complete": false,
+      "artifact": "p3-front-S019-mac",
+      "raw": "666bd9f37caf057f00134c6951c36e9c11c65a13bce7d54271648aaa97310bff",
+      "proof": {
+        "file": "p1-ui-EhQPq6/report.json",
+        "report": "c8ced4872e0db1167e4182d70c9da157b8cd4be2bc10c22cb94cf38eb7c1af17",
+        "platform": "darwin",
+        "arch": "arm64",
+        "origin": "0.1.9-beta.1",
+        "calls": 0,
+        "listCalls": 0,
+        "images": 0,
+        "raw": "3bd82cebf001c5495212cbe33738b42e7cd9c8c1d2059713099c0570fc541d07",
+        "trace": null
+      },
+      "error": "Error: curl exit 56 see raw.log curl: (56) The requested URL returned error: 403"
+    },
+    {
+      "id": "S020",
+      "key": "S020",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S020",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S020",
+      "raw": "b6b0cab7ecb2e7fbf4199b9a37408858e396b1d9c80943a53cbd9e731ef139cc",
+      "proof": {
+        "file": "p1-ui-YJIg5G/report.json",
+        "report": "65e0c7ddb98a5983761b49e4b88f4af657b5089237f3cd6efdd3d0f6b2b84993",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 16,
+        "listCalls": 2,
+        "images": 5,
+        "raw": "a0fe01c2d4759867f868ee19e383fcd72834e7fed64a1626eb132210e27e9309",
+        "trace": "ca4fd99ab26b844493690e06a01ea3d6d07fb40bc728052ebbc36db225ea13ef",
+        "capture": "0.1.9-beta.1-P3-FRONT-S020.png",
+        "screenshot": "f040f8c3df5fd5615b3ee42621a029ff7542dd014ca746256a3d24d8da1f54a3"
+      }
+    },
+    {
+      "id": "S023",
+      "key": "S023-bash",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S023-bash",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S023-bash",
+      "raw": "89981d7a43bfcc953f5c604c4dee7b88bc2dc7584cbec652e5192a519d5a73e1",
+      "proof": {
+        "file": "p1-ui-eoTdGs/report.json",
+        "report": "a0e4023d851a47d8db39a95fe4e6e633296e1cc46171a67c63b318f04b2aabac",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 2,
+        "images": 2,
+        "raw": "385ebf66171a8390281f86b1636604a977152ac528e95aa676fda86446d15978",
+        "trace": "7bb0e0942abc2a25f05c0060a3810f141e08e3d019d4138e248bc59b75d0556a",
+        "capture": "0.1.9-beta.1-P3-FRONT-S023.png",
+        "screenshot": "c5366dfeee18962ec2bb08d56f332ab0108062004c153f61cae35c278cab738e"
+      }
+    },
+    {
+      "id": "S023",
+      "key": "S023-sh",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S023-sh",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S023-sh",
+      "raw": "7b1bf705ec83bd8f08d02e8600358f224844a113a5dd2e66c1dffc23ccd684f1",
+      "proof": {
+        "file": "p1-ui-wdoRvg/report.json",
+        "report": "5ebd2359e4f38724d04289146adebbbeff501e065d7118f00f5f17a0663b438b",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 2,
+        "images": 2,
+        "raw": "414632592dd1c87ac6707375e1f97e9a9eec238b2f13030d48ca79d2cefc1f6c",
+        "trace": "050d3bb22b4485dc228b51d744c5da834694c46fc49cfbf09e00de1b6f69e040",
+        "capture": "0.1.9-beta.1-P3-FRONT-S023.png",
+        "screenshot": "8417ef4f3d5e29c9f6e3e690b1ef71136befc290e472e87a65401423e062b81d"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: S023-sh 激活并构建未成功，请核对构建输出与 Shell 探测"
+    },
+    {
+      "id": "S025",
+      "key": "S025",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S025",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S025",
+      "raw": "b1ec664a993b112775e97630493b9eff5e05bc5a6324c66bc65c5b9ee7acf843",
+      "proof": {
+        "file": "p1-ui-VEFMbB/report.json",
+        "report": "63b187cb4ba1e9a9479b2e003898251b2d55be59d5f5a712ad441cf3c927a7c5",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 2,
+        "images": 5,
+        "raw": "5a8feb7c9cba0c56f0c36838bd361a9e6c7824d87204da714ea0d7204e10d780",
+        "trace": "d244f16879f02f5840548b57d160231d8e21bffc1738caf92bacbee2b44a5926",
+        "capture": "0.1.9-beta.1-P3-FRONT-S025.png",
+        "screenshot": "0b7fb6b149bda386de3b7e77b9846c660c11458e37ac7cedcf971416a5b8cb29"
+      }
+    },
+    {
+      "id": "S048",
+      "key": "S048",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S048",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S048",
+      "raw": "bacd0e591bbf429e7d7c447bc5554f65f38d110241a368082f28d1d080f1992c",
+      "proof": {
+        "file": "p1-ui-NSXNW5/report.json",
+        "report": "f4b45ec7468c3c063f1d8928092922fcda894b6292f9c2559889f7699f142a28",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 17,
+        "listCalls": 5,
+        "images": 8,
+        "raw": "fceb607ef00cb20b3fca4db0844cee00c7c3c5448886465be9612c6186f82032",
+        "trace": "e4494a8ab95654f218afbf33a678ce7e2880b8d5c63d18c1185b1913a7492efe",
+        "capture": "0.1.9-beta.1-P3-FRONT-S048.png",
+        "screenshot": "34c6c789dfe04de5d93bf5d272f037203a91d70c0ce59bec626daf94b9c4efb5"
+      }
+    },
+    {
+      "id": "S049",
+      "key": "S049",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S049",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S049",
+      "raw": "c48ae7ec27de8fc4a61375372e6e7604c3cac2034bef75470440afe909c863a4",
+      "proof": {
+        "file": "p1-ui-Vhn9ZS/report.json",
+        "report": "4b2cd3bfc0d1c0c50e3c2c5cd95ac2b7b9b98543806c20afec3f28868bf1a6c5",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 11,
+        "listCalls": 5,
+        "images": 8,
+        "raw": "4702e4b472529c81fd0d81fc6d44ed228e3dec52efe7d527a0bd6b1ede196421",
+        "trace": "e0750c2231869b9eb3614dcc4fc24661ed752ae17fb846a306721c517779c2fa",
+        "capture": "0.1.9-beta.1-P3-FRONT-S049.png",
+        "screenshot": "80161cc6b8a98e87d70d66839648202144f0ae411e429165596ba59167122223",
+        "video": "91c37503213aec31dec6cdae5b94dc5b8cba4c20544a85cce800934d66dd6d6f"
+      }
+    },
+    {
+      "id": "S050",
+      "key": "S050",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S050",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S050",
+      "raw": "dcd27a3b342074e5bdbbd65b8447f52c604cfe85c760e952051f4a6d9f7b3986",
+      "proof": {
+        "file": "p1-ui-haod8A/report.json",
+        "report": "22e86269ba15a5444fc9e032eb615d7694e785ef9c40932b990c841fae13f72a",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 14,
+        "listCalls": 4,
+        "images": 7,
+        "raw": "fecb746252f51b0462abe292c191a78e9fee8b6de51f5408801d840fd8d668f7",
+        "trace": "9f708fec620d66f7e9d73ad369cd6b7ff07e7e24e98ade7789d51be9faefb0bd",
+        "capture": "0.1.9-beta.1-P3-FRONT-S050.png",
+        "screenshot": "2a31a49d66c97b55b4c844ce9115f30119c620fd668ca2184e596f55e899447b"
+      }
+    },
+    {
+      "id": "S074",
+      "key": "S074",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S074",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S074",
+      "raw": "bfbd4436bcedd1298bf97b793e701b508f1d4d08f063f2db1433ca4070fa9f56",
+      "proof": {
+        "file": "p1-ui-1B1sqQ/report.json",
+        "report": "a9cd5f1507ee9864d7f50b891aa357aecb41ca69dcbe89fdd7bad031499e2998",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 16,
+        "listCalls": 4,
+        "images": 8,
+        "raw": "a0f5e9da6321869de02d1916f56e1e1e538814927d6f1edd21acf9e917f7b99d",
+        "trace": "d077472ded5e57255c14a08dfea6b2a1125b42a0d46236f1eb87cced05f2967b",
+        "capture": "0.1.9-beta.1-P3-FRONT-S074.png",
+        "screenshot": "c85ab07b445788c93aece48ad34ba82b86e50961f58269b61b4adfa84a6ca32f"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 编译器路径与实际安装的工具链不符"
+    },
+    {
+      "id": "S075",
+      "key": "S075",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S075",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S075",
+      "raw": "a0772d05ae9cb9d411b19eee8774da893374dbe8d1f98694a8531a568a8f9a66",
+      "proof": {
+        "file": "p1-ui-s5NvOH/report.json",
+        "report": "605966daa68210cd99bbc06d24222b9659fa90f491fbbb326ef7e09a336ac197",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 31,
+        "listCalls": 7,
+        "images": 6,
+        "raw": "9a8fabf19124930217fc97e5ae8babc15f16159fd9f96667e3c634f11451fae1",
+        "trace": "3e146d519e8b610077b8a321f69cc9808bf28378ac11285d657c25a2a13f2166",
+        "capture": "0.1.9-beta.1-P3-FRONT-S075.png",
+        "screenshot": "c401bce99a946117d912edb52fdc9d89b4121785cd386ec745179eafa92ed09f"
+      }
+    },
+    {
+      "id": "S077",
+      "key": "S077",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S077",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S077",
+      "raw": "42162da5158f2031f6271b99a368aef29ade863d9c7e4b964b131d7c1fcd7f8e",
+      "proof": {
+        "file": "p1-ui-NFbDX8/report.json",
+        "report": "0bfe55df28a66b6a2bb80eb5e018e80cf86624fd28284db4b109b4d6d0d577db",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 13,
+        "listCalls": 3,
+        "images": 3,
+        "raw": "9630b76cb3b24d0966ea979666ce415bb60fda53eefdff600d28baff1cf0454f",
+        "trace": "40d49d08c630ec37d18514b816fd452aa3bc3a1342a455577b09c27b5c42e202",
+        "capture": "0.1.9-beta.1-P3-FRONT-S077.png",
+        "screenshot": "4ce3f4af21caa47a92fccbb5a54f8fecb43cf7f47e6609ac9edb75b20217686e"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 第 1 次创建的自动发现警告不符合预期；第 1 次创建后的即时列表不符合预期；手动刷新后的环境列表不符合预期"
+    },
+    {
+      "id": "S078",
+      "key": "S078",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S078",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S078",
+      "raw": "962da81022fc252408f0e2749000fd1f3cf400310ae3364e44ee437f5d39bbf4",
+      "proof": {
+        "file": "p1-ui-NwCvln/report.json",
+        "report": "f81f9e73e2ab7dceeb78a32a9bee7149a0b8de7a471a2d6aea58b9b6bb345714",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 29,
+        "listCalls": 7,
+        "images": 6,
+        "raw": "8739ad94a980f09532ae60b0472c703c205cd208382e9067737f42455761892e",
+        "trace": "0aa5f005d118cb8c53140c61f94cd8c6bf60ada5a9df940b49a19a2689f5190f",
+        "capture": "0.1.9-beta.1-P3-FRONT-S078.png",
+        "screenshot": "d3faff110f9d0356fff3cbf4aa7eaa72fc41fdb18249360d8ac05fabd59f265d"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 第 1 次创建的自动发现警告不符合预期；第 1 次创建后的即时列表不符合预期；手动刷新后的环境列表不符合预期；重载后环境列表不符合预期"
+    },
+    {
+      "id": "S079",
+      "key": "S079",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S079",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S079",
+      "raw": "1f6b04307dacd505bb091a8a9e74978002920bc09544796e0ec8fb12c8648d6b",
+      "proof": {
+        "file": "p1-ui-o9BP54/report.json",
+        "report": "243aed80f6c9bec9b5f021c3275d01d555369a6307761a01da0313003428a5f3",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 2,
+        "images": 6,
+        "raw": "2a1b45273761ee9f69efb8bb056a99be465d13899aabc78c746a450b96a7c210",
+        "trace": "91ea8fe6571d1deb7118553157a3190f7d021a4705b5eb68152d70f9af544553",
+        "capture": "0.1.9-beta.1-P3-FRONT-S079.png",
+        "screenshot": "d6510f5127e8e6f5e43b73187508bcefd8cf38b4890d606340634c6ed70cd583"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 插件外移走正在使用的环境后，刷新仍显示该环境处于激活状态"
+    },
+    {
+      "id": "S081",
+      "key": "S081",
+      "run": "51947571104",
+      "commit": "015bd5569a7eb186d3ca8f212b3d4807e0d46c9c",
+      "name": "S081",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S081",
+      "raw": "592bd1cbd1458f10e3a2a9921aeb20494046323e29ecf52f01f2a257c6aa267f",
+      "proof": {
+        "file": "p1-ui-2lmJtL/report.json",
+        "report": "402a99ccd8cb78e06090d0d38e599978623116b1a14062aa9dd6d3a44c862cff",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 2,
+        "images": 4,
+        "raw": "d98cc41f3dfd4b47f3bbe3ed3dce95e81fb58d5ac51200b87d2da3af6c8d5c22",
+        "trace": "6ddb92bcf2ddd8f0d28076bab0ffd11572ea7e4cef744364f803b9afee67fa22",
+        "capture": "0.1.9-beta.1-P3-FRONT-S081.png",
+        "screenshot": "8fab61d2f48a4bc74f7f5ffc8f2a6e0747e9cdf7710fd8221f9f33e3d50ac16e"
+      }
+    },
+    {
+      "id": "S007",
+      "key": "S007-en",
+      "run": "51948421480",
+      "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+      "name": "S007-en",
+      "layer": "ui-real",
+      "status": "environment",
+      "complete": false,
+      "artifact": "p3-front-S007-en",
+      "raw": "677d7a9b7dd1481bbcc1cedb093273e0cb1dbe393b48e496e6c6a21901a02e90",
+      "proof": {
+        "file": "p1-ui-3ZyAGU/report.json",
+        "report": "042642a10acee93fb6a4cf2852807a9a6fe74d7a620a4fbcba3b24c64cb60ff5",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 9,
+        "listCalls": 2,
+        "images": 11,
+        "raw": "a6588d03941865d513d1398105aaf094e58cbe78913c8d9309658165f3025a55",
+        "trace": "b0bba55e00636e06f3c15399c237f3e4ac64cb5f20c47994aaad18bb86360ac6",
+        "program": "d3c014aefc4413c8d6f729d7c6a59e257a6019bf1c6122e139b71854006a960b"
+      },
+      "error": "TimeoutError: 未定位到对应仓库或操作"
+    },
+    {
+      "id": "S007",
+      "key": "S007-zh",
+      "run": "51948421480",
+      "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+      "name": "S007-zh",
+      "layer": "ui-real",
+      "status": "environment",
+      "complete": false,
+      "artifact": "p3-front-S007-zh",
+      "raw": "5f9c128a33edfed112a81e03c169fe2d262c910a34dec145a1a6fcc7301fd360",
+      "proof": {
+        "file": "p1-ui-0qcjvh/report.json",
+        "report": "9533f5d1542c4ebd15263698e167ca22aa2ad28da8244df1e8821eb5105e7e93",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 11,
+        "listCalls": 2,
+        "images": 11,
+        "raw": "49281fc4cab297112ff0f26c4892e8355c87f23082f0a1f73c7e539522f5f407",
+        "trace": "d9f22eab1f04c4cb42d4d1768d1e0c096ed62dd23f160276d53eb1ed92ab2342",
+        "program": "d3c014aefc4413c8d6f729d7c6a59e257a6019bf1c6122e139b71854006a960b"
+      },
+      "error": "TimeoutError: 未定位到对应仓库或操作"
+    },
+    {
+      "id": "S007",
+      "key": "S007-base-en",
+      "run": "51948421480",
+      "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+      "name": "S007-base-en",
+      "layer": "ui-real",
+      "status": "environment",
+      "complete": false,
+      "artifact": "p3-front-S007-base-en",
+      "raw": "12f3fddcf55ae4247b1407a1f6a1da75a07c610bca645890e3b045f4a355c778",
+      "proof": {
+        "file": "p1-ui-QFci24/report.json",
+        "report": "332452920020993916cba5fffc1321db37c66f48e9feb9d417b9484f22af3b29",
+        "version": "0.1.8",
+        "extension": "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.8/ruyisdk-vscode-extension-0.1.8.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 9,
+        "listCalls": 2,
+        "images": 11,
+        "raw": "10ef6c6df7bd6428e776d3883cbce904488c5ef30def8678e9d5b33401393538",
+        "trace": "3e011ae86be92e316b7a1eb658157c1d04f11b908654bec23f1baddbcf482e8e",
+        "program": "d3c014aefc4413c8d6f729d7c6a59e257a6019bf1c6122e139b71854006a960b"
+      },
+      "error": "TimeoutError: 未定位到对应仓库或操作"
+    },
+    {
+      "id": "S007",
+      "key": "S007-base-zh",
+      "run": "51948421480",
+      "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+      "name": "S007-base-zh",
+      "layer": "ui-real",
+      "status": "environment",
+      "complete": false,
+      "artifact": "p3-front-S007-base-zh",
+      "raw": "",
+      "proof": {
+        "interrupted": {
+          "job": 160614668590,
+          "limit": "32m0s",
+          "started": "2026-12-26T12:34:40Z",
+          "completed": "2026-12-26T13:11:41Z",
+          "upload": false,
+          "source": "GitHub Actions job + annotations + artifact list",
+          "sha": "f4063cacb47d173748cf5a6382c60f8f7f10e6e6633e9d4a3c62ffb4ceffb592"
+        }
+      },
+      "error": "Actions 任务超时 32m0s，未执行产物上传。没有业务判定。"
+    },
+    {
+      "id": "S008",
+      "key": "S008",
+      "run": "51948421480",
+      "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+      "name": "S008",
+      "layer": "ui-real",
+      "status": "environment",
+      "complete": false,
+      "artifact": "p3-front-S008",
+      "raw": "6c58e7d13c10d9196582892c63826990fe03bae55abfe614841f2f8b533cac7f",
+      "proof": {
+        "file": "p1-ui-Viv78q/report.json",
+        "report": "9ae17ab3b537ebf22071dfc5ac9cb064f616b99f5213f37ca434df7310bec5db",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 9,
+        "listCalls": 2,
+        "images": 1,
+        "raw": "08f3c553b9f4be5d95c5786550952720fe5a8b566846d08277585122f09e7b83",
+        "trace": "5a09ca8cee8e24a9fcd16c013664aa7415f71d8faa3a367547631221cdde9255",
+        "program": "f5e14ad507308286385a8ca07b59fb981e01e8be44e083ed8fd6a0242c055e6d"
+      },
+      "error": "TimeoutError: 未定位到对应仓库或操作"
+    },
+    {
+      "id": "S051",
+      "key": "S051-en",
+      "run": "51948421480",
+      "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+      "name": "S051-en",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S051-en",
+      "raw": "b050f697ab11e3dabf258d3bfb470f125991f3f716870ab230ebbe033cd119c3",
+      "proof": {
+        "file": "p1-ui-wMau3K/report.json",
+        "report": "6219c9bee898b312eb8cf79b9b5ced131f2709e053e2f5f58ff39435a9f04949",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 18,
+        "listCalls": 2,
+        "images": 8,
+        "raw": "aaf3ac641a5754d51e4222f9bcd51400b73161388abf6346661c591aea3f0c02",
+        "trace": "3c1d81a764515a3824838655dfbcf8727c660b6de4f4c70a1b2846e771e717f9",
+        "program": "63cccd3cb22814c91a0b6ce17d8380975aa84772fd04e384fd3ca18ceee13d15",
+        "capture": "0.1.9-beta.1-P3-FRONT-S051.png",
+        "screenshot": "c96c7c4057f9e86306f794574fb76da1625ad5ac83b01f56cf09a8c5f11a64c7"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+    },
+    {
+      "id": "S051",
+      "key": "S051-zh",
+      "run": "51948421480",
+      "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+      "name": "S051-zh",
+      "layer": "ui-real",
+      "status": "script",
+      "complete": false,
+      "artifact": "p3-front-S051-zh",
+      "raw": "b0e24be9da8dfded2fc6b9eb368daa7708c394c326260e160e418111d8845784",
+      "proof": {
+        "file": "p1-ui-3LUxmg/report.json",
+        "report": "5a4df63d6ed83c0ab641604f524a1181d1431f316d02645caac67e026ae6b998",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 3,
+        "listCalls": 0,
+        "images": 1,
+        "raw": "f5479c7cdb86b5d7993bdc8e08645d26c5e1dc73a04afa0f0c9f0b06087901e6",
+        "trace": "e9b99a0dd7c1d70749b4d1ebf51368a7237ddf332b87fd13430367531e3e1c02"
+      },
+      "error": "NoSuchElementError: no such element: Unable to locate element: {\"method\":\"xpath\",\"selector\":\".//ul[@aria-label='Active View Switcher']\"}"
+    },
+    {
+      "id": "S019",
+      "key": "S019-mac",
+      "run": "51948421480",
+      "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+      "name": "S019-mac",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S019-mac",
+      "raw": "31de26b9ba5ab454e261640a200b7ef4ddaf11986acbd99754ade4b29545f6e0",
+      "proof": {
+        "file": "p1-ui-xN3ldf/report.json",
+        "report": "453181a644da8b77ef59ebab33786bba76ec53daad56168d2186b39aba624f31",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "cli": "0.55.0",
+        "cliHash": "cc5a2070d87eb27823bcf2c7e7b21b55d79439e43adb51098dcb0d4bbaf0dad2",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 1,
+        "images": 3,
+        "raw": "cc0b6d162f50067bce28871430cf3a86a0ab05bb7f44c6548da0b3065bb66ba0",
+        "trace": "8e643260cabf6c6ffdc3218df13058358aab645be3601ad916f24840d5df883a",
+        "capture": "0.1.9-beta.1-P3-FRONT-S019.png",
+        "screenshot": "5786761e4c420ae28cbec39c814b1bb72b9414a5b8d7707f6722c1eddaddb710"
+      }
+    },
+    {
+      "id": "S007",
+      "key": "S007-en",
+      "run": "51949872083",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "name": "S007-en",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S007-en",
+      "raw": "0ba3798d2a07aaac190dd6a0ef042825f136a274fde1fd313c8890d8ec4afdf6",
+      "proof": {
+        "file": "p1-ui-0JgmEd/report.json",
+        "report": "ed98ec76a1d7146ea87233f8a04da7d4b73424b343b0e6e13661ed95224e2120",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 9,
+        "listCalls": 2,
+        "images": 42,
+        "raw": "f60ea766446cbdf01143b146bd8e3be8cb3dc0cc5e1395aa02ef429effbcee7e",
+        "trace": "890faa60b1e698d6abd2eaec00cd6f50a65add33ce451fabaa277305013e6d0a",
+        "observer": {
+          "id": "S007",
+          "round": 1,
+          "digest": "789c2684d3685cf2ff5093213aeaa39043e08b5d631588a5316e54e52a4cc943",
+          "ops": [
+            "readLabelName"
+          ]
+        },
+        "program": "d3c014aefc4413c8d6f729d7c6a59e257a6019bf1c6122e139b71854006a960b",
+        "capture": "0.1.9-beta.1-P3-FRONT-S007.png",
+        "screenshot": "d08c496243b0836cf737a38e9fc11ab1a2cb7c900bcecf1abcc976e9169ad322"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 面板探索更改了配置或环境"
+    },
+    {
+      "id": "S007",
+      "key": "S007-zh",
+      "run": "51949872083",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "name": "S007-zh",
+      "layer": "ui-real",
+      "status": "environment",
+      "complete": false,
+      "artifact": "p3-front-S007-zh",
+      "raw": "8cc0ae0ccd00c575249b85087f951130bf450c345e13cb599e69c7ace802f08f",
+      "proof": {
+        "file": "p1-ui-bGIup5/report.json",
+        "report": "7cd887d04ffcfc198317ecc5c623c0690b4f53a72ddf48fe92de2ba8686b91f5",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 12,
+        "listCalls": 2,
+        "images": 22,
+        "raw": "d2b0f90e2e504386282a6ed4fd7848d47540bd718354f0e3fd54912d39a79963",
+        "trace": "44b6cb3b8191672f5c09861aa038339f885710c2dab5c262e5931e6ed16d6b44",
+        "observer": {
+          "id": "S007",
+          "round": 1,
+          "digest": "789c2684d3685cf2ff5093213aeaa39043e08b5d631588a5316e54e52a4cc943",
+          "ops": [
+            "readLabelName"
+          ]
+        },
+        "program": "d3c014aefc4413c8d6f729d7c6a59e257a6019bf1c6122e139b71854006a960b"
+      },
+      "error": "TimeoutError: 未见软件包或虚拟环境 emulator"
+    },
+    {
+      "id": "S007",
+      "key": "S007-base-en",
+      "run": "51949872083",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "name": "S007-base-en",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S007-base-en",
+      "raw": "a6e98e60eb4ce69c8368192e905375fe4d9ab58887ee5fcb3ecd25894ffe04ce",
+      "proof": {
+        "file": "p1-ui-Qmwt0s/report.json",
+        "report": "00071f4fa6757fa53abaad0808fac411565b2b887ea030af883278edf25a7280",
+        "version": "0.1.8",
+        "extension": "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.8/ruyisdk-vscode-extension-0.1.8.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 9,
+        "listCalls": 2,
+        "images": 42,
+        "raw": "a9d3d0a279a05d6e63103fa5acb806bdeb7c683d90c68daeca1b2a0f0eda03e6",
+        "trace": "88a10f4f989a2b3b3f548e4a4eaeec5aa1c9810f506f1595e7391a502550f0c9",
+        "observer": {
+          "id": "S007",
+          "round": 1,
+          "digest": "789c2684d3685cf2ff5093213aeaa39043e08b5d631588a5316e54e52a4cc943",
+          "ops": [
+            "readLabelName"
+          ]
+        },
+        "program": "d3c014aefc4413c8d6f729d7c6a59e257a6019bf1c6122e139b71854006a960b",
+        "capture": "0.1.8-P3-FRONT-S007.png",
+        "screenshot": "d0868e3c8ebc5c76adf9cc04cea6275984c5cee8c549c50c365a95899b39ac85"
+      }
+    },
+    {
+      "id": "S007",
+      "key": "S007-base-zh",
+      "run": "51949872083",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "name": "S007-base-zh",
+      "layer": "ui-real",
+      "status": "environment",
+      "complete": false,
+      "artifact": "p3-front-S007-base-zh",
+      "raw": "465018af26ebdade16e92ca57bc45208f9f0382adb3129cc5c39fdba2cff73d8",
+      "proof": {
+        "file": "p1-ui-Qk1En6/report.json",
+        "report": "66bbaf92f4bf586b297863dc069d14c2701c41234e86560e118b737cd7155658",
+        "version": "0.1.8",
+        "extension": "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.8/ruyisdk-vscode-extension-0.1.8.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 11,
+        "listCalls": 2,
+        "images": 22,
+        "raw": "2718fc1ca7445b3830aa22038c53daf78dd04cdc179c7324c92605e7c8911b69",
+        "trace": "16b282b6696354c0e459322e6bd2e6925ffbc8dce43e6e795ff42f626b342547",
+        "observer": {
+          "id": "S007",
+          "round": 1,
+          "digest": "789c2684d3685cf2ff5093213aeaa39043e08b5d631588a5316e54e52a4cc943",
+          "ops": [
+            "readLabelName"
+          ]
+        },
+        "program": "d3c014aefc4413c8d6f729d7c6a59e257a6019bf1c6122e139b71854006a960b"
+      },
+      "error": "TimeoutError: 未见软件包或虚拟环境 emulator"
+    },
+    {
+      "id": "S008",
+      "key": "S008",
+      "run": "51949872083",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "name": "S008",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S008",
+      "raw": "3cc98c9fe2b369907411035123bca677c0803d1895697e2845e280c0c474cd05",
+      "proof": {
+        "file": "p1-ui-Ea0flx/report.json",
+        "report": "377e2fc60606eaeb40e576b347aa23aa75efc2b5dd3f22472d12c5bffc40eacc",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 10,
+        "listCalls": 2,
+        "images": 15,
+        "raw": "2eb73a559849052b644d65c36c6fc9c49931501a056c3dca3ce615d38e7a4b73",
+        "trace": "fbfdf9fe23260355d750e513975c360d66a76a62507b4033a28a9384f6a5c32f",
+        "observer": {
+          "id": "S008",
+          "round": 1,
+          "digest": "e7377ac4f5632853e93ae20a51ee14213f9dc47305a4a256df9d675a4849657b",
+          "ops": [
+            "readLabelName"
+          ]
+        },
+        "program": "f5e14ad507308286385a8ca07b59fb981e01e8be44e083ed8fd6a0242c055e6d",
+        "capture": "0.1.9-beta.1-P3-FRONT-S008.png",
+        "screenshot": "30b6d13df1acb7c4d76874fece6ffc1844d4d942d59f5c86e23c1b80a4741501"
+      }
+    },
+    {
+      "id": "S051",
+      "key": "S051-en",
+      "run": "51949872083",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "name": "S051-en",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S051-en",
+      "raw": "c17e8c144bef7a6e8484425f6011ac197ba46b586bd59ed2ebeffcdd6ab8ec12",
+      "proof": {
+        "file": "p1-ui-uJx4B8/report.json",
+        "report": "23cd76bda4677463e5a0cf6306d61cc2764d642125a6f971d856b2d90e299297",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 15,
+        "listCalls": 2,
+        "images": 8,
+        "raw": "709c4d2798e9a64a8599a00dce4a918a99c3192f7debb5a52c3e2dc18d032189",
+        "trace": "ac2a1faee834c471a5665dbbcbc1280822908fb5525565506c1ab6d637dccc7d",
+        "observer": {
+          "id": "S051",
+          "round": 1,
+          "digest": "16989e4a6c6b037d91cbb59eb54b18cd0ab3787d940c203ca8069436d5783c94",
+          "ops": [
+            "openByProduct",
+            "readVisibleLines"
+          ]
+        },
+        "program": "63cccd3cb22814c91a0b6ce17d8380975aa84772fd04e384fd3ca18ceee13d15",
+        "capture": "0.1.9-beta.1-P3-FRONT-S051.png",
+        "screenshot": "85e322b835cae4887458f94c383032c81a8510d9d2d26a7c84c852c3ff2804bc"
+      }
+    },
+    {
+      "id": "S051",
+      "key": "S051-zh",
+      "run": "51949872083",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "name": "S051-zh",
+      "layer": "ui-real",
+      "status": "environment",
+      "complete": false,
+      "artifact": "p3-front-S051-zh",
+      "raw": "7ac83980e31e0f4b9f3e3bc881b6c282a0773e791b48880577023b9c87707b0f",
+      "proof": {
+        "file": "p1-ui-HgmGWz/report.json",
+        "report": "4f319d3c54f645ccad41a5701379a2d550c662c87a96e64a2ba679504b42eba9",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 10,
+        "listCalls": 1,
+        "images": 1,
+        "raw": "2de2bc801f13f96cf17eb7f41f59c10cda914c43c3adad6fd5bcfcc0fa96b6ac",
+        "trace": "8f6deb363e281128fac13f6e65f981b652ce422ce150a71506881ae4e0410c88",
+        "observer": {
+          "id": "S051",
+          "round": 1,
+          "digest": "16989e4a6c6b037d91cbb59eb54b18cd0ab3787d940c203ca8069436d5783c94",
+          "ops": [
+            "openByProduct",
+            "readVisibleLines"
+          ]
+        }
+      },
+      "error": "TimeoutError: 未见软件包或虚拟环境 emulator"
+    },
+    {
+      "id": "S074",
+      "key": "S074",
+      "run": "51949872083",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "name": "S074",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S074",
+      "raw": "6d5ee2ef96eeaf035107da00808af612314e15d48458cdf72948052dc5a97e36",
+      "proof": {
+        "file": "p1-ui-NN3Qrb/report.json",
+        "report": "29e0b91b1ea769a4e2c8d2f1b626502a23e9a4cda82e12a91e2dbe32c4907009",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 16,
+        "listCalls": 4,
+        "images": 8,
+        "raw": "3c61d9a1a4b586a968c754484ccf5298bf1f1b903dc450153d5c56ff3a185571",
+        "trace": "98efa9bb41d03e82b3afe85de31dc6c0b4328b62a3d2fb36cc320d9fb0e2ac6c",
+        "observer": {
+          "id": "S074",
+          "round": 1,
+          "digest": "6ce4dcb49a8ea357942b0f8cccfcc8bf263925ea8d6396b84c530045d33e1d2e",
+          "ops": [
+            "traceExec"
+          ]
+        },
+        "capture": "0.1.9-beta.1-P3-FRONT-S074.png",
+        "screenshot": "c5d10e68e78896201bc9cc0d43dd392f48987186125df07fb2469110531419f4"
+      }
+    },
+    {
+      "id": "S037",
+      "key": "S037",
+      "run": "51949872083",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "name": "S037",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S037",
+      "raw": "db774bd37855fb4425f0fec7d3d3efc6713fefb9aee67eb74c30d056aa8410c9",
+      "proof": {
+        "file": "p1-ui-cTdz56/report.json",
+        "report": "f92b13cfd84d087f7b547f950e30e7623704bb38357a5fbf776624dffe4ee73c",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 14,
+        "listCalls": 4,
+        "images": 11,
+        "raw": "d753816b1161b43caf93086f96bb06c2d40baa51cdd8ae0c61b797536bd3069d",
+        "trace": "0b1077b3a7cb9f32440fcc79b122e08e41830c3cbaa887fe4fbeb56ce6abd428",
+        "program": "ca6f36109a5c33bf4b6d27b5af472c6c7b5d30f2eca983b1e1e57a26d9b79bff",
+        "capture": "0.1.9-beta.1-P3-FRONT-S037.png",
+        "screenshot": "59b728505764a5ced3b05c4d7810654e04e15a4caa97f7e32746f9f020853849"
+      }
+    },
+    {
+      "id": "S079",
+      "key": "S079-active",
+      "run": "51949872083",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "name": "S079-active",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S079-active",
+      "raw": "7c334eab3844add02ac65280b3ed32780950d31fd2f1b3f0d8912789ab95ef1e",
+      "proof": {
+        "file": "p1-ui-JMtpOZ/report.json",
+        "report": "f1316c84c0849602b7dda728faea1ba349e6012fc86ddcca156c57b190e1205f",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 16,
+        "listCalls": 4,
+        "images": 7,
+        "raw": "75f56ba453724f2061e85def1fe27b06a5e92e31c367833fe81d5f0eae9c764e",
+        "trace": "3c215cc66e176804330b2eb7c694fbc9a98a34a2b73dc8aaf108dad6fa7a1b20",
+        "capture": "0.1.9-beta.1-P3-FRONT-S079.png",
+        "screenshot": "464aa3abbe11e8f6dc20d1e5113ea0287874d2536c01dc45a7e2517a4a32a044"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 刷新后状态栏仍指示活动环境 target；延时后状态栏仍指示活动环境 target"
+    },
+    {
+      "id": "S079",
+      "key": "S079-base-active",
+      "run": "51949872083",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "name": "S079-base-active",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S079-base-active",
+      "raw": "4e9b3b449a620764d1032544d13fb996785665632e86364e8dea3d9723bea7a3",
+      "proof": {
+        "file": "p1-ui-t4dH3y/report.json",
+        "report": "8bf14c139f100db29002e18d1a141a68267966e27ad16b75c7dc9f2af57d9574",
+        "version": "0.1.8",
+        "extension": "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.8/ruyisdk-vscode-extension-0.1.8.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 15,
+        "listCalls": 3,
+        "images": 7,
+        "raw": "4b414a669615e783017e6fe64b68b790ebfd404a5867768090f8e47cbe44fc9a",
+        "trace": "f7ca1cb40db89583614d12cfe8fdd4eecb2f164cccff0229ad946d1abc5e8dac",
+        "capture": "0.1.8-P3-FRONT-S079.png",
+        "screenshot": "7190f42c737f90565b321531d5ff4550758ede1fcd63e7238ad9468f2740a6bb"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 刷新后状态栏仍指示活动环境 target；延时后状态栏仍指示活动环境 target"
+    },
+    {
+      "id": "S007",
+      "key": "S007-en",
+      "run": "51951063711",
+      "commit": "522454dfe7f57bcd9128d5167e25c4bb5f8978b9",
+      "name": "S007-en",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S007-en",
+      "raw": "0356e4df8fc2322d8e92a5551d4e499186f11b66017dc0ca6c467e0469b69221",
+      "proof": {
+        "file": "p1-ui-0o6EVn/report.json",
+        "report": "b694b28a66603559183bfc5d3f7f8872bfd01ab8010d59dab389d32309367f67",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 9,
+        "listCalls": 2,
+        "images": 42,
+        "raw": "5e0f2c320e5f47c9ca2a84218e15a3d35daeeadd0fc0bbcbf5f2da3f04c27ed4",
+        "trace": "24b9f2c7bc023987c8c1becd099b7743cd6e51c38f02e7025a33a1888dde587c",
+        "observer": {
+          "id": "S007",
+          "round": 1,
+          "digest": "789c2684d3685cf2ff5093213aeaa39043e08b5d631588a5316e54e52a4cc943",
+          "ops": [
+            "readLabelName"
+          ]
+        },
+        "program": "d3c014aefc4413c8d6f729d7c6a59e257a6019bf1c6122e139b71854006a960b",
+        "capture": "0.1.9-beta.1-P3-FRONT-S007.png",
+        "screenshot": "d08c496243b0836cf737a38e9fc11ab1a2cb7c900bcecf1abcc976e9169ad322"
+      }
+    },
+    {
+      "id": "S007",
+      "key": "S007-zh",
+      "run": "51951063711",
+      "commit": "522454dfe7f57bcd9128d5167e25c4bb5f8978b9",
+      "name": "S007-zh",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S007-zh",
+      "raw": "bbfcabd1b51c991227df1280c1c4f2d3a6a5cb521f45be467861ed959f2c4b9c",
+      "proof": {
+        "file": "p1-ui-XxbrlZ/report.json",
+        "report": "23b2427bb7302b0253c3591ca70f9037d080d1082c58be94980765d5f84f1844",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 11,
+        "listCalls": 2,
+        "images": 42,
+        "raw": "06c0b25898a8e4004a34c4f584524b9bcb288db039bdd44dc7387a383f5af96b",
+        "trace": "b3cbacae99d613b5d87009f47dd01bc6441d94a528a8b26e669b8b9506dc38f0",
+        "observer": {
+          "id": "S007",
+          "round": 1,
+          "digest": "789c2684d3685cf2ff5093213aeaa39043e08b5d631588a5316e54e52a4cc943",
+          "ops": [
+            "readLabelName"
+          ]
+        },
+        "program": "d3c014aefc4413c8d6f729d7c6a59e257a6019bf1c6122e139b71854006a960b",
+        "capture": "0.1.9-beta.1-P3-FRONT-S007.png",
+        "screenshot": "44fa1a455733916c92605b0803269c0b36e9040a10c9c3cb14b19fea9f6cafad"
+      }
+    },
+    {
+      "id": "S007",
+      "key": "S007-base-zh",
+      "run": "51951063711",
+      "commit": "522454dfe7f57bcd9128d5167e25c4bb5f8978b9",
+      "name": "S007-base-zh",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S007-base-zh",
+      "raw": "0f88511694f0936e5c1a1c51b644044e832f5edc6d28c8c0d6ea037f62e0ab1f",
+      "proof": {
+        "file": "p1-ui-zisYF3/report.json",
+        "report": "b3643c43744f8aa270dd443f970a334197fbd8a546d23af47cc125f55bd5e4be",
+        "version": "0.1.8",
+        "extension": "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.8/ruyisdk-vscode-extension-0.1.8.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 11,
+        "listCalls": 2,
+        "images": 42,
+        "raw": "b2bf68bb3db76ba9289dbee87764b59dc8ed8ce2e60ae91b156d3723ed41f307",
+        "trace": "d9dc1f5fdedfffadaf64e1a85278ba435fcadfa8914a3a6fc6c1cfc342134b47",
+        "observer": {
+          "id": "S007",
+          "round": 1,
+          "digest": "789c2684d3685cf2ff5093213aeaa39043e08b5d631588a5316e54e52a4cc943",
+          "ops": [
+            "readLabelName"
+          ]
+        },
+        "program": "d3c014aefc4413c8d6f729d7c6a59e257a6019bf1c6122e139b71854006a960b",
+        "capture": "0.1.8-P3-FRONT-S007.png",
+        "screenshot": "4f08297dfd5598b51fd98f002172a69763428feec80bed0a7a4d4614124f70ce"
+      }
+    },
+    {
+      "id": "S051",
+      "key": "S051-zh",
+      "run": "51951063711",
+      "commit": "522454dfe7f57bcd9128d5167e25c4bb5f8978b9",
+      "name": "S051-zh",
+      "layer": "ui-real",
+      "status": "script",
+      "complete": false,
+      "artifact": "p3-front-S051-zh",
+      "raw": "c3998e93d803b0ada4b047d66f1fa94a487768ce51f48429e42293dbfe6a52d8",
+      "proof": {
+        "file": "p1-ui-CEgCTC/report.json",
+        "report": "fdbc58796a801d4b423a12b6f47ab8b70b12d86d3dffc1c37e570d1a1ff44e0d",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 14,
+        "listCalls": 2,
+        "images": 1,
+        "raw": "99c6661bf9caa6beb68895007b264d9a68c4605d3e91d83f88b17c4245b182d4",
+        "trace": "e011d5e375d66085cf1f3883dd446d58d9c308cda08d898a06942d58d7f215be",
+        "observer": {
+          "id": "S051",
+          "round": 1,
+          "digest": "16989e4a6c6b037d91cbb59eb54b18cd0ab3787d940c203ca8069436d5783c94",
+          "ops": [
+            "openByProduct",
+            "readVisibleLines"
+          ]
+        },
+        "program": "63cccd3cb22814c91a0b6ce17d8380975aa84772fd04e384fd3ca18ceee13d15"
+      },
+      "error": "NoSuchSessionError: This driver instance does not have a valid session ID (did you call WebDriver.quit()?) and may no longer be used."
+    },
+    {
+      "id": "S051",
+      "key": "S051-zh",
+      "run": "51952108519",
+      "commit": "feb6be33768a38db3f8e7169f42539d78cd8d8ee",
+      "name": "S051-zh",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S051-zh",
+      "raw": "223581ee5094e9a720c478f592236690bfd8a175fd6b5b66a320d69fbd115711",
+      "proof": {
+        "file": "p1-ui-Lns5UU/report.json",
+        "report": "e6978879cf6f8f70463e492f02e3ad67051302703ab33bb831a6f5cef0f68194",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 21,
+        "listCalls": 2,
+        "images": 8,
+        "raw": "663ac48fbfe059b066b313674d2d3b1b4448d5afd1b971333568c05195f812c0",
+        "trace": "fb1fd17dbc9037b9a35b42390b3c2595be4bc2a375305245ffaf34f84784d2fb",
+        "observer": {
+          "id": "S051",
+          "round": 1,
+          "digest": "16989e4a6c6b037d91cbb59eb54b18cd0ab3787d940c203ca8069436d5783c94",
+          "ops": [
+            "openByProduct",
+            "readVisibleLines"
+          ]
+        },
+        "program": "63cccd3cb22814c91a0b6ce17d8380975aa84772fd04e384fd3ca18ceee13d15",
+        "capture": "0.1.9-beta.1-P3-FRONT-S051.png",
+        "screenshot": "95d1f3588f986050122af56ae3ebb7f5aca8d1fe7050b697bde6283cf00acdac"
+      }
+    },
+    {
+      "id": "X001",
+      "key": "X001",
+      "run": "51952108519",
+      "commit": "feb6be33768a38db3f8e7169f42539d78cd8d8ee",
+      "name": "X001",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-X001",
+      "raw": "048384bbb86eecec99f211a367f20a57749582940a58f3d70c4d40f914813132",
+      "proof": {
+        "file": "p1-ui-oSTMMC/report.json",
+        "report": "f05dce285bf480bbf86bedb315f7c3d419cf4739f696cfb3f2f080fc1b8fc9f5",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 23,
+        "listCalls": 6,
+        "images": 18,
+        "raw": "2db0ea1e9b21979718416a2950d697c4edd8ecb99b9a8518e52060c473af0269",
+        "trace": "fc7e1c282be956ce362ff9026abd2d90d82b0a39e01839ab43028539dd93ba50",
+        "capture": "0.1.9-beta.1-P3-FRONT-X001.png",
+        "screenshot": "9bce7bd6ce5985507a6bc85392e630344a3cb95cf8e654144c7f53953ee6654a"
+      }
+    },
+    {
+      "id": "S023",
+      "key": "S023-bash-preview",
+      "run": "51952853566",
+      "commit": "acd42322a127572a805d49cdad48fd06c991f240",
+      "name": "S023-bash-preview",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S023-bash-preview",
+      "raw": "d55f7a32b4d5a8d7f84165ff8ef5b96f0441aea40733d59cf74d8266b4953dcf",
+      "proof": {
+        "file": "p1-ui-sT96XQ/report.json",
+        "report": "279041501cfefef3f43093bc0c49cdf992f5998d60fc72862c5d3dbef48d24fc",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.56.0-beta.20261217",
+        "cliHash": "f3d29d0943bdbeed56d5194aa3f1344abe5911c62ca33844258fafe66626445d",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 2,
+        "images": 2,
+        "raw": "899391a6096cdea2f49aeac24833d301aae14d96b90aeded26c59c3c110e1571",
+        "trace": "6011663c4c94b4f3f66c104db014a9a008872178d190350811234fbbc4d1b583",
+        "capture": "0.1.9-beta.1-P3-FRONT-S023.png",
+        "screenshot": "b8e4df53200ea89c07bb193e73aec1c150ca035e8c052d680e397bc68e48a40d"
+      }
+    },
+    {
+      "id": "S023",
+      "key": "S023-sh-preview",
+      "run": "51952853566",
+      "commit": "acd42322a127572a805d49cdad48fd06c991f240",
+      "name": "S023-sh-preview",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S023-sh-preview",
+      "raw": "40cdb602b65a6408b86d3600e591e1c4e0a8d8e3ec7b22cb5950ce8c0da7731d",
+      "proof": {
+        "file": "p1-ui-aGVTSo/report.json",
+        "report": "5fc4f4defc09951db64f58213351bfdd38e312131301b028249cd476a1caebc2",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.56.0-beta.20261217",
+        "cliHash": "f3d29d0943bdbeed56d5194aa3f1344abe5911c62ca33844258fafe66626445d",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 2,
+        "images": 2,
+        "raw": "ffeb93a9318a10c661571720e4156fbd2845ea9e6a93a637f03a6cb1e0e21ccf",
+        "trace": "8c9e40ad77ec06e7e53a32ce6d8290e87b6536d43caec31def105242a3d6c0d9",
+        "capture": "0.1.9-beta.1-P3-FRONT-S023.png",
+        "screenshot": "da1dfc6e081500b70a7e87b0d7ff1e041b454f7c4daa2e9ee0065a5b75fa28d7"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: S023-sh 激活并构建未成功，请核对构建输出与 Shell 探测"
+    },
+    {
+      "id": "S077",
+      "key": "S077-link",
+      "run": "51954098067",
+      "commit": "92043d58cee913d42d81572956ebb00704514c9d",
+      "name": "S077-link",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S077-link",
+      "raw": "daf791bb99732e0b529a952a68bc11e195ad4f0c3533e4c71e8859398ca505fd",
+      "proof": {
+        "file": "p1-ui-MKoHxh/report.json",
+        "report": "c577b8997defac82566a81f61c54c7d847f6d4c191f46f0c36f96cf0116e052c",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 18,
+        "listCalls": 4,
+        "images": 6,
+        "raw": "d9446498485afe2cd3e29e777cc329d90b862c2944ae99d57d3adc33ac3be878",
+        "trace": "b224116ffc1affccd3bc1db9a70b1de7dea35fed91d0f9e17c42e7cceec1da9d",
+        "capture": "0.1.9-beta.1-P3-FRONT-S077.png",
+        "screenshot": "bb233ec6a716d1c2c244ca6a3ebe9b4b12cbd782ab3add5f735349dc6a294286"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 第 1 次创建的自动发现警告不符合预期；第 1 次创建后的即时列表不符合预期；手动刷新后的环境列表不符合预期；只增加目录链接后，原有外部环境出现于工作区列表"
+    },
+    {
+      "id": "S078",
+      "key": "S078-swap",
+      "run": "51954098067",
+      "commit": "92043d58cee913d42d81572956ebb00704514c9d",
+      "name": "S078-swap",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S078-swap",
+      "raw": "9ae402e9f5fe85671a30a02c17fdd38717879d79ca8d509b24356ee6ca25b656",
+      "proof": {
+        "file": "p1-ui-DxPv8G/report.json",
+        "report": "25e5a2e19a6b7cc7b6c9f4c3a41f78bcce5e4cd965876078937cc5e8fff73123",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 45,
+        "listCalls": 11,
+        "images": 12,
+        "raw": "7503091c8d5d27cd4007723ae55e80c9a7ae9edd52715604368568c22d1c1bad",
+        "trace": "bb4736c9e62101824719d7589d6a779f225297c30efc2bc69dcf4ab374522ef5",
+        "capture": "0.1.9-beta.1-P3-FRONT-S078.png",
+        "screenshot": "1dd6c07a686a2294181b70ae63486542caa94de1d48c1e102bc6abda0b6002d9"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 第 1 次创建的自动发现警告不符合预期；第 1 次创建后的即时列表不符合预期；手动刷新后的环境列表不符合预期；重载后环境列表不符合预期；还原双根顺序时，重开或刷新后未准确显示 second-env"
+    },
+    {
+      "id": "S053",
+      "key": "S053-real",
+      "run": "51954098067",
+      "commit": "92043d58cee913d42d81572956ebb00704514c9d",
+      "name": "S053-real",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S053-real",
+      "raw": "7792e66a8bf9e36f470f4ebef64818c30072ebff309badf4792911fce38bb503",
+      "proof": {
+        "file": "p1-ui-9vGNS6/report.json",
+        "report": "7c4b1d71f3e2de12e7e5a8973995b0174d476050cf1fd2fb0ab2720385cc5a59",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.54.0",
+        "cliHash": "8c5aa27a46fa7b65642c578bd6590a2f5310fe90db7841dbab135aea9ef3ef6e",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 12,
+        "listCalls": 2,
+        "images": 6,
+        "raw": "e2e69b909bcfbd3a712d7200cc0cc373f45930ee867026e5ff3ce196be952099",
+        "trace": "a9ba686b541e9ca1f99df0dc334f34879aa5d3e5a113c65103f0fc3525653de3",
+        "capture": "0.1.9-beta.1-P3-FRONT-S053.png",
+        "screenshot": "14d5411e135afe6a335eda4bff34dc415253db09c5ef687407cf88fc3e1868d3"
+      }
+    },
+    {
+      "id": "S024",
+      "key": "S024-shell",
+      "run": "51954968221",
+      "commit": "221356db3ad7c74d8e058200fe267d6967aea8df",
+      "name": "S024-shell",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S024-shell",
+      "raw": "3d081655cd8ac8a0ed03f3e7aada8fafaed35c4768c671f15597755dbdaa5172",
+      "proof": {
+        "file": "p1-ui-COt9sX/report.json",
+        "report": "9ac72c21820b05db211ebfaf50c393fa4d18b765e7c80e9e1d72201b7af94bb4",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 26,
+        "listCalls": 6,
+        "images": 4,
+        "raw": "8c2782e3052a1fcd8269439da31eba3c61235a69ecdead1ea3b1d6aad4c720d4",
+        "trace": "63cbcc0a76529eb158c8742ac3d93c45103a0630a339693cfb169e26ce18274c",
+        "capture": "0.1.9-beta.1-P3-FRONT-S024.png",
+        "screenshot": "05ab9e3b054189b7f8fa49a42fa686ad6e0dfecec04e106b5cace765ad720926"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 探测退出非零后未使用可用的 sh 完成构建；实际无法启动 sh，用户可见通知没有准确指出失败的可执行程序"
+    },
+    {
+      "id": "S043",
+      "key": "S043-index",
+      "run": "51955931689",
+      "commit": "231775184a3651b589261aff488cda9bfb29dceb",
+      "name": "S043-index",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S043-index",
+      "raw": "de5f45769e53c2784d84bb766b12806b89e913cf8f3f715d54a3c5f88cb170ce",
+      "proof": {
+        "file": "p1-ui-GqDZZz/report.json",
+        "report": "5b0e84047ae38aa7dbd81e85bf6fcfde8323adb0eb49da7bed43195ff1346d95",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 3,
+        "images": 11,
+        "raw": "0986860f7750536f76039ff741d2b87762921d1f7d295e831acec0cdb3a0ad66",
+        "trace": "a852ed9e369688528b6e19a83dc281f87f280c33c7b1600124fe6a7e00d93fb4",
+        "capture": "0.1.9-beta.1-P3-FRONT-S043.png",
+        "screenshot": "897e863721379b637613bcb66e8bb8a993fd26b7bb924905f1058d6985bbf7e8"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 真实列包发生解析错误，侧栏必须明确提示加载失败"
+    },
+    {
+      "id": "S024",
+      "key": "S024-diagnostic",
+      "run": "51955931689",
+      "commit": "231775184a3651b589261aff488cda9bfb29dceb",
+      "name": "S024-diagnostic",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S024-diagnostic",
+      "raw": "b740098ddba827a3ca8f235b50fa07be64a9fd87cc3a5f5280f145c3cc23fe59",
+      "proof": {
+        "file": "p1-ui-gX6ErA/report.json",
+        "report": "4a758289f341fdcd071adec990a514bf911e3d97a9a27273fa111af784836b73",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 16,
+        "listCalls": 4,
+        "images": 3,
+        "raw": "bc8a3fbe102eeb5adafba8f5b99bae0f4c0b84fc7fc54eaf728ad0eafee712e2",
+        "trace": "3ca7427a1d5e434ea9732d2e69038f1dd24dd27b9b141b7bba3cc163872fedca",
+        "capture": "0.1.9-beta.1-P3-FRONT-S024.png",
+        "screenshot": "2e4badda284a5a77b111937bbed560c12cd74fc0aa824ed625494b3a3a34ad4c"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 实际无法启动 sh，错误通知没有准确指出失败的可执行程序"
+    },
+    {
+      "id": "S024",
+      "key": "S024-base-diagnostic",
+      "run": "51955931689",
+      "commit": "231775184a3651b589261aff488cda9bfb29dceb",
+      "name": "S024-base-diagnostic",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S024-base-diagnostic",
+      "raw": "00ee193b3386cc0efb95b7d6a390f09cf672ffc012ab129b404c487cc6c84210",
+      "proof": {
+        "file": "p1-ui-HH2Gn3/report.json",
+        "report": "25f98091685281db207244a1197629fef359c0ce8209539950fb93664c11a7ad",
+        "version": "0.1.8",
+        "extension": "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.8/ruyisdk-vscode-extension-0.1.8.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 16,
+        "listCalls": 4,
+        "images": 3,
+        "raw": "ff149d8917bea23d5510c7096702b880531077c8ce567892853bd553ecbd1cd1",
+        "trace": "13249faea8a2453492bb4e4cc64a8acb092336e85dbcc2f92879f3486f53c30c",
+        "capture": "0.1.8-P3-FRONT-S024.png",
+        "screenshot": "9700a8c61009b93ecbaccb9ae58ae0ec37fe1e7768f35df90f8385650096286a"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 实际无法启动 bash，错误通知没有准确指出失败的可执行程序"
+    },
+    {
+      "id": "S043",
+      "key": "S043-index",
+      "run": "51956757978",
+      "commit": "0fa3139fa2012c4356dd95463097ff85d923e600",
+      "name": "S043-index",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S043-index",
+      "raw": "85a8798b2f2f6de3eb10cc69a035a2332600e6ed31c9bbbbdf226cc1655d8f89",
+      "proof": {
+        "file": "p1-ui-WOTzUk/report.json",
+        "report": "9f1d71e1f8b5f671497aade58f4cb0385224a95999843784e8c97c0bd215ea9e",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 3,
+        "images": 11,
+        "raw": "3f93a9290510a269c15822a241f502554e07b864ee235d8994f382ed58fbae85",
+        "trace": "d9ac5e1e31a136f14c6dacf19cd3bf6d67225e531dc10ae336df157767d8147b",
+        "capture": "0.1.9-beta.1-P3-FRONT-S043.png",
+        "screenshot": "897e863721379b637613bcb66e8bb8a993fd26b7bb924905f1058d6985bbf7e8"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 真实列包发生解析错误，侧栏必须明确提示加载失败"
+    },
+    {
+      "id": "S001",
+      "key": "S001",
+      "run": "51957809641",
+      "commit": "d21c006cbe0193c272b6a6cc707c05584297cea4",
+      "name": "S001",
+      "layer": "ui-real",
+      "status": "script",
+      "complete": false,
+      "artifact": "p3-front-S001",
+      "raw": "41666e7972f5cda710c1be7d4e2c3777346bec1ebafb72ad96dcc44e04279b18",
+      "proof": {
+        "file": "p1-ui-p3Eb6Y/report.json",
+        "report": "5adcef09a8a3bf2146a1342bd5355f3e8a6e017f8084111ebde2e499c3060ef7",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.88.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 120.0.6099.291",
+        "calls": 8,
+        "listCalls": 1,
+        "images": 4,
+        "raw": "90b35704d5708eabaa901c984d0507438a7630f3111f6835f2c1310d29402d1d",
+        "trace": "cc44a1d49e247d49cee4b76a849098b45c9e65c270d50c33548103a537950ee1"
+      },
+      "error": "ElementClickInterceptedError: element click intercepted: Element <textarea data-mprt=\"7\" class=\"inputarea monaco-mouse-cursor-text\" wrap=\"off\" autocorrect=\"off\" autocapitalize=\"off\" autocomplete=\"off\" spellcheck=\"false\" aria-label=\"The editor is not accessible"
+    },
+    {
+      "id": "S011",
+      "key": "S011-article",
+      "run": "51957809641",
+      "commit": "d21c006cbe0193c272b6a6cc707c05584297cea4",
+      "name": "S011-article",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S011-article",
+      "raw": "23a6cd9d6fd93c620d0b4fe795cd84ece99596f1181957b9f6c827bec9bf7278",
+      "proof": {
+        "file": "p1-ui-QJUQh5/report.json",
+        "report": "02d8ae4a8b8e697518a6e5fbd0405437afe1cc3e1caa21ffad4c0b5bff887d1e",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 2,
+        "images": 8,
+        "raw": "1662316503bb2eeed24cfd1ff9a0cad46597645421c77c25660006e10cff72b7",
+        "trace": "a081cc5c4349fb379c883db1a7c8ab9a62c0973ecfb8437b19783d53ade8efda",
+        "capture": "0.1.9-beta.1-P3-FRONT-S011.png",
+        "screenshot": "5c07c45d13880f919bcd6a01494d03ef47f77306d568139ecdd74ebff28c71c9"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 文章菜单未响应用户 Esc"
+    },
+    {
+      "id": "S016",
+      "key": "S016",
+      "run": "51957809641",
+      "commit": "d21c006cbe0193c272b6a6cc707c05584297cea4",
+      "name": "S016",
+      "layer": "ui-real",
+      "status": "script",
+      "complete": false,
+      "artifact": "p3-front-S016",
+      "raw": "c114c612ead7cae981c921eccfef67aa0a98635ff5be44a94f33ddd393ae75c3",
+      "proof": {
+        "file": "p1-ui-4cIwzD/report.json",
+        "report": "01a9017f0fe1d86c82e543aeb7c7e9a345f7599108f92f81d2a158296384a677",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 11,
+        "listCalls": 2,
+        "images": 8,
+        "raw": "0b02bd0ec25c2f89e61729f5045fa85dd3da08da6bcc2eedabbba0d6d2a29307",
+        "trace": "a322a03fd0e4eec5a881b2f6d271f78599433f622888d08744984e923bd3e6f3"
+      },
+      "error": "ElementNotInteractableError: element not interactable"
+    },
+    {
+      "id": "S048",
+      "key": "S048",
+      "run": "51957809641",
+      "commit": "d21c006cbe0193c272b6a6cc707c05584297cea4",
+      "name": "S048",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S048",
+      "raw": "978b6b9d529423279b9b03d4b2f7856e4a50f0b18dbb1776cce0b6bcc9473959",
+      "proof": {
+        "file": "p1-ui-0Z7od4/report.json",
+        "report": "9f42e596f597449d1210922e3446a1d5c6f12587433b24ac5543022580e55a20",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 17,
+        "listCalls": 5,
+        "images": 20,
+        "raw": "a379f8fa2b9afcda5f6e3941b441e56a1847b960352bc47f6d889c6ed55ddf98",
+        "trace": "b0b8b1ce308b2e2eec9e05c87e74cbcd517c4b3d4f8fd1bec12fb319dc43fac6",
+        "capture": "0.1.9-beta.1-P3-FRONT-S048.png",
+        "screenshot": "b4ec34cb424d57bb94e1fd7246edad052948d3353cfa398df6ffad1b93a7173c"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: current Extract to current folder 详情被裁切或遮挡，正常操作后仍无法核对完整路径 [isolated] 真实解压目标 工作区 abcdefghijklmnopqrstuvwxyz/p3-current；nested Extract to current folder 详情被裁切或遮挡，正常操作后仍无法核对完整路径 [isolated] 真实解压目标 工作区 abcdefghijklmnopqrstuvwxyz/p3-n"
+    },
+    {
+      "id": "S039",
+      "key": "S039-finish",
+      "run": "51959987231",
+      "commit": "b09853f865c48c9039e0542f5af7db545a526ff8",
+      "name": "S039-finish",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S039-finish",
+      "raw": "3dc348f4605aba06a57fbed4d231d5b37b02074c380e10d2a065e90d7db084ad",
+      "proof": {
+        "file": "p1-ui-J54i6p/report.json",
+        "report": "6c37eb387d042eec48288a6636989e3cc90b5ad1592934a1b59f4f723c8f6a8f",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 9,
+        "listCalls": 3,
+        "images": 11,
+        "raw": "42a21436782019e6ecfa216586d4e9613b1a5de5539c1ce05372522da6637560",
+        "trace": "5face6f7556f7e4e0a33b0e5c1fc8d0db6f13c1b96c505c1accf265a125239dd",
+        "capture": "0.1.9-beta.1-P3-FRONT-S039.png",
+        "screenshot": "f187f6d902e808bf241512c8be0a1c9f3ec5c62a0ca8b34a75a7a05c975891b0"
+      }
+    },
+    {
+      "id": "S039",
+      "key": "S039-cancel",
+      "run": "51959987231",
+      "commit": "b09853f865c48c9039e0542f5af7db545a526ff8",
+      "name": "S039-cancel",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S039-cancel",
+      "raw": "06512364c778b0af70e9f670e6837e0e01a85e565154fa9f114938a99e68e313",
+      "proof": {
+        "file": "p1-ui-XZfRnB/report.json",
+        "report": "398587d2a522d398929c14ce35d46b8fbd3e57936c6c69722d4b49072655d41d",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 2,
+        "images": 12,
+        "raw": "b4a119a450b7a131e5c7df45ced725717599ef871e28b324990cf1cb6b8f5a8f",
+        "trace": "ecee5f15aa1c461af538eeec82ac3122c4f5a212d0cfda841422d9467efc9848",
+        "capture": "0.1.9-beta.1-P3-FRONT-S039.png",
+        "screenshot": "d7f5b7b1564c483ede6603c187ead12599361fe929cb499e6424cb1a2cb7a6e7"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 取消后的界面终态或安装清单不符"
+    },
+    {
+      "id": "S001",
+      "key": "S001",
+      "run": "51960063102",
+      "commit": "b09853f865c48c9039e0542f5af7db545a526ff8",
+      "name": "S001",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S001",
+      "raw": "3d102469c9f5478fb265bbc74b67d5a2d10998178e7d620cfbd0033f50af0708",
+      "proof": {
+        "file": "p1-ui-2neZ9u/report.json",
+        "report": "c020fdd6998bc90dc268244ea602a04ea2711fd60b1815eff0239e5094cd07ff",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.88.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 120.0.6099.291",
+        "calls": 18,
+        "listCalls": 4,
+        "images": 11,
+        "raw": "809995d5bb30403899278f27e9fbf054e5a6501a9c015f7678590530f4680cbd",
+        "trace": "7e1227bea3adb304890a9c4c542c415a8af5e0f44e0143331c291fc74b074f44",
+        "capture": "0.1.9-beta.1-P3-FRONT-S001.png",
+        "screenshot": "286aaa4000962b01076fd12be910a88e719e7b590ad7d2c33871176d6a0a3ec5"
+      }
+    },
+    {
+      "id": "S011",
+      "key": "S011-article",
+      "run": "51960063102",
+      "commit": "b09853f865c48c9039e0542f5af7db545a526ff8",
+      "name": "S011-article",
+      "layer": "ui-real",
+      "status": "blocked",
+      "complete": false,
+      "artifact": "p3-front-S011-article",
+      "raw": "0e83942d60a32630b599fbc61d7a881b6b837982ba6a23aa44052227625d2f2a",
+      "proof": {
+        "file": "p1-ui-SZ26lP/report.json",
+        "report": "84f1c30649495714ca22e96f7537e6d0bf9753cdaa259d8999aafe6f5936a67a",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 2,
+        "images": 10,
+        "raw": "91d75de44b420135a9baa27983679c23cfeb42dee6861afd830bb3591f44bfe0",
+        "trace": "4c1ef4122a92c3159c42115c80a0853860be40a93d2db58261c3583263ad67a7"
+      },
+      "error": "Error: 普通鼠标拖选与指定的文章段落文本不一致"
+    },
+    {
+      "id": "S016",
+      "key": "S016",
+      "run": "51960063102",
+      "commit": "b09853f865c48c9039e0542f5af7db545a526ff8",
+      "name": "S016",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S016",
+      "raw": "93a6649bc9a89bc1c8bf9376d237ff6bb54f80e8a81cd115fa5658a5caeb9da4",
+      "proof": {
+        "file": "p1-ui-m9kYgh/report.json",
+        "report": "b2b1e9c7d98707a62f21c5ca83be2c10ce3a82ae5be81f76b0941ee89c690d85",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 11,
+        "listCalls": 2,
+        "images": 8,
+        "raw": "3ff66ab914e7f1dc1b9235ba41e367efe995b1af3888d8ce74750fcf3dce2913",
+        "trace": "cec7677a3de336c51bbaaa510c28d5daa7037128c3067ad3f9a3f52ed19d4817",
+        "capture": "0.1.9-beta.1-P3-FRONT-S016.png",
+        "screenshot": "8d38f55d36c01b09d7eae4e8713d18b949f065c2e237915f25e6f8ddf19641d7",
+        "video": "c6b9d33383f110304a23839635f41223f87faa8bcd7f577e7df5a9eddab58406"
+      }
+    },
+    {
+      "id": "S048",
+      "key": "S048",
+      "run": "51960063102",
+      "commit": "b09853f865c48c9039e0542f5af7db545a526ff8",
+      "name": "S048",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S048",
+      "raw": "43e220d52ac4ce146cb3e3ee6196212e8ed86b781397ba06b1f231796e8c88fa",
+      "proof": {
+        "file": "p1-ui-dKOmKv/report.json",
+        "report": "6e472b3a8c0a1a283d708922bc66e23e34c56f4f24d8993704e9b2dbef013aed",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 17,
+        "listCalls": 5,
+        "images": 14,
+        "raw": "835692eeeb35ce3b1319c6685a0a818a530341ac05a4689fa7f073cfd0424d80",
+        "trace": "522014e727c894a68c15c7673cdf7a31454881301c00481607fedba13824c846",
+        "capture": "0.1.9-beta.1-P3-FRONT-S048.png",
+        "screenshot": "b4ec34cb424d57bb94e1fd7246edad052948d3353cfa398df6ffad1b93a7173c"
+      }
+    },
+    {
+      "id": "S020",
+      "key": "S020",
+      "run": "51960063102",
+      "commit": "b09853f865c48c9039e0542f5af7db545a526ff8",
+      "name": "S020",
+      "layer": "ui-real",
+      "status": "passed",
+      "complete": true,
+      "artifact": "p3-front-S020",
+      "raw": "d2b0e01b5afa32405961baa67590b021119996fa1dfd627325af895d10caa255",
+      "proof": {
+        "file": "p1-ui-s1q65V/report.json",
+        "report": "c7c33fd0c9a8c031c6d042a6442e5db1ae58fb49c42aed9902aa557e57811ec7",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 16,
+        "listCalls": 2,
+        "images": 5,
+        "raw": "bc5e89dac9bfea987495429d2da7d313a4acbea07ef7d90afb220076266cf181",
+        "trace": "a98b9907f1ee2ddd17a99d370e413a2b139104a6b4fe04528fc8b06c23a65230",
+        "capture": "0.1.9-beta.1-P3-FRONT-S020.png",
+        "screenshot": "f2f4253657844a4af59b9130f762afd217ab969127953cc6f46af3410b918736"
+      }
+    },
+    {
+      "id": "S017",
+      "key": "S017-edge",
+      "run": "51961784789",
+      "commit": "3e21b2fb23a0d21ecc60b237fcf195588c6b00a0",
+      "name": "S017-edge",
+      "layer": "ui-real",
+      "status": "blocked",
+      "complete": false,
+      "artifact": "p3-front-S017-edge",
+      "raw": "bdf809f28d94ed5f07c0d360eb739498c3c768144a892c902b99cd9c4a480dec",
+      "proof": {
+        "file": "p1-ui-60alkr/report.json",
+        "report": "e7ba251eadd8a52190df668f76392519767da293ee9f6ce6e2f8752894a58cbd",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 11,
+        "listCalls": 2,
+        "images": 11,
+        "raw": "13be5f0fdf4cf3d59a94e3f1eea55c17a4562f71a8da85c12c714480e9a6e953",
+        "trace": "6ef436d2b4d84362f01751a96cccdcf4747c88ec81637d32fef55475b344bd12"
+      },
+      "error": "Error: home blocked escape TimeoutError: 没有适合窗口右下边缘选择的稳定可见文字"
+    },
+    {
+      "id": "S011",
+      "key": "S011-article",
+      "run": "51961784789",
+      "commit": "3e21b2fb23a0d21ecc60b237fcf195588c6b00a0",
+      "name": "S011-article",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S011-article",
+      "raw": "b6afc7fcb182393104be808c1b727982824cadd963abac3dc960c53f28246131",
+      "proof": {
+        "file": "p1-ui-kf4EB1/report.json",
+        "report": "d84157d127d97ae87163d7255b1bcfc0c2acbe6b6b97da53c6e5eb4877ee390a",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 8,
+        "listCalls": 2,
+        "images": 16,
+        "raw": "0858b36f5202cd8c7cd73ad7d28137e6053ab72567265c4ca298a399ff54971d",
+        "trace": "0a084de8e6dee0eed406df4068f4331ed46930d29b1d189d034997a7b6ffda6e",
+        "capture": "0.1.9-beta.1-P3-FRONT-S011.png",
+        "screenshot": "276a704998f9feac33951146beed5a6f41e764906cc843eab0da40db100633db"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: 文章菜单未响应用户 Esc"
+    },
+    {
+      "id": "S017",
+      "key": "S017-edge",
+      "run": "51962891077",
+      "commit": "52983abd8ce3f751d0411599b720568de8ef2a5c",
+      "name": "S017-edge",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S017-edge",
+      "raw": "dfaa9b7497609e83f8c73bfe7b2ae2181ed7ea01eaabc526b8c41d5aeedb32ea",
+      "proof": {
+        "file": "p1-ui-wAjQjJ/report.json",
+        "report": "c2f752092c4da5a4752a2d4b1b45e2dbbe3982dda18ca0f978b5e2955ccc2a18",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 11,
+        "listCalls": 2,
+        "images": 14,
+        "raw": "00a6b6adba50716394b2331fd96f572cf0cbade66126ea4b523b1c5ffa446296",
+        "trace": "3dab49002717ee4be8c503d409688c0eec329b87fae88ee7f804216b8f9b33bf",
+        "capture": "0.1.9-beta.1-P3-FRONT-S017.png",
+        "screenshot": "132972bec9f3e9b5a3922083e4ff511dd09b524363e67120909575103b36c8cc",
+        "video": "cd96d5bad6fc64c827450e5c69994bea14ac84cc66af7b61041db1664ede807a"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: home blocked escape Error: 未证实当前正文的真实水平左键拖选 | news blocked escape Error: 未证实当前正文的真实水平左键拖选 | board failed escape AssertionError [ERR_ASSERTION]: 菜单或 Copy 超出可见页面"
+    },
+    {
+      "id": "S017",
+      "key": "S017-edge",
+      "run": "51963969197",
+      "commit": "f6f4e340f9e4367765be569e3632a8060ade48f7",
+      "name": "S017-edge",
+      "layer": "ui-real",
+      "status": "failed",
+      "complete": true,
+      "artifact": "p3-front-S017-edge",
+      "raw": "e2ea92b04305c9e737fda7df6f4f0f63ab3959a9b51e31b29f29f45f0bae8446",
+      "proof": {
+        "file": "p1-ui-LzZcbU/report.json",
+        "report": "6d2cc919cf6ec52c6e968119fde82ceeee0cd6f3d8d80686d20cc87656b0484f",
+        "version": "0.1.9-beta.1",
+        "extension": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+        "host": "1.149.0",
+        "extester": "8.32.0",
+        "platform": "linux",
+        "arch": "x64",
+        "cli": "0.55.0",
+        "cliHash": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+        "origin": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.9-beta.1/ruyisdk-vscode-extension-0.1.9-beta.1.vsix",
+        "driver": "ChromeDriver 150.0.7871.124",
+        "calls": 11,
+        "listCalls": 2,
+        "images": 29,
+        "raw": "f937d4a0e1b990a289b99e3e56767e78d50a4cbf97b60926d94534345aa3eee1",
+        "trace": "a24f1af8f6ad33cc4af2539f375b86813cb338741d10eb388f3b5cb336416700",
+        "capture": "0.1.9-beta.1-P3-FRONT-S017.png",
+        "screenshot": "72f3f231158e1e60b3425ce69d027e14745020f05cdeb39fe5bad5d0107c5be8",
+        "video": "0e0695882058a3a4c60d0097b8b81f11b503bd142360804a8d855a69c9e8a80b"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: home failed escape AssertionError [ERR_ASSERTION]: Copy 被遮挡或不可操作 | news failed escape AssertionError [ERR_ASSERTION]: Copy 被遮挡或不可操作 | board failed escape AssertionError [ERR_ASSERTION]: 菜单外框超出可见页面 | AssertionError [ERR_ASSERTION"
+    }
+  ],
+  "lab": [
+    {
+      "run": "51948419157",
+      "kind": "S018",
+      "commit": "bc2ecba59255b842dfa7c9b883f3eebe6c057194",
+      "conclusion": "failure",
+      "files": 9,
+      "sha256": "b5209a50742f585f7d3cecf21622659b42ab463ea060b03775013a9bf50f4414",
+      "rows": [
+        {
+          "id": "S018",
+          "status": "blocked",
+          "detail": "真实 VS Code 宿主，受控剪贴板与错误转呈，非 VSIX。3/6 通过，中文请求实际启动为英文，中文 3 项无业务观察。"
+        }
+      ]
+    },
+    {
+      "run": "51949103759",
+      "kind": "S018",
+      "commit": "ea64f091d863f54c518ab91cd181949b8c00f91b",
+      "conclusion": "success",
+      "files": 18,
+      "sha256": "445b15c63bf07eb9b605da26c2b976acf19ca7f1900eabb9eb19b47fd73b0672",
+      "rows": [
+        {
+          "id": "S018",
+          "status": "passed",
+          "detail": "真实 VS Code 宿主，受控剪贴板与错误转呈，非 VSIX。6/6 通过，中文首次启动为英文，重启后按中文宿主记录。"
+        }
+      ]
+    },
+    {
+      "run": "51949077780",
+      "kind": "S023",
+      "commit": "ea64f091d863f54c518ab91cd181949b8c00f91b",
+      "conclusion": "failure",
+      "files": 3,
+      "sha256": "864ad274b04d44726819958f338861f97572b61610b1add0443c2e9afa9492c4",
+      "rows": [
+        {
+          "id": "S023",
+          "status": "failed",
+          "detail": "初次独立 CLI 记录 6 项失败。Bash 3 项观察器误读 RUYI_ACTIVATE_SCRIPT，无法据此判定激活。dash 3 项报告 Bad function name。"
+        }
+      ]
+    },
+    {
+      "run": "51949875754",
+      "kind": "S023",
+      "commit": "0ba3b57fddf66261e2a435f0b40b133cf6126b21",
+      "conclusion": "failure",
+      "files": 3,
+      "sha256": "ccd5c9f5448cd344bd745d20daf759fb7f586cdec60afb4f3929fb1fec42ea27",
+      "rows": [
+        {
+          "id": "S023",
+          "status": "failed",
+          "detail": "独立 CLI 复验。脚本注明 Bash，3 种路径均激活并确认 GCC 目标。dash 3/3 在 ruyi-deactivate 处报 Bad function name，不依赖插件。"
+        }
+      ]
+    },
+    {
+      "run": "51952113620",
+      "kind": "X002",
+      "commit": "feb6be33768a38db3f8e7169f42539d78cd8d8ee",
+      "conclusion": "success",
+      "files": 10,
+      "sha256": "74a1721ffd0790ccafe6a42ec824d7b503afeafb50fd971ea6415849fa8e1963",
+      "rows": [
+        {
+          "id": "X002-1",
+          "status": "passed",
+          "detail": "系统 tar 写入触发 64 KiB 文件上限 EFBIG，解除限制后安装通过。此项未模拟磁盘写满。"
+        },
+        {
+          "id": "X002-2",
+          "status": "passed",
+          "detail": "截断官方 TOML 清单副本后查询返回解码错误。恢复原始字节与 SHA-256 后，查询结果与故障前一致。"
+        },
+        {
+          "id": "X002-3",
+          "status": "passed",
+          "detail": "截断缓存归档至 441969 字节，重新下载、摘要校验与安装通过。"
+        },
+        {
+          "id": "X002-4",
+          "status": "passed",
+          "detail": "下载中 SIGKILL，残留 131072/15311832 字节。重新下载与安装通过，重试后仍有 .ruyi-tmpdr9nbsk5 目录。实验结束时已清理隔离区。"
+        }
+      ]
+    },
+    {
+      "run": "51955017571",
+      "kind": "X003",
+      "commit": "221356db3ad7c74d8e058200fe267d6967aea8df",
+      "conclusion": "failure",
+      "files": 4,
+      "sha256": "f37cfd37bed3e7187786345bfe81fe972f6b6cea5db48f042ef957d4b98efd51",
+      "rows": [
+        {
+          "id": "X003",
+          "status": "blocked",
+          "detail": "预热留下版本目录，无已安装标志或目标程序，隔离检查在启动单元前阻塞。未触发 ENOSPC。"
+        }
+      ]
+    },
+    {
+      "run": "51955939700",
+      "kind": "X003",
+      "commit": "231775184a3651b589261aff488cda9bfb29dceb",
+      "conclusion": "failure",
+      "files": 6,
+      "sha256": "94ffcfffbca090d5e25729c8cae1c341bb6c32d2dbd47802d712cd2a5121bf61",
+      "rows": [
+        {
+          "id": "X003",
+          "status": "blocked",
+          "detail": "隔离预热完成，私有单元未通过挂载类型或安全标志校验。未执行受限安装，未触发 ENOSPC。"
+        }
+      ]
+    },
+    {
+      "run": "51956773227",
+      "kind": "X003",
+      "commit": "0fa3139fa2012c4356dd95463097ff85d923e600",
+      "conclusion": "success",
+      "files": 9,
+      "sha256": "725635ba6673807724f402a048e85fcc3d50f0fc784afdd400a8558411c728a2",
+      "rows": [
+        {
+          "id": "X003",
+          "status": "passed",
+          "detail": "真实 Ruyi CLI 在私有 128 KiB tmpfs 安装 wlink，内核报告 ENOSPC。单元内确认无错误安装标志，恢复空间后同配置重试通过，二进制摘要相符。"
+        }
+      ]
+    },
+    {
+      "run": "51959970446",
+      "kind": "S053",
+      "commit": "b09853f865c48c9039e0542f5af7db545a526ff8",
+      "conclusion": "failure",
+      "files": 9,
+      "sha256": "44e5915121f6c7300cf8e4ce1b91f51ae8e9996fc2ac7cb4f6b9ffbc1d335992",
+      "rows": [
+        {
+          "id": "S053",
+          "status": "failed",
+          "detail": "首轮保留失败。七个原生界面阶段与更新替身已完成，路径和开关一致。按 VS Code 1.149 依次迁移旧主题名和 extensions.autoUpdate，精确复现首次提示前的两份文件摘要 74fdcc59 和 526a31e1，归为测试配置误报。"
+        }
+      ]
+    },
+    {
+      "run": "51961448568",
+      "kind": "S053",
+      "commit": "3e21b2fb23a0d21ecc60b237fcf195588c6b00a0",
+      "conclusion": "success",
+      "files": 9,
+      "sha256": "0322aa2910970496e3f30ab352ae32032b54db84fee7d9fdf7e55b1623d15e6e",
+      "rows": [
+        {
+          "id": "S053",
+          "status": "passed",
+          "detail": "真实 VS Code 扩展宿主加载固定上游模块。关闭首次通知后经原生状态栏选择稳定版 0.56.0 和 pipx，未重复通知，路径未改写。发行、CLI 和更新进程均为替身，未运行 pipx。"
+        }
+      ]
+    }
+  ],
+  "event": {
+    "request": {
+      "branch": "codex/beta1-issues",
+      "commit": "acd42322a127572a805d49cdad48fd06c991f240",
+      "keys": [
+        "S023-bash-preview",
+        "S023-sh-preview"
+      ],
+      "budget": 3,
+      "event": {
+        "until": "2026-12-26T13:14:09.950Z",
+        "feed": {
+          "tags": [
+            {
+              "kind": "cli",
+              "version": "0.56.0-beta.20261217",
+              "time": "2026-12-17T10:48:25Z",
+              "asset": "sha256:f3d29d0943bdbeed56d5194aa3f1344abe5911c62ca33844258fafe66626445d",
+              "sha": "14e356a3b198b4079e461a9a825ca7b0a9fd3b6d"
+            },
+            {
+              "kind": "cli",
+              "version": "0.55.0",
+              "time": "2026-12-03T10:28:33Z",
+              "asset": "sha256:27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+              "sha": "a066e1b22ff42975cd33f7300bc80ff597cf1c77"
+            },
+            {
+              "kind": "extension",
+              "version": "0.1.9-beta.1",
+              "time": "2026-12-17T08:50:37Z",
+              "asset": "sha256:394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+              "sha": "b4c2e41986f11ec2824f10dd62154e07a3a31f66"
+            },
+            {
+              "kind": "extension",
+              "version": "0.1.8",
+              "time": "2026-11-13T06:43:33Z",
+              "asset": "sha256:4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+              "sha": "637f0c13f4f08d450726d5787195c47f818fcb01"
+            }
+          ],
+          "tickets": [
+            {
+              "number": 313,
+              "state": "open",
+              "digest": "bcf9673b83a58cc5750331958637a8d1debad1a02f81334e05b8b0ca6e2c6e74",
+              "updated": "2026-12-24T06:29:15Z"
+            },
+            {
+              "number": 312,
+              "state": "open",
+              "digest": "4f5b0dedf91301e4973b78de0d9b8504f554c8c6f326c36a772e07f3bf6a90e0",
+              "updated": "2026-12-24T06:29:30Z"
+            },
+            {
+              "number": 311,
+              "state": "open",
+              "digest": "ae9b717efdd3e3decbfa432af74db3a327d853a0917a8c7ed248d5acabcf1461",
+              "updated": "2026-12-24T06:29:41Z"
+            },
+            {
+              "number": 310,
+              "state": "open",
+              "digest": "f50ccb5ffeb37f3d7f267b225d88b2c9dc2c00ebd8290a9e985409d34bb4b447",
+              "updated": "2026-12-24T06:29:52Z"
+            },
+            {
+              "number": 309,
+              "state": "open",
+              "digest": "5bbf3c42d9ffd9a8d2fdf9a11715b29edfb46976cc84feda2bb1e82cba09a279",
+              "updated": "2026-12-24T06:30:02Z"
+            },
+            {
+              "number": 308,
+              "state": "open",
+              "digest": "d44d99e3b7a05539a45eb1937bcc573ba95974072d1502ee71ebdbe1259cb19f",
+              "updated": "2026-12-23T15:20:48Z"
+            },
+            {
+              "number": 307,
+              "state": "open",
+              "digest": "27d072b2b2f7898f1ce7b4944394c7267a0f426228d2920ebfcc7278dddc3774",
+              "updated": "2026-12-24T06:22:20Z"
+            },
+            {
+              "number": 304,
+              "state": "closed",
+              "digest": "8d6d0fd1f9191460f08847c749ef3306bb1559c9a79da3de22ffd72392931d29",
+              "updated": "2026-12-22T02:55:22Z"
+            }
+          ]
+        }
+      }
+    },
+    "replay": {
+      "until": "2026-12-26T13:16:35.066Z",
+      "feed": {
+        "tags": [
+          {
+            "kind": "cli",
+            "version": "0.56.0-beta.20261217",
+            "time": "2026-12-17T10:48:25Z",
+            "asset": "sha256:f3d29d0943bdbeed56d5194aa3f1344abe5911c62ca33844258fafe66626445d",
+            "sha": "14e356a3b198b4079e461a9a825ca7b0a9fd3b6d"
+          },
+          {
+            "kind": "cli",
+            "version": "0.55.0",
+            "time": "2026-12-03T10:28:33Z",
+            "asset": "sha256:27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+            "sha": "a066e1b22ff42975cd33f7300bc80ff597cf1c77"
+          },
+          {
+            "kind": "extension",
+            "version": "0.1.9-beta.1",
+            "time": "2026-12-17T08:50:37Z",
+            "asset": "sha256:394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+            "sha": "b4c2e41986f11ec2824f10dd62154e07a3a31f66"
+          },
+          {
+            "kind": "extension",
+            "version": "0.1.8",
+            "time": "2026-11-13T06:43:33Z",
+            "asset": "sha256:4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+            "sha": "637f0c13f4f08d450726d5787195c47f818fcb01"
+          }
+        ],
+        "tickets": [
+          {
+            "number": 313,
+            "state": "open",
+            "digest": "bcf9673b83a58cc5750331958637a8d1debad1a02f81334e05b8b0ca6e2c6e74",
+            "updated": "2026-12-24T06:29:15Z"
+          },
+          {
+            "number": 312,
+            "state": "open",
+            "digest": "4f5b0dedf91301e4973b78de0d9b8504f554c8c6f326c36a772e07f3bf6a90e0",
+            "updated": "2026-12-24T06:29:30Z"
+          },
+          {
+            "number": 311,
+            "state": "open",
+            "digest": "ae9b717efdd3e3decbfa432af74db3a327d853a0917a8c7ed248d5acabcf1461",
+            "updated": "2026-12-24T06:29:41Z"
+          },
+          {
+            "number": 310,
+            "state": "open",
+            "digest": "f50ccb5ffeb37f3d7f267b225d88b2c9dc2c00ebd8290a9e985409d34bb4b447",
+            "updated": "2026-12-24T06:29:52Z"
+          },
+          {
+            "number": 309,
+            "state": "open",
+            "digest": "5bbf3c42d9ffd9a8d2fdf9a11715b29edfb46976cc84feda2bb1e82cba09a279",
+            "updated": "2026-12-24T06:30:02Z"
+          },
+          {
+            "number": 308,
+            "state": "open",
+            "digest": "d44d99e3b7a05539a45eb1937bcc573ba95974072d1502ee71ebdbe1259cb19f",
+            "updated": "2026-12-23T15:20:48Z"
+          },
+          {
+            "number": 307,
+            "state": "open",
+            "digest": "27d072b2b2f7898f1ce7b4944394c7267a0f426228d2920ebfcc7278dddc3774",
+            "updated": "2026-12-24T06:22:20Z"
+          },
+          {
+            "number": 304,
+            "state": "closed",
+            "digest": "8d6d0fd1f9191460f08847c749ef3306bb1559c9a79da3de22ffd72392931d29",
+            "updated": "2026-12-22T02:55:22Z"
+          }
+        ]
+      }
+    },
+    "consumed": {
+      "session": "60118f9b60443f9b",
+      "hash": "f0c3a960e3baa637c66430279435fde76a8923da8e4f26d43c574be738987d75"
+    }
+  },
+  "visual": "3f76a8de15917da705828d6bf3ad969a4c2cb3d607d1d3db63af5f978f7df27c",
+  "materials": [
+    [
+      "programs",
+      "a7e5e9355f5fa56a131cd5946383ffc441160f6223effce734956aa274e20435"
+    ],
+    [
+      "repair-1",
+      "c953427bb69c861a1c52d3b767009eff30bbe9380e0bef92c89463fe25154687"
+    ],
+    [
+      "repair-2",
+      "b94fd1ab02c6eab5882c940fc3bc66cf55d23d028fc064ccf62349f49e056035"
+    ],
+    [
+      "repair-3",
+      "7ce1d25866c29ab01eb4463f7eb2cb2b26456223e6017468d90e7d5400366241"
+    ],
+    [
+      "experience",
+      "8dcaf2ae730c01a8bb14f2f026df8e414c1ed5480341f7a9e60114e2904ea47d"
+    ],
+    [
+      "scope",
+      "6b971e82d64e79a93073f15fb5e97461df064614bcdc6094f67cb9fae6f7ef77"
+    ],
+    [
+      "prior-scope",
+      "87b30d20e681697e0b3eaad70bdd09213899353c47d180dba7a3af38528e4a4b"
+    ],
+    [
+      "diagnostics/evidence",
+      "5719ec6033c551be0f5846662692f0d4444f13deea376833ce32df8bb23093cf"
+    ],
+    [
+      "images",
+      "2ad1e952e1f6624177b8cef33af837ba2b2437f906b6289a5bdf12abee1c1a10"
+    ],
+    [
+      "timeout",
+      "f4063cacb47d173748cf5a6382c60f8f7f10e6e6633e9d4a3c62ffb4ceffb592"
+    ],
+    [
+      "dedup",
+      "29e610c9e89cef60ada97787e875793d332e92c01ca61f3723d06ffe5996d4f0"
+    ],
+    [
+      "../reach/verified",
+      "610f70398bdbb03e624c49ab191244980db6b09266ce0be1d5e11a4980576bdc"
+    ],
+    [
+      "../reach/issues/verified",
+      "93ff51ae10bff11634afeee2a18a284264e3c294d7ff46dd138902b7a3743457"
+    ],
+    [
+      "edge/S017-edge-board-escape-menu.png",
+      "c9b3e1c0be4ec5cd2fbab70f5eb236832b1b6ff3eb063873dda1470cbc8408a3"
+    ],
+    [
+      "edge/S017-edge-board-escape-stop.png",
+      "c9b3e1c0be4ec5cd2fbab70f5eb236832b1b6ff3eb063873dda1470cbc8408a3"
+    ],
+    [
+      "edge/S017-edge-board-outside-stop.png",
+      "140ab7e4a48cff415ae8f88c911a96970d5b3a3f4610e3ca7a312a2bc1b3c192"
+    ],
+    [
+      "edge/S017-edge-home-escape-menu.png",
+      "3e475e91fc2885f415ea92582a7f7e6ddd0b408e697451c45269ad6259c13beb"
+    ],
+    [
+      "edge/S017-edge-home-escape-workbench-overlay.png",
+      "addff0893b5dc9e9a0634ef7d9036729976efe7269bd9144e4868555ea5bc947"
+    ],
+    [
+      "edge/S017-edge-news-escape-menu.png",
+      "3e97faf9a982712afa8590b66bb05469bd73748df8b4167d782ca014ecdfc375"
+    ],
+    [
+      "duration/cancel-cancel-ready.png",
+      "21a0512e5db832b3e0f580f52632aa63b4b493fa76e279699973528c9b671b16"
+    ],
+    [
+      "duration/cancel-t301.png",
+      "21a0512e5db832b3e0f580f52632aa63b4b493fa76e279699973528c9b671b16"
+    ],
+    [
+      "duration/cancel-terminal.png",
+      "72264af17fdd71a2bea12218f5c9480f348ddaf59dfa4e30faff17cdd869768f"
+    ],
+    [
+      "duration/finish-terminal.png",
+      "c17ce0894536c7a3ddecdd199b3079feebb608ab7e7e085404da0a4a8d9505c9"
+    ],
+    [
+      "article/S011-article-cancel.png",
+      "5c07c45d13880f919bcd6a01494d03ef47f77306d568139ecdd74ebff28c71c9"
+    ],
+    [
+      "article/S011-article-first-menu.png",
+      "5c07c45d13880f919bcd6a01494d03ef47f77306d568139ecdd74ebff28c71c9"
+    ],
+    [
+      "article/S011-article-first-paste.png",
+      "c182b5445d025259946084f6960b072852b435f11f4f3d117462594df32e1f2e"
+    ],
+    [
+      "article/S011-article-paste.png",
+      "e0692f48377c8f941ec3c7ef0774433194faf449da1cd0c57119cb987eb63b31"
+    ],
+    [
+      "article/S011-article-second-menu.png",
+      "c9c8527baa72fa76277b39052c35ac21fb0bd96850ac15212b06500fd52d3149"
+    ],
+    [
+      "update/manage.png",
+      "2856785fbf884b4c3ed3481ebba52270f8c670ca17bb3445350bb3c5e6f463ae"
+    ],
+    [
+      "update/methods.png",
+      "b28e7fe620ba8bbdf774ecdd42838e5123956073fce5526de0c4429abd7b23d7"
+    ],
+    [
+      "update/prompt.png",
+      "3e64671b0879ad6a07289b4f5ec9ad55d555e03c49847d6faf6b83d5f0d89f4f"
+    ],
+    [
+      "update/success.png",
+      "00cb769a75f2f9005c42f8583c6ae530ea0563568e7c8e11fe3161fd538928f2"
+    ],
+    [
+      "diagnostics/S024-base-none.png",
+      "b48028f81dcf35e577c61ff716070254f083c26f9a5056510f32df3edfa8e5ae"
+    ],
+    [
+      "diagnostics/S024-beta-none.png",
+      "acc3f736bb2b5afd0ee0b082c0c1056687a333d77080bdc8c5d28a982e9c9703"
+    ],
+    [
+      "diagnostics/S043-index-fault.png",
+      "d7df8f5707f9ea71dadd64e21ea63660eefae9301ae50a069c9e8c7e7d88655e"
+    ],
+    [
+      "diagnostics/S043-index-final.png",
+      "897e863721379b637613bcb66e8bb8a993fd26b7bb924905f1058d6985bbf7e8"
+    ],
+    [
+      "s079/S079-active-activated.png",
+      "fbbfaac1148dbb5a9ab4762063005e850c7711edb0dee29e839ac19c6a61be26"
+    ],
+    [
+      "s079/S079-active-reopened.png",
+      "464aa3abbe11e8f6dc20d1e5113ea0287874d2536c01dc45a7e2517a4a32a044"
+    ],
+    [
+      "s079/S079-active-settled.png",
+      "2fa04d88a12f05141de3d5eb6684429c8ef34851e318f5b94a471c80abb9d8b0"
+    ],
+    [
+      "venv/S077-link-external-refresh.png",
+      "65f97345fde3b3eb5e86fb4dc4c2b5467acb24aa1e03a7547fd5e09ce6b1e9d3"
+    ],
+    [
+      "venv/S077-link-link-only.png",
+      "67955562073e3d0b4a75e18111fda84b07bbd56efc5fd3435d51fe23f0062db0"
+    ],
+    [
+      "venv/S078-swap-restored-refresh.png",
+      "1dd6c07a686a2294181b70ae63486542caa94de1d48c1e102bc6abda0b6002d9"
+    ],
+    [
+      "venv/S078-swap-restored-roots.png",
+      "7d8f5a28c94ccab5dc9854f5308f847316b0d42aef48dd388c90700e239a6c28"
+    ],
+    [
+      "venv/S078-swap-swapped-refresh.png",
+      "5880592a42cfe827c0a60e703953a02ac969b82cc1d9b111835826e32ce868cb"
+    ],
+    [
+      "venv/S078-swap-swapped-roots.png",
+      "a50d572f8d1dec6320aeb19b0286dddf3a163c2a986635b9e60435d60f12aedb"
+    ]
+  ]
+}

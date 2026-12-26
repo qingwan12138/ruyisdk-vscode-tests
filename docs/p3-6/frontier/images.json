@@ -1,0 +1,162 @@
+{
+  "duration/cancel-cancel-ready.png": {
+    "run": "51959987231",
+    "file": "p3-front-S039-cancel/p1-ui-XZfRnB/S039-cancel-ready.png",
+    "sha256": "21a0512e5db832b3e0f580f52632aa63b4b493fa76e279699973528c9b671b16"
+  },
+  "duration/cancel-t301.png": {
+    "run": "51959987231",
+    "file": "p3-front-S039-cancel/p1-ui-XZfRnB/S039-t301.png",
+    "sha256": "21a0512e5db832b3e0f580f52632aa63b4b493fa76e279699973528c9b671b16"
+  },
+  "duration/cancel-terminal.png": {
+    "run": "51959987231",
+    "file": "p3-front-S039-cancel/p1-ui-XZfRnB/S039-terminal.png",
+    "sha256": "72264af17fdd71a2bea12218f5c9480f348ddaf59dfa4e30faff17cdd869768f"
+  },
+  "duration/finish-terminal.png": {
+    "run": "51959987231",
+    "file": "p3-front-S039-finish/p1-ui-J54i6p/S039-terminal.png",
+    "sha256": "c17ce0894536c7a3ddecdd199b3079feebb608ab7e7e085404da0a4a8d9505c9"
+  },
+  "article/S011-article-cancel.png": {
+    "run": "51961784789",
+    "file": "p3-front-S011-article/p1-ui-kf4EB1/S011-article-cancel.png",
+    "sha256": "5c07c45d13880f919bcd6a01494d03ef47f77306d568139ecdd74ebff28c71c9"
+  },
+  "article/S011-article-first-menu.png": {
+    "run": "51961784789",
+    "file": "p3-front-S011-article/p1-ui-kf4EB1/S011-article-first-menu.png",
+    "sha256": "5c07c45d13880f919bcd6a01494d03ef47f77306d568139ecdd74ebff28c71c9"
+  },
+  "article/S011-article-first-paste.png": {
+    "run": "51961784789",
+    "file": "p3-front-S011-article/p1-ui-kf4EB1/S011-article-first-paste.png",
+    "sha256": "c182b5445d025259946084f6960b072852b435f11f4f3d117462594df32e1f2e"
+  },
+  "article/S011-article-paste.png": {
+    "run": "51961784789",
+    "file": "p3-front-S011-article/p1-ui-kf4EB1/S011-article-paste.png",
+    "sha256": "e0692f48377c8f941ec3c7ef0774433194faf449da1cd0c57119cb987eb63b31"
+  },
+  "article/S011-article-second-menu.png": {
+    "run": "51961784789",
+    "file": "p3-front-S011-article/p1-ui-kf4EB1/S011-article-second-menu.png",
+    "sha256": "c9c8527baa72fa76277b39052c35ac21fb0bd96850ac15212b06500fd52d3149"
+  },
+  "update/manage.png": {
+    "run": "51961448568",
+    "file": "p3-lab-S053/update-host/manage.png",
+    "sha256": "2856785fbf884b4c3ed3481ebba52270f8c670ca17bb3445350bb3c5e6f463ae"
+  },
+  "update/methods.png": {
+    "run": "51961448568",
+    "file": "p3-lab-S053/update-host/methods.png",
+    "sha256": "b28e7fe620ba8bbdf774ecdd42838e5123956073fce5526de0c4429abd7b23d7"
+  },
+  "update/prompt.png": {
+    "run": "51961448568",
+    "file": "p3-lab-S053/update-host/prompt.png",
+    "sha256": "3e64671b0879ad6a07289b4f5ec9ad55d555e03c49847d6faf6b83d5f0d89f4f"
+  },
+  "update/success.png": {
+    "run": "51961448568",
+    "file": "p3-lab-S053/update-host/success.png",
+    "sha256": "00cb769a75f2f9005c42f8583c6ae530ea0563568e7c8e11fe3161fd538928f2"
+  },
+  "venv/S077-link-external-refresh.png": {
+    "run": "51954098067",
+    "file": "p3-front-S077-link/p1-ui-MKoHxh/S077-link-external-refresh.png",
+    "sha256": "65f97345fde3b3eb5e86fb4dc4c2b5467acb24aa1e03a7547fd5e09ce6b1e9d3"
+  },
+  "venv/S077-link-link-only.png": {
+    "run": "51954098067",
+    "file": "p3-front-S077-link/p1-ui-MKoHxh/S077-link-link-only.png",
+    "sha256": "67955562073e3d0b4a75e18111fda84b07bbd56efc5fd3435d51fe23f0062db0"
+  },
+  "venv/S078-swap-restored-refresh.png": {
+    "run": "51954098067",
+    "file": "p3-front-S078-swap/p1-ui-DxPv8G/S078-swap-restored-refresh.png",
+    "sha256": "1dd6c07a686a2294181b70ae63486542caa94de1d48c1e102bc6abda0b6002d9"
+  },
+  "venv/S078-swap-restored-roots.png": {
+    "run": "51954098067",
+    "file": "p3-front-S078-swap/p1-ui-DxPv8G/S078-swap-restored-roots.png",
+    "sha256": "7d8f5a28c94ccab5dc9854f5308f847316b0d42aef48dd388c90700e239a6c28"
+  },
+  "venv/S078-swap-swapped-refresh.png": {
+    "run": "51954098067",
+    "file": "p3-front-S078-swap/p1-ui-DxPv8G/S078-swap-swapped-refresh.png",
+    "sha256": "5880592a42cfe827c0a60e703953a02ac969b82cc1d9b111835826e32ce868cb"
+  },
+  "venv/S078-swap-swapped-roots.png": {
+    "run": "51954098067",
+    "file": "p3-front-S078-swap/p1-ui-DxPv8G/S078-swap-swapped-roots.png",
+    "sha256": "a50d572f8d1dec6320aeb19b0286dddf3a163c2a986635b9e60435d60f12aedb"
+  },
+  "s079/S079-active-activated.png": {
+    "run": "51949872083",
+    "file": "p3-front-S079-active/p1-ui-JMtpOZ/S079-active-activated.png",
+    "sha256": "fbbfaac1148dbb5a9ab4762063005e850c7711edb0dee29e839ac19c6a61be26"
+  },
+  "s079/S079-active-reopened.png": {
+    "run": "51949872083",
+    "file": "p3-front-S079-active/p1-ui-JMtpOZ/S079-active-reopened.png",
+    "sha256": "464aa3abbe11e8f6dc20d1e5113ea0287874d2536c01dc45a7e2517a4a32a044"
+  },
+  "s079/S079-active-settled.png": {
+    "run": "51949872083",
+    "file": "p3-front-S079-active/p1-ui-JMtpOZ/S079-active-settled.png",
+    "sha256": "2fa04d88a12f05141de3d5eb6684429c8ef34851e318f5b94a471c80abb9d8b0"
+  },
+  "diagnostics/S024-base-none.png": {
+    "run": "51955931689",
+    "file": "p3-front-S024-base-diagnostic/p1-ui-HH2Gn3/S024-none.png",
+    "sha256": "b48028f81dcf35e577c61ff716070254f083c26f9a5056510f32df3edfa8e5ae"
+  },
+  "diagnostics/S024-beta-none.png": {
+    "run": "51955931689",
+    "file": "p3-front-S024-diagnostic/p1-ui-gX6ErA/S024-none.png",
+    "sha256": "acc3f736bb2b5afd0ee0b082c0c1056687a333d77080bdc8c5d28a982e9c9703"
+  },
+  "diagnostics/S043-index-fault.png": {
+    "run": "51955931689",
+    "file": "p3-front-S043-index/p1-ui-GqDZZz/S043-index-fault.png",
+    "sha256": "d7df8f5707f9ea71dadd64e21ea63660eefae9301ae50a069c9e8c7e7d88655e"
+  },
+  "diagnostics/S043-index-final.png": {
+    "run": "51955931689",
+    "file": "p3-front-S043-index/p1-ui-GqDZZz/S043-index-final.png",
+    "sha256": "897e863721379b637613bcb66e8bb8a993fd26b7bb924905f1058d6985bbf7e8"
+  },
+  "edge/S017-edge-board-escape-menu.png": {
+    "run": "51963969197",
+    "file": "p3-front-S017-edge/p1-ui-LzZcbU/S017-edge-board-escape-menu.png",
+    "sha256": "c9b3e1c0be4ec5cd2fbab70f5eb236832b1b6ff3eb063873dda1470cbc8408a3"
+  },
+  "edge/S017-edge-board-escape-stop.png": {
+    "run": "51963969197",
+    "file": "p3-front-S017-edge/p1-ui-LzZcbU/S017-edge-board-escape-stop.png",
+    "sha256": "c9b3e1c0be4ec5cd2fbab70f5eb236832b1b6ff3eb063873dda1470cbc8408a3"
+  },
+  "edge/S017-edge-board-outside-stop.png": {
+    "run": "51963969197",
+    "file": "p3-front-S017-edge/p1-ui-LzZcbU/S017-edge-board-outside-stop.png",
+    "sha256": "140ab7e4a48cff415ae8f88c911a96970d5b3a3f4610e3ca7a312a2bc1b3c192"
+  },
+  "edge/S017-edge-home-escape-menu.png": {
+    "run": "51963969197",
+    "file": "p3-front-S017-edge/p1-ui-LzZcbU/S017-edge-home-escape-menu.png",
+    "sha256": "3e475e91fc2885f415ea92582a7f7e6ddd0b408e697451c45269ad6259c13beb"
+  },
+  "edge/S017-edge-home-escape-workbench-overlay.png": {
+    "run": "51963969197",
+    "file": "p3-front-S017-edge/p1-ui-LzZcbU/S017-edge-home-escape-workbench-overlay.png",
+    "sha256": "addff0893b5dc9e9a0634ef7d9036729976efe7269bd9144e4868555ea5bc947"
+  },
+  "edge/S017-edge-news-escape-menu.png": {
+    "run": "51963969197",
+    "file": "p3-front-S017-edge/p1-ui-LzZcbU/S017-edge-news-escape-menu.png",
+    "sha256": "3e97faf9a982712afa8590b66bb05469bd73748df8b4167d782ca014ecdfc375"
+  }
+}

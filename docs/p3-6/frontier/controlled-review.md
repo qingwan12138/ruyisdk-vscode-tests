@@ -1,6 +1,6 @@
 # P3 六项受控场景证据审计
 
-[首轮受控组](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51947571104)在 Linux x64、Node 24.22.1 下记录了 **4 项通过、2 项失败**。保留 S011 和 S024 的失败。两项观测都有原始记录和源码依据，但现有证据不足以认定普通用户遇到了两个新缺陷。S018 的宿主补证仍归同一项，S053 的真实界面目标仍有缺口。
+[首轮受控组](https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51947571104)在 Linux x64、Node 24.22.1 下记录了 **4 项通过、2 项失败**。保留 S011 和 S024 的失败。两项观测都有原始记录和源码依据，但现有证据不足以认定普通用户遇到了两个新缺陷。S018 的宿主补证仍归同一项。后续 [S053 真实宿主验证](update/README.md)已完成，服务和实际更新命令仍是受控输入。
 
 ## 取证范围
 
@@ -44,7 +44,7 @@
 - **[S010](../../p3-2/0.1.9-beta.1/scenarios.md#s010) 受控通过。** 9 份输入覆盖空白、空串、缺失和非文本选区，以及缺失或非有限坐标。每份都先出现合法菜单，随后隐藏，剪贴板写入和助手调用均为零。可在 SDK-311 正常复制路径可用后增加取消选区再右击的界面检查。异常坐标继续保留在受控层。
 - **[S012](../../p3-2/0.1.9-beta.1/scenarios.md#s012) 受控通过。** 正常助手事件只转交一次，缺失地址、非文本地址和未知类型均未触发转交。复制样本仅写入 `document A`。可随正常开发板复测检查入口互不干扰。助手外部服务的响应未验证。
 - **[S018](../../p3-2/0.1.9-beta.1/scenarios.md#s018) 受控通过，真实宿主补证通过。** [开发板](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/b4c2e41986f11ec2824f10dd62154e07a3a31f66/src/board-docs/board-docs-webview.provider.ts#L30-L44)、[首页](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/b4c2e41986f11ec2824f10dd62154e07a3a31f66/src/home/home-webview.provider.ts#L40-L50)、[新闻](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/b4c2e41986f11ec2824f10dd62154e07a3a31f66/src/news/news-webview.provider.ts#L213-L232)各测英中两种语言。替身第一次拒写，原值 `original` 保留，仅报一次带原因的本地化错误。再次选取后写入 `second`。首轮宿主仅英文 3 组通过，中文宿主实际为 `en`，3 组未执行。复测的 `zh-cn-start-1.json` 仍记录 `en` 和零次业务动作，注册语言包并重启后 `zh-cn-start-2.json` 记录 `zh-cn`，最终 **6/6**。两批共 18 张 PNG 的摘要、窗口标记、空白基线和通知文本记录均已核对，可查看 `en-home-error.png` 和 `zh-cn-news-error.png`。真实 VS Code 1.149.0 转呈受控错误，未在该试验中安装目标 VSIX 或触发系统权限拒绝。同批 S016 的真实新闻 UI 使用本地文章副本和受控双行文本，可支持正常复制，不能证明拒写恢复。
-- **[S053](../../p3-2/0.1.9-beta.1/scenarios.md#s053) 受控通过，优先补真实界面。** 模拟当前版本 0.55.0，候选稳定版 0.56.0，另有 0.58.0-beta.1。关闭初次提示后，静默检查和进入[安装管理](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/b4c2e41986f11ec2824f10dd62154e07a3a31f66/src/setup/manage.command.ts#L80-L103)时累计通知仍为一次。[更新项分支](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/b4c2e41986f11ec2824f10dd62154e07a3a31f66/src/setup/manage.command.ts#L129-L141)进入 pip/pipx 选择，替身只记录一次 pipx 更新，原路径 `/path/a/ruyi` 保持不变。模拟结果仍显示 0.55.0，不能据此认定真实升级成功。建议使用原版 VSIX、受控发行数据和隔离配置，实际关闭通知，再从管理入口选择更新、检查方式列表并取消，核对没有重复提示且配置未改。实际版本升级需要另行核对安装前后的可执行文件和版本。
+- **[S053](../../p3-2/0.1.9-beta.1/scenarios.md#s053) 受控通过，后续已补真实宿主。** 模拟当前版本 0.55.0，候选稳定版 0.56.0，另有 0.58.0-beta.1。关闭初次提示后，静默检查和进入[安装管理](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/b4c2e41986f11ec2824f10dd62154e07a3a31f66/src/setup/manage.command.ts#L80-L103)时累计通知仍为一次。[更新项分支](https://github.com/ruyisdk/ruyisdk-vscode-extension/blob/b4c2e41986f11ec2824f10dd62154e07a3a31f66/src/setup/manage.command.ts#L129-L141)进入 pip/pipx 选择，替身只记录一次 pipx 更新，原路径 `/path/a/ruyi` 保持不变。模拟结果仍显示 0.55.0，不能据此认定真实升级成功。建议使用原版 VSIX、受控发行数据和隔离配置，实际关闭通知，再从管理入口选择更新、检查方式列表并取消，核对没有重复提示且配置未改。实际版本升级需要另行核对安装前后的可执行文件和版本。
 
 ## 审计文件摘要
 

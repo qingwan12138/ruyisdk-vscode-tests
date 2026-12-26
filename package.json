@@ -38,6 +38,7 @@
     "p3:reach": "node dist/reach/plan.js",
     "p3:verify": "node dist/reach/report.js",
     "p3:probe": "node dist/reach/probe.js",
+    "p3:frontier": "node dist/frontier/archive.js",
     "p3:focus": "node dist/frontier/schedule.js",
     "p3:visual": "node dist/vision/archive.js",
     "p3:proof": "node dist/frontier/collect.js",

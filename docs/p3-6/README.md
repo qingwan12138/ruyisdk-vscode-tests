@@ -2,6 +2,8 @@
 
 [项目首页](../../README.md) · [规划入口](../p3-2.md) · [实测结果与缺口](../p3-final.md) · [S042 补丁、截图及六次执行](author/README.md) · [S035、S038、S061 复验](reach.md) · [按 Issue 验证与同条件对照](probes.md)
 
+最新结果见[增量验收与复核方法](frontier/README.md)、[逐项范围](frontier/coverage.md)与[视觉实验](vision/README.md)。构建后 `npm run p3:frontier` 可在本地核对快照，不下载依赖以外的数据，也不启动模型或 Actions。
+
 以下示例针对开发分支 `codex/beta1-issues`，插件从 `0.1.8` 升级到 `0.1.9-beta.1`。在仓库根目录运行。只想看结果时直接打开上述证据即可，无需运行模型或重新调度 Actions。
 
 |目的|先用哪个入口|是否写远端|

@@ -1,0 +1,258 @@
+{
+  "schema": 1,
+  "environment": {
+    "os": "Ubuntu 24.04 x86_64",
+    "vscode": "1.149.0",
+    "locale": "en",
+    "backend": "real",
+    "ruyi": "0.55.0",
+    "ruyiSha256": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+    "vsixSha256": {
+      "0.1.8": "4b2b7882481d00e4147d67fc675f6b82349f67d7481ae214f402a439ea95d223",
+      "0.1.9-beta.1": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115"
+    }
+  },
+  "screenshots": {
+    "S024-base-none.png": {
+      "run": "51955931689",
+      "file": "p3-front-S024-base-diagnostic/p1-ui-HH2Gn3/S024-none.png",
+      "sha256": "b48028f81dcf35e577c61ff716070254f083c26f9a5056510f32df3edfa8e5ae"
+    },
+    "S024-beta-none.png": {
+      "run": "51955931689",
+      "file": "p3-front-S024-diagnostic/p1-ui-gX6ErA/S024-none.png",
+      "sha256": "acc3f736bb2b5afd0ee0b082c0c1056687a333d77080bdc8c5d28a982e9c9703"
+    },
+    "S043-index-fault.png": {
+      "run": "51955931689",
+      "file": "p3-front-S043-index/p1-ui-GqDZZz/S043-index-fault.png",
+      "sha256": "d7df8f5707f9ea71dadd64e21ea63660eefae9301ae50a069c9e8c7e7d88655e"
+    },
+    "S043-index-final.png": {
+      "run": "51955931689",
+      "file": "p3-front-S043-index/p1-ui-GqDZZz/S043-index-final.png",
+      "sha256": "897e863721379b637613bcb66e8bb8a993fd26b7bb924905f1058d6985bbf7e8"
+    }
+  },
+  "runs": [
+    {
+      "id": "S024-shell",
+      "run": "51954968221",
+      "commit": "221356db3ad7c74d8e058200fe267d6967aea8df",
+      "artifact": "p3-front-S024-shell/p1-ui-COt9sX",
+      "version": "0.1.9-beta.1",
+      "status": "failed",
+      "sha256": {
+        "P3-FRONT-S024.json.result": "c11f25c7d315d3547f93aff21f978966efcc113bffa15a79b55df2a302cb8393",
+        "report.json": "9ac72c21820b05db211ebfaf50c393fa4d18b765e7c80e9e1d72201b7af94bb4"
+      },
+      "rows": [
+        {
+          "stage": "nonzero",
+          "bash": 42,
+          "sh": 0,
+          "directPrintfOk": true,
+          "output": "✗ Step 'probe' failed (exit code 42)",
+          "notification": "Build failed at step 'probe' (exit code 42). See the \"RuyiSDK Build\" output panel for details.",
+          "artifact": null,
+          "attempts": [
+            "check",
+            "build"
+          ]
+        },
+        {
+          "stage": "none",
+          "bash": "ENOENT",
+          "sh": "ENOENT",
+          "directPrintfOk": true,
+          "output": "✗ Step 'probe' could not start: Error: spawn sh ENOENT",
+          "notification": "Build failed: could not start '/usr/bin/printf'. Is it installed and on PATH?",
+          "artifact": null
+        },
+        {
+          "stage": "restored",
+          "bash": 0,
+          "sh": 0,
+          "directPrintfOk": true,
+          "output": "=== Build succeeded ===",
+          "notification": "✓ Build succeeded (S024-shell)",
+          "artifact": "S024"
+        }
+      ]
+    },
+    {
+      "id": "S024-base-diagnostic",
+      "run": "51955931689",
+      "commit": "231775184a3651b589261aff488cda9bfb29dceb",
+      "artifact": "p3-front-S024-base-diagnostic/p1-ui-HH2Gn3",
+      "version": "0.1.8",
+      "status": "failed",
+      "sha256": {
+        "P3-FRONT-S024.json.result": "b8496f551c75f87f14f94edff24ef23d80ed742085f3cf4e66c8d1b2c3e75436",
+        "report.json": "25f98091685281db207244a1197629fef359c0ce8209539950fb93664c11a7ad"
+      },
+      "rows": [
+        {
+          "stage": "none",
+          "bash": "ENOENT",
+          "sh": "ENOENT",
+          "directPrintfOk": true,
+          "output": "✗ Step 'probe' could not start: Error: spawn bash ENOENT",
+          "notification": "Build failed: could not start '/usr/bin/printf'. Is it installed and on PATH?",
+          "artifact": null
+        },
+        {
+          "stage": "restored",
+          "bash": 0,
+          "sh": 0,
+          "directPrintfOk": true,
+          "output": "=== Build succeeded ===",
+          "notification": "✓ Build succeeded (S024-shell)",
+          "artifact": "S024"
+        }
+      ]
+    },
+    {
+      "id": "S024-diagnostic",
+      "run": "51955931689",
+      "commit": "231775184a3651b589261aff488cda9bfb29dceb",
+      "artifact": "p3-front-S024-diagnostic/p1-ui-gX6ErA",
+      "version": "0.1.9-beta.1",
+      "status": "failed",
+      "sha256": {
+        "P3-FRONT-S024.json.result": "1721bc3dee3ee95429cde08766d66c73c185eb5330d2f8be8222e6b4d15fe92e",
+        "report.json": "4a758289f341fdcd071adec990a514bf911e3d97a9a27273fa111af784836b73"
+      },
+      "rows": [
+        {
+          "stage": "none",
+          "bash": "ENOENT",
+          "sh": "ENOENT",
+          "directPrintfOk": true,
+          "output": "✗ Step 'probe' could not start: Error: spawn sh ENOENT",
+          "notification": "Build failed: could not start '/usr/bin/printf'. Is it installed and on PATH?",
+          "artifact": null
+        },
+        {
+          "stage": "restored",
+          "bash": 0,
+          "sh": 0,
+          "directPrintfOk": true,
+          "output": "=== Build succeeded ===",
+          "notification": "✓ Build succeeded (S024-shell)",
+          "artifact": "S024"
+        }
+      ]
+    },
+    {
+      "id": "S043-index",
+      "run": "51955931689",
+      "commit": "231775184a3651b589261aff488cda9bfb29dceb",
+      "artifact": "p3-front-S043-index/p1-ui-GqDZZz",
+      "version": "0.1.9-beta.1",
+      "status": "failed",
+      "sha256": {
+        "P3-FRONT-S043.json.result": "7720ed7033ee828be5014e36b0cb58845ec502c6416ef77e3b713ccd73369d4e",
+        "report.json": "5b0e84047ae38aa7dbd81e85bf6fcfde8323adb0eb49da7bed43195ff1346d95",
+        "calls.jsonl": "a852ed9e369688528b6e19a83dc281f87f280c33c7b1600124fe6a7e00d93fb4",
+        "S043-index-cli.jsonl": "1578d7e277c1c716aa659b122e1501f0d447950a83aadfdcdbaeda9b4e45e8b1"
+      },
+      "sameSession": true,
+      "reloads": [
+        {
+          "stage": "normal",
+          "clickUTC": "2026-12-26T13:43:01.502Z",
+          "cli": 0,
+          "vsCodeChild": 0
+        },
+        {
+          "stage": "fault",
+          "clickUTC": "2026-12-26T13:43:05.002Z",
+          "cli": 1,
+          "vsCodeChild": 1
+        },
+        {
+          "stage": "recovered",
+          "clickUTC": "2026-12-26T13:43:11.889Z",
+          "cli": 0,
+          "vsCodeChild": 0
+        }
+      ],
+      "errorLog": "2026-12-26 13:43:05.707 [error] Failed to list packages: Traceback (most recent call last):",
+      "restoredSha256": "ac72052ac94b98150802b52ffbb2988e60edfe15bbc5e4a4209d34e0a7d156f6",
+      "noticesDuringFault": [
+        "Preparing search...: Loading all packages..."
+      ]
+    },
+    {
+      "id": "S043-index",
+      "run": "51956757978",
+      "commit": "0fa3139fa2012c4356dd95463097ff85d923e600",
+      "artifact": "p3-front-S043-index/p1-ui-WOTzUk",
+      "version": "0.1.9-beta.1",
+      "status": "failed",
+      "sha256": {
+        "P3-FRONT-S043.json.result": "c70785c50634349e77a4b4f43bf9ab0026f056f429ad6e21bcaa2b38a1f99726",
+        "report.json": "9f1d71e1f8b5f671497aade58f4cb0385224a95999843784e8c97c0bd215ea9e",
+        "calls.jsonl": "d9ac5e1e31a136f14c6dacf19cd3bf6d67225e531dc10ae336df157767d8147b",
+        "S043-index-cli.jsonl": "8b7319f060bce0ffa3dfa6ffa8e1e4c9d8a8f5e4711696843530bbe8d0aef60a"
+      },
+      "sameSession": true,
+      "reloads": [
+        {
+          "stage": "normal",
+          "clickUTC": "2026-12-26T13:50:21.131Z",
+          "cli": 0,
+          "vsCodeChild": 0
+        },
+        {
+          "stage": "fault",
+          "clickUTC": "2026-12-26T13:50:24.549Z",
+          "cli": 1,
+          "vsCodeChild": 1
+        },
+        {
+          "stage": "recovered",
+          "clickUTC": "2026-12-26T13:50:31.337Z",
+          "cli": 0,
+          "vsCodeChild": 0
+        }
+      ],
+      "errorLog": "2026-12-26 13:50:25.220 [error] Failed to list packages: Traceback (most recent call last):",
+      "restoredSha256": "ac72052ac94b98150802b52ffbb2988e60edfe15bbc5e4a4209d34e0a7d156f6",
+      "noticesDuringFault": [
+        "Preparing search...: Loading all packages..."
+      ]
+    }
+  ],
+  "index": {
+    "revision": "4e5bfe548ad329b1ebb36da3b4313eb1f5ad8a99",
+    "manifest": "packages/board-util/wlink/0.1.2-ruyi.20260501.toml",
+    "bytes": 1584,
+    "sha256": "ac72052ac94b98150802b52ffbb2988e60edfe15bbc5e4a4209d34e0a7d156f6",
+    "faultBytes": 10,
+    "faultSha256": "b2caf2b359ecc814b81a21c967be61b06a995d268bbf331de431ee563920014a",
+    "list": [
+      "--porcelain",
+      "list",
+      "--name-contains",
+      ""
+    ],
+    "sidebar": "Searching 'p3-index-no-match-043': No results found.",
+    "expected": "Failed to load packages.",
+    "error": "tomllib.TOMLDecodeError: Unterminated string (at end of document)",
+    "equalScreenshots": [
+      "ordinary",
+      "normal",
+      "fault",
+      "repeat",
+      "recovered"
+    ],
+    "final": [
+      "board-util",
+      "wlink",
+      "0.1.2-ruyi.20260501",
+      "0.1.1-ruyi.20250524+git.217f0e51"
+    ]
+  }
+}

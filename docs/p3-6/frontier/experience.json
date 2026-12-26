@@ -861,6 +861,52 @@
         "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51950037033",
         "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51950963093"
       ]
+    },
+    {
+      "id": "S039-cancel",
+      "kind": "限定时序",
+      "level": "真实 VSIX、CLI 与隔离限速下载",
+      "risk": "high",
+      "summary": "安装进度跨过五分钟后主动取消，传输停止且未安装，通知却显示安装失败。正常完成对照的安装摘要与清单一致。",
+      "scope": "Ubuntu 24.04、VS Code 1.149.0、Ruyi 0.55.0、wlink 官方包。仅本机回环控制传输速率。同 #312 的表象，未核对详情。S035 的取消还早于实际下载。",
+      "verify": "等待五分钟前后两端字节增长，在同一 UI 通知内取消，独立核验退出、进程、包摘要、安装清单与终态提示。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51959987231",
+      "relation": "related",
+      "issues": [312],
+      "modules": ["packages"],
+      "scenarios": ["S039"],
+      "cases": [],
+      "paths": [
+        "src/packages/install.command.ts",
+        "src/ruyi/index.ts",
+        "src/common/notification.helper.ts"
+      ],
+      "archive": "docs/p3-6/frontier/duration/README.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51959987231"
+      ]
+    },
+    {
+      "id": "S011-article",
+      "kind": "待核实",
+      "level": "真实教程页的键盘事件与剪贴板",
+      "risk": "high",
+      "summary": "教程页显示可点击的 Copy。两次复制到不同空白编辑器成功，文档收到可信 Esc 后菜单依然可见。",
+      "scope": "开发板具体教程正文。不能外推到着陆页的 #311、跨来源访问或全部浏览器。菜单退出失败归属仍待独立核对。",
+      "verify": "分开记录内嵌文档、外层面板与工作台焦点。按 Esc 前后保存菜单状态，重新选取不同段落，经可见 Copy 在独立空白编辑器粘贴读回。",
+      "reference": "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51961784789",
+      "relation": "related",
+      "issues": [311],
+      "modules": ["sdk", "webview"],
+      "scenarios": ["S011", "S017"],
+      "cases": [],
+      "paths": ["src/board-docs/board-docs-webview.provider.ts"],
+      "archive": "docs/p3-6/frontier/article/README.md",
+      "sources": [
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51961784789",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51957809641",
+        "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/51960063102"
+      ]
     }
   ]
 }
