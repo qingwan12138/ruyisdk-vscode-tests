@@ -159,14 +159,19 @@ else:
     parent = os.readlink('/proc/%d/exe' % os.getppid())
 start = time.time()
 capture = ${["ui", "offline", "recovery"].includes(report.mode) ? JSON.stringify(report.out) : "None"}
-op = next((x for x in args if x in ('install', 'update')), None)
+op = next((x for x in args if x in ('install', 'update'${["S048", "S049", "S050"].includes(report.frontier?.id) ? ", 'extract'" : ""})), None)
+concurrent = ${report.frontier?.id === "S037" ? "True" : "False"}
+if concurrent and op == "install":
+    op_file = 'install-' + str(os.getpid()) + '.stderr'
+else:
+    op_file = str(op) + '.stderr'
 # Only the first recovery attempt uses a closed proxy. Never synthesize CLI output.
 outage = bool(capture and op == 'install' and os.path.isfile(os.path.join(capture, 'deny-download')))
 if outage:
     for key in ('HTTP_PROXY','HTTPS_PROXY','http_proxy','https_proxy'):
         os.environ[key]='http://127.0.0.1:1'
     os.environ['no_proxy']=os.environ['NO_PROXY']=''
-if capture and op == 'install' and ${["recover", "cancel"].includes(report.exploration?.recipe) ? "True" : "False"}:
+if capture and op == 'install' and (concurrent or ${["recover", "cancel"].includes(report.exploration?.recipe) ? "True" : "False"}):
     # Keep the plugin's direct signal target. The child only copies stderr; it never owns Ruyi.
     main = os.getpid()
     marker = str(main) + '-' + str(time.time_ns())
@@ -177,7 +182,7 @@ if capture and op == 'install' and ${["recover", "cancel"].includes(report.explo
         os.close(0)
         os.close(1)
         forwarding = True
-        with open(os.path.join(capture, 'install.stderr'), 'wb', buffering=0) as evidence:
+        with open(os.path.join(capture, op_file), 'wb', buffering=0) as evidence:
             while chunk := os.read(read_end, 16384):
                 evidence.write(chunk)
                 if forwarding:

@@ -1,0 +1,191 @@
+import { execFileSync } from "node:child_process";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { join } from "node:path";
+import { ActivityBar, CustomTreeSection, By } from "vscode-extension-tester";
+import {
+  cfg,
+  browser,
+  openPackages,
+  stable,
+  pane,
+  frame,
+  visible,
+} from "../pages";
+import { openNews, query } from "../news";
+import { Blocked } from "../results";
+import { hash } from "../target";
+function cli(...args: string[]) {
+  return execFileSync(
+    cfg.cli,
+    [
+      "--user-data-dir=" + cfg.profile,
+      "--extensions-dir=" + cfg.extensions,
+      ...args,
+    ],
+    { timeout: 60000, encoding: "utf8" },
+  ).trim();
+}
+function config() {
+  const ws = fs.readFileSync(
+    join(cfg.workspace, ".vscode", "settings.json"),
+    "utf8",
+  );
+  const user = JSON.parse(
+    fs.readFileSync(join(cfg.profile, "User", "settings.json"), "utf8"),
+  );
+  return {
+    workspace: JSON.parse(ws),
+    path: user["ruyi.ruyiPath"],
+    quiet: user["ruyi.quietRuyiPath"],
+  };
+}
+async function inspect(phase: string, e: any) {
+  const d = browser.driver;
+  const shot = async (tag: string) =>
+    fs.writeFileSync(
+      join(cfg.out, "S001-" + phase + "-" + tag + ".png"),
+      await d.takeScreenshot(),
+      "base64",
+    );
+  e.installed = cli("--list-extensions", "--show-versions")
+    .toLowerCase()
+    .split(/\r?\n/)
+    .find((s) => s.startsWith(cfg.id + "@"));
+  e.host = cli("--version").split(/\s/)[0];
+  e.config = config();
+  await openPackages();
+  e.categories = (await stable((r) => r.rows.length > 0)).rows;
+  await shot("packages");
+  await pane.collapse();
+  const view = await (await new ActivityBar().getViewControl(
+    "RuyiSDK",
+  ))!.openView();
+  const v = await view
+    .getContent()
+    .getSection("RuyiSDK Virtual Environment", CustomTreeSection);
+  await v.expand();
+  e.env = await d.wait(
+    async () => {
+      const t = await v.getText();
+      return /No virtual environments found|Create Virtual Environment/.test(t)
+        ? t
+        : false;
+    },
+    15000,
+    "初始空虚拟环境面板未就绪",
+  );
+  await shot("venv");
+  await pane.expand();
+  await openNews();
+  await d.sleep(1200);
+  const expected = query("news", "list")
+    .filter((n) => n.ty === "newsitem-v1")
+    .map((n) => n.id)
+    .sort();
+  if (!expected.length) throw new Blocked("实际 CLI 未提供新闻");
+  e.news = await frame(async () => {
+    await visible("#cardsContainer");
+    return d.executeScript<string[]>(() =>
+      Array.from(document.querySelectorAll<HTMLElement>(".card-id"), (el) =>
+        el.innerText.split("•").at(-1)!.trim(),
+      ).sort(),
+    );
+  });
+  await shot("news");
+  e.cliNews = expected;
+  e.calls = fs
+    .readFileSync(cfg.calls, "utf8")
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((s) => JSON.parse(s))
+    .filter(
+      (c) =>
+        c.parent?.endsWith("/code") && c.args?.includes("list") && c.exit === 0,
+    ).length;
+  const root = join(cfg.profile, "logs");
+  const files = fs
+    .readdirSync(root, { recursive: true })
+    .map(String)
+    .filter((f) => /exthost\.log$|RuyiSDK\.log$/i.test(f));
+  e.activation = files
+    .flatMap((f) =>
+      fs
+        .readFileSync(join(root, f), "utf8")
+        .split(/\r?\n/)
+        .filter((s) =>
+          /activat.*ruyisdk|ruyisdk.*activat|not compatible|incompatible version/i.test(
+            s,
+          ),
+        ),
+    )
+    .slice(-32);
+  e.status = await (await visible(".part.statusbar")).getText();
+  e.versionFolder = fs
+    .readdirSync(cfg.extensions)
+    .find((n: string) => n.toLowerCase() === e.installed?.replace("@", "-"));
+  // Show the installed version in the built-in extension details editor as independent UI evidence.
+  await d
+    .actions()
+    .keyDown("\uE009")
+    .keyDown("\uE008")
+    .sendKeys("x")
+    .keyUp("\uE008")
+    .keyUp("\uE009")
+    .perform();
+  const box = await visible(
+    ".extensions-viewlet textarea, .extensions-viewlet input, .extensions-viewlet-content textarea, .extensions-viewlet-content input, .extensions-viewlet .native-edit-context",
+    5000,
+  ).catch(() => undefined);
+  if (box) {
+    await box.sendKeys("@installed ruyisdk");
+    await d.sleep(1800);
+    for (const r of await d.findElements(
+      By.css(".part.sidebar .monaco-list-row"),
+    )) {
+      if ((await r.isDisplayed()) && /ruyisdk/i.test(await r.getText())) {
+        await r.click();
+        await d.sleep(1100);
+        break;
+      }
+    }
+  }
+  await shot("extension");
+}
+export async function upgradeMinimum(a: any) {
+  a.before = {};
+  await inspect("before", a.before);
+  if (
+    a.before.installed !== cfg.id + "@0.1.8" ||
+    a.before.host !== "1.88.0" ||
+    a.before.config.path !== cfg.ruyi ||
+    !a.before.calls
+  )
+    throw new Blocked("未取得最低宿主 0.1.8 基线配置或激活证据");
+  await browser.quit();
+  a.digest = hash(cfg.next.vsix);
+  if (a.digest !== cfg.next.info.sha256)
+    throw new Blocked("待升级 VSIX 摘要不符");
+  a.upgrade = cli("--install-extension", cfg.next.vsix, "--force");
+  await Reflect.get(browser, "launch").call(browser, cfg.code, [cfg.workspace]);
+  await browser.waitForWorkbench(45000);
+  await browser.driver.manage().setTimeouts({ implicit: 0 });
+  a.after = {};
+  await inspect("after", a.after);
+  assert.equal(a.after.installed, cfg.id + "@0.1.9-beta.1");
+  assert.equal(a.after.host, a.before.host);
+  assert.ok(a.after.versionFolder && a.after.calls > a.before.calls);
+  assert.deepEqual(a.after.config, a.before.config, "升级改写现有配置");
+  for (const v of [a.before, a.after]) {
+    assert.ok(
+      v.categories.includes("emulator") && v.categories.includes("toolchain"),
+    );
+    assert.ok(v.env.length);
+    assert.deepEqual(v.news, v.cliNews);
+    assert.match(v.status, /Ruyi 0\.55\.0/);
+    assert.doesNotMatch(
+      v.activation.join("\n"),
+      /activat.*fail|not compatible|incompatible version/i,
+    );
+  }
+}

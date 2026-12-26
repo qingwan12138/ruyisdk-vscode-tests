@@ -16,14 +16,14 @@ import {
 import { cfg, browser, visible, notice } from "./pages";
 import { Blocked } from "./results";
 
-async function input(prompt: string) {
+export async function input(prompt: string) {
   await visible(
     ".quick-input-widget input[placeholder*='" + prompt + "']",
     22000,
   );
   return InputBox.create(5000);
 }
-async function pick(prompt: string, value: string) {
+export async function pick(prompt: string, value: string) {
   const box = await input(prompt);
   await box.setText(value);
   await box.confirm();

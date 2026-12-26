@@ -16,6 +16,7 @@ import { finish, Blocked } from "./results";
 import { resolveHost } from "./hostDownload";
 import { identifyControl } from "./controls/contract";
 import { focus } from "./reach/contract";
+import { validateUI } from "./frontier/catalog";
 import { selectIssue } from "./reach/original-contract";
 import { decodeJob, recipes, originalHost, host } from "./explore/protocol";
 const win = process.platform === "win32";
@@ -52,6 +53,24 @@ async function main() {
   )
     throw Error("cli、recovery、channels 和 offline 模式必须使用 real");
   validate(o, mode === "baseline");
+  const front = validateUI(
+    mode,
+    o,
+    process.env.P3_FRONTIER,
+    !!(
+      process.env.P3_JOB ||
+      process.env.P3_AUTHORED ||
+      process.env.P3_ORIGINAL ||
+      process.env.P0_CODE
+    ),
+  );
+  const frontier = front?.task;
+  if (frontier)
+    assert.ok(
+      process.platform === frontier.platform &&
+        process.arch === (frontier.platform === "linux" ? "x64" : "arm64"),
+      "平台与测试前提不符",
+    );
   const original = selectIssue(
     mode,
     o,
@@ -106,7 +125,8 @@ async function main() {
         steps: ["查询索引", "匹配", "展开", "无匹配", "清除"],
         checks: "单分类命中不误报，未命中时为空，清除恢复 CLI 分类",
       }
-    : (original ??
+    : (front ??
+      original ??
       reach ??
       sample ??
       (exploration && recipes[exploration.recipe]));
@@ -127,9 +147,10 @@ async function main() {
       process.env.P0_CODE)
   )
     throw Error("探索环境或参数与批准的动作不一致");
-  const vscode = exploration?.host ?? host,
+  const minimum = frontier?.minimum;
+  const vscode = minimum ? "1.88.0" : (exploration?.host ?? host),
     legacyHost = vscode === originalHost,
-    driver = legacyHost ? "42.8.1" : "150.0.7871.124";
+    driver = minimum ? "28.2.8" : legacyHost ? "42.8.1" : "150.0.7871.124";
   const selectedCases = () =>
     chain && chain.id.startsWith("P3-")
       ? [
@@ -178,7 +199,10 @@ async function main() {
       (o.version && o.version !== "0.1.5"))
   )
     throw Error("升级场景仅支持固定历史版本");
-  const chinese = upgrade || (mode === "setup" && o.case === "SDK-02");
+  const chinese =
+    frontier?.locale === "zh-cn" ||
+    upgrade ||
+    (mode === "setup" && o.case === "SDK-02");
   const missing = mode === "setup" && o.case === "SDK-14";
   const locale = chinese ? "zh-cn" : "en";
 
@@ -272,6 +296,7 @@ async function main() {
     started: new Date().toISOString(),
     language: locale,
     expectedCode: vscode,
+    frontier,
     exploration,
     original,
     ...(authored ? { generated: process.env.P3_SOURCE } : {}),
@@ -395,11 +420,20 @@ async function main() {
       upgrade ? { version: "0.1.5" } : o,
       tools,
     );
+    const prior = minimum
+      ? await prepare({ version: "0.1.8" }, tools)
+      : undefined;
+    if (prior) report.from = prior.info;
     const next = upgrade
       ? await prepare({ version: "0.1.6-beta.1" }, tools)
       : undefined;
     report.upgrade = next?.info;
     Object.assign(report, info);
+    if (frontier && info.version === "0.1.9-beta.1")
+      assert.equal(
+        info.sha256,
+        (await import("./reach/environment.js")).betaDigest,
+      );
     const { version } = info;
     const code =
       process.env.P0_CODE ||
@@ -409,7 +443,12 @@ async function main() {
       }));
     const cli = resolveCliPathFromVSCodeExecutablePath(code);
     const profile = join(dir, chinese ? "settings" : "profile"),
-      workspace = join(dir, "workspace"),
+      workspace = join(
+        dir,
+        frontier?.id === "S048"
+          ? "含空格的长路径 真实解压目标 工作区 abcdefghijklmnopqrstuvwxyz"
+          : "workspace",
+      ),
       extensions = join(dir, "extensions");
 
     if (process.platform === "linux" || process.platform === "darwin")
@@ -424,6 +463,11 @@ async function main() {
       selected.some((c) => c.id === "NEWS-02")
     )
       delete process.env.XDG_CACHE_HOME;
+    if (frontier?.id === "S019") delete process.env.XDG_CACHE_HOME;
+    if (frontier?.id === "S020") {
+      process.env.XDG_CACHE_HOME = join(dir, "home", "news-A");
+      fs.mkdirSync(process.env.XDG_CACHE_HOME, { recursive: true });
+    }
     report.preflightStarted = new Date().toISOString();
     const ctx = backend(tools, report, o["ruyi-version"] ?? "0.55.0");
     report.preflightCompleted = new Date().toISOString();
@@ -514,8 +558,14 @@ async function main() {
       (includes("SDK-08") && process.env.SDK08_SKIP_WELCOME !== "1");
     if (includes("SDK-08") || includes("SDK-WELCOME"))
       report.welcomeStartup = welcomeStartup;
+    const detect = frontier?.id === "S051";
+    if (detect) {
+      process.env.VSCODE_CLI = "1";
+      process.env.PATH = join(dir, "trace") + ":" + process.env.PATH;
+    }
     const settings = {
-      "ruyi.ruyiPath": missing ? "" : channels ? join(pip, "ruyi") : ruyi,
+      "ruyi.ruyiPath":
+        missing || detect ? "" : channels ? join(pip, "ruyi") : ruyi,
       "ruyi.quietRuyiPath": !includes("SDK-15"),
       "ruyi.checkForUpdates":
         channels ||
@@ -529,10 +579,12 @@ async function main() {
       "update.mode": "none",
       "workbench.startupEditor": welcomeStartup ? "welcomePage" : "none",
       "window.zoomLevel": -1,
-      ...(includes("VENV-SYSROOT") || includes("VENV-02") || upgrade
+      ...(frontier || includes("VENV-SYSROOT") || includes("VENV-02") || upgrade
         ? { "files.simpleDialog.enable": true }
         : {}),
-      ...(includes("VENV-06") ? { "window.dialogStyle": "custom" } : {}),
+      ...(frontier || includes("VENV-06")
+        ? { "window.dialogStyle": "custom" }
+        : {}),
       "chat.disableAIFeatures": true,
     };
     fs.mkdirSync(workspace);
@@ -541,6 +593,46 @@ async function main() {
         ? "gnu-ruyisdk"
         : "gnu-plct-rv64ilp32-elf";
     let setupError: string | undefined;
+    if (frontier && ["S007", "S008", "S023", "S025"].includes(frontier.id)) {
+      try {
+        run(ctx.binary, ["install", compiler], workspace, true, 680000);
+        run(
+          ctx.binary,
+          [
+            "venv",
+            "--without-sysroot",
+            "-t",
+            compiler,
+            "generic",
+            frontier.id.startsWith("S02") ? "构建 环境" : "seed",
+          ],
+          workspace,
+        );
+      } catch (e) {
+        setupError = String(e);
+      }
+    }
+    if (minimum) {
+      fs.mkdirSync(join(workspace, ".vscode"));
+      fs.writeFileSync(
+        join(workspace, ".vscode", "settings.json"),
+        JSON.stringify({
+          "ruyi.ruyiPath": ruyi,
+          "editor.tabSize": 3,
+          "ruyi.quietRuyiPath": true,
+        }),
+      );
+    }
+    const newsSetup =
+      frontier && ["S016", "S019", "S020"].includes(frontier.id)
+        ? await require("./frontier/news-setup").newsSetup(frontier.id, {
+            profile: join(dir, "settings"),
+            workspace,
+            out,
+            binary: ctx.binary,
+            dir,
+          })
+        : undefined;
     if (includes("VENV-309")) {
       try {
         for (const name of ["gnu-upstream", "gnu-milkv-milkv-duo-bin"])
@@ -607,14 +699,19 @@ async function main() {
       report.fixture = "Marketplace 外部查询，目标未安装，无 CLI 调用";
       report.installed = false;
     } else {
-      run(cli, [...flags, "--install-extension", vsix, "--force"]);
+      run(cli, [
+        ...flags,
+        "--install-extension",
+        prior?.vsix ?? vsix,
+        "--force",
+      ]);
       assert.ok(
         run(cli, [...flags, "--list-extensions", "--show-versions"])
           .stdout.toLowerCase()
           .split(/\r?\n/)
-          .includes(id + "@" + version),
+          .includes(id + "@" + (prior?.info.version ?? version)),
       );
-      report.installed = id + "@" + version;
+      report.installed = id + "@" + (prior?.info.version ?? version);
     }
     if (chinese) {
       const langpack = "MS-CEINTL.vscode-language-pack-zh-hans";
@@ -677,8 +774,12 @@ echo "$1" >> "$TEST_RESOURCES/opened"
             : "linux64";
       const zip = join(cache, "driver-" + platform + "-" + driver + ".zip");
       fetch(
-        legacyHost
-          ? "https://github.com/electron/electron/releases/download/v42.8.1/chromedriver-v42.8.1-linux-x64.zip"
+        legacyHost || minimum
+          ? "https://github.com/electron/electron/releases/download/v" +
+              driver +
+              "/chromedriver-v" +
+              driver +
+              "-linux-x64.zip"
           : armLinux
             ? "https://github.com/electron/electron/releases/download/v43.0.0/chromedriver-v43.0.0-linux-arm64.zip"
             : "https://storage.googleapis.com/chrome-for-testing-public/" +
@@ -689,15 +790,19 @@ echo "$1" >> "$TEST_RESOURCES/opened"
               platform +
               ".zip",
         zip,
-        legacyHost
-          ? "f8839cedadeae394dda47306a35ac156d15f6d0612af01c9d04ddfd51a5537c5"
-          : armLinux
-            ? "d27138c4de54fa77845596a7f887fad074a96968aad76c94bbf26c6e16713d26"
-            : undefined,
+        minimum
+          ? "7558ee413f96f88b9b9ad5787dd433adcfaf56411fdf052826d39d204ebaba9d"
+          : legacyHost
+            ? "f8839cedadeae394dda47306a35ac156d15f6d0612af01c9d04ddfd51a5537c5"
+            : armLinux
+              ? "d27138c4de54fa77845596a7f887fad074a96968aad76c94bbf26c6e16713d26"
+              : undefined,
       );
       const dest =
-        armLinux || legacyHost ? join(dir, "chromedriver-" + platform) : dir;
-      if (armLinux || legacyHost) fs.mkdirSync(dest);
+        armLinux || legacyHost || minimum
+          ? join(dir, "chromedriver-" + platform)
+          : dir;
+      if (armLinux || legacyHost || minimum) fs.mkdirSync(dest);
       run(
         win ? "tar" : "unzip",
         win ? ["-xf", zip, "-C", dir] : ["-q", zip, "-d", dest],
@@ -710,7 +815,8 @@ echo "$1" >> "$TEST_RESOURCES/opened"
         ),
         ["--version"],
       ).stdout.trim();
-      if (legacyHost) assert.match(report.driver, /^ChromeDriver 148\./);
+      if (minimum) assert.match(report.driver, /^ChromeDriver 120\./);
+      else if (legacyHost) assert.match(report.driver, /^ChromeDriver 148\./);
       else if (armLinux) assert.match(report.driver, /^ChromeDriver 150\./);
       else assert.equal(report.driver.split(" ")[1], driver);
       report.extester = json(
@@ -737,7 +843,10 @@ echo "$1" >> "$TEST_RESOURCES/opened"
       backend: o.backend,
       alt,
       cli,
-      next,
+      next: minimum ? { vsix, info } : next,
+      frontier,
+      frontierShell: frontier?.shell,
+      newsSetup,
       welcomeStartup,
       ruyiVersion: report.ruyi?.version,
       original,
@@ -761,7 +870,16 @@ echo "$1" >> "$TEST_RESOURCES/opened"
       reach?.key === "S035"
         ? (await import("./reach/environment.js")).auditedLaunch(ctx, out)
         : [process.execPath];
-    if (mode === "offline" || includes("BUILD-307")) {
+    const restrictBash = includes("BUILD-307") || frontier?.key === "S023-sh";
+    const offlineNews = frontier?.id === "S019" || frontier?.id === "S020";
+    if (offlineNews && process.platform === "darwin") {
+      launcher = [
+        "/usr/bin/sandbox-exec",
+        "-p",
+        '(version 1) (allow default) (deny network-outbound (remote ip "*:*")) (allow network-outbound (remote ip "localhost:*"))',
+        process.execPath,
+      ];
+    } else if (mode === "offline" || restrictBash || offlineNews) {
       if (process.env.GITHUB_ACTIONS !== "true" || !process.getuid?.())
         throw new Blocked(
           "此用例需要标准 Ubuntu Actions runner 的 systemd 隔离",
@@ -790,7 +908,7 @@ echo "$1" >> "$TEST_RESOURCES/opened"
         "--wait",
         "--pipe",
         "--collect",
-        ...(includes("BUILD-307")
+        ...(restrictBash
           ? [
               "--property=InaccessiblePaths=/usr/bin/bash",
               "--setenv=SHELL=/bin/sh",
@@ -811,7 +929,11 @@ echo "$1" >> "$TEST_RESOURCES/opened"
       [...launcher.slice(1), ...testArgs],
       process.cwd(),
       false,
-      includes("SDK-DOWNLOAD") && selected.length > 1 ? 1_300_000 : undefined,
+      frontier
+        ? 1_080_000
+        : includes("SDK-DOWNLOAD") && selected.length > 1
+          ? 1_300_000
+          : undefined,
     );
     if (ui && fs.existsSync(join(dir, "chromedriver.log")))
       fs.copyFileSync(
@@ -834,6 +956,11 @@ echo "$1" >> "$TEST_RESOURCES/opened"
     }
     try {
       collect(test.status!);
+      if (
+        minimum &&
+        report.cases[0].actual?.after?.installed === id + "@" + version
+      )
+        report.installed = id + "@" + version;
     } finally {
       if (missing || market) {
         assert.equal(read(ctx.calls), "");

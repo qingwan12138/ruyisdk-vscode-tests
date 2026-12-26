@@ -55,7 +55,7 @@ export function verifyUpdateErrors(
 }
 // No network, package manager or real path is used. The exact target modules execute
 // against a controlled release feed, file discovery, process responses and UI ports.
-function setup(t: Translate, e: Evidence) {
+export function setup(t: Translate, e: Evidence) {
   const cmds = new Map<string, () => Promise<unknown>>();
   const versions = new Map<string, string>([[file, "Ruyi 0.54.0"]]);
   const log: string[] = [],
@@ -271,6 +271,8 @@ function setup(t: Translate, e: Evidence) {
     manage: () => execute("manage"),
     install: () => execute("install"),
     update: () => execute("update"),
+    notify: (version: string) =>
+      entry.checkRuyiUpdate(version) as Promise<void>,
     check: (version: string) =>
       entry.checkRuyiUpdate(version, { notifyUser: false }) as Promise<void>,
     cached,

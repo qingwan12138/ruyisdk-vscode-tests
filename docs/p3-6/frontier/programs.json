@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "stage": "author",
+  "provider": "codex-cli",
+  "template": "v1",
+  "promptHash": "2a063adf70712d0a95bd4dce374b886a0a14eb22b9a13080515e8966686b87ce",
+  "schemaHash": "bbd1354b7847db4778078b86101343ae8293cc3f9299b34f331feeb302899991",
+  "inputBytes": 18498,
+  "executable": false,
+  "reviewRequired": true,
+  "testsExecuted": 0,
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "model": null,
+  "usage": {
+    "input_tokens": 13767,
+    "cached_input_tokens": 0,
+    "output_tokens": 979
+  },
+  "started": "2026-12-26T12:16:54.670Z",
+  "finished": "2026-12-26T12:17:39.439Z",
+  "target": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+  "contract": "6ad72c78a2809a2ddcb78077167781fefcd413bab18089f725352348622079e8",
+  "tests": [
+    {
+      "id": "S007",
+      "typescript": "export async function S007(ui: Driver): Promise<void> {\n  await ui.empty();\n  await ui.capture();\n  await ui.repo();\n  await ui.capture();\n  await ui.pkg();\n  await ui.capture();\n  await ui.venv();\n  await ui.capture();\n  await ui.verify();\n}",
+      "hypothesis": "无选中对象及分别选中仓库、软件包、虚拟环境时，命令面板均隐藏依赖对象上下文的操作，全局管理入口始终可检索。",
+      "counterexample": "任一上下文中出现复制软件包标识、清理虚拟环境、设置仓库优先级、启用、禁用或移除仓库命令，或全局管理入口消失。",
+      "ops": [
+        "empty",
+        "capture",
+        "repo",
+        "capture",
+        "pkg",
+        "capture",
+        "venv",
+        "capture",
+        "verify"
+      ],
+      "hash": "d3c014aefc4413c8d6f729d7c6a59e257a6019bf1c6122e139b71854006a960b"
+    },
+    {
+      "id": "S008",
+      "typescript": "export async function S008(ui: Driver): Promise<void> {\n  await ui.repoEnabled();\n  await ui.capture();\n  await ui.repoDisabled();\n  await ui.capture();\n  await ui.clean();\n  await ui.capture();\n  await ui.copy();\n  await ui.capture();\n  await ui.verify();\n}",
+      "hypothesis": "对象菜单保留与对象类型及仓库状态匹配的操作，取消仓库管理和环境清理不会修改配置或删除环境，复制内容与选中软件包标识一致。",
+      "counterexample": "已启用仓库缺少禁用入口、已禁用仓库缺少启用入口、合法操作无法进入、取消后配置发生变化或环境被删除，或剪贴板内容与选中软件包标识不符。",
+      "ops": [
+        "repoEnabled",
+        "capture",
+        "repoDisabled",
+        "capture",
+        "clean",
+        "capture",
+        "copy",
+        "capture",
+        "verify"
+      ],
+      "hash": "f5e14ad507308286385a8ca07b59fb981e01e8be44e083ed8fd6a0242c055e6d"
+    },
+    {
+      "id": "S037",
+      "typescript": "export async function S037(ui: Driver): Promise<void> {\n  await ui.first();\n  await ui.second();\n  await ui.capture();\n  await ui.cancelFirst();\n  await ui.capture();\n  await ui.observe();\n  await ui.capture();\n  await ui.refresh();\n  await ui.capture();\n  await ui.verify();\n}",
+      "hypothesis": "连续启动两个真实安装后，取消第一项仅终止第一项，第二项可以并发或排队完成，刷新后两个版本的节点状态及可用操作分别与实际安装清单一致。",
+      "counterexample": "取消第一项导致第二项同时终止或持续阻塞，第一项取消生效后仍完成安装，或刷新后任一节点仍显示安装中、安装状态或可用操作与实际清单不符。",
+      "ops": [
+        "first",
+        "second",
+        "capture",
+        "cancelFirst",
+        "capture",
+        "observe",
+        "capture",
+        "refresh",
+        "capture",
+        "verify"
+      ],
+      "hash": "ca6f36109a5c33bf4b6d27b5af472c6c7b5d30f2eca983b1e1e57a26d9b79bff"
+    },
+    {
+      "id": "S051",
+      "typescript": "export async function S051(ui: Driver): Promise<void> {\n  await ui.autoDetect();\n  await ui.capture();\n  await ui.cancelBeforeManual();\n  await ui.capture();\n  await ui.manual();\n  await ui.capture();\n  await ui.reread();\n  await ui.capture();\n  await ui.verify();\n}",
+      "hypothesis": "自动检测后取消一次选择不会改变当前安装，手动选择同一安装并重新读取后，选择器和状态栏均显示与实际版本一致的 0.55.0，无重复产品名称或额外输出行。",
+      "counterexample": "取消选择后当前安装发生变化，自动检测与手动选择显示的版本不同，或任一位置出现错误版本、重复产品名称、额外输出行或重新读取后版本丢失。",
+      "ops": [
+        "autoDetect",
+        "capture",
+        "cancelBeforeManual",
+        "capture",
+        "manual",
+        "capture",
+        "reread",
+        "capture",
+        "verify"
+      ],
+      "hash": "63cccd3cb22814c91a0b6ce17d8380975aa84772fd04e384fd3ca18ceee13d15"
+    },
+    {
+      "id": "S053",
+      "typescript": "export async function S053(ui: Driver): Promise<void> {\n  await ui.dismiss();\n  await ui.silentCheck();\n  await ui.capture();\n  await ui.manage();\n  await ui.capture();\n  await ui.chooseUpdate();\n  await ui.capture();\n  await ui.finish();\n  await ui.capture();\n  await ui.verify();\n}",
+      "hypothesis": "关闭首次更新提示后，静默检查及打开安装管理入口不会重复弹出更新提醒，管理列表仍提供较新的稳定版，主动选择后进入更新方式选择流程，更新项不会被保存为安装路径。",
+      "counterexample": "静默检查或打开管理入口时再次弹出更新提醒，稳定版更新项缺失或被更高的预发布版替代，选择更新后未进入更新流程，或路径配置被写入更新项标识。",
+      "ops": [
+        "dismiss",
+        "silentCheck",
+        "capture",
+        "manage",
+        "capture",
+        "chooseUpdate",
+        "capture",
+        "finish",
+        "capture",
+        "verify"
+      ],
+      "hash": "5e468e879f7452b3cb7a5bb151af157b619bb0fd89174bdf7a9deca475452b8a"
+    }
+  ]
+}

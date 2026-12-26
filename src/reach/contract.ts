@@ -93,7 +93,7 @@ export function decodeUI(
   body: string,
   required: readonly string[],
 ) {
-  assert.match(id, /^(?:S035|S038|S061|I312|I313)$/);
+  assert.match(id, /^(?:S035|S038|S061|I312|I313|S007|S008|S037|S051|S053)$/);
   const head = "export async function " + id + "(ui: Driver): Promise<void>";
   const text = body.trim();
   assert.ok(text.startsWith(head) && text.length < 1800);

@@ -171,8 +171,99 @@ jobs:
           path: reports/
           retention-days: 30
           if-no-files-found: error
+  front-plan:
+    if: inputs.scope == 'verify' && inputs.refs == 'frontier'
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - name: Bind the reviewed list of scenarios to this exact development commit
+        id: plan
+        env:
+          SPEC: ${{ inputs.spec }}
+          TICKET: ${{ inputs.ticket }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/codex/* && "$TICKET" =~ ^[0-9a-f]{16}-$GITHUB_SHA$ ]]
+          node --input-type=module -e "import {selection} from './src/frontier/catalog.ts'; console.log('matrix='+JSON.stringify({include: selection(process.env.SPEC)}))" >> "$GITHUB_OUTPUT"
+  frontier:
+    needs: front-plan
+    permissions:
+      contents: read
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.front-plan.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    name: frontier / ${{ matrix.name }}
+    env:
+      KEYS: ${{ matrix.keys }}
+      VIDEO: ${{ matrix.video }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: runner.os == 'macOS'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build test drivers
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+      - name: Prepare pinned source for controlled checks
+        if: matrix.name == 'controls'
+        run: |
+          npm ci --prefix tools/source-check --ignore-scripts --no-audit --no-fund
+          git init --bare .cache/p3-upstream.git
+          git -C .cache/p3-upstream.git -c fetch.fsckObjects=true fetch --no-tags --depth=1 \
+            https://github.com/ruyisdk/ruyisdk-vscode-extension.git \
+            637f0c13f4f08d450726d5787195c47f818fcb01 b4c2e41986f11ec2824f10dd62154e07a3a31f66
+          git -C .cache/p3-upstream.git fsck --full
+      - name: Fetch official metadata
+        if: matrix.name != 'controls'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ contains(matrix.name, '-base-') && '0.1.8' || '0.1.9-beta.1' }}
+          RUYI: '0.55.0'
+          BACKEND: real
+          MODE: ui
+        run: node dist/prefetch.js
+      - name: Prepare video and clipboard
+        if: matrix.video || matrix.name == 'S008'
+        run: |
+          if ! command -v ffmpeg || ! command -v xclip; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg xclip
+          fi
+      - name: Verify one isolated scenario or the controlled group
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == macOS || "${{ matrix.name }}" == controls ]]; then
+            node dist/frontier/runner.js "$KEYS"
+          else
+            xvfb-run -a -s "-screen 0 1440x1000x24" bash tools/frontier.sh
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: p3-front-${{ matrix.name }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 21
   verify:
-    if: inputs.scope == 'verify'
+    if: inputs.scope == 'verify' && !contains(fromJSON('["frontier","vision","lab"]'), inputs.refs)
     permissions:
       contents: read
     runs-on: ubuntu-24.04

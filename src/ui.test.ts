@@ -47,6 +47,23 @@ describe("RuyiSDK Packages", function () {
         await openPackages();
       };
       try {
+        if (id.startsWith("P3-FRONT-")) {
+          this.timeout(990000);
+          if (
+            !cfg.frontier ||
+            id !== "P3-FRONT-" + cfg.frontier.id ||
+            cfg.backend !== "real"
+          )
+            throw Error("定向场景与环境不符");
+          try {
+            const { frontUI } = await import("./frontier/ui.js");
+            await frontUI(cfg.frontier.id, actual);
+          } finally {
+            driver = browser.driver;
+          }
+          result.status = "passed";
+          return;
+        }
         if (id === "SDK-BOUNDARY") {
           await openPackages();
           await notice(

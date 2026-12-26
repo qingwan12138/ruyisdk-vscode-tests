@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { selection, variants, schema, validateUI, details } from "./catalog";
+
+test("the 25 frozen gaps resolve to explicit independent attempts", () => {
+  const a = JSON.parse(readFileSync("docs/p3-6/acceptance.json", "utf8"));
+  assert.deepEqual(Object.keys(schema).sort(), a.scenarioIdsByObservation.gap);
+  assert.equal(variants.length, 31);
+  assert.equal(variants.filter((v) => details(v).risk === "高").length, 18);
+  assert.deepEqual(
+    selection("S019-mac,S023-sh,S053").map((s) => s.runner),
+    ["macos-15", "ubuntu-24.04", "ubuntu-24.04"],
+  );
+  assert.deepEqual(
+    selection("S001,S007-base-en").map((s) => s.keys),
+    ["S001", "S007-base-en"],
+  );
+  assert.deepEqual(
+    selection("S010,S018,S024").map((s) => s.keys),
+    ["S010,S018,S024"],
+  );
+  for (const k of variants) {
+    const d = details(k);
+    assert.ok(d.steps.length > 1 && d.checks.length > 7 && d.title.length >= 4);
+    if (d.layer === "ui-real") {
+      const request = {
+        case: "P3-FRONT-" + d.id,
+        version: d.version,
+        backend: "real",
+        "ruyi-version": "0.55.0",
+      };
+      assert.equal(validateUI("ui", request, k, false)?.id, request.case);
+      for (const diff of [
+        { version: "latest" },
+        { backend: "fixture" },
+        { case: "P3-FRONT-S042" },
+        { module: "all" },
+        { "ruyi-version": "0.56.0" },
+        { vsix: "custom" },
+      ])
+        assert.throws(() =>
+          validateUI("ui", { ...request, ...diff }, k, false),
+        );
+      assert.throws(() => validateUI("ui", request, k, true));
+      assert.throws(() => validateUI("host", request, k, false));
+    }
+  }
+});
+test("unreviewed ids, wildcard selectors and unintended combinations stop the batch", () => {
+  for (const key of [
+    "",
+    "all",
+    "S007",
+    "S019",
+    "S024-base-en",
+    "S020,",
+    "S053,S053",
+    "S016;echo",
+    "S001\n",
+    "S079,S008,S099",
+    "S002",
+    "__proto__",
+    "S018,$PATH",
+  ])
+    assert.throws(() => selection(key), key);
+  assert.throws(() =>
+    validateUI("ui", { backend: "real", case: "P3-FRONT-S011" }, "S011", false),
+  );
+  assert.equal(
+    validateUI("ui", { backend: "real", case: "PKG-271" }, undefined, false),
+    undefined,
+  );
+});
