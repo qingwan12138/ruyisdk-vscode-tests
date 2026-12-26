@@ -142,6 +142,22 @@ export function verifyIdentity(r: any, s: Slot, id: Identity, b: Verified) {
   assert.ok(!r.cleanupError);
 }
 const json = (f: string) => JSON.parse(fs.readFileSync(f, "utf8"));
+// actions/download-artifact@v7 flattens even pattern downloads when only
+// one artifact matches. Select the layout using the signed-off slot, never
+// guess from a report filename. observe() still validates every receipt.
+export function artifactDirectory(root: string, s: Slot) {
+  const expected = verifySlot(s);
+  const nested = join(root, "p3-raw-" + expected.id);
+  const flat = join(root, "slot.json");
+  if (!fs.existsSync(flat)) return nested;
+  assert.ok(
+    fs.lstatSync(flat).isFile() &&
+      !fs.readdirSync(root).some((f) => f.startsWith("p3-raw-")),
+    "混合或不安全的证据目录",
+  );
+  const single = verifySlot(json(flat).slot);
+  return single.id === expected.id ? root : nested;
+}
 export function observe(
   root: string,
   s: Slot,
@@ -149,7 +165,6 @@ export function observe(
   b: Verified,
 ): Evidence {
   const directory = "p3-raw-" + s.id;
-  const path = join(root, directory);
   const out: Evidence = {
     slot: s,
     ...id,
@@ -161,8 +176,9 @@ export function observe(
     missing: ["report"],
     summary: {},
   };
-  if (!fs.existsSync(join(path, "slot.json"))) return out;
   try {
+    const path = artifactDirectory(root, s);
+    if (!fs.existsSync(join(path, "slot.json"))) return out;
     const receipt = json(join(path, "slot.json"));
     assert.deepEqual(verifySlot(receipt.slot), verifySlot(s));
     for (const prop of ["run", "revision", "attempt"] as const)

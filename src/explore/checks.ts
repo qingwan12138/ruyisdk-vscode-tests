@@ -482,3 +482,29 @@ test("Board Docs waits for the same visible body node after hydration, and deman
   assert.ok(!onSelection({ ...click, trusted: false }, "RISC-V"));
   assert.ok(!onSelection(click, "RISC"));
 });
+
+import { artifactDirectory } from "./ledger";
+test("a single v7 download has a flat root but cannot stand in for any other slot", () => {
+  const root = fs.mkdtempSync(join(tmpdir(), "p3-single-proof-"));
+  const first = slot(makeJob("palette"), ["I308"], "first");
+  const again = slot(first.job, first.refs, "repeat");
+  const nested = join(root, "p3-raw-" + first.id);
+  try {
+    assert.equal(artifactDirectory(root, first), nested);
+    fs.writeFileSync(join(root, "slot.json"), JSON.stringify({ slot: first }));
+    assert.equal(artifactDirectory(root, first), root);
+    assert.notEqual(artifactDirectory(root, again), root);
+    fs.mkdirSync(nested);
+    assert.throws(() => artifactDirectory(root, first));
+    fs.unlinkSync(join(root, "slot.json"));
+    assert.equal(artifactDirectory(root, first), nested);
+    fs.rmSync(nested, { recursive: true });
+    fs.writeFileSync(
+      join(root, "slot.json"),
+      JSON.stringify({ slot: { ...first, id: again.id } }),
+    );
+    assert.throws(() => artifactDirectory(root, again));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

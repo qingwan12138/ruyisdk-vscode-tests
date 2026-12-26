@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { join } from "node:path";
 import { hash } from "../target";
+import { artifactDirectory } from "./ledger";
 import { save } from "../planner/run";
 import type { Report } from "./report";
 
@@ -24,7 +25,7 @@ export function archive(
     const target = join(out, "screens", r.slot.id);
     for (const [name, digest] of Object.entries(r.hashes)) {
       if (!/^[\w.+-]+\.png$/.test(name)) continue;
-      const src = join(dir(r.run), r.directory, r.folder, name);
+      const src = join(artifactDirectory(dir(r.run), r.slot), r.folder, name);
       if (hash(src) !== digest) throw Error("截图摘要变更 " + name);
       fs.mkdirSync(target, { recursive: true });
       fs.copyFileSync(src, join(target, name));
