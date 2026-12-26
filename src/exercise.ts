@@ -930,6 +930,8 @@ export async function exercise(id: string, a: any) {
       return conflict(a);
     case "BUILD-307":
       return venv(id, a);
+    case "P3-AUTO-S042":
+      return (await import("./author/ui.js")).authored(a);
     case "P3-BOARD":
     case "P3-HOME":
     case "P3-READONLY":

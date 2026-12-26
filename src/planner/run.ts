@@ -17,7 +17,7 @@ export function save(file: string, value: unknown) {
 }
 export async function runStage<T>(
   root: string,
-  stage: "plan" | "review",
+  stage: "plan" | "review" | "author" | "repair" | "audit",
   provider: PlannerProvider,
   request: Request,
   validate: (data: unknown) => T,

@@ -354,3 +354,96 @@ test("P3 bounded reconciliation stops, validates the checkpoint and resumes with
     checkResume(x, now, (s) => ({ ...read(s), status: "script" })),
   );
 });
+
+import {
+  reviewData,
+  recordDecision,
+  renderHtml,
+  draftFor,
+  classify,
+} from "./report";
+import fs from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+test("P3 review links new and missing behaviors and never duplicates #304 or executes a candidate", () => {
+  const b = verifyBundle(fromDisk());
+  const ctx: Context = {
+    scope: "all",
+    limit: 44,
+    revision: "c".repeat(40),
+    run: "14",
+    attempt: "1",
+    branch: "topic",
+    digest: b.digest,
+  };
+  const read = (slot: any) =>
+    ({
+      slot,
+      status: slot.job.recipe === "progress" ? "failed" : "passed",
+      signature: slot.job.recipe === "progress" ? "#304" : "",
+      detail: "</script><img src=x>",
+      missing: [],
+      summary: {},
+      directory: "test",
+      run: "14",
+      attempt: "1",
+      revision: ctx.revision,
+      hashes: { "raw.log": "d".repeat(64) },
+    }) as Evidence;
+  const checkpoint = reconcile(b, ctx, 3, read);
+  const data = reviewData(checkpoint, b);
+  assert.equal(data.scenarios.length, 82);
+  assert.equal(data.tasks.length, 23);
+  assert.ok(data.scenarios.some((x) => x.id === "S001" && x.outcome === "gap"));
+  const match = checkpoint.records.find((x) => x.signature === "#304")!;
+  assert.equal(draftFor(match, checkpoint.records), null);
+  const novel = {
+    ...match,
+    signature: "unclassified-xyz",
+    slot: slot(makeJob("home"), ["S013"], "first"),
+  };
+  assert.equal(draftFor(novel, [novel]), null);
+  const repeat = {
+    ...novel,
+    slot: slot(novel.slot.job, novel.slot.refs, "repeat"),
+  };
+  assert.match(draftFor(novel, [novel, repeat]) ?? "", /## 复现步骤/);
+  assert.doesNotMatch(renderHtml(data), /<\/script><img src=x>/);
+  const t = fs.mkdtempSync(join(tmpdir(), "p3-decide-"));
+  try {
+    const c = data.candidates[0];
+    assert.ok(c);
+    const log = recordDecision(data, t, c.key, "reject", "原始证据不足");
+    assert.equal(log.decision, "reject");
+    assert.throws(() => recordDecision(data, t, "not-a-key", "accept", "bad"));
+    assert.equal(reviewData(checkpoint, b).scenarios.length, 82);
+    assert.throws(() => recordDecision(data, t, c.key, "publish", "no"));
+  } finally {
+    fs.rmSync(t, { recursive: true, force: true });
+  }
+});
+test("P3 labels controls comparable only when a single variable changes and the asset and case match", () => {
+  const a = {
+    slot: slot(makeJob("progress"), ["I304"], "first"),
+    summary: { target: "q", version: "1" },
+    status: "failed",
+    signature: "#304",
+    binary: { extension: "a", ruyi: "x" },
+  } as unknown as Evidence;
+  const control = {
+    ...a,
+    slot: slot(makeJob("progress", "0.1.8"), ["I304"], "baseline"),
+    status: "passed",
+    binary: { extension: "b", ruyi: "x" },
+  } as Evidence;
+  assert.equal(classify(a, control), "extension");
+  assert.equal(
+    classify(a, { ...control, summary: { target: "other", version: "1" } }),
+    "incomparable",
+  );
+  assert.equal(classify(a, { ...control, status: "blocked" }), "incomparable");
+  assert.equal(
+    classify(a, { ...control, binary: { extension: "b", ruyi: "z" } }),
+    "incomparable",
+  );
+});

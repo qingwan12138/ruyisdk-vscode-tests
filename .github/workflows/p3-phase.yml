@@ -57,6 +57,9 @@ jobs:
           P3_RESUME: ${{ inputs.resume }}
           P3_REFS: ${{ inputs.refs }}
         run: node dist/explore/phase.js
+      - name: Verify downloaded dashboard in Chromium
+        if: always() && inputs.phase == 3 && hashFiles('round/index.html') != ''
+        run: node web/check-p3.cjs round/index.html
       - uses: actions/upload-artifact@v6
         if: always()
         with:

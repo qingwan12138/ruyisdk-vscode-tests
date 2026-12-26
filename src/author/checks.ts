@@ -1,0 +1,184 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { checkSource, freeze, induce } from "./guard";
+import { judge } from "./judge";
+
+test("untrusted TypeScript cannot import modules, read secrets, alter assertions or escape the action budget", () => {
+  for (const code of [
+    "require('child_process')",
+    "process.env",
+    "t['fill']('input','x')",
+    "t.constructor",
+    "while(true){}",
+    "await fetch('somewhere')",
+    "return",
+    "t.equal('a','a')",
+    "await t.index()",
+  ])
+    assert.throws(() =>
+      checkSource(
+        "export async function scenario(t: SearchDriver): Promise<void> { " +
+          code +
+          "; }",
+      ),
+    );
+  assert.throws(() => freeze("", ""));
+  assert.throws(() => induce("export {};"));
+});
+test("trusted search oracle requires independent real index matches, no transient false empty, literal empty search, restored roots", () => {
+  const initial = {
+    message: "",
+    roots: ["emulator", "tools"],
+    children: [],
+    falseEmpty: false,
+  };
+  const match = {
+    message: "Searching 'QeMu'",
+    roots: ["emulator"],
+    children: [],
+    falseEmpty: false,
+  };
+  const expanded = { ...match, children: ["qemu-x"] };
+  const absent = {
+    message: "Searching 'zZ-P3-Not-In-Index-491': No results found.",
+    roots: [],
+    children: [],
+    falseEmpty: false,
+  };
+  const sample = { start: initial, match, expanded, absent, restored: initial };
+  const catalog = [
+    { category: "emulator", name: "qemu-x" },
+    { category: "tools", name: "other" },
+  ];
+  judge(catalog, sample);
+  for (const p of [
+    { match: { ...match, message: "Searching 'qemu'" } },
+    { expanded: { ...expanded, falseEmpty: true } },
+    { expanded: match },
+    { restored: absent },
+    { absent: match },
+  ])
+    assert.throws(() => judge(catalog, { ...sample, ...p }));
+  assert.throws(() => judge([], sample));
+});
+
+import fs from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import ts from "typescript";
+import { compileSource } from "./guard";
+import { drive, type Assertion } from "./sandbox";
+const source = JSON.parse(
+  fs.readFileSync("docs/p3-6/author/original.json", "utf8"),
+).typescript as string;
+test("original Codex patch typechecks; locators are the only editable spans across three rounds", () => {
+  const a = compileSource(source);
+  assert.equal(a.assertions.length, 13);
+  const fault = induce(source);
+  assert.equal(freeze(fault, source).assertionHash, a.assertionHash);
+  for (const edit of [
+    source.replace("QeMu", "qemu"),
+    source.replace("false", "true"),
+    source.replace('t.equal(start.message, "");', ""),
+    source.replace("t.confirm()", "t.index()"),
+    source.replace("t.index()", "process.env"),
+    source.replace("t.index()", "t.constructor()"),
+    source.replace("const index", "let index"),
+  ])
+    assert.throws(() => freeze(fault, edit));
+});
+test("isolated child runs frozen TypeScript with an in-memory unit driver and no credentials", async () => {
+  const temp = fs.mkdtempSync(join(tmpdir(), "p3-test-"));
+  try {
+    const script = join(temp, "candidate.cjs");
+    fs.writeFileSync(
+      script,
+      ts.transpileModule(source, {
+        compilerOptions: {
+          target: ts.ScriptTarget.ES2022,
+          module: ts.ModuleKind.CommonJS,
+        },
+      }).outputText,
+    );
+    const checks: Assertion[] = [];
+    const index = [
+      { category: "tools", name: "another" },
+      { category: "emulator", name: "qemu-x" },
+    ];
+    await drive(
+      script,
+      13,
+      async (op, args) => {
+        if (op === "index") return index;
+        if (op !== "observe") return;
+        const s = args[0],
+          active = s === "match" || s === "expanded";
+        return {
+          roots:
+            s === "absent" ? [] : active ? ["emulator"] : ["emulator", "tools"],
+          message:
+            s === "absent"
+              ? "Searching 'zZ-P3-Not-In-Index-491': No results found."
+              : active
+                ? "Searching 'QeMu'"
+                : "",
+          children: s === "expanded" ? ["qemu-x"] : [],
+          falseEmpty: false,
+        };
+      },
+      checks,
+    );
+    assert.ok(checks.length === 13 && checks.every((x) => x.matches));
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+});
+
+import { decide, ensureRun } from "./evidence";
+test("a repair needs a visible control and the exact locator miss; stop on assertions or the third repair", () => {
+  const f = { status: "script", eligibleLocator: true };
+  assert.equal(decide(f, 0, "original", false, false), "repair");
+  assert.equal(decide(f, 3, "original", false, false), "stop");
+  assert.equal(
+    decide({ ...f, eligibleLocator: false }, 0, "original", false, false),
+    "stop",
+  );
+  assert.equal(
+    decide({ ...f, status: "failed" }, 0, "original", false, false),
+    "repeat",
+  );
+  assert.equal(
+    decide({ ...f, status: "failed" }, 0, "original", false, true),
+    "stop",
+  );
+  assert.equal(
+    decide({ status: "passed" }, 0, "original", false, false),
+    "drill",
+  );
+  assert.equal(decide({ status: "passed" }, 1, "drill", false, false), "done");
+  assert.equal(
+    decide(
+      { status: "environment", transient: true },
+      0,
+      "original",
+      true,
+      false,
+    ),
+    "stop",
+  );
+  assert.equal(
+    decide(
+      { status: "environment", transient: true },
+      0,
+      "original",
+      false,
+      false,
+    ),
+    "retry",
+  );
+  assert.equal(
+    decide({ status: "blocked" }, 0, "original", false, false),
+    "stop",
+  );
+  assert.throws(() => ensureRun({ head_sha: "wrong" }, "x", "y", "2"));
+});

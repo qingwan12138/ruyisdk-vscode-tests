@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "stage": "author",
+  "provider": "codex-cli",
+  "template": "v1",
+  "promptHash": "bf733d1b57d773a14c3d8e10b1eb6f455a33192025ed7d94a41cd1735c2c9b3a",
+  "schemaHash": "02ab730c229e4c8676638153b54b40d3bac7bf3370b8845a91d8a7da527b4d00",
+  "inputBytes": 12117,
+  "executable": false,
+  "reviewRequired": true,
+  "testsExecuted": 0,
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "model": null,
+  "usage": {
+    "input_tokens": 11991,
+    "cached_input_tokens": 0,
+    "output_tokens": 537
+  },
+  "started": "2026-12-26T01:55:45.725Z",
+  "finished": "2026-12-26T01:56:02.819Z",
+  "rationale": "与旧测试相比，本用例从真实 CLI 全量索引独立计算匹配包名，验证仅 emulator 分类命中，并在搜索及展开阶段分别检查异步加载期间是否短暂误报无结果。随后验证全局无匹配提示、空树及清除后的分类恢复，同时严格检查搜索词大小写和首尾空格处理。未实际运行产品。",
+  "typescript": "export async function scenario(t: SearchDriver): Promise<void> {\n  const index = await t.index();\n  const keyword = \"QeMu\".toLowerCase();\n  const expectedPackages = index.filter(pkg => pkg.name.toLowerCase().includes(keyword) || pkg.category.toLowerCase().includes(keyword)).map(pkg => pkg.name).sort();\n  const start = await t.observe(\"start\");\n  t.equal(start.message, \"\");\n  await t.click(\"Search Packages\");\n  await t.fill(\".monaco-inputbox input\", \"  QeMu  \");\n  await t.confirm();\n  const match = await t.observe(\"match\");\n  t.equal(match.message, \"Searching 'QeMu'\");\n  t.equal(match.roots, [\"emulator\"]);\n  t.equal(match.falseEmpty, false);\n  await t.expand(\"emulator\");\n  const expanded = await t.observe(\"expanded\");\n  t.equal(expanded.message, \"Searching 'QeMu'\");\n  t.equal(expanded.roots, [\"emulator\"]);\n  t.equal(expanded.children, expectedPackages);\n  t.equal(expanded.falseEmpty, false);\n  await t.click(\"Search Packages\");\n  await t.fill(\".monaco-inputbox input\", \"zZ-P3-Not-In-Index-491\");\n  await t.confirm();\n  const absent = await t.observe(\"absent\");\n  t.equal(absent.message, \"Searching 'zZ-P3-Not-In-Index-491': No results found.\");\n  t.equal(absent.roots, []);\n  t.equal(absent.children, []);\n  await t.click(\"Clear Package Search\");\n  const restored = await t.observe(\"restored\");\n  t.equal(restored.roots, start.roots);\n  t.equal(restored.message, \"\");\n}",
+  "sourceHash": "97a8b7763e2e23e39adc46091a0b05c18952366c3902b588a39fb33c37b96eba"
+}

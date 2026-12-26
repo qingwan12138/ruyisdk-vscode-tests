@@ -54,7 +54,9 @@ async function main() {
   const exploration = process.env.P3_JOB
     ? decodeJob(JSON.parse(process.env.P3_JOB))
     : undefined;
-  const chain = exploration && recipes[exploration.recipe];
+  const authored = process.env.P3_AUTHORED==="1";
+  if(authored&&(exploration||mode!=="ui"||o.case!=="P3-AUTO-S042"||o.version!=="0.1.9-beta.1"||o.backend!=="real"||o["ruyi-version"]!=="0.55.0"||o.module||o.commit||o.vsix||process.env.P0_CODE||process.platform!=="linux"||process.arch!=="x64"||!/^VERSION_ID="24\.04"$/m.test(read("/etc/os-release"))))throw Error("隔离补丁仅允许指定版本和真实 Ubuntu 后端");
+  const chain = authored? {id:"P3-AUTO-S042",steps:["查询索引","匹配","展开","无匹配","清除"],checks:"单分类命中不误报，未命中时为空，清除恢复 CLI 分类"} : exploration && recipes[exploration.recipe];
   if (
     exploration &&
     (mode !== "ui" ||
@@ -218,6 +220,7 @@ async function main() {
     language: locale,
     expectedCode: vscode,
     exploration,
+    ...(authored?{generated:process.env.P3_SOURCE}:{}),
     log: "raw.log",
     cases: selected.map((c) => ({ ...c, status: "not-run" })),
   };

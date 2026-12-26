@@ -1,5 +1,6 @@
 import "./planner/checks";
 import "./explore/checks";
+import "./author/checks";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mirrorReady, bashUnavailable } from "./sdk-evidence";

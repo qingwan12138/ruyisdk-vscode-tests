@@ -13,6 +13,8 @@ import {
   type Checkpoint,
 } from "./control";
 import { writeMatrix } from "./worker";
+import { reviewData, markdown } from "./report";
+import { archive } from "./view";
 
 const env = process.env;
 function gh(...args: string[]) {
@@ -116,6 +118,15 @@ export function phase() {
   fs.mkdirSync("round", { recursive: true });
   save("round/checkpoint.json", plan);
   writeMatrix(plan.next);
+  if (step === 3) {
+    const data = reviewData(plan, b);
+    archive("round", data, (run) =>
+      run === ctx.run
+        ? "evidence"
+        : join("reports", "restore", env.P3_RESUME!, run),
+    );
+    fs.writeFileSync("round/report.md", markdown(data));
+  }
   const note = [
     "## P3 · 第 " + step + " 轮核验",
     "",

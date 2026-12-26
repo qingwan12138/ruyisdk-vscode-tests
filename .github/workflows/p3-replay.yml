@@ -4,8 +4,11 @@ on:
     inputs:
       scope:
         type: choice
-        options: [replay, probe, all, release, issues]
+        options: [replay, probe, all, release, issues, generated]
         default: replay
+      spec:
+        description: Controller-only signed-off candidate identifiers for generated runs
+        type: string
       limit:
         description: Total unique assignments including controls (0-64)
         type: string
@@ -25,8 +28,49 @@ permissions:
   contents: read
   actions: read
 jobs:
+  candidate:
+    if: inputs.scope == 'generated' && startsWith(github.ref_name, 'codex/p3-s042-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    env:
+      P3_SPEC: ${{ inputs.spec }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 12
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Build trusted validator without loading the proposed test
+        run: |
+          npm ci --no-audit --no-fund --ignore-scripts
+          node node_modules/typescript/bin/tsc -p tsconfig.trusted.json
+          node dist/author/entry.js validate
+      - name: Type check the single allowed patch
+        run: npm run build
+      - name: Fetch verified public release metadata
+        env:
+          MODE: ui
+          BACKEND: real
+          VERSION: 0.1.9-beta.1
+          RUYI: 0.55.0
+          GH_TOKEN: ${{ github.token }}
+        run: node dist/prefetch.js
+      - name: Test with an isolated child and real VS Code
+        run: node dist/author/entry.js run
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: p3-generated
+          path: reports/
+          retention-days: 30
+          if-no-files-found: error
   prepare:
-    if: inputs.scope && inputs.scope != 'replay'
+    if: inputs.scope && inputs.scope != 'replay' && inputs.scope != 'generated'
     uses: ./.github/workflows/p3-phase.yml
     with:
       scope: ${{ inputs.scope }}

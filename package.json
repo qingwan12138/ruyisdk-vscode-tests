@@ -28,7 +28,9 @@
     "p2:plan": "node dist/discover.js",
     "p3:discover": "node dist/p3.js",
     "p3:plan": "node dist/planner/cli.js",
-    "p3:bundle": "node dist/explore/bundle.js"
+    "p3:bundle": "node dist/explore/bundle.js",
+    "p3:review": "node dist/explore/review.js",
+    "p3:author": "node dist/author/controller.js"
   },
   "devDependencies": {
     "@types/mocha": "10.0.10",

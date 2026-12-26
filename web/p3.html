@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RuyiSDK · 新版本探索验收</title>
+<style>
+:root{--ink:#132e40;--slate:#536b7b;--teal:#006f64;--mint:#dff4ed;--red:#af3e1b;--sand:#fff0dc;--line:#d9e3e9;--blue:#234966}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft Yahei",sans-serif}
+main,.mast{width:min(1220px,94%);margin:auto}
+header{background:#102f44;color:#fff}
+.mast,.bar,.stack,.item,summary,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mast{min-height:56px;font-size:14px;letter-spacing:.4px}
+.mast b{font-size:17px}.mast span{color:#9fdbd6}.mast a{color:#fff}
+.end{margin-left:auto}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,32px);line-height:1.4;letter-spacing:-.7px}
+h2{font-size:17px}
+.bar{justify-content:space-between;margin:26px 0 18px}
+a{color:#006974;text-underline-offset:3px;overflow-wrap:anywhere}
+small,.meta{font-size:13px;color:var(--slate)}small{display:block;margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.tile,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:16px 19px}
+.tile b{font:650 28px/1.6 "Segoe UI",sans-serif;display:block;font-variant-numeric:tabular-nums}
+.track{height:6px;display:flex;overflow:hidden;background:#e7eef1;border-radius:4px;margin:6px 0}
+.track i{background:#087f73}.track .bad{background:#d56d40}
+.panel{margin:16px 0}
+nav{gap:5px;border-bottom:1px solid var(--line);padding:6px 0 0;margin-top:16px}
+button,input,select{font:inherit;border-radius:7px;border:1px solid #c9d8df;padding:7px 11px;background:white;color:inherit;min-width:0;max-width:100%}
+button,summary{cursor:pointer}
+nav button{border:0;border-radius:6px 6px 0 0;background:none;padding:9px 14px;font-weight:600}
+button[aria-pressed=true],button:hover{background:var(--blue);color:white}
+input{flex:1;min-width:min(100%,260px)}:focus-visible{outline:3px solid #e2a238;outline-offset:2px}
+summary{list-style:none;flex-wrap:nowrap;padding:13px 6px;gap:13px}
+summary::-webkit-details-marker{display:none}summary:before{content:"＋";font-size:14px;color:#547281}
+details[open]>summary:before{content:"−"}
+details{border-bottom:1px solid var(--line)}details:last-child{border:0}
+details[open]>summary{color:var(--teal)}
+summary strong{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px;font-weight:600}
+.code{font:600 13px/1.6 Consolas,monospace;color:var(--blue);min-width:53px;overflow-wrap:anywhere}
+.badge{font-size:12px;font-weight:600;white-space:nowrap;padding:2px 9px;border-radius:12px;background:#eaf0f5;color:#476174}
+.passed{background:var(--mint);color:#00675b}
+.failed{background:#fceae4;color:var(--red)}.blocked,.environment,.script{background:var(--sand);color:#8d4f00}
+.body{padding:0 8px 18px 34px;overflow-wrap:anywhere}
+.body p{margin:7px 0}.body b{margin-right:12px}
+.card{border-left:3px solid #65979a;background:#f6fafb;margin:12px 0;padding:12px 14px}
+.card.failed{border-color:#d66339;color:var(--ink)}
+.card a{margin-right:16px}
+.notice{background:#edf6f5;color:#1c574e;border-radius:9px;padding:11px 15px;margin-top:14px;font-size:14px}
+pre,code{font:13px/1.62 Consolas,"Microsoft Yahei",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#results{margin-top:9px}footer{padding:0 0 36px}
+@media(max-width:650px){.tiles{grid-template-columns:1fr 1fr}.tile,.panel{padding:12px}.tile b{font-size:23px}summary{gap:6px;flex-wrap:wrap}summary strong{flex:1 1 56%}summary .meta{display:none}.body{padding-left:4px}.bar{margin:16px 0}nav button{padding:7px 9px}.badge{font-size:11px}.mast{gap:7px}.code{min-width:36px}}
+</style>
+<header><div class="mast"><b>◈ &nbsp;RuyiSDK</b> / VS Code <span>探索验收</span><a class="end" id="run">GitHub Actions ↗</a></div></header>
+<main>
+ <div class="bar"><div><h1 id="headline">新版本探索</h1><p class="meta" id="env"></p></div><a id="revision"></a></div>
+ <div class="tiles" id="metrics"></div>
+ <div class="notice" id="note"></div>
+ <nav id="tabs" aria-label="查看范围"></nav>
+ <section class="panel">
+  <div class="stack">
+    <input id="q" type="search" aria-label="搜索" placeholder="搜索编号、行为、版本或失败特征">
+    <select id="status" aria-label="结果"></select>
+    <select id="risk" aria-label="风险"><option value="">全部风险</option><option value="high">高风险</option><option value="medium">中风险</option><option value="low">低风险</option></select>
+    <span class="meta" id="total" aria-live="polite"></span>
+  </div>
+  <div id="results"></div>
+ </section>
+ <footer class="meta" id="foot"></footer>
+</main>
+<script>
+const data=/*REPORT*/null;
+const $=id=>document.getElementById(id);
+const repo="https://github.com/qingwan12138/ruyisdk-vscode-tests",upstream="https://github.com/ruyisdk/ruyisdk-vscode-extension";
+const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const statuses={passed:"动作通过",failed:"断言失败",blocked:"前置阻塞",script:"脚本或证据异常",environment:"环境异常","not-run":"未执行",gap:"缺少动作",pending:"待执行",review:"待审核"};
+const stages={first:"首轮",missing:"补证",repeat:"独立复验",confirm:"补证复验",baseline:"插件对照",alternate:"CLI 对照",transient:"环境重试"};
+const labels={high:"高风险",medium:"中风险",low:"低风险"};
+const badge=s=>'<span class="badge '+esc(s)+'">'+esc(statuses[s]||s)+'</span>';
+const link=(url,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(text)+' ↗</a>';
+const issue=n=>link(upstream+"/issues/"+Number(n),"#"+Number(n));
+const field=(k,v)=>v?'<p><b>'+esc(k)+'</b>'+esc(v)+'</p>':"";
+const metric=(title,n,total,fail,hint)=>'<div class="tile"><span>'+esc(title)+'</span><b>'+n+' / '+total+'</b><div class="track"><i style="width:'+(100*n/(total||1))+'%"></i><i class="bad" style="width:'+(100*fail/(total||1))+'%"></i></div><small>'+esc(hint)+'</small></div>';
+const sum=x=>Object.values(x).reduce((t,v)=>t+v,0);
+function evidence(r){
+ const s=r.slot,j=s.job,files=Object.keys(r.hashes),screens=r.missing.includes("integrity")?[]:files.filter(x=>/^[\w.+-]+\.png$/.test(x));
+ const screensHtml=screens.map(n=>link("screens/"+encodeURIComponent(s.id)+"/"+encodeURIComponent(n),n)).join("");
+ const code=r.signature.charAt(0)==="#"?issue(r.signature.slice(1)):esc(r.signature);
+ return '<div class="card '+esc(r.status)+'"><div class="item">'+badge(r.status)+'<b>'+stages[s.reason]+' · '+esc(j.recipe)+'</b>'+code+link(repo+"/actions/runs/"+Number(r.run),"运行 "+r.run)+'</div>'+
+ field("插件 / Ruyi / VS Code",[j.version,j.cli,j.host].join(" / "))+field("验收动作",j.steps.join(" → "))+field("结果",r.detail)+
+ field("原始附件",r.directory+(r.folder?"/"+r.folder:""))+(r.summary.issue?'<p>同时观察到 '+issue(r.summary.issue)+' 的提示，单独保留通知判定。</p>':"")+
+ '<p>'+screensHtml+'</p><details><summary>关键数据与文件 SHA-256</summary><pre>'+esc(JSON.stringify({summary:r.summary,binary:r.binary,hashes:r.hashes},null,2))+'</pre></details></div>';
+}
+function row(id,title,risk,status,body){
+ return '<details data-key="'+esc(id)+'"><summary><span class="code">'+esc(id)+'</span><strong>'+esc(title)+'</strong><span class="meta">'+esc(labels[risk]||risk)+'</span>'+badge(status)+'</summary><div class="body">'+body+"</div></details>";
+}
+const tabs=["版本场景","Issue 任务","执行与对照","失败归组","待审候选"];
+let current=0;
+function render(){
+ const q=$("q").value.toLowerCase().trim(),state=$("status").value,risk=$("risk").value;
+ const all=[data.scenarios,data.tasks,data.records,data.findings,data.candidates][current];
+ const rows=[];
+ for(const x of all){
+   const status=x.outcome||x.status||(current===3?"failed":"review");
+   if(state&&state!==status||risk&&x.risk!==risk)continue;
+   const ids=x.ids||[],records=data.records.filter(r=>ids.includes(r.slot.id)||current===4&&r.slot.id===x.slot);
+   if(q&&!JSON.stringify([x,records.map(r=>[r.signature,r.slot])]).toLowerCase().includes(q))continue;
+   if(current<2){
+    const id=x.ref||x.id;
+    const origin=x.ref?issue(id.slice(1)):link(upstream+"/compare/"+encodeURIComponent(data.release.baseline)+"..."+encodeURIComponent(data.release.version),"版本差异");
+    const t=x.ref?data.tickets.find(t=>t.ref===id):null;
+    const body=origin+field("依据编号",x.sources.join(" · "))+field("报告状态",t?t.state+" · "+t.updated+" · 未读附件 "+t.unreadAttachments.length:"")+
+     field("前提",x.preconditions)+field("操作",x.steps.join(" → "))+field("独立预期",x.expected)+field("依据",x.basis)+field("限制",x.limitations)+field("剩余缺口",x.limit||x.gap)+field("复验",x.confirmed?"相同条件独立运行结论一致":"")+records.map(evidence).join("");
+    rows.push(row(id,x.title||x.goal,x.risk,status,body));
+   }else if(current===2){
+    const comparison=data.comparisons.find(y=>y.control===x.slot.id);
+    rows.push(row(stages[x.slot.reason],x.slot.job.recipe+" · "+x.slot.job.version+" × "+x.slot.job.cli,x.slot.refs.join(" "),status,(comparison?field("可比条件",({cli:"仅切换 CLI",extension:"仅切换插件",incomparable:"不可比"})[comparison.variable]):"")+evidence(x)));
+   }else if(current===3){
+    rows.push(row(x.signature,x.count+" 次 · "+(x.confirmed?"独立复验一致":"待复核"),x.signature.startsWith("#")?"已有 Issue":"待排查",status,records.map(evidence).join("")));
+   }else{
+    rows.push(row(x.id,x.expected,x.confirmed?"已独立复验":"尚缺独立复验",status,field("编号",x.key)+field("操作",x.steps.join(" → "))+field("处置",x.newAction?"可人工接受、退回或暂缓，决定单独存档":"复用现有用例")+field("草稿",x.draft||"本项无新草稿")+records.map(evidence).join("")));
+   }
+ }
+ $("total").textContent=rows.length+" / "+all.length;
+ $("results").innerHTML=rows.join("")||"<p>所选范围没有记录。</p>";
+}
+function activate(i){
+ current=i;$("risk").value="";$("risk").hidden=i>1;$("status").value="";$("q").value="";
+ document.querySelectorAll("nav button").forEach((button,k)=>button.setAttribute("aria-pressed",String(k===i)));render();
+}
+if(data){
+ const {context:c,summary:s,tally:t,release:r}=data;
+ $("headline").textContent=r.baseline+" → "+r.version+" · 探索验收";
+ $("run").href=repo+"/actions/runs/"+Number(c.run);
+ $("revision").href=repo+"/commit/"+encodeURIComponent(c.revision);
+ $("revision").textContent="提交 "+c.revision.slice(0,8)+" ↗";
+ $("env").textContent="Ubuntu 24.04 x86_64 · 真实 Ruyi · ExTester · 独立 VS Code 配置";
+ $("metrics").innerHTML=metric("版本场景有动作证据",t.decided,data.scenarios.length,0,"仍有 "+(data.scenarios.length-t.decided)+" 项无动作结论")+
+ metric("Issue 任务有动作证据",t.issueDecided,data.tasks.length,0,data.tickets.length+" 条上游记录 · "+t.drafts+" 份草稿")+
+ metric("首轮通过",s.first.passed,sum(s.first),s.first.failed,s.first.failed+" 次断言失败 · "+(sum(s.first)-s.first.passed-s.first.failed)+" 次未判定")+
+ metric("补测及对照通过",s.supplement.passed,sum(s.supplement),s.supplement.failed,s.supplement.failed+" 次断言失败 · 单独统计");
+ $("note").textContent="动作证据只支持实际执行的断言。点击场景查看原始预期、缺口和截图。首轮结论保留，跨版本对照单独标注。";
+ $("tabs").innerHTML=tabs.map(t=>'<button type="button">'+t+'</button>').join("");
+ document.querySelectorAll("nav button").forEach((el,i)=>el.onclick=()=>activate(i));
+ $("status").innerHTML='<option value="">全部结果</option>'+Object.entries(statuses).map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join("");
+ for(const id of ["q","risk","status"])$(id).addEventListener("input",render);
+ const usage=data.usage.filter(Boolean);
+ $("foot").textContent="已用任务 "+data.records.length+" / "+c.limit+" · 待执行 "+data.deferred.length+" · 规划与路由原始调用 "+usage.length+" 次，输入 "+usage.reduce((t,x)=>t+x.input_tokens,0)+" tokens，输出 "+usage.reduce((t,x)=>t+x.output_tokens,0)+" tokens。回放复用已核验计划。";
+ activate(0);
+}
+</script>
+</html>
