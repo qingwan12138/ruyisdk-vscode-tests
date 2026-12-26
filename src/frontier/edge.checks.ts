@@ -7,6 +7,7 @@ import {
   pageStatus,
   requireCopy,
   requireEdge,
+  requireDrag,
   steps,
   type Gesture,
   type Menu,
@@ -36,6 +37,79 @@ const menu: Menu = {
   rect: { left: 410, right: 530, top: 418, bottom: 460 },
   button: { left: 415, right: 525, top: 423, bottom: 455 },
 };
+
+test("S017 保留 #51961784789 自动滚动、选区延长与旧选区三类反例", () => {
+  const motion = {
+    startScroll: 36,
+    endScroll: 36,
+    events: [
+      { type: "mousedown", button: 0, trusted: true, x: 444, y: 447 },
+      { type: "mouseup", button: 0, trusted: true, x: 470, y: 447 },
+    ],
+  };
+  requireDrag(motion, "now", "now", []);
+  requireDrag(motion, "follow the", "follow the", ["the"]);
+  assert.throws(
+    () => requireDrag({ ...motion, endScroll: 83 }, "now", "now", []),
+    Blocked,
+  );
+  assert.throws(
+    () =>
+      requireDrag(
+        motion,
+        "now",
+        "now supported.\nImproved handling of “pre-release versions” again:",
+        [],
+      ),
+    Blocked,
+  );
+  assert.throws(
+    () => requireDrag(motion, "程序验证", "程序验证 RuyiSDK 工具链", []),
+    Blocked,
+  );
+  assert.throws(() => requireDrag(motion, "the", "the", ["the"]), Blocked);
+  assert.throws(
+    () =>
+      requireDrag(
+        {
+          ...motion,
+          events: motion.events.map((e) => ({ ...e, trusted: false })),
+        },
+        "now",
+        "now",
+        [],
+      ),
+    Blocked,
+  );
+  assert.throws(
+    () =>
+      requireDrag(
+        { ...motion, events: motion.events.slice(0, 1) },
+        "now",
+        "now",
+        [],
+      ),
+    Blocked,
+  );
+});
+
+test("S017 较矮的首页仍需满足原始 12% 高度及 22% 宽度限制", () => {
+  const row = {
+    ...p,
+    width: 528,
+    height: 282,
+    event: { ...p.event, x: 430, y: 253 },
+  };
+  requireEdge(row);
+  assert.throws(
+    () => requireEdge({ ...row, event: { ...row.event, y: 248 } }),
+    Blocked,
+  );
+  assert.throws(
+    () => requireEdge({ ...row, event: { ...row.event, x: 411 } }),
+    Blocked,
+  );
+});
 
 test("S017 每页分开，开发板不强加滚动和失焦，任何前置中断或子项遗漏不得全绿", () => {
   assert.deepEqual(steps("home"), [

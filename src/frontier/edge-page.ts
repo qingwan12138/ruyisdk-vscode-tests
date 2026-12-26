@@ -6,6 +6,7 @@ import { stableText } from "../explore/selection";
 import { origin } from "./article-judge";
 import {
   requireEdge,
+  requireDrag,
   type Menu,
   type Surface,
   type Gesture,
@@ -146,7 +147,12 @@ export async function wheel(delta: number) {
       duration: number,
     ): { perform(): Promise<void> };
   };
-  await actions.scroll(0, 0, 0, Math.round(delta), anchor, 90).perform();
+  // ChromeDriver's wheel uses display pixels. At window.zoomLevel -1 a
+  // 38-pixel tick moved the document by 45.6 CSS pixels in run 51961784789.
+  const scale = await d.executeScript<number>("return devicePixelRatio");
+  await actions
+    .scroll(0, 0, 0, Math.round(delta * scale), anchor, 90)
+    .perform();
   await d.sleep(320);
 }
 
@@ -225,7 +231,15 @@ function measure(page: Surface, avoid: string[], path: string) {
             /[\p{L}\p{N}]{3,8}/gu,
           )) {
             let text = m[0];
-            while (exclude.includes(text))
+            // Keep a different selection possible even when the only word at
+            // this edge is short. Freeze the complete phrase before dragging.
+            if (exclude.includes(text) && text.length === 3) {
+              const prefix = (node.textContent ?? "")
+                .slice(0, m.index)
+                .match(/[\p{L}\p{N}]{2,12} +$/u);
+              if (prefix) text = prefix[0] + text;
+            }
+            while (text.length && exclude.includes(text))
               text = Array.from(text).slice(1).join("");
             if (text.length < 3) continue;
             const end = m.index! + m[0].length;
@@ -246,11 +260,14 @@ function measure(page: Surface, avoid: string[], path: string) {
               x = Math.floor(r.right - 5),
               y = Math.floor((r.top + r.bottom) / 2);
             if (w - x > Math.min(w * 0.215, 117)) continue;
-            // Place the click close enough to exercise the real bottom clamp.
-            const delta = y - (h - 24),
+            // Keep the drag inside the original bottom 12% / 40px bound,
+            // away from Blink's auto-scroll strip. Verify the actual right
+            // click against the original bound independently after dragging.
+            const gap = Math.min(36, Math.floor(h * 0.12) - 4);
+            const delta = y - (h - gap),
               desired = scrollY + delta;
-            if (desired < -6 || desired > max + 6) continue;
-            const here = Math.abs(delta) <= 6;
+            if (desired < -2 || desired > max + 2) continue;
+            const here = Math.abs(delta) <= 2;
             const hit =
               here &&
               [x1, x, x2].every((px) =>
@@ -332,26 +349,55 @@ export async function edgeGesture(
   const { el, left, right, y, near, text, width, height } = target;
   Object.assign(proof, { width, height, expected: text });
   if (await d.executeScript("return !!getSelection()?.toString()")) {
-    await d.actions().move({ origin: el, x: left, y }).click().perform();
+    const before = await trace();
+    await d.actions().move({ origin: el, x: near, y }).click().perform();
     await d.sleep(560);
+    const after = await trace();
+    proof.clear = {
+      events: after.events.slice(before.events.length),
+      focused: after.focused,
+      collapsed: await d.executeScript("return getSelection()?.isCollapsed"),
+    };
     need(
-      !(await d.executeScript("return !!getSelection()?.toString()")),
+      proof.clear.focused &&
+        proof.clear.collapsed &&
+        proof.clear.events.some(
+          (e: Trace) => e.type === "click" && e.trusted,
+        ) &&
+        !(await d.executeScript("return !!getSelection()?.toString()")),
       "旧选区未清除",
     );
   }
+  await d.executeScript(() => {
+    const drag = { startScroll: scrollY, events: [] as unknown[] };
+    (window as any).__edgeDrag = drag;
+    for (const type of ["mousedown", "mouseup"] as const)
+      document.addEventListener(
+        type,
+        (e) =>
+          drag.events.push({
+            type: e.type,
+            trusted: e.isTrusted,
+            button: e.button,
+            x: e.clientX,
+            y: e.clientY,
+          }),
+        { passive: true, capture: true, once: true },
+      );
+  });
   await d
     .actions()
     .move({ origin: el, x: left, y })
     .press()
-    .move({ origin: el, x: right, y, duration: 320 })
+    .move({ origin: el, x: right, y, duration: 0 })
     .release()
     .perform();
+  proof.drag = await d.executeScript(
+    "return {...window.__edgeDrag,endScroll:scrollY}",
+  );
   proof.selected = await d.executeScript("return getSelection()?.toString()");
   await shot("selected");
-  need(
-    proof.selected === text && !avoid.includes(proof.selected),
-    "未证实当前鼠标拖选的精确文字",
-  );
+  requireDrag(proof.drag, text, proof.selected, avoid);
   await d.executeScript(() => {
     const w = window as any;
     w.__edgeRight = null;

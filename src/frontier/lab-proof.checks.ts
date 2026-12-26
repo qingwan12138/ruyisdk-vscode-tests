@@ -112,6 +112,13 @@ const samples = [
     "failed",
     "44e5915121f6c7300cf8e4ce1b91f51ae8e9996fc2ac7cb4f6b9ffbc1d335992",
   ],
+  [
+    "51961448568",
+    "S053",
+    9,
+    "passed",
+    "0322aa2910970496e3f30ab352ae32032b54db84fee7d9fdf7e55b1623d15e6e",
+  ],
 ] as const;
 
 if (process.argv.includes("--artifacts"))

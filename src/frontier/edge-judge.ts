@@ -104,6 +104,37 @@ export function requireEdge(p: Gesture) {
   );
 }
 
+export type DragTrace = {
+  startScroll: number;
+  endScroll: number;
+  events: (Point & { trusted: boolean; type: string; button: number })[];
+};
+export function requireDrag(
+  m: DragTrace,
+  expected: string,
+  selected: string,
+  avoid: string[],
+) {
+  const [down, up] = m.events;
+  need(
+    m.events.length === 2 &&
+      down.type === "mousedown" &&
+      up.type === "mouseup" &&
+      m.events.every((e) => e.trusted && e.button === 0) &&
+      up.x > down.x &&
+      Math.abs(up.y - down.y) <= 2,
+    "未证实当前正文的真实水平左键拖选",
+  );
+  need(
+    Math.abs(m.endScroll - m.startScroll) < 1,
+    "拖选时发生自动滚动，不能确认原定选区",
+  );
+  need(
+    expected.trim() && selected === expected && !avoid.includes(selected),
+    "未证实当前鼠标拖选的精确文字",
+  );
+}
+
 export function inside(r: Box, p: Point) {
   return p.x >= r.left && p.x < r.right && p.y >= r.top && p.y < r.bottom;
 }

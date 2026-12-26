@@ -277,7 +277,10 @@ async function exercise(page: Surface, proof: any, shot: Shot) {
   proof.stage = "resize";
   // Navigate using the ordinary full-size layout first. The tested gesture
   // and every assessment of the menu happen after the actual window resizes.
-  proof.window = await browser.setSize(730, 480);
+  // The first card's long line is near the top of the document. A shorter
+  // real window lets the wheel align it with the bottom edge without editing
+  // the content or changing the edge criterion.
+  proof.window = await browser.setSize(730, page === "home" ? 312 : 480);
   proof.workbench = await d.executeScript(() => ({
     high: !!document.querySelector(".monaco-workbench.hc-black"),
     width: outerWidth,
