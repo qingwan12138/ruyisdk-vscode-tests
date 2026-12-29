@@ -117,7 +117,7 @@ export async function expand(name: string) {
 }
 
 import { By, Workbench, WebView } from "vscode-extension-tester";
-export async function openPackages() {
+export async function openPackages(title = "RuyiSDK Packages") {
   const driver = browser.driver;
   const control = await driver.wait(
     async () =>
@@ -129,7 +129,7 @@ export async function openPackages() {
   const view = await control!.openView();
   pane = await view
     .getContent()
-    .getSection("RuyiSDK Packages", CustomTreeSection);
+    .getSection(title, CustomTreeSection);
   await pane.expand();
 }
 export async function search(q: string) {

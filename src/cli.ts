@@ -14,7 +14,7 @@ import { select, catalog } from "./catalog";
 import { realPlatform, backend, verifyCalls, isolate } from "./ruyi";
 import { finish, Blocked } from "./results";
 import { resolveHost } from "./hostDownload";
-import { identifyControl } from "./controls/contract";
+import { identifyControl, wizardLanguage } from "./controls/contract";
 import { focus } from "./reach/contract";
 import { validateUI } from "./frontier/catalog";
 import { selectIssue } from "./reach/original-contract";
@@ -200,6 +200,7 @@ async function main() {
   )
     throw Error("升级场景仅支持固定历史版本");
   const chinese =
+    wizardLanguage(sample?.id, process.env.P3_WIZARD_LOCALE) === "zh-cn" ||
     frontier?.locale === "zh-cn" ||
     upgrade ||
     (mode === "setup" && o.case === "SDK-02");

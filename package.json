@@ -47,7 +47,7 @@
     "p3:repair": "node dist/frontier/repair.js",
     "p3:issue": "node dist/reach/original-run.js",
     "p3:board": "node dist/reach/board.js",
-    "p3:checks": "node --test dist/reach/checks.js \"dist/reach/*.checks.js\" \"dist/frontier/*.checks.js\" \"dist/vision/*.checks.js\"",
+    "p3:checks": "node --test dist/reach/checks.js \"dist/reach/*.checks.js\" \"dist/frontier/*.checks.js\" \"dist/vision/*.checks.js\" \"dist/controls/*.checks.js\"",
     "p3:author": "node dist/author/controller.js"
   },
   "devDependencies": {

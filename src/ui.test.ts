@@ -337,7 +337,17 @@ describe("RuyiSDK Packages", function () {
           throw new Blocked("真实 CLI 未列出 qemu");
         if (id === "PKG-272" && !cfg.expected.versions.length)
           throw new Blocked("真实 CLI 未列出 board-util/wlink");
-        await openPackages();
+        if (id === "P3-S065") {
+          this.timeout(210000);
+          try {
+            const { checkLanguage } = await import("./frontier/menu-controls.js");
+            await checkLanguage(actual);
+          } finally {
+            driver = browser.driver;
+          }
+        }
+        const chineseWizard = id === "P3-S065" && cfg.locale === "zh-cn";
+        await openPackages(chineseWizard ? "RuyiSDK 软件包" : undefined);
         if (id === "SDK-15" || id === "SDK-16") {
           if (id === "SDK-15") {
             await notice(/Ruyi detected/, actual, "Don't show again");
@@ -372,7 +382,7 @@ describe("RuyiSDK Packages", function () {
           return;
         }
         actual.initial = await stable((s) => !!s.message || s.rows.length > 0);
-        await action("Clear Package Search");
+        await action(chineseWizard ? "清除包搜索" : "Clear Package Search");
         actual.before = await stable((s) => !s.message && s.rows.length > 0);
         if (id.startsWith("P3-ISSUE-")) {
           this.timeout(840000);

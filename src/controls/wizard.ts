@@ -14,9 +14,20 @@ import {
   validateQueryFailure,
   validateSelection,
   visibleVersion,
+  prompts,
 } from "./contract";
+import {
+  checkEmpty,
+  checkLifecycle,
+  checkRecording,
+  type Reply,
+} from "./proof";
+import { observeWizard, watchEmptyWorkspace } from "./observe";
+import { recordPicker } from "./record";
 const widget = ".quick-input-widget";
-const toolPrompt = "one or more toolchains";
+const language = cfg.locale === "zh-cn" ? "zh-cn" : "en";
+const labels = prompts[language];
+const toolPrompt = labels.tools;
 async function box(prompt: string) {
   await visible(widget + " input[placeholder*='" + prompt + "']", 18000);
   return InputBox.create(8000);
@@ -27,11 +38,11 @@ async function pick(prompt: string, text: string) {
   await b.confirm();
 }
 async function start() {
-  await new Workbench().executeCommand("RuyiSDK: Create a New Venv");
+  await new Workbench().executeCommand(labels.command);
 }
 async function profile() {
   await start();
-  await pick("Select a profile", "generic");
+  await pick(labels.profile, "generic");
 }
 type Tool = { name: string; checked: boolean };
 async function choices() {
@@ -79,7 +90,7 @@ const g1 = "gnu@1.0.0",
   l7 = "llvm@7.0.0";
 function verifyChoices(rows: Tool[], selected: string[]) {
   assert.deepEqual(rows.map(key).sort(), [g1, g2, l7]);
-  assert.ok(rows.every((r) => r.name.includes("Installed")));
+  assert.ok(rows.every((r) => r.name.includes(labels.installed)));
   assert.deepEqual(
     rows
       .filter((r) => r.checked)
@@ -165,7 +176,6 @@ async function message(pattern: RegExp, canBeDialog = false) {
     "没有取得可见通知 " + pattern,
   ) as Promise<{ text: string; buttons: string[] }>;
 }
-type Reply = { kind: string; args: string[]; reply: string; code: number };
 export async function wizardProbe(id: string, a: any) {
   assert.ok(
     Object.hasOwn(controls, id) &&
@@ -195,7 +205,7 @@ export async function wizardProbe(id: string, a: any) {
       await browser.driver.takeScreenshot(),
       "base64",
     );
-    a.steps.push({ stage, data, image });
+    a.steps.push({ stage, data, image, at: Date.now() });
   };
   const candidates = async (stage: string, expected: string[]) => {
     const rows = await stableTools();
@@ -210,19 +220,34 @@ export async function wizardProbe(id: string, a: any) {
   };
   const failure =
     /P3_QUERY_|Failed to create venv|No toolchains|Failed to get toolchains|resulted in an error|Error running command/i;
+  let stopRecording: Awaited<ReturnType<typeof recordPicker>> | undefined;
+  let stopObserver: Awaited<ReturnType<typeof observeWizard>> | undefined;
+  let stopWatching: ReturnType<typeof watchEmptyWorkspace> | undefined;
+  let readTree: (() => Promise<unknown>) | undefined;
   try {
     mode(id);
+    if (id === "S073") {
+      const { openTree, view } = await import("../frontier/venv.js");
+      const tree = await openTree();
+      readTree = () => view(tree);
+      a.lifecycle = { before: await readTree() };
+      await shot("before-create", a.lifecycle.before);
+      stopObserver = await observeWizard();
+    }
+    if (id === "S065") {
+      stopWatching = watchEmptyWorkspace(cfg.workspace);
+      stopObserver = await observeWizard();
+    }
+    if (id === "S067") stopRecording = await recordPicker(cfg.out);
     if (["S065", "S066"].includes(id)) {
       for (const sample of id === "S065" ? ["empty", "foreign"] : ["S066"]) {
         mode(sample);
         await profile();
-        const note = await message(/No toolchains|Failed to create venv/);
+        const note = await message(
+          /No toolchains|Failed to create venv|工具链|创建虚拟环境失败/,
+        );
         await shot(sample, note);
-        if (id === "S065")
-          assert.equal(
-            note.text,
-            "No toolchains are available on the current host.",
-          );
+        if (id === "S065") assert.equal(note.text, labels.none);
         else
           assert.match(
             note.text,
@@ -244,6 +269,13 @@ export async function wizardProbe(id: string, a: any) {
       await (await box(toolPrompt)).cancel();
       await closed();
       assert.equal(creates().length, 0);
+      if (id === "S065") {
+        a.frames = await stopObserver!();
+        stopObserver = undefined;
+        a.workspace = stopWatching!();
+        stopWatching = undefined;
+        checkEmpty(language, a.frames, calls(), a.workspace);
+      }
       return;
     }
     if (id === "S067") {
@@ -267,6 +299,10 @@ export async function wizardProbe(id: string, a: any) {
       await notice(/Venv created successfully/, a);
       assert.equal(creates().length, 1);
       validateSelection(creates()[0].args);
+      const finishVideo = stopRecording!;
+      stopRecording = undefined;
+      a.video = await finishVideo();
+      checkRecording(a.video, a.steps);
       return;
     }
     if (id === "S068") {
@@ -325,7 +361,9 @@ export async function wizardProbe(id: string, a: any) {
         );
         assert.equal(matching.length, 1, "重试后应仍能查看原来的失败通知");
         assert.ok(messages.some((x) => x === "Venv created successfully."));
+        a.lifecycle.selectStart = Date.now();
         await matching[0].takeAction("View Details");
+        a.lifecycle.selectEnd = Date.now();
       } else await notice(/Failed to create venv/, a, "View Details");
       a.detail = await browser.driver.wait(
         async () => {
@@ -350,6 +388,8 @@ export async function wizardProbe(id: string, a: any) {
     // Re-enter with the same HOME, workbench and extension process.
     mode(["S072", "S073"].includes(id) ? "retry-create" : "recovered");
     if (id === "S073") {
+      a.lifecycle.afterFailure = await readTree!();
+      await shot("after-failure", a.lifecycle.afterFailure);
       const shown = await new Workbench().getNotifications();
       const texts = await Promise.all(shown.map((n) => n.getMessage()));
       assert.ok(creates()[0].args.includes("./p3-first"));
@@ -357,6 +397,7 @@ export async function wizardProbe(id: string, a: any) {
       assert.ok(
         texts.every((v) => !/Venv created successfully|Creating venv/.test(v)),
       );
+      a.lifecycle.retryAt = Date.now();
     }
     await profile();
     await candidates("retry", []);
@@ -389,11 +430,17 @@ export async function wizardProbe(id: string, a: any) {
         assert.ok(creates()[1].args.includes("./p3-next"));
         await openDetails();
         assert.ok(!a.detail.includes("p3-next"));
+        a.frames = await stopObserver!();
+        stopObserver = undefined;
+        a.timing = checkLifecycle(a.frames, calls(), a.lifecycle);
       }
     } else await (await box(toolPrompt)).cancel();
     await closed();
     validateQueryFailure(id, a.errorNotice.text, a.detail ?? "");
   } finally {
+    if (stopWatching) a.workspace = stopWatching();
+    if (stopObserver) a.frames = await stopObserver().catch(String);
+    if (stopRecording) a.video = await stopRecording().catch(String);
     a.trace = calls();
     fs.rmSync(file, { force: true });
     const log = fs.readFileSync(cfg.calls, "utf8");

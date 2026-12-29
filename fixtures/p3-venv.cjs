@@ -22,7 +22,7 @@ module.exports = function (args) {
   const record = (reply, code = 0) => {
     fs.appendFileSync(
       trace,
-      JSON.stringify({ kind, args, reply, code }) + "\n",
+      JSON.stringify({ kind, args, reply, code, at: Date.now() }) + "\n",
     );
     if (code) {
       console.error(reply);

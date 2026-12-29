@@ -11,6 +11,28 @@ export const controls: Record<string, string> = {
   S072: "系统根目录查询失败保留诊断，恢复后可选择其他选项",
   S073: "创建失败不会误报成功，旧通知未处理时可重新操作，详情仍对应原目标",
 };
+// A language variant is a second observation of the same case, not a new case.
+export function wizardLanguage(id?: string, value?: string) {
+  if (value === undefined) return "en";
+  if (id === "P3-S065" && value === "zh-cn") return value;
+  throw Error("只有受控 P3-S065 支持中文变体");
+}
+export const prompts = {
+  en: {
+    command: "RuyiSDK: Create a New Venv",
+    profile: "Select a profile",
+    tools: "one or more toolchains",
+    installed: "Installed",
+    none: "No toolchains are available on the current host.",
+  },
+  "zh-cn": {
+    command: "RuyiSDK: 创建新的虚拟环境",
+    profile: "为新虚拟环境选择一个配置文件",
+    tools: "为新虚拟环境选择一个或多个工具链",
+    installed: "已安装",
+    none: "当前主机没有可用的工具链。",
+  },
+};
 export function identifyControl(
   mode: string,
   opts: {

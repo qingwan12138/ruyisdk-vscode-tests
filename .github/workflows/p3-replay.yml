@@ -449,7 +449,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: ${{ inputs.refs && fromJSON('["focus"]') || fromJSON('["filter","selection","query","create"]') }}
+        group: ${{ inputs.refs && fromJSON('["focus"]') || fromJSON('["filter","selection","query","create","zh"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -466,6 +466,25 @@ jobs:
           VERSION: 0.1.9-beta.1
           GH_TOKEN: ${{ github.token }}
         run: node dist/prefetch.js
+      - name: Prepare only the display dependencies required by selected probes
+        env:
+          GROUP: ${{ matrix.group }}
+          FOCUS: ${{ inputs.refs }}
+        run: |
+          packages=()
+          if [[ "$GROUP" == zh || ",$FOCUS," == *,S065-zh,* ]]; then
+            packages+=(fontconfig fonts-noto-cjk)
+          fi
+          if [[ "$GROUP" == selection || ",$FOCUS," == *,S067,* ]]; then
+            if ! command -v ffmpeg || ! command -v ffprobe; then packages+=(ffmpeg); fi
+          fi
+          if (( ${#packages[@]} )); then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends "${packages[@]}"
+          fi
+          if [[ "$GROUP" == zh || ",$FOCUS," == *,S065-zh,* ]]; then
+            fc-match -f '%{family}' ':lang=zh-cn' | grep -i 'Noto'
+          fi
       - name: Real VSIX and user controls, simulated CLI
         env:
           P1_RELEASE_CACHE: "1"
@@ -474,19 +493,26 @@ jobs:
         run: |
           case "$GROUP" in
             filter) ids=(S064 S065 S066);;
+            zh) ids=(S065-zh);;
             selection) ids=(S067 S068);;
             query) ids=(S069 S070 S071);;
             create) ids=(S072 S073);;
             focus)
-              [[ "$FOCUS" == S043 || "$FOCUS" =~ ^S0(6[4-9]|7[0-3])(,S0(6[4-9]|7[0-3]))*$ ]] || exit 2
+              [[ "$FOCUS" == S043 || "$FOCUS" =~ ^S0(65-zh|6[4-9]|7[0-3])(,S0(65-zh|6[4-9]|7[0-3]))*$ ]] || exit 2
               IFS=, read -ra ids <<< "$FOCUS"
-              test "${#ids[@]}" -le 10
+              test "${#ids[@]}" -le 11
+              test "$(printf '%s\n' "${ids[@]}" | sort -u | wc -l)" -eq "${#ids[@]}"
               ;;
             *) exit 2;;
           esac
           rc=0
           for id in "${ids[@]}"; do
-            xvfb-run -a node dist/cli.js ui --version 0.1.9-beta.1 --backend fixture --case "P3-$id" || rc=1
+            unset P3_WIZARD_LOCALE
+            if [[ "$id" == S065-zh ]]; then
+              export P3_WIZARD_LOCALE=zh-cn
+              id=S065
+            fi
+            xvfb-run -a -s "-screen 0 1440x1000x24" node dist/cli.js ui --version 0.1.9-beta.1 --backend fixture --case "P3-$id" || rc=1
           done
           exit "$rc"
       - uses: actions/upload-artifact@v6
