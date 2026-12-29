@@ -472,7 +472,7 @@ jobs:
           FOCUS: ${{ inputs.refs }}
         run: |
           packages=()
-          if [[ "$GROUP" == zh || ",$FOCUS," == *,S065-zh,* ]]; then
+          if [[ "$GROUP" == zh || ",$FOCUS," == *,S06[56]-zh,* ]]; then
             packages+=(fontconfig fonts-noto-cjk)
           fi
           if [[ "$GROUP" == selection || ",$FOCUS," == *,S067,* ]]; then
@@ -482,7 +482,7 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends "${packages[@]}"
           fi
-          if [[ "$GROUP" == zh || ",$FOCUS," == *,S065-zh,* ]]; then
+          if [[ "$GROUP" == zh || ",$FOCUS," == *,S06[56]-zh,* ]]; then
             fc-match -f '%{family}' ':lang=zh-cn' | grep -i 'Noto'
           fi
       - name: Real VSIX and user controls, simulated CLI
@@ -493,14 +493,14 @@ jobs:
         run: |
           case "$GROUP" in
             filter) ids=(S064 S065 S066);;
-            zh) ids=(S065-zh);;
+            zh) ids=(S065-zh S066-zh);;
             selection) ids=(S067 S068);;
             query) ids=(S069 S070 S071);;
             create) ids=(S072 S073);;
             focus)
-              [[ "$FOCUS" == S043 || "$FOCUS" =~ ^S0(65-zh|6[4-9]|7[0-3])(,S0(65-zh|6[4-9]|7[0-3]))*$ ]] || exit 2
+              [[ "$FOCUS" == S043 || "$FOCUS" =~ ^S0(6[56]-zh|6[4-9]|7[0-3])(,S0(6[56]-zh|6[4-9]|7[0-3]))*$ ]] || exit 2
               IFS=, read -ra ids <<< "$FOCUS"
-              test "${#ids[@]}" -le 11
+              test "${#ids[@]}" -le 12
               test "$(printf '%s\n' "${ids[@]}" | sort -u | wc -l)" -eq "${#ids[@]}"
               ;;
             *) exit 2;;
@@ -508,18 +508,28 @@ jobs:
           rc=0
           for id in "${ids[@]}"; do
             unset P3_WIZARD_LOCALE
-            if [[ "$id" == S065-zh ]]; then
+            if [[ "$id" == S06[56]-zh ]]; then
               export P3_WIZARD_LOCALE=zh-cn
-              id=S065
+              id="${id%-zh}"
             fi
             xvfb-run -a -s "-screen 0 1440x1000x24" node dist/cli.js ui --version 0.1.9-beta.1 --backend fixture --case "P3-$id" || rc=1
           done
           exit "$rc"
+      - name: Check S068 listener counts separately with the pinned source and a simulated picker
+        if: ${{ !cancelled() && (matrix.group == 'selection' || (matrix.group == 'focus' && contains(inputs.refs, 'S068'))) }}
+        run: |
+          git init --bare .cache/p3-upstream.git
+          git -C .cache/p3-upstream.git -c fetch.fsckObjects=true fetch --no-tags --depth=1 \
+            https://github.com/ruyisdk/ruyisdk-vscode-extension.git b4c2e41986f11ec2824f10dd62154e07a3a31f66
+          git -C .cache/p3-upstream.git fsck --full
+          node dist/controls/listeners.js
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: p3-controls-${{ matrix.group }}
-          path: reports/p1-ui-*/
+          path: |
+            reports/p1-ui-*/
+            reports/picker-events.json
           if-no-files-found: error
           retention-days: 14
   sources:

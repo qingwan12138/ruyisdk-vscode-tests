@@ -7,7 +7,8 @@ test("new grouped and bilingual focused runs cannot replace or inflate the origi
   assert.equal(wizardLayout(false).keys.length, 10);
   assert.deepEqual(wizardLayout(true).keys, ["S043"]);
   const grouped = wizardLayout(false, "grouped");
-  assert.equal(grouped.keys.length, 11);
+  assert.equal(grouped.keys.length, 12);
+  assert.ok(grouped.keys.includes("S066-zh"));
   assert.ok(grouped.groups.includes("p3-controls-zh"));
   assert.deepEqual(wizardLayout(false, ["S065-zh", "S065"]).keys, [
     "S065",

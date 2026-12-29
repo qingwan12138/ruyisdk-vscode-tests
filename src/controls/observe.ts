@@ -10,6 +10,7 @@ declare global {
       rows: WizardFrame[];
       frame: number;
       selectedAt?: number;
+      bulkKeys: number[];
       detach: () => void;
     };
   }
@@ -27,12 +28,28 @@ export async function observeWizard() {
       )
         state.selectedAt ??= Date.now();
     }
+    function bulk(e: KeyboardEvent) {
+      if (
+        e.isTrusted &&
+        e.key === " " &&
+        e.target instanceof Element &&
+        e.target.closest(
+          ".quick-input-widget .quick-input-header > .monaco-checkbox",
+        )
+      )
+        state.bulkKeys.push(Date.now());
+    }
     const state: NonNullable<Window["p3WizardFrames"]> = {
       rows: [],
       frame: 0,
-      detach: () => document.removeEventListener("click", selection, true),
+      bulkKeys: [],
+      detach: () => {
+        document.removeEventListener("click", selection, true);
+        document.removeEventListener("keydown", bulk, true);
+      },
     };
     document.addEventListener("click", selection, true);
+    document.addEventListener("keydown", bulk, true);
     window.p3WizardFrames = state;
     const visible = (el: HTMLElement) =>
       el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&

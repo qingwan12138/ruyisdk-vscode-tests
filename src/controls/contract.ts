@@ -12,10 +12,12 @@ export const controls: Record<string, string> = {
   S073: "创建失败不会误报成功，旧通知未处理时可重新操作，详情仍对应原目标",
 };
 // A language variant is a second observation of the same case, not a new case.
+export const bilingualControls = ["S065", "S066"];
 export function wizardLanguage(id?: string, value?: string) {
   if (value === undefined) return "en";
-  if (id === "P3-S065" && value === "zh-cn") return value;
-  throw Error("只有受控 P3-S065 支持中文变体");
+  if (bilingualControls.some((k) => id === "P3-" + k) && value === "zh-cn")
+    return value;
+  throw Error("只有受控 P3-S065 和 P3-S066 支持中文变体");
 }
 export const prompts = {
   en: {
@@ -24,6 +26,8 @@ export const prompts = {
     tools: "one or more toolchains",
     installed: "Installed",
     none: "No toolchains are available on the current host.",
+    mismatch:
+      'No toolchains provide required quirks for the selected profile "generic" are available for current host.',
   },
   "zh-cn": {
     command: "RuyiSDK: 创建新的虚拟环境",
@@ -31,6 +35,7 @@ export const prompts = {
     tools: "为新虚拟环境选择一个或多个工具链",
     installed: "已安装",
     none: "当前主机没有可用的工具链。",
+    mismatch: '当前主机上没有工具链提供配置文件 "generic" 所需的 quirks。',
   },
 };
 export function identifyControl(
@@ -109,7 +114,7 @@ export function validateSelection(args: string[]) {
 
 // Chromium may join adjacent label and description nodes with no whitespace.
 export function visibleVersion(label: string) {
-  const m = /^(gnu|llvm|partial)\s*v(\d+\.0\.0)(?=\s|$)/.exec(label);
+  const m = /^(gnu|llvm|clang|partial)\s*v(\d+\.0\.0)(?=\s|$)/.exec(label);
   if (!m) throw Error("无法区分界面名称与版本 " + label);
   return m[1] + "@" + m[2];
 }

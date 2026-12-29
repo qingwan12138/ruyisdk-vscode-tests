@@ -10,7 +10,7 @@ import { variants, followups } from "../frontier/catalog";
 import { readJson, sha } from "../planner/input";
 import { save } from "../planner/run";
 import { gapsPlan, gapModules, edgePlan, edgeModules } from "../source/gaps";
-import { controls, judgeIndex } from "../controls/contract";
+import { bilingualControls, controls, judgeIndex } from "../controls/contract";
 import { count } from "./data";
 import { expected, missing } from "../source/run";
 import { type Trial, tally } from "../source/records";
@@ -493,7 +493,10 @@ export function wizardLayout(
     assert.ok(!index);
     return {
       groups: [...wizardGroups, "p3-controls-zh"],
-      keys: [...Object.keys(controls), "S065-zh"].sort(),
+      keys: [
+        ...Object.keys(controls),
+        ...bilingualControls.map((k) => k + "-zh"),
+      ].sort(),
     };
   }
   if (focus) {
@@ -501,7 +504,11 @@ export function wizardLayout(
       !index && focus.length > 0 && new Set(focus).size === focus.length,
     );
     assert.ok(
-      focus.every((k) => Object.hasOwn(controls, k) || k === "S065-zh"),
+      focus.every(
+        (k) =>
+          Object.hasOwn(controls, k) ||
+          bilingualControls.some((id) => k === id + "-zh"),
+      ),
     );
   }
   return {
@@ -544,10 +551,12 @@ export async function wizardBatch(
       const c = r.cases[0],
         id = String(c.id).slice(3);
       const key =
-        focus && id === "S065" && r.language === "zh-cn" ? "S065-zh" : id;
-      if (focus) assert.equal(r.language, key === "S065-zh" ? "zh-cn" : "en");
+        focus && bilingualControls.includes(id) && r.language === "zh-cn"
+          ? id + "-zh"
+          : id;
+      if (focus) assert.equal(r.language, key.endsWith("-zh") ? "zh-cn" : "en");
       if (focus === "grouped")
-        assert.equal(group === "p3-controls-zh", key === "S065-zh");
+        assert.equal(group === "p3-controls-zh", key.endsWith("-zh"));
       assert.ok(
         (index ? id === "S043" : Object.hasOwn(controls, id)) &&
           c.id === "P3-" + id &&

@@ -32,18 +32,24 @@ module.exports = function (args) {
   };
   if (args.includes("entity") && args.includes("profile-v1")) {
     if (kind === "S069") return record("P3_QUERY_PROFILE", 1);
-    return record(
+    const profile = (id, features) =>
       JSON.stringify({
         data: {
           "profile-v1": {
-            id: "generic",
-            display_name: "generic",
-            needed_toolchain_quirks:
-              kind === "S066" ? ["A", "B", "C"] : ["A", "B"],
+            id,
+            display_name: id,
+            needed_toolchain_quirks: features,
           },
         },
-      }),
-    );
+      });
+    if (kind === "S066")
+      return record(
+        [
+          profile("generic", ["A", "B", "C"]),
+          profile("standard", ["A", "B"]),
+        ].join("\n"),
+      );
+    return record(profile("generic", ["A", "B"]));
   }
   if (args.includes("list") && args.includes("--category-is")) {
     const category = args[args.indexOf("--category-is") + 1];
@@ -65,6 +71,7 @@ module.exports = function (args) {
             [1, true, true],
           ]),
           row("llvm", [[7, true, true]]),
+          ...(kind === "S068" ? [row("clang", [[9, true, true]])] : []),
           row("partial", [[8, true, false]]),
         ]
           .map((o) => JSON.stringify(o))

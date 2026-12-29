@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { Key } from "selenium-webdriver";
 import fs from "node:fs";
 import { join, dirname } from "node:path";
 import {
@@ -24,6 +25,7 @@ import {
 } from "./proof";
 import { observeWizard, watchEmptyWorkspace } from "./observe";
 import { recordPicker } from "./record";
+import { checkProfiles, checkBulk, checkExits } from "./options";
 const widget = ".quick-input-widget";
 const language = cfg.locale === "zh-cn" ? "zh-cn" : "en";
 const labels = prompts[language];
@@ -216,6 +218,43 @@ export async function wizardProbe(id: string, a: any) {
     await shot(stage, rows);
     verifyChoices(rows, expected, filtered);
   };
+  const chooseProfile = async (name: "generic" | "standard") => {
+    await start();
+    await box(labels.profile);
+    const options = await browser.driver.wait(
+      async () => {
+        const visibleRows = [];
+        for (const el of await browser.driver.findElements(
+          By.css(widget + " .monaco-list-row"),
+        )) {
+          if (await el.isDisplayed())
+            visibleRows.push({ el, text: await el.getText() });
+        }
+        return visibleRows.length === 2 ? visibleRows : false;
+      },
+      9000,
+      "没有同时显示两份配置",
+    );
+    assert.ok(options);
+    const rows = options.map((o) => o.text);
+    await shot(name, { selected: name, rows });
+    const matching = options.filter((o) => o.text.startsWith(name));
+    assert.equal(matching.length, 1);
+    await matching[0].el.click();
+  };
+  const finishObserving = async () => {
+    await closed();
+    await browser.driver.wait(
+      () =>
+        browser.driver.executeScript(
+          () => window.p3WizardFrames?.rows.at(-1)?.prompt === "",
+        ),
+      3000,
+      "最后一帧仍在显示选择器",
+    );
+    a.frames = await stopObserver!();
+    stopObserver = undefined;
+  };
   const selectOne = async () => {
     await candidates("available", []);
     await toggle(g2);
@@ -243,20 +282,35 @@ export async function wizardProbe(id: string, a: any) {
       stopObserver = await observeWizard();
     }
     if (id === "S067") stopRecording = await recordPicker(cfg.out);
-    if (["S065", "S066"].includes(id)) {
-      for (const sample of id === "S065" ? ["empty", "foreign"] : ["S066"]) {
+    if (id === "S066") {
+      stopObserver = await observeWizard();
+      await chooseProfile("generic");
+      const note = await message(
+        /No toolchains|Failed to create venv|工具链|创建虚拟环境失败/,
+      );
+      await shot("mismatch", note);
+      assert.equal(note.text, labels.mismatch);
+      await closed();
+      assert.equal(creates().length, 0);
+      for (const n of await new Workbench().getNotifications())
+        if ((await n.getMessage()) === note.text) await n.dismiss();
+      await chooseProfile("standard");
+      await candidates("available", []);
+      await (await box(toolPrompt)).cancel();
+      await finishObserving();
+      a.profiles = checkProfiles(language, a.steps, calls(), a.frames);
+      return;
+    }
+    if (id === "S068") stopObserver = await observeWizard();
+    if (id === "S065") {
+      for (const sample of ["empty", "foreign"]) {
         mode(sample);
         await profile();
         const note = await message(
           /No toolchains|Failed to create venv|工具链|创建虚拟环境失败/,
         );
         await shot(sample, note);
-        if (id === "S065") assert.equal(note.text, labels.none);
-        else
-          assert.match(
-            note.text,
-            /No toolchains provide required quirks.*generic/,
-          );
+        assert.equal(note.text, labels.none);
         await closed();
         const current = calls().filter((row) => row.kind === sample);
         assert.ok(current.some((row) => row.args.includes("toolchain")));
@@ -268,7 +322,7 @@ export async function wizardProbe(id: string, a: any) {
     }
     if (id === "S069") await start();
     else await profile();
-    if (["S064", "S065", "S066"].includes(id)) {
+    if (["S064", "S065"].includes(id)) {
       await candidates("available", []);
       await (await box(toolPrompt)).cancel();
       await closed();
@@ -310,28 +364,42 @@ export async function wizardProbe(id: string, a: any) {
       return;
     }
     if (id === "S068") {
-      await candidates("before", []);
-      const selectAll = await visible(
-        widget + " .quick-input-header > .monaco-checkbox",
-      );
-      await selectAll.click();
-      const rows = await stableTools();
-      await shot("all", rows);
-      const selected = rows.filter((r) => r.checked).map(key);
-      assert.equal(selected.length, 2);
-      assert.ok(
-        selected.includes(l7) && selected.some((v) => v === g1 || v === g2),
-      );
+      const unselected = async (stage: string) => {
+        const rows = await stableTools();
+        await shot(stage, rows);
+        assert.deepEqual(
+          rows.filter((r) => r.checked),
+          [],
+        );
+        assert.deepEqual(rows.map(key).sort(), ["clang@9.0.0", g1, g2, l7]);
+      };
+      const selectAll = () =>
+        visible(widget + " .quick-input-header > .monaco-checkbox");
+      await unselected("before");
+      await (await selectAll()).click();
+      const mouse = await stableTools();
+      await shot("mouse", mouse);
+      checkBulk(mouse);
       await (await box(toolPrompt)).cancel();
       await closed();
       await profile();
-      await candidates("reopen", []);
-      await toggle(l7);
-      await toggle(l7);
-      await candidates("cleared", []);
+      await unselected("reopen");
+      await (await selectAll()).sendKeys(Key.SPACE);
+      a.bulkKeys = await browser.driver.executeScript(
+        () => window.p3WizardFrames?.bulkKeys,
+      );
+      const keyboard = await stableTools();
+      await shot("keyboard", keyboard);
+      for (const version of checkBulk(keyboard)) await toggle(version);
+      await unselected("cleared");
       await (await box(toolPrompt)).confirm();
       await closed();
       assert.equal(creates().length, 0);
+      await profile();
+      await unselected("final");
+      await (await box(toolPrompt)).cancel();
+      await finishObserving();
+      a.exits = checkExits(a.steps, calls(), a.frames, a.bulkKeys);
       return;
     }
     if (["S071", "S072", "S073"].includes(id)) {

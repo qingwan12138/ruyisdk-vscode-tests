@@ -11,6 +11,7 @@ import { prompts, wizardLanguage } from "./contract";
 test("S065 language scope is explicit; translated controls cannot silently fall back", () => {
   assert.equal(wizardLanguage("P3-S065"), "en");
   assert.equal(wizardLanguage("P3-S065", "zh-cn"), "zh-cn");
+  assert.equal(wizardLanguage("P3-S066", "zh-cn"), "zh-cn");
   for (const id of [undefined, "P3-S067", "S065", "PKG-271"])
     assert.throws(() => wizardLanguage(id, "zh-cn"));
   assert.throws(() => wizardLanguage("P3-S065", "zh"));

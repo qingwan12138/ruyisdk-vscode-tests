@@ -81,6 +81,7 @@ function environment(e: Evidence, t: Translate, windows: boolean) {
     offered: string[];
     selections: string[][];
     disposed: boolean;
+    events: string[];
   }[] = [];
   const state = {
     fault: "none" as Fault,
@@ -212,6 +213,7 @@ function environment(e: Evidence, t: Translate, windows: boolean) {
           offered: [] as string[],
           selections: [] as string[][],
           disposed: false,
+          events: [] as string[],
         };
         const names = (items: Item[]) =>
           Array.from(items, (o) => o.rawName + "@" + o.version);
@@ -221,28 +223,35 @@ function environment(e: Evidence, t: Translate, windows: boolean) {
           selectedItems: [] as Item[],
           canSelectMany: false,
           onDidChangeSelection: (f: typeof changed) => {
+            trace.events.push("listen-change");
             changed = f;
           },
           onDidAccept: (f: typeof accept) => {
+            trace.events.push("listen-accept");
             accept = f;
           },
           onDidHide: (f: typeof hide) => {
+            trace.events.push("listen-hide");
             hide = f;
           },
           show: () => {
+            trace.events.push("show");
             trace.offered = names(picker.items);
             assert.ok(picker.canSelectMany);
             for (const indices of state.choices) {
               picker.selectedItems = indices.map((i) => picker.items[i]);
               if (picker.selectedItems.some((x) => !x))
                 throw Error("样本选择超出实际候选范围");
+              trace.events.push("change");
               changed(picker.selectedItems);
               trace.selections.push(names(picker.selectedItems));
             }
+            trace.events.push(state.cancel ? "hide" : "accept");
             if (state.cancel) hide();
             else accept();
           },
           dispose: () => {
+            trace.events.push("dispose");
             trace.disposed = true;
           },
         };
@@ -404,6 +413,19 @@ export async function venvChecks(run: ExtraTest, en: Translate) {
       assert.ok(s.includes(valid[2]) && s.some((v) => v.startsWith("gnu@")));
     }
     assert.deepEqual(h.pickers[1].selections.at(-1), []);
+    const subscribed = [
+      "listen-change",
+      "listen-accept",
+      "listen-hide",
+      "show",
+    ];
+    assert.deepEqual(
+      h.pickers.map((p) => p.events),
+      [
+        [...subscribed, "change", "hide", "dispose"],
+        [...subscribed, "change", "change", "accept", "dispose"],
+      ],
+    );
     assert.deepEqual(h.requests, []);
     assert.deepEqual(h.commands, []);
   });

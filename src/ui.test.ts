@@ -337,7 +337,8 @@ describe("RuyiSDK Packages", function () {
           throw new Blocked("真实 CLI 未列出 qemu");
         if (id === "PKG-272" && !cfg.expected.versions.length)
           throw new Blocked("真实 CLI 未列出 board-util/wlink");
-        if (id === "P3-S065") {
+        const localizedWizard = id === "P3-S065" || id === "P3-S066";
+        if (localizedWizard) {
           this.timeout(210000);
           try {
             const { checkLanguage } = await import("./frontier/menu-controls.js");
@@ -346,7 +347,7 @@ describe("RuyiSDK Packages", function () {
             driver = browser.driver;
           }
         }
-        const chineseWizard = id === "P3-S065" && cfg.locale === "zh-cn";
+        const chineseWizard = localizedWizard && cfg.locale === "zh-cn";
         await openPackages(chineseWizard ? "RuyiSDK 软件包" : undefined);
         if (id === "SDK-15" || id === "SDK-16") {
           if (id === "SDK-15") {
