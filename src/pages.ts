@@ -2,6 +2,7 @@ import {
   VSBrowser,
   ReleaseQuality,
   ActivityBar,
+  SideBarView,
   InputBox,
   CustomTreeSection,
 } from "vscode-extension-tester";
@@ -119,14 +120,22 @@ export async function expand(name: string) {
 import { By, Workbench, WebView } from "vscode-extension-tester";
 export async function openPackages(title = "RuyiSDK Packages") {
   const driver = browser.driver;
-  const control = await driver.wait(
-    async () =>
-      await new ActivityBar().getViewControl(
-        cfg.version === "0.1.7" ? "Ruyi" : "RuyiSDK",
-      ),
-    20000,
-  );
-  const view = await control!.openView();
+  let view: SideBarView;
+  if (title === "RuyiSDK 软件包") {
+    // ExTester's ActivityBar assumes the English "Active View Switcher".
+    // Open the visible icon, then require the translated package section.
+    await (await visible(".activitybar [aria-label*='Ruyi' i]", 20000)).click();
+    view = new SideBarView();
+  } else {
+    const control = await driver.wait(
+      async () =>
+        await new ActivityBar().getViewControl(
+          cfg.version === "0.1.7" ? "Ruyi" : "RuyiSDK",
+        ),
+      20000,
+    );
+    view = await control!.openView();
+  }
   pane = await view
     .getContent()
     .getSection(title, CustomTreeSection);
