@@ -5,6 +5,7 @@ import { z } from "zod";
 import { readJson } from "../planner/input";
 import { root, type portable } from "./ledger";
 import { schema, details, variants } from "./catalog";
+import { wizardReceipt } from "./wizard";
 
 type Inputs = ReturnType<typeof portable>;
 const line = z.string().trim().min(6).max(500);
@@ -47,6 +48,7 @@ export const labels: Record<string, string> = {
   "pass-only": "仅有通过",
   "with-failure": "含失败记录",
   "source-controlled": "受控源码",
+  "node-fixture": "固定源码 + 模拟选择器",
   "ui-real": "真实界面",
   "host-fixture": "受控宿主",
   "ui-fixture": "真实界面 + 模拟 CLI",
@@ -70,6 +72,33 @@ export type Trial = {
   note?: string;
 };
 export function coverage({ data, summary, memory }: Inputs) {
+  const { earlier, combined, real } = wizardReceipt();
+  const revised: Record<string, [string, string]> = {
+    S065: [
+      "中英文界面各测空列表、全部版本无本机二进制。分别出现对应语言的错误提示，无空选择器或创建调用。恢复可用版本后出现三个候选。",
+      "工作区前后均为空，监视期间未观察到根目录写入。仅约束隔离工作区，CLI 输入由测试提供。",
+    ],
+    S066: [
+      "中英文各从同一列表先选 generic 再选 standard。前者要求 A、B、C，提示配置缺少所需特性。后者要求 A、B，可见三个兼容候选。",
+      "两次查询的配置和工具链原文分别相同。真实界面配合模拟 CLI，未提交创建。",
+    ],
+    S067: [
+      "录屏和七个选择状态确认 GNU 版本互斥，筛选后 LLVM 仍保持选中。唯一模拟创建请求与最终勾选的 GNU 1.0.0 和 LLVM 7.0.0 一致。",
+      "另用真实 Ruyi 0.55.0 对照 gnu-plct 同名版本切换。真实对照不覆盖多工具链创建和落盘。",
+    ],
+    S068: [
+      "真实界面分别以鼠标和空格全选，保留一个 GNU 版本、Clang 和 LLVM。取消、清空确认后重开均无残留勾选，创建调用为零。",
+      "监听器注册和释放次数来自固定源码配合模拟选择器。批量选择不指定 GNU 必须保留哪个版本。",
+    ],
+    S073: [
+      "受控创建失败后，进度在两秒内消失，环境树仍为空且无激活项。旧通知未处理时可重试另一目标，随后打开的详情仍指向 p3-first。",
+      "两秒为本次测试上限。时间取自模拟 CLI 与真实窗口采样，确认进度关闭和错误详情点击顺序。重试成功为模拟返回。",
+    ],
+  };
+  assert.deepEqual(
+    [...new Set(combined.rows.map((r) => r.key.slice(0, 4)))].sort(),
+    Object.keys(revised),
+  );
   const gap = Object.keys(schema);
   const audit = [
     ...reviewed(readJson(join(root, "scope.json")), gap),
@@ -148,6 +177,47 @@ export function coverage({ data, summary, memory }: Inputs) {
         ),
     ];
     const evaluation = audit.find((s) => s.id === id)!;
+    if (revised[id]) {
+      assert.equal(evaluation.scope, "partial");
+      assert.ok(prev);
+      for (const round of [...earlier, combined]) {
+        for (const row of round.rows.filter((t) => t.key.slice(0, 4) === id)) {
+          trials.push({
+            run: round.run,
+            name:
+              (round === combined ? "向导联合复核" : "向导补测") +
+              (row.key.endsWith("-zh") ? " · 简中" : " · 英文"),
+            layer: "ui-fixture",
+            status: row.status,
+            note:
+              row.status === "script"
+                ? "中文工作台未找到英文入口，未进入业务判断"
+                : round === combined
+                  ? "含步骤截图与逐条调用复核"
+                  : "保留当批取证范围",
+          });
+        }
+      }
+      if (id === "S067")
+        trials.push({
+          run: real.run,
+          name: "VENV-05 选版对照",
+          layer: "ui-real",
+          status: real.status,
+          note: real.tool + " · Ruyi " + real.cli + " · 仅验证同名版本互斥",
+        });
+      if (id === "S068")
+        trials.push({
+          run: combined.run,
+          name: "独立源码对照",
+          layer: "node-fixture",
+          status:
+            combined.listener?.status === "pass" ? "passed" : "incomplete",
+          note: "取消、空选确认各注册和释放一次",
+        });
+      evaluation.scope = "complete";
+      [evaluation.observed, evaluation.limit] = revised[id];
+    }
     const cases = trials.filter((r) => r.layer !== "ui-drill");
     const failures =
       cases.some((t) => t.status === "failed") || prev?.seen === "with-failure";

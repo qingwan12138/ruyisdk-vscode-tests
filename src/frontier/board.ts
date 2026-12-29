@@ -197,7 +197,7 @@ export function board(report: Report, review: Review) {
     style +
     "</style></head><body>" +
     '<header><div class="top wrap"><strong>RuyiSDK　<span>/　VS Code 自动化测试</span></strong><nav class="nav"><a href="#cases">场景清单</a><a href="#more">专项取证</a><a href="README.md">验收报告</a><a href="ledger.json">原始判定</a></nav></div></header>' +
-    '<main class="wrap"><div class="intro"><div class="flex"><h1>P3 场景验收</h1><span class="flag">0.1.8 → 0.1.9-beta.1</span></div><p>2026-12-26 快照 · 定向运行汇总 · 多批次、多提交。完整判定包含未满足预期的结果。</p></div>' +
+    '<main class="wrap"><div class="intro"><div class="flex"><h1>P3 场景验收</h1><span class="flag">0.1.8 → 0.1.9-beta.1</span></div><p>2026-12-29 · 多批次定向验证 · 新增 <a href="wizard/README.md">创建向导复核</a>。完整判定包含未满足预期的结果。</p></div>' +
     '<div class="tiles">' +
     cards
       .map(
@@ -258,7 +258,7 @@ export function board(report: Report, review: Review) {
     '<p id="empty" hidden>未找到匹配的场景，可重置筛选条件。</p>' +
     rows.map(item).join("\n") +
     "</section>" +
-    '<section id="more"><h2>专项取证</h2><p>以下检查和观察单列，不增加 82 个场景的分母。</p><div class="pills"><a href="duration/README.md">长下载与取消</a><a href="article/README.md">教程页菜单</a><a href="edge/README.md">窄窗口对照</a><a href="update/README.md">推迟更新</a><a href="diagnostics/S043.md">索引异常草稿</a><a href="venv-review.md">多根工作区</a><a href="s079/README.md">外部删除后状态栏</a><a href="../reach/verified.md">三项独立复验</a><a href="../original.md">#312 与 #313</a></div>' +
+    '<section id="more"><h2>专项取证</h2><p>以下检查和观察单列，不增加 82 个场景的分母。</p><div class="pills"><a href="wizard/README.md">向导与录屏</a><a href="duration/README.md">长下载与取消</a><a href="article/README.md">教程页菜单</a><a href="edge/README.md">窄窗口对照</a><a href="update/README.md">推迟更新</a><a href="diagnostics/S043.md">索引异常草稿</a><a href="venv-review.md">多根工作区</a><a href="s079/README.md">外部删除后状态栏</a><a href="../reach/verified.md">三项独立复验</a><a href="../original.md">#312 与 #313</a></div>' +
     '<details class="extra"><summary>真实 CLI 与隔离宿主实验 · ' +
     data.lab.length +
     ' 批</summary><div class="scroll"><table><thead><tr><th>实验</th><th>状态</th><th>范围</th><th>证据</th></tr></thead><tbody>' +

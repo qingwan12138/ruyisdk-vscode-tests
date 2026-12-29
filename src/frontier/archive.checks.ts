@@ -6,6 +6,7 @@ import { portable, root, verifyLedger, type Ledger } from "./ledger";
 import { board } from "./board";
 import { markdown } from "./archive";
 import { coverage, reviewed, ids } from "./coverage";
+import { checkWizardReceipt, wizardReceipt } from "./wizard";
 
 test("82 IDs have evidence, scoped != passed, drills and comparisons cannot replace an initial verdict", () => {
   const input = portable();
@@ -85,6 +86,57 @@ test("ambiguous and duplicate scope notes fail closed", () => {
   assert.throws(() => reviewed(audit, keys));
   audit.rows[0] = audit.rows[1];
   assert.throws(() => reviewed(audit, keys));
+});
+test("wizard audit preserves the first script error, both languages and separate real and simulated evidence", () => {
+  const input = portable();
+  const c = coverage(input);
+  const receipt = wizardReceipt();
+  const original = JSON.parse(
+    readFileSync(join(root, "prior-scope.json"), "utf8"),
+  ).rows;
+  assert.deepEqual(
+    c.rows
+      .filter((r) =>
+        original.some((p: any) => p.id === r.id && r.scope !== p.scope),
+      )
+      .map((r) => r.id),
+    ["S065", "S066", "S067", "S068", "S073"],
+  );
+  const linked = c.rows.flatMap((r) =>
+    r.trials.filter((t) => t.run === receipt.combined.run),
+  );
+  assert.equal(linked.filter((t) => t.layer === "ui-fixture").length, 7);
+  assert.equal(linked.filter((t) => t.layer === "node-fixture").length, 1);
+  assert.equal(
+    c.rows.filter((r) => r.trials.some((t) => t.run === receipt.real.run))
+      .length,
+    1,
+  );
+  assert.deepEqual(
+    c.byRisk.map((x) => x.complete),
+    [35, 14, 1],
+  );
+  assert.equal(
+    c.rows
+      .find((r) => r.id === "S065")!
+      .trials.filter((t) => t.status === "script" && t.run === "52525754106")
+      .length,
+    1,
+  );
+  assert.equal(
+    c.rows
+      .find((r) => r.id === "S067")!
+      .trials.find((t) => t.run === receipt.real.run)!.layer,
+    "ui-real",
+  );
+  const edited = structuredClone(receipt);
+  edited.combined.backend = "real";
+  assert.throws(() => checkWizardReceipt(edited));
+  const missing = structuredClone(receipt);
+  missing.combined.rows.pop();
+  assert.throws(() => checkWizardReceipt(missing));
+  receipt.earlier[0].rows[1].status = "passed";
+  assert.throws(() => checkWizardReceipt(receipt));
 });
 test("published HTML and markdown match actual receipts and reject script injection", () => {
   const input = portable();

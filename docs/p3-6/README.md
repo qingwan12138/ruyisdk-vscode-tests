@@ -2,7 +2,7 @@
 
 [项目首页](../../README.md) · [规划入口](../p3-2.md) · [实测结果与缺口](../p3-final.md) · [S042 补丁、截图及六次执行](author/README.md) · [S035、S038、S061 复验](reach.md) · [按 Issue 验证与同条件对照](probes.md)
 
-最新结果见[增量验收与复核方法](frontier/README.md)、[逐项范围](frontier/coverage.md)与[视觉实验](vision/README.md)。构建后 `npm run p3:frontier` 可在本地核对快照，不下载依赖以外的数据，也不启动模型或 Actions。
+最新结果见[增量验收与复核方法](frontier/README.md)、[创建向导复核](frontier/wizard/README.md)、[逐项范围](frontier/coverage.md)与[视觉实验](vision/README.md)。构建后 `npm run p3:frontier` 可在本地核对快照，不下载依赖以外的数据，也不启动模型或 Actions。
 
 以下示例针对开发分支 `codex/beta1-issues`，插件从 `0.1.8` 升级到 `0.1.9-beta.1`。在仓库根目录运行。只想看结果时直接打开上述证据即可，无需运行模型或重新调度 Actions。
 
@@ -11,6 +11,7 @@
 |核对已审核的规划和样本|`p3:bundle --verify`、`p3:expand --verify`|否|
 |读新版变更或已筛选的 Issue|`p3:discover`、`issues`、`p3:plan`、`p3:bundle`|只读上游。显式启用模型会向 Codex 服务发送筛选后的文本|
 |[按上游原文复验](original.md)|`p3:issue -- --sample` 查看两条原例，`--recheck` 核对真实日志|预览和复核不派发，执行只允许已核对的 #312、#313 并需明确指定 `--execute`|
+|[虚拟环境创建向导](frontier/wizard/README.md)|`p3:wizard -- --run 批次号 --refs S066,S066-zh,S068`|只读 Actions，已有原件时加 `--offline`。清单须与该次派发一致|
 |复验相邻场景或对照旧版|`p3:probe` 预览，`p3:board -- --sample` 离线查看对照|只在 `p3:probe` 明确指定 `--execute` 时调度，恢复已有任务可只读|
 |复测特定动作或事件|`p3-replay.yml` 的 `scope`、`refs`、`limit`|调度测试仓库的 Actions|
 |复现生成补丁和受限修复|`p3:author` 默认只做预检|只有显式执行才推送隔离分支、调度和下载|
@@ -69,7 +70,7 @@ gh workflow run p3-replay.yml --ref codex/beta1-issues -f scope=controls -f refs
 |`replay`|采集并回放版本文件差异|`p3-changes` 变更快照，不作产品判定|
 |`probe`、`release`、`issues`、`all`|按审核包选择真实 Ubuntu、Xvfb、VSIX 和 Ruyi 动作，可用 `refs` 缩小来源。`all` 指探索包中的来源|原始 `p3-raw-*` 及末轮 `p3-round-3`|
 |`sources`、`gaps`、`edges`|核心源码检查、增量模块、二轮边界补测。受控模块在 VS Code 宿主内加载固定提交的代码，核心组还包含静态检查和真实翻译工具|各自的 `p3-source-checks`，无被测 VSIX 或真实 Ruyi|
-|`controls`|安装真实 VSIX 并用 ExTester 操作界面。模拟 Ruyi 0.55.0。默认运行向导 S064–S073，可单选向导子集或单独指定 S043|`p3-controls-*`，含命令记录、截图和报告|
+|`controls`|安装真实 VSIX 并用 ExTester 操作界面，模拟 Ruyi 0.55.0。默认运行 S064–S073 及 S065、S066 的简中变体。可指定向导子集或单独指定 S043|`p3-controls-*`，含命令记录、截图和报告。S067 附录屏，S068 单列源码对照|
 |`cycle`|核对插件与 CLI 发行及 Issue 变化，只执行已审核、身份一致、有可用动作的事件|`p3-selection`、`p3-cursor`，及实际分配任务的证据|
 |`generated`|隔离分支的 S042 专用入口，仅由受信控制器提供执行标识|`p3-generated`|
 

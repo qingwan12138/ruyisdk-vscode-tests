@@ -1,0 +1,570 @@
+{
+  "schema": 1,
+  "earlier": [
+    {
+      "run": "52525754106",
+      "commit": "f70022cc867a99d507359cf4653557f0e80dd814",
+      "conclusion": "failure",
+      "rows": [
+        {
+          "key": "S065",
+          "status": "passed",
+          "sha256": "f22b8fa8ad913f401decd6a02db8a27a6e5d4df83736f354e3d2a7c8ccdd33a9"
+        },
+        {
+          "key": "S065-zh",
+          "status": "script",
+          "sha256": "f08ff9246d66bcfaea91082d459f173c5629428af49c637a0d8f56931b6efbbf"
+        },
+        {
+          "key": "S067",
+          "status": "passed",
+          "sha256": "6d98ea1fad77b6fe217426856bb8a8ee786a0b6ffaa5111380623a3dee8cbea1"
+        },
+        {
+          "key": "S073",
+          "status": "passed",
+          "sha256": "46559d213143a3ebee7af68ee58cb373f0d3a4490002e19c625fe0e30be21d10"
+        }
+      ]
+    },
+    {
+      "run": "52526634771",
+      "commit": "f066f724023def5414ab56c1e7e4bee316060c26",
+      "conclusion": "success",
+      "rows": [
+        {
+          "key": "S065-zh",
+          "status": "passed",
+          "sha256": "77a9bfa49c8fac7f8d54becaea954ca5ef82398f67b3b3cae074992e155af6a3"
+        }
+      ]
+    },
+    {
+      "run": "52527484787",
+      "commit": "695444af7b3029e4b915c7a414a8a0cdc6d67162",
+      "conclusion": "success",
+      "rows": [
+        {
+          "key": "S065",
+          "status": "passed",
+          "sha256": "6f0a5653a75ae64847b234d8026accff39fd9d75275829cf52f995b4e09667fa"
+        },
+        {
+          "key": "S065-zh",
+          "status": "passed",
+          "sha256": "effa02c2713d8da73cffd771ba0ee69cb03fd1a835d9cba9c54d6f169ccc8928"
+        },
+        {
+          "key": "S067",
+          "status": "passed",
+          "sha256": "11c644af4a63fdc6bc0811b493ed2a3aee93b15cfd2b366b6cf52b81a36b6d5d"
+        },
+        {
+          "key": "S073",
+          "status": "passed",
+          "sha256": "f188b71bcaa905a720366073bda2c894d1711a1e0eaf896f655ddadbfd6e4097"
+        }
+      ]
+    },
+    {
+      "run": "52529689622",
+      "commit": "27de77049e566bd73b101094e8a7aea60ec8da8f",
+      "conclusion": "success",
+      "rows": [
+        {
+          "key": "S065",
+          "status": "passed",
+          "sha256": "a45d64012f5e41804512785f94ff8b06825dcdde9aa26fbfe0237d70a45e32e0"
+        },
+        {
+          "key": "S065-zh",
+          "status": "passed",
+          "sha256": "d782bf338587153e706eb8b218f7866720fca6cd79ba3955600ec90f555f7ae5"
+        },
+        {
+          "key": "S067",
+          "status": "passed",
+          "sha256": "9be2a385b666e30491b33576fb2608ecb99d7fdbd97e59256aa37eb2da659c80"
+        },
+        {
+          "key": "S073",
+          "status": "passed",
+          "sha256": "5ec780d695e1b05e3b8899d1e4acea11bfb599c740e1de3b16ec084b2346bd50"
+        }
+      ]
+    },
+    {
+      "run": "52531317509",
+      "commit": "3fabaa71598c26fe19ddb4f61fdba0146505880a",
+      "conclusion": "success",
+      "rows": [
+        {
+          "key": "S066",
+          "status": "passed",
+          "sha256": "4593edacd3a9d8b5580cc6bbda23aa7cba76125d725e9ae0ad13a4536dc2bd7c"
+        },
+        {
+          "key": "S066-zh",
+          "status": "passed",
+          "sha256": "8eb99036fe325f6ba9f11279a25b91cd7a67daa4b68584e905ef0d7e45d374a5"
+        },
+        {
+          "key": "S068",
+          "status": "passed",
+          "sha256": "4a94203c6ca986cabb64bbedbd62e7f775f45b284add819b3d192e7c0d410715"
+        }
+      ]
+    }
+  ],
+  "combined": {
+    "run": "52532286361",
+    "branch": "codex/beta1-issues",
+    "commit": "3ace8cd83ee0aedbe1a1f99e9b7812c0a2fe67fb",
+    "conclusion": "success",
+    "backend": "fixture",
+    "rows": [
+      {
+        "key": "S065",
+        "status": "passed",
+        "language": "en",
+        "prefix": "p3-controls-focus/p1-ui-MKTRUy/",
+        "detail": "区分空索引与无当前主机二进制，恢复后重新选择",
+        "files": {
+          "report.json": "bb364e39471619b076cf339d47138f5ee106fe1cef9039c0bcc75bb13212d747",
+          "raw.log": "c8eb85f464dec2140f74d7eb94fd214625617227eef8c90ee534c440763da506",
+          "0.1.9-beta.1-P3-S065.png": "b58e079880fbe3418e11ee6c7416d6b413114c9cbc39ddd70b907c07a6d31df4",
+          "S065-empty.png": "eeaf8b9f72e313a545b7bf4d57d983045519186c62222e04c7624f4b24aa6e3d",
+          "S065-foreign.png": "eeaf8b9f72e313a545b7bf4d57d983045519186c62222e04c7624f4b24aa6e3d",
+          "S065-available.png": "01aeece63fcc8f770dc1c744fee070c5372730456d618299b58cbfc3289b0a60",
+          "calls.jsonl": "2ef73bc1eb7f8bb63bdba58c63d05a13d4602b57850e8cc8c4123115368fef2f",
+          "P3-S065.json.result": "060fd616aba93d002fd09357c8d2eeb13e0450ab659a43a8f1d6c72e0c8000df"
+        },
+        "proof": {
+          "notes": [
+            "No toolchains are available on the current host.",
+            "No toolchains are available on the current host."
+          ],
+          "workspace": {
+            "before": [],
+            "events": [],
+            "after": []
+          },
+          "recovered": [
+            "gnu@1.0.0",
+            "gnu@2.0.0",
+            "llvm@7.0.0"
+          ]
+        }
+      },
+      {
+        "key": "S065-zh",
+        "status": "passed",
+        "language": "zh-cn",
+        "prefix": "p3-controls-focus/p1-ui-k7SRo5/",
+        "detail": "区分空索引与无当前主机二进制，恢复后重新选择",
+        "files": {
+          "report.json": "c31ba63f0f0202ed94eccdded922ec73910cab9db7fb8a1ba0ad2318e8047e14",
+          "raw.log": "db615fe7bae1a80b38551b6bb14330e5e4b3fe09f40f73a78d8c87ccff887876",
+          "0.1.9-beta.1-P3-S065.png": "92a2fa3c33d2c5c1659f9e05053f5ab1be3aaca5fad4ea5facda6c138de72afa",
+          "S065-empty.png": "812478a3b2e32bf12605d15bb80e8a265fb268972ccbe64ca9ef3023d8519278",
+          "S065-foreign.png": "812478a3b2e32bf12605d15bb80e8a265fb268972ccbe64ca9ef3023d8519278",
+          "S065-available.png": "ed5a73d97495b4d0dc69c852e2cb2946a0b7e9b794e3aa21e17c001d6b467a44",
+          "calls.jsonl": "b3654eb43b048424a80310b2a4ba30d2eb9dacfa309b5449cf35e966a48e5ed7",
+          "P3-S065.json.result": "948b0707dbcb7372ad113b095439bbc8c7f13f3f4f715ff06a151eecaac01a48"
+        },
+        "proof": {
+          "notes": [
+            "当前主机没有可用的工具链。",
+            "当前主机没有可用的工具链。"
+          ],
+          "workspace": {
+            "before": [],
+            "events": [],
+            "after": []
+          },
+          "recovered": [
+            "gnu@1.0.0",
+            "gnu@2.0.0",
+            "llvm@7.0.0"
+          ]
+        }
+      },
+      {
+        "key": "S066",
+        "status": "passed",
+        "language": "en",
+        "prefix": "p3-controls-focus/p1-ui-QBtS92/",
+        "detail": "不匹配时指明配置与缺失的特性，兼容路径可恢复",
+        "files": {
+          "report.json": "554476031b4de6be0b6dfae0bca6ed24c58421f8f33b6a73741d1f7853beca6b",
+          "raw.log": "1e90b8de3016bd1fb47acf7f7b300fa843c43f250aa5f4a7f1aa880a9ff4b8ef",
+          "0.1.9-beta.1-P3-S066.png": "788ab3f75a7a194580aaf7cad34d4022e4c7c89a9f6cde7084f44532de94edae",
+          "S066-generic.png": "b75eee2fbb434b9b8b69f7c9dce022041f235d079f9db9c6c21bf0497815990a",
+          "S066-mismatch.png": "4823afbc2b72e4dd960c295e7c1da0299ccd516e586927875b2c41d77b625650",
+          "S066-standard.png": "b75eee2fbb434b9b8b69f7c9dce022041f235d079f9db9c6c21bf0497815990a",
+          "S066-available.png": "78d903638c2b2c44482b8e36ee9ad9c5a6b448a27a50a87d44d732d95c886315",
+          "calls.jsonl": "be8e1d74d55fc6e9fe230987a983b59f25b761521bde7d4f5f449776f6ed8b07",
+          "P3-S066.json.result": "b9cbdbee81ee5e7f0b78591305761ef8cdb7ed77b440fa70bf8bdec56a3a3ffc"
+        },
+        "proof": {
+          "selection": {
+            "profiles": [
+              [
+                "generic",
+                "generic",
+                [
+                  "A",
+                  "B",
+                  "C"
+                ]
+              ],
+              [
+                "standard",
+                "standard",
+                [
+                  "A",
+                  "B"
+                ]
+              ]
+            ],
+            "states": [
+              "profile",
+              "profile",
+              "tools"
+            ],
+            "message": "No toolchains provide required quirks for the selected profile \"generic\" are available for current host.",
+            "tools": [
+              "gnu@2.0.0",
+              "gnu@1.0.0",
+              "llvm@7.0.0"
+            ]
+          }
+        }
+      },
+      {
+        "key": "S066-zh",
+        "status": "passed",
+        "language": "zh-cn",
+        "prefix": "p3-controls-focus/p1-ui-hmpbtd/",
+        "detail": "不匹配时指明配置与缺失的特性，兼容路径可恢复",
+        "files": {
+          "report.json": "5690ecbf131eb63eec177dc2b69a0c24216210a104f43662e61f99dc97a92f2d",
+          "raw.log": "712450a57426e7d816dde2364563f3d44909fedd57d70a0ee71c37950c752d1c",
+          "0.1.9-beta.1-P3-S066.png": "2a102e80abdc77bfb66222f872145ad0aa8346130214cc7d7f262580d7fab202",
+          "S066-generic.png": "e5bf30a6617bbd7f7f5f8347b2d81f2a6a761eec71eebb000f01b03a046be0d6",
+          "S066-mismatch.png": "594369e60ef3a5ae46c20159b8565ffd0c3c315b2c6ee5f5bad0a713fcdb834c",
+          "S066-standard.png": "e5bf30a6617bbd7f7f5f8347b2d81f2a6a761eec71eebb000f01b03a046be0d6",
+          "S066-available.png": "ab92f21be8e566bc257d1f96afbce9da786370591c5ecf27461fb48ee5484f2f",
+          "calls.jsonl": "8677b3afea06a606b68d10e4848ad2c23f3815fde6ab3db4f15400932b1d8fb0",
+          "P3-S066.json.result": "d3534f2884dd08f83516b35ee45f596137418a7403497e2f8581af718fda9d30"
+        },
+        "proof": {
+          "selection": {
+            "profiles": [
+              [
+                "generic",
+                "generic",
+                [
+                  "A",
+                  "B",
+                  "C"
+                ]
+              ],
+              [
+                "standard",
+                "standard",
+                [
+                  "A",
+                  "B"
+                ]
+              ]
+            ],
+            "states": [
+              "profile",
+              "profile",
+              "tools"
+            ],
+            "message": "当前主机上没有工具链提供配置文件 \"generic\" 所需的 quirks。",
+            "tools": [
+              "gnu@2.0.0",
+              "gnu@1.0.0",
+              "llvm@7.0.0"
+            ]
+          }
+        }
+      },
+      {
+        "key": "S067",
+        "status": "passed",
+        "language": "en",
+        "prefix": "p3-controls-focus/p1-ui-quGRA2/",
+        "detail": "增选、筛选、反向切换同名版本，检查 CLI 收到的参数",
+        "files": {
+          "report.json": "304c6f98159c5db82585c71918a1f6ada3157e20b66de1c569c81e788f72fe56",
+          "raw.log": "3231c7ee18fbe29b3012814fe6eceb54b5bddd226428b72a1835511f18479e45",
+          "0.1.9-beta.1-P3-S067.png": "f6eb774eb20d476cc3bf89a80cc1c3d13d3a608ae660365e8fe1f69b14ed5a03",
+          "S067-before.png": "effde30111e768162cc80caaa1263cfdab4bbe3e7a89a5e34ad6536075d8fc21",
+          "S067-first.png": "aa7841bcc78a3aad75c0d2379c0db5bcc3c36ec273c85d59437473645f17b599",
+          "S067-two.png": "d0985011a2ae647def500fa2e1279dfedf7c6e960472f0d083a3761a7c765cdc",
+          "S067-upgrade.png": "61598e55d547f5dc914c7f96b9d470f85883fbca6767680f379ffb947fa3024e",
+          "S067-filter.png": "55501ae40facd5304ec2e54b767992a40c9eebafa2c0de130e286d44fbef502e",
+          "S067-switch-back.png": "feebe67eaa9dcedb864a0fdb2e1c9125933f7d3c6ce7a1e43a0e51de1abc07ac",
+          "S067-restore.png": "bc332f3ebaf66cb4e1120245c609dca536349c529d2c9fdcefb2689a0c81eb3d",
+          "calls.jsonl": "a6d178a971f6d6b88cd7a34d9c4dd0d862d3b30f0c14f72cd1fb1b0bc10d2566",
+          "P3-S067.json.result": "edda416e8a82b1dc282f1b430718bce774032476d270bcb867ff57f4043259ca"
+        },
+        "proof": {
+          "picks": [
+            [],
+            [
+              "gnu@1.0.0"
+            ],
+            [
+              "gnu@1.0.0",
+              "llvm@7.0.0"
+            ],
+            [
+              "gnu@2.0.0",
+              "llvm@7.0.0"
+            ],
+            [
+              "gnu@2.0.0"
+            ],
+            [
+              "gnu@1.0.0"
+            ],
+            [
+              "gnu@1.0.0",
+              "llvm@7.0.0"
+            ]
+          ],
+          "args": [
+            "venv",
+            "--toolchain",
+            "gnu(==1.0.0)",
+            "--toolchain",
+            "llvm(==7.0.0)",
+            "--without-sysroot",
+            "generic",
+            "./p3-venv"
+          ],
+          "video": {
+            "start": 1798551569263,
+            "stop": 1798551578018,
+            "width": 1440,
+            "height": 1000,
+            "frames": 54,
+            "seconds": 9,
+            "sha256": "f7c77a2abefd588a511d0ddf5894a185ab42c9c01cc8728b4bc0785207b83776"
+          }
+        }
+      },
+      {
+        "key": "S068",
+        "status": "passed",
+        "language": "en",
+        "prefix": "p3-controls-focus/p1-ui-rq7GO8/",
+        "detail": "批量选中后去重，取消或空选不会创建，下一次不继承",
+        "files": {
+          "report.json": "e4181939284526ae206f07f3c02a0fd6f14534a9f9b58110a1e0f5cfcc5c601a",
+          "raw.log": "b3e29da2a543e3ffba450ae90a532f5d8ca1bc916def89a81163e27f200b36c1",
+          "0.1.9-beta.1-P3-S068.png": "b58e079880fbe3418e11ee6c7416d6b413114c9cbc39ddd70b907c07a6d31df4",
+          "S068-before.png": "8c80a9c9528c63643049ea6cf612c0e1e9bfa9671fd7020c071285a1795d9180",
+          "S068-mouse.png": "a537e272da93cabae8dffd753dcbfb15d95e23a654bc720698760bd614d6275b",
+          "S068-reopen.png": "8c80a9c9528c63643049ea6cf612c0e1e9bfa9671fd7020c071285a1795d9180",
+          "S068-keyboard.png": "e20a5bafc08cefc152452305967e09cb954ae2327fc272108419fa487a380ce9",
+          "S068-cleared.png": "130f26fcf374d5bcdfd926424b3ca7dec1f6ba88f0506bb89631cd98d55ac8c8",
+          "S068-final.png": "e6a9132ecdf72a1c728afc294f66539a8c374283f4072b74ccf092a0c1062d4b",
+          "calls.jsonl": "f5b26e6f1476410f235581c791c31c1f6a74a9b4d4e4d0d509b65f720d2fed76",
+          "P3-S068.json.result": "33d4a3f0c3b5fa2bffe255f1f5ecc9f9429a5cac1a2204512f8b60c4016ab39f"
+        },
+        "proof": {
+          "exits": {
+            "states": [
+              "profile",
+              "tools",
+              "profile",
+              "tools",
+              "profile",
+              "tools"
+            ],
+            "mouse": [
+              "clang@9.0.0",
+              "gnu@2.0.0",
+              "llvm@7.0.0"
+            ],
+            "keyboard": [
+              "clang@9.0.0",
+              "gnu@2.0.0",
+              "llvm@7.0.0"
+            ],
+            "keys": [
+              1798551594607
+            ],
+            "creates": 0
+          }
+        }
+      },
+      {
+        "key": "S073",
+        "status": "passed",
+        "language": "en",
+        "prefix": "p3-controls-focus/p1-ui-1DXA7p/",
+        "detail": "创建失败不会误报成功，旧通知未处理时可重新操作，详情仍对应原目标",
+        "files": {
+          "report.json": "2db9e7c44039dde6644e101b121464a0b85f78f3477b6419254e9511e9515f83",
+          "raw.log": "2efba13d6d451d5964837b7516a733eb8b2fc29c8a99f995fb0afb4f5c212dbe",
+          "0.1.9-beta.1-P3-S073.png": "8d50e7e7f579b3ed90b07bc171c3462f0470863bcb63ea94577d6cc1e196f01b",
+          "S073-before-create.png": "e82cb78c8c6c65b0b2a5db21be239baa7f805316eb82f0e691e5aef82335a512",
+          "S073-available.png": "edaba7bfabdc87f57b70e6257b6891f6a8322b97057679f953b89e15ed51cec9",
+          "S073-selected.png": "4de5111b2932e79266cb4b171b82a976329a7859191aa509d2433a63855d6996",
+          "S073-pending.png": "b1738762fa29862c98a47a5b0de19d6f51cad56b5bc3050628e3f3236298fc78",
+          "S073-error.png": "7d92ce19416fe53a479da76b8b0cb342288c2696bc674ae0c1919e688d1ee91b",
+          "S073-after-failure.png": "7d92ce19416fe53a479da76b8b0cb342288c2696bc674ae0c1919e688d1ee91b",
+          "S073-unhandled.png": "66020e1c991ba7527bd5bef4065ceab4da0bfd7739d178f2d2807bba22da4914",
+          "S073-retry.png": "2bf09fbdc1046519ef526e8b858f1ba6ac81fe3b168644b9b7e5578d1efac81c",
+          "S073-center.png": "d8b39e2ab5d62f14c8f1e631fb5c4e674bcfd4b597da193a7d1fb94c030ae291",
+          "S073-details.png": "8d50e7e7f579b3ed90b07bc171c3462f0470863bcb63ea94577d6cc1e196f01b",
+          "calls.jsonl": "d4168caa90610bea6bdc0af8a8fcfa1e846823e92acce97b31f2a6413b359564",
+          "P3-S073.json.result": "9eaf0e83b1e86772501b1507672852933e60faf8cbf0dd76c09b5e56eb89c9b5"
+        },
+        "proof": {
+          "timing": {
+            "pendingAt": 1798551617407,
+            "failureAt": 1798551620042,
+            "errorAt": 1798551620073,
+            "closedAt": 1798551620058,
+            "delayMs": 16,
+            "retryAt": 1798551622287,
+            "successAt": 1798551626657,
+            "selectStart": 1798551627184,
+            "selectedAt": 1798551627240,
+            "selectEnd": 1798551627253
+          },
+          "unhandled": [
+            "Failed to create venv",
+            "Package index updated successfully."
+          ],
+          "after": {
+            "at": 1798551621.87,
+            "active": "No Active Venv",
+            "rows": []
+          }
+        }
+      }
+    ],
+    "listener": {
+      "id": "S068",
+      "layer": "node-fixture",
+      "status": "pass",
+      "upstream": "b4c2e41986f11ec2824f10dd62154e07a3a31f66",
+      "pickers": [
+        {
+          "offered": [
+            "gnu@2.0.0",
+            "gnu@1.0.0",
+            "llvm@7.0.0"
+          ],
+          "selections": [
+            [
+              "gnu@2.0.0",
+              "llvm@7.0.0"
+            ]
+          ],
+          "disposed": true,
+          "events": [
+            "listen-change",
+            "listen-accept",
+            "listen-hide",
+            "show",
+            "change",
+            "hide",
+            "dispose"
+          ]
+        },
+        {
+          "offered": [
+            "gnu@2.0.0",
+            "gnu@1.0.0",
+            "llvm@7.0.0"
+          ],
+          "selections": [
+            [
+              "gnu@2.0.0",
+              "llvm@7.0.0"
+            ],
+            []
+          ],
+          "disposed": true,
+          "events": [
+            "listen-change",
+            "listen-accept",
+            "listen-hide",
+            "show",
+            "change",
+            "change",
+            "accept",
+            "dispose"
+          ]
+        }
+      ],
+      "sha256": "f7e4a02c74f4655507bcc380dc04c47dd65c44a904233f327151a2d2c8c8eee0"
+    }
+  },
+  "real": {
+    "run": "52526742644",
+    "prefix": "results-regression/p1-ui-Vnp6gu/",
+    "commit": "0f9b4041c99541fd50ede6d310cb64c5d7fc0220",
+    "backend": "real",
+    "status": "passed",
+    "tool": "gnu-plct",
+    "multi": [
+      {
+        "clicked": "gnu-plctv0.20250912.0\nLatest",
+        "picked": [
+          "gnu-plctv0.20250912.0\nLatest"
+        ]
+      },
+      {
+        "clicked": "gnu-plctv0.20250615.0\nLegacy",
+        "picked": [
+          "gnu-plctv0.20250615.0\nLegacy"
+        ]
+      }
+    ],
+    "sha256": "394668711cc02c47f568e20c57f369e5f94e53eea021dbf7c5eda46543300115",
+    "cli": "0.55.0",
+    "cliSha256": "27838da82ceaae50ad1c48e3c9c27cfb24a6fac13db7b82e5697544075ddd292",
+    "queries": [
+      {
+        "args": [
+          "--porcelain",
+          "entity",
+          "list",
+          "-t",
+          "profile-v1"
+        ],
+        "exit": 0
+      },
+      {
+        "args": [
+          "--porcelain",
+          "list",
+          "--category-is",
+          "toolchain",
+          "--name-contains",
+          ""
+        ],
+        "exit": 0
+      }
+    ],
+    "files": {
+      "report.json": "20cabd9ddf5c60dd4b26bb2448984ad741f98a3d25291c0f8e10c5b4e92b63e3",
+      "calls.jsonl": "742bbda1706b41b05a35a4bd06ae451254f0079a194b72505facef34c3e55e30",
+      "raw.log": "b26f166ee7b46d425a6caac2efb97af736f644a93982431d6df7f1ffecfc54d0",
+      "VENV-05.json.result": "b1b2d6e03840b1c8b84659e1d237cf5554509d0df4d69cdb986043661d978576",
+      "0.1.9-beta.1-VENV-05.png": "c7cb8e1bc57be8c31d300bdacd9b85e9a9ea52a57d2b733b6819dee969b94c78"
+    }
+  }
+}

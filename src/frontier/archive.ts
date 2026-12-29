@@ -12,6 +12,7 @@ import {
 } from "./ledger";
 import { coverage, label, type Report } from "./coverage";
 import { board } from "./board";
+import { verifyWizardOriginals } from "./wizard";
 
 export const actions =
   "https://github.com/qingwan12138/ruyisdk-vscode-tests/actions/runs/";
@@ -22,7 +23,7 @@ export function markdown(r: Report) {
   const lines = [
     "# 82 个场景的证据与覆盖范围",
     "",
-    "[验收说明](README.md) · [交互看板](index.html) · [批次及文件摘要](ledger.json) · [原场景定义](../../p3-2/0.1.9-beta.1/scenarios.md)",
+    "[验收说明](README.md) · [交互看板](index.html) · [批次及文件摘要](ledger.json) · [向导复核](wizard/README.md) · [原场景定义](../../p3-2/0.1.9-beta.1/scenarios.md)",
     "",
     "完整判定 " +
       c.complete +
@@ -75,8 +76,10 @@ export async function archive(args: string[]) {
   // or update a checked-in pin, even when the run set changes.
   const input = o.prepare ? await assemble() : undefined;
   const review = input ? { data: input, ...auditLedger(input) } : portable();
-  if (o.offline)
+  if (o.offline) {
+    await verifyWizardOriginals();
     assert.deepEqual(await assemble(), review.data, "本地原件与已审归档不同");
+  }
   const r = coverage(review);
   const files: Record<string, string> = {
     "index.html": board(r, review),
