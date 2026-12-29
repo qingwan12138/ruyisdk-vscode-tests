@@ -1,5 +1,5 @@
 name: P3 discovery replay
-run-name: ${{ inputs.scope == 'verify' && format('P3 verify {0} {1} {2}', inputs.refs, inputs.spec || 'focus', inputs.ticket || 'manual') || '' }}
+run-name: ${{ inputs.scope == 'verify' && format('P3 verify {0} {1} {2}', inputs.refs, inputs.spec || 'focus', inputs.ticket || 'manual') || inputs.scope == 'controls' && format('P3 UI · fixture · {0}', inputs.refs || 'S064–S073') || '' }}
 on:
   workflow_dispatch:
     inputs:
@@ -523,6 +523,11 @@ jobs:
             https://github.com/ruyisdk/ruyisdk-vscode-extension.git b4c2e41986f11ec2824f10dd62154e07a3a31f66
           git -C .cache/p3-upstream.git fsck --full
           node dist/controls/listeners.js
+      - name: Recheck UI evidence and summarize focused wizard cases
+        if: ${{ !cancelled() && matrix.group == 'focus' && inputs.refs != 'S043' }}
+        env:
+          FOCUS: ${{ inputs.refs }}
+        run: node dist/controls/summary.js
       - uses: actions/upload-artifact@v6
         if: always()
         with:

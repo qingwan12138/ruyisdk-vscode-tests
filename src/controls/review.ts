@@ -3,6 +3,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { wizardBatch } from "../accept/evidence";
+import { sha } from "../planner/input";
+import { revisions } from "../source/reference";
+import { checkProfiles, checkExits } from "./options";
 import { hash } from "../target";
 import {
   controls,
@@ -18,7 +21,8 @@ import {
   type Reply,
 } from "./proof";
 
-const cases = ["S065", "S065-zh", "S067", "S073"] as const;
+const basic = ["S065", "S065-zh", "S067", "S073"] as const;
+export const cases = [...basic, "S066", "S066-zh", "S068"] as const;
 type Key = (typeof cases)[number];
 type Step = { stage: string; at: number; image: string; data: any };
 
@@ -71,7 +75,7 @@ export function checkCalls(calls: string[][], trace: Reply[]) {
   assert.ok(!calls.some((args) => args.includes("install")));
 }
 
-function recheck(key: Key, report: any, dir: string) {
+export function recheck(key: Key, report: any, dir: string) {
   const a = report.cases[0].actual,
     trace = a.trace as Reply[],
     steps = a.steps as Step[];
@@ -125,10 +129,20 @@ function recheck(key: Key, report: any, dir: string) {
       after: a.lifecycle.afterFailure,
     };
   }
-  const lang = key === "S065" ? "en" : "zh-cn";
+  if (key === "S068") {
+    const exits = checkExits(steps, trace, a.frames, a.bulkKeys);
+    assert.deepEqual(exits, a.exits);
+    return { exits };
+  }
+  const lang = key.endsWith("-zh") ? "zh-cn" : "en";
   assert.match(a.menu, lang === "en" ? /\bFile\b/ : /文件/);
   if (lang === "zh-cn")
     assert.match(report.langpack, /^ms-ceintl\.vscode-language-pack-zh-hans@/i);
+  if (key.startsWith("S066")) {
+    const selection = checkProfiles(lang, steps, trace, a.frames);
+    assert.deepEqual(selection, a.profiles);
+    return { selection };
+  }
   checkEmpty(lang, a.frames, trace, a.workspace);
   assert.deepEqual(stages, ["empty", "foreign", "available"]);
   const notes = steps.slice(0, 2).map((s) => s.data.text);
@@ -144,19 +158,58 @@ function recheck(key: Key, report: any, dir: string) {
   return { notes, workspace: a.workspace, recovered };
 }
 
+export function checkListenerRun(raw: any, run: string, commit: string) {
+  assert.equal(raw.run, run);
+  assert.equal(raw.commit, commit);
+  assert.equal(raw.attempt, 1);
+  assert.equal(raw.upstream, revisions.target);
+  // All seven dependencies read by the isolated S068 harness are immutable.
+  assert.equal(
+    sha(JSON.stringify(raw.blobs)),
+    "255be19084b4e8849d9f599c7b562e10e4d0b0eeddf6bac10a44e1c677faf846",
+  );
+  assert.equal(raw.rows.length, 1);
+  const [{ id, layer, status, evidence }] = raw.rows;
+  assert.deepEqual([id, layer], ["S068", "node-fixture"]);
+  const { pickers, requests, commands } = evidence;
+  assert.ok(
+    ["pass", "fail", "script", "environment", "insufficient"].includes(status),
+  );
+  assert.equal(raw.counts[status], 1);
+  if (status === "pass") {
+    assert.deepEqual(requests, []);
+    assert.deepEqual(commands, []);
+    const init = ["listen-change", "listen-accept", "listen-hide", "show"];
+    assert.deepEqual(
+      pickers.map((p: any) => p.events),
+      [
+        [...init, "change", "hide", "dispose"],
+        [...init, "change", "change", "accept", "dispose"],
+      ],
+    );
+    assert.ok(pickers.every((p: any) => p.disposed === true));
+    assert.deepEqual(pickers[1].selections[1], []);
+    for (const p of pickers) {
+      assert.equal(p.selections[0].length, 2);
+      assert.ok(p.selections[0].includes("llvm@7.0.0"));
+      assert.ok(
+        ["gnu@1.0.0", "gnu@2.0.0"].some((k) => p.selections[0].includes(k)),
+      );
+    }
+  }
+  return { id, layer, status, upstream: raw.upstream, pickers };
+}
+
 // The focused suite is supplemental. It never overwrites the initial P3 result.
 export async function reviewWizard(
   run: string,
   offline: boolean,
-  grouped = false,
+  expected: readonly string[] | "grouped" = basic,
 ) {
   assert.match(run, /^[1-9]\d{7,15}$/);
-  const batch = await wizardBatch(
-    run,
-    offline,
-    false,
-    grouped ? "grouped" : cases,
-  );
+  if (expected !== "grouped")
+    assert.ok(expected.every((id) => cases.some((k) => k === id)));
+  const batch = await wizardBatch(run, offline, false, expected);
   assert.ok(batch.ctx.branch.startsWith("codex/"));
   const rows = batch.cases.map((c) => {
     const dir = join("reports", "p3-actions", run, c.prefix);
@@ -183,7 +236,27 @@ export async function reviewWizard(
       proof,
     };
   });
-  const passed = rows.every((r) => r.status === "passed");
+  let listener;
+  if (rows.some((r) => r.key === "S068")) {
+    const file = join(
+      "reports",
+      "p3-actions",
+      run,
+      expected === "grouped" ? "p3-controls-selection" : "p3-controls-focus",
+      "picker-events.json",
+    );
+    listener = {
+      ...checkListenerRun(
+        JSON.parse(readFileSync(file, "utf8")),
+        run,
+        batch.ctx.commit,
+      ),
+      sha256: hash(file),
+    };
+  }
+  const passed =
+    rows.every((r) => r.status === "passed") &&
+    (!listener || listener.status === "pass");
   assert.equal(batch.ctx.conclusion, passed ? "success" : "failure");
   return {
     run,
@@ -192,6 +265,7 @@ export async function reviewWizard(
     conclusion: batch.ctx.conclusion,
     backend: "fixture",
     rows,
+    ...(listener ? { listener } : {}),
   };
 }
 
@@ -201,9 +275,18 @@ if (require.main === module) {
       run: { type: "string" },
       offline: { type: "boolean" },
       grouped: { type: "boolean" },
+      refs: { type: "string" },
     },
   });
-  reviewWizard(values.run ?? "", !!values.offline, !!values.grouped)
+  assert.ok(
+    !values.grouped || values.refs === undefined,
+    "整组与定向清单不能混用",
+  );
+  reviewWizard(
+    values.run ?? "",
+    !!values.offline,
+    values.grouped ? "grouped" : values.refs?.split(","),
+  )
     .then((receipt) => {
       const path = join(
         "reports",
