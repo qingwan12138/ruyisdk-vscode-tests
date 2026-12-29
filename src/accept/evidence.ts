@@ -68,6 +68,7 @@ const wizardGroups = [
 const artifacts = new Set([
   ...wizardGroups,
   "p3-controls-focus",
+  "p3-controls-zh",
   "p2-review",
   "p2-preview",
   "p2-verdict",
@@ -484,14 +485,45 @@ export function coverage(
   });
 }
 
+export function wizardLayout(
+  index: boolean,
+  focus?: readonly string[] | "grouped",
+) {
+  if (focus === "grouped") {
+    assert.ok(!index);
+    return {
+      groups: [...wizardGroups, "p3-controls-zh"],
+      keys: [...Object.keys(controls), "S065-zh"].sort(),
+    };
+  }
+  if (focus) {
+    assert.ok(
+      !index && focus.length > 0 && new Set(focus).size === focus.length,
+    );
+    assert.ok(
+      focus.every((k) => Object.hasOwn(controls, k) || k === "S065-zh"),
+    );
+  }
+  return {
+    groups: index || focus ? ["p3-controls-focus"] : wizardGroups,
+    keys: focus
+      ? [...focus].sort()
+      : index
+        ? ["S043"]
+        : Object.keys(controls).sort(),
+  };
+}
+
 export async function wizardBatch(
   run: string,
   offline: boolean,
   index = false,
+  focus?: readonly string[] | "grouped",
 ) {
+  const { groups, keys } = wizardLayout(index, focus);
   const { ctx, fetch } = await fetchRun(run, "p3-replay", offline);
   const cases = [];
-  for (const group of index ? ["p3-controls-focus"] : wizardGroups) {
+  for (const group of groups) {
     await fetch(group);
     const jsons = fs
       .readdirSync(join(root(run), group), { withFileTypes: true })
@@ -511,6 +543,11 @@ export async function wizardBatch(
       assert.equal(r.cases.length, 1);
       const c = r.cases[0],
         id = String(c.id).slice(3);
+      const key =
+        focus && id === "S065" && r.language === "zh-cn" ? "S065-zh" : id;
+      if (focus) assert.equal(r.language, key === "S065-zh" ? "zh-cn" : "en");
+      if (focus === "grouped")
+        assert.equal(group === "p3-controls-zh", key === "S065-zh");
       assert.ok(
         (index ? id === "S043" : Object.hasOwn(controls, id)) &&
           c.id === "P3-" + id &&
@@ -522,7 +559,7 @@ export async function wizardBatch(
         assert.equal(r.counts["not-run"], 1);
         assert.equal(r.exitCode, 2);
         cases.push({
-          id,
+          id: key,
           status: "not-run",
           prefix,
           files: [] as string[],
@@ -632,7 +669,7 @@ export async function wizardBatch(
       }
       const error = String(c.error ?? "").split("\n")[0];
       cases.push({
-        id,
+        id: key,
         status: String(c.status),
         prefix,
         files,
@@ -650,7 +687,7 @@ export async function wizardBatch(
   cases.sort((a, b) => a.id.localeCompare(b.id));
   assert.deepEqual(
     cases.map((t) => t.id),
-    index ? ["S043"] : Object.keys(controls).sort(),
+    keys,
   );
   return { run, ctx, cases, counts: count(cases) };
 }

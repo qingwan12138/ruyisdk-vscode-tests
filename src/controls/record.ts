@@ -1,5 +1,6 @@
 import { execFileSync, spawn } from "node:child_process";
 import { join } from "node:path";
+import { hash } from "../target";
 import { Blocked } from "../results";
 import type { Video } from "./proof";
 
@@ -103,6 +104,7 @@ export async function recordPicker(out: string) {
       height: info.height,
       frames: Number(info.nb_read_frames),
       seconds: Number(info.duration),
+      sha256: hash(file),
     };
   };
 }

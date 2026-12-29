@@ -98,6 +98,7 @@ test("S067 requires decoded frames spanning all seven selection states in sequen
     seconds: 6,
     width: 1440,
     height: 1000,
+    sha256: "c".repeat(64),
   };
   const steps = [
     "before",
@@ -116,6 +117,8 @@ test("S067 requires decoded frames spanning all seven selection states in sequen
     { stop: 5000 },
     { frames: NaN },
     { width: 1280 },
+    { frames: 35.5 },
+    { sha256: "" },
   ])
     assert.throws(() => checkRecording({ ...video, ...bad }, steps));
   assert.throws(() => checkRecording(video, steps.slice(1)));

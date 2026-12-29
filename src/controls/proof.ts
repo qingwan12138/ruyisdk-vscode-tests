@@ -203,6 +203,7 @@ export type Video = {
   seconds: number;
   width: number;
   height: number;
+  sha256: string;
 };
 export function checkRecording(
   video: Video,
@@ -222,6 +223,8 @@ export function checkRecording(
     ].every(Number.isFinite) ||
     width !== 1440 ||
     height !== 1000 ||
+    !/^[0-9a-f]{64}$/.test(video.sha256) ||
+    !Number.isSafeInteger(frames) ||
     seconds <= 0 ||
     elapsed <= 0 ||
     frames < Math.ceil(seconds * 4) ||
