@@ -6,14 +6,33 @@ import type { WizardFrame } from "./proof";
 // Store changes, including intermediate prompts that close between WebDriver calls.
 declare global {
   interface Window {
-    p3WizardFrames?: { rows: WizardFrame[]; frame: number };
+    p3WizardFrames?: {
+      rows: WizardFrame[];
+      frame: number;
+      selectedAt?: number;
+      detach: () => void;
+    };
   }
 }
 
 export async function observeWizard() {
   await browser.driver.executeScript(function () {
     if (window.p3WizardFrames) throw Error("wizard observer already running");
-    const state: NonNullable<Window["p3WizardFrames"]> = { rows: [], frame: 0 };
+    function selection(e: MouseEvent) {
+      if (!e.isTrusted || !(e.target instanceof Element)) return;
+      const button = e.target.closest<HTMLElement>(".monaco-button");
+      if (
+        button?.innerText.trim() === "View Details" &&
+        button.closest(".notifications-center")
+      )
+        state.selectedAt ??= Date.now();
+    }
+    const state: NonNullable<Window["p3WizardFrames"]> = {
+      rows: [],
+      frame: 0,
+      detach: () => document.removeEventListener("click", selection, true),
+    };
+    document.addEventListener("click", selection, true);
     window.p3WizardFrames = state;
     const visible = (el: HTMLElement) =>
       el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
@@ -47,6 +66,7 @@ export async function observeWizard() {
       const state = window.p3WizardFrames;
       if (!state) throw Error("wizard observation lost");
       cancelAnimationFrame(state.frame);
+      state.detach();
       delete window.p3WizardFrames;
       return state.rows;
     });

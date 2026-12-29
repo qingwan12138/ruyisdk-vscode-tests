@@ -23,21 +23,43 @@ for (const lang of ["en", "zh-cn"] as const)
     () => {
       const p = prompts[lang];
       const frames = [p.profile, "", p.profile, "", p.profile, p.tools].map(
-        (prompt, at) => ({ at, prompt, messages: [] }),
+        (prompt, at) => ({
+          at,
+          prompt,
+          messages: at === 1 || at === 3 ? [p.none] : [],
+        }),
       );
-      const trace = ["empty", "foreign", "recovered"].map((kind, i) => ({
-        kind,
-        code: 0,
-        args: ["--category-is", "toolchain"],
-        reply:
-          i === 0
-            ? ""
-            : i === 1
-              ? '{"vers":[{"remarks":["no-binary-for-current-host"]}]}'
-              : "eligible",
-      }));
+      const trace = ["empty", "foreign", "recovered"].flatMap((kind, i) => [
+        {
+          kind,
+          code: 0,
+          args: ["entity", "profile-v1"],
+          reply: "generic",
+          at: 2 * i,
+        },
+        {
+          kind,
+          at: 2 * i + 1,
+          code: 0,
+          args: ["--category-is", "toolchain"],
+          reply:
+            i === 0
+              ? ""
+              : i === 1
+                ? '{"vers":[{"remarks":["no-binary-for-current-host"]}]}'
+                : "eligible",
+        },
+      ]);
       const writes = { before: [], after: [], events: [] };
       checkEmpty(lang, frames, trace, writes);
+      assert.throws(() =>
+        checkEmpty(
+          lang,
+          frames.map((f, i) => (i === 3 ? { ...f, messages: [] } : f)),
+          trace,
+          writes,
+        ),
+      );
       assert.throws(() => checkEmpty(lang, frames.slice(0, -1), trace, writes));
       assert.throws(() => checkEmpty(lang, frames, trace.slice(1), writes));
       assert.throws(() =>
@@ -68,7 +90,7 @@ for (const lang of ["en", "zh-cn"] as const)
     },
   );
 
-test("S067 requires decoded frames spanning all five selection states in sequence", () => {
+test("S067 requires decoded frames spanning all seven selection states in sequence", () => {
   const video = {
     start: 1000,
     stop: 7000,
@@ -77,9 +99,15 @@ test("S067 requires decoded frames spanning all five selection states in sequenc
     width: 1440,
     height: 1000,
   };
-  const steps = ["before", "two", "upgrade", "filter", "restore"].map(
-    (stage, i) => ({ stage, at: 1500 + 1000 * i }),
-  );
+  const steps = [
+    "before",
+    "first",
+    "two",
+    "upgrade",
+    "filter",
+    "switch-back",
+    "restore",
+  ].map((stage, i) => ({ stage, at: 1500 + 800 * i }));
   checkRecording(video, steps);
   for (const bad of [
     { seconds: 4 },
@@ -125,13 +153,18 @@ test("S073 needs real visible closure, inactive tree, retry success and delayed 
   const state = {
     before,
     afterFailure: { ...before, at: 3 },
+    inbox: ["Failed to create venv"],
     retryAt: 3100,
     selectStart: 4700,
+    selectedAt: 4750,
     selectEnd: 4800,
   };
   assert.equal(checkLifecycle(frames, trace, state).delayMs, 200);
   for (const bad of [
     { selectStart: 2100 },
+    { selectedAt: 4900 },
+    { inbox: [] },
+    { inbox: ["Failed to create venv", "Creating venv: Initializing..."] },
     { retryAt: 1000 },
     { afterFailure: { ...before, at: 3, active: "p3-first" } },
     { afterFailure: { ...before, at: 3, rows: ["p3-first"] } },

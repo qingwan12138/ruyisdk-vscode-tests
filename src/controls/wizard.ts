@@ -88,8 +88,8 @@ const key = (row: Tool) => visibleVersion(row.name);
 const g1 = "gnu@1.0.0",
   g2 = "gnu@2.0.0",
   l7 = "llvm@7.0.0";
-function verifyChoices(rows: Tool[], selected: string[]) {
-  assert.deepEqual(rows.map(key).sort(), [g1, g2, l7]);
+function verifyChoices(rows: Tool[], selected: string[], filtered = false) {
+  assert.deepEqual(rows.map(key).sort(), filtered ? [g1, g2] : [g1, g2, l7]);
   assert.ok(rows.every((r) => r.name.includes(labels.installed)));
   assert.deepEqual(
     rows
@@ -207,10 +207,14 @@ export async function wizardProbe(id: string, a: any) {
     );
     a.steps.push({ stage, data, image, at: Date.now() });
   };
-  const candidates = async (stage: string, expected: string[]) => {
+  const candidates = async (
+    stage: string,
+    expected: string[],
+    filtered = false,
+  ) => {
     const rows = await stableTools();
     await shot(stage, rows);
-    verifyChoices(rows, expected);
+    verifyChoices(rows, expected, filtered);
   };
   const selectOne = async () => {
     await candidates("available", []);
@@ -281,16 +285,16 @@ export async function wizardProbe(id: string, a: any) {
     if (id === "S067") {
       await candidates("before", []);
       await toggle(g1);
+      await candidates("first", [g1]);
       await toggle(l7);
       await candidates("two", [g1, l7]);
       await toggle(g2);
       await candidates("upgrade", [g2, l7]);
       const picker = await box(toolPrompt);
       await picker.setText("gnu");
-      const matches = await stableTools();
-      await shot("filter", matches);
-      assert.deepEqual(matches.map(key).sort(), [g1, g2]);
+      await candidates("filter", [g2], true);
       await toggle(g1);
+      await candidates("switch-back", [g1], true);
       await picker.setText("");
       await candidates("restore", [g1, l7]);
       await picker.confirm();
@@ -364,6 +368,9 @@ export async function wizardProbe(id: string, a: any) {
         a.lifecycle.selectStart = Date.now();
         await matching[0].takeAction("View Details");
         a.lifecycle.selectEnd = Date.now();
+        a.lifecycle.selectedAt = await browser.driver.executeScript(
+          () => window.p3WizardFrames?.selectedAt ?? null,
+        );
       } else await notice(/Failed to create venv/, a, "View Details");
       a.detail = await browser.driver.wait(
         async () => {
@@ -397,6 +404,14 @@ export async function wizardProbe(id: string, a: any) {
       assert.ok(
         texts.every((v) => !/Venv created successfully|Creating venv/.test(v)),
       );
+      // A disappearing toast can also mean auto-hide. Check the center before
+      // doing anything that starts another progress notification.
+      const center = await new Workbench().openNotificationsCenter();
+      const entries = await center.getNotifications(NotificationType.Any);
+      const inbox = await Promise.all(entries.map((n) => n.getMessage()));
+      a.lifecycle.inbox = inbox;
+      await shot("unhandled", inbox);
+      await center.close();
       a.lifecycle.retryAt = Date.now();
     }
     await profile();

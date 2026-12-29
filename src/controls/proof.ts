@@ -14,8 +14,10 @@ type View = { at: number; rows: unknown[]; active: string };
 export type Lifecycle = {
   before: View;
   afterFailure: View;
+  inbox: string[];
   retryAt: number;
   selectStart: number;
+  selectedAt: number;
   selectEnd: number;
 };
 
@@ -40,7 +42,15 @@ export function checkLifecycle(
   );
   const failureAt = requests[0].at!,
     successAt = requests[1].at!;
-  const { before, afterFailure, retryAt, selectStart, selectEnd } = state;
+  const {
+    before,
+    afterFailure,
+    inbox,
+    retryAt,
+    selectStart,
+    selectedAt,
+    selectEnd,
+  } = state;
   const progress = (f: WizardFrame) =>
     f.messages.some((m) => m.startsWith("Creating venv"));
   const first = frames.findIndex(progress);
@@ -63,6 +73,7 @@ export function checkLifecycle(
       successAt,
       retryAt,
       selectStart,
+      selectedAt,
       selectEnd,
       ...frames.map((f) => f.at),
     ].every(Number.isFinite) ||
@@ -84,7 +95,8 @@ export function checkLifecycle(
       retryAt < successAt &&
       successAt <= success.at &&
       success.at <= selectStart &&
-      selectStart <= selectEnd,
+      selectStart <= selectedAt &&
+      selectedAt <= selectEnd,
     "旧错误未处理时必须能独立重试，且不得提前成功",
   );
   assert.ok(
@@ -94,6 +106,11 @@ export function checkLifecycle(
     assert.equal(point.active, "No Active Venv");
     assert.deepEqual(point.rows, []);
   }
+  assert.equal(inbox.filter((m) => m === "Failed to create venv").length, 1);
+  assert.ok(
+    inbox.every((m) => !/Venv created successfully|Creating venv/.test(m)),
+    "首次失败未处理时通知中心仍有进度或成功提示",
+  );
   return {
     pendingAt: frames[first].at,
     failureAt,
@@ -103,6 +120,7 @@ export function checkLifecycle(
     retryAt,
     successAt: success.at,
     selectStart,
+    selectedAt,
     selectEnd,
   };
 }
@@ -119,6 +137,12 @@ export function checkEmpty(
   // negative assertion about a picker that should never have been opened.
   const queries = trace.filter((c) => c.args.includes("toolchain"));
   const samples = ["empty", "foreign", "recovered"];
+  assert.deepEqual(
+    trace
+      .filter((c) => c.args.includes("profile-v1") && c.code === 0)
+      .map((c) => c.kind),
+    samples,
+  );
   assert.deepEqual(
     queries.map((q) => q.kind),
     samples,
@@ -148,6 +172,23 @@ export function checkEmpty(
     ["profile", "profile", "profile", "tools"],
     "无可用版本时不应进入工具链选择",
   );
+  // A stale error from the first attempt must not satisfy the second sample.
+  const notices = frames.filter(
+    (f, i) =>
+      f.messages.includes(p.none) && !frames[i - 1]?.messages.includes(p.none),
+  );
+  assert.equal(notices.length, 2, "两种输入必须各自触发一条本地化错误通知");
+  const profiles = frames.filter(
+    (_, i) => steps[i] === "profile" && steps[i - 1] !== "profile",
+  );
+  for (const [i, notice] of notices.entries()) {
+    assert.ok(
+      profiles[i].at <= queries[i].at! &&
+        queries[i].at! <= notice.at &&
+        notice.at < profiles[i + 1].at,
+      "错误提示没有对应到本次查询",
+    );
+  }
   assert.deepEqual(
     writes,
     { before: [], events: [], after: [] },
@@ -185,7 +226,7 @@ export function checkRecording(
     elapsed <= 0 ||
     frames < Math.ceil(seconds * 4) ||
     seconds + 0.25 < elapsed ||
-    steps.length !== 5 ||
+    steps.length !== 7 ||
     steps.some(
       (s, i) => s.at < start || s.at > stop || (i && s.at <= steps[i - 1].at),
     )
@@ -193,6 +234,6 @@ export function checkRecording(
     throw Error("缺少完整的连续选择录屏或阶段时间不符");
   assert.deepEqual(
     steps.map((s) => s.stage),
-    ["before", "two", "upgrade", "filter", "restore"],
+    ["before", "first", "two", "upgrade", "filter", "switch-back", "restore"],
   );
 }
